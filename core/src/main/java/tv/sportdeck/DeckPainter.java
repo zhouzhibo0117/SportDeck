@@ -1,6 +1,7 @@
 package tv.sportdeck;
 
 import static tv.sportdeck.Deck.Page.*;
+import static tv.sportdeck.FocusLabels.*;
 import static tv.sportdeck.Surface.*;
 
 import java.util.*;
@@ -92,76 +93,9 @@ public final class DeckPainter extends Painter {
     if (d.page != HOME || d.studio.atRoot()) left("SportDeck", 161, 88, 255, 43, ink);
   }
 
-  private static final String[] NAV_ZH = {"赛场", "赛程", "历史", "排行", "关注", "中心", "设置"};
-  private static final String[] NAV_EN = {
-    "Home", "Schedule", "Results", "Rankings", "Following", "Center", "Settings"
-  };
   private static final Icon[] NAV = {
     Icon.ARENA, Icon.CALENDAR, Icon.HISTORY, Icon.PODIUM, Icon.STAR, Icon.CENTER_HUB
   };
-
-  static String focusLabel(Deck d) {
-    if (d.studio.screen != null && !(d.studio.atRoot() && d.navigation)) return d.studio.focus();
-    if (d.directory.current != null) return d.directory.current.focus(d);
-    if (d.pick >= 0 && d.page == RANKINGS && d.browse.page < d.browse.pages()) {
-      List<Rankings.Row> rows = d.browse.ranking.pages.get(d.browse.page).rows;
-      if (d.pick < rows.size()) {
-        Rankings.Row r = rows.get(d.pick);
-        return d.pickTeam || r.athlete == null ? r.team.name(d.english) : r.player;
-      }
-    }
-    if (d.page == HOME_FILTER) return d.home.focus(d);
-    if (ViewerOptions.active(d.page)) {
-      ViewerOptions item = ViewerOptions.at(d);
-      return item.title(d) + "  " + item.value(d, d.col);
-    }
-    if (d.navigation) {
-      if (d.nav == Deck.FILTER)
-        return d.tr("筛选首页赛事", "Filter Home competitions") + "  " + d.home.count();
-      if (d.nav == Deck.LAYOUT) return ViewerOptions.MODE.title(d);
-      if (d.nav == Deck.MANAGE_FOLLOWS) return d.tr("管理关注", "Manage follows");
-      if (d.nav == Deck.ALERTS) return d.tr("比赛提醒", "Game alerts");
-      return (d.english ? NAV_EN : NAV_ZH)[d.nav];
-    }
-    if (d.filteredEmpty()) return d.tr("调整首页赛事", "Edit home competitions");
-    if (d.page == DETAIL) {
-      Match.Detail detail = d.boards.details(d.current());
-      if (!d.tools && detail != null) {
-        if (d.profiles && detail.player(d.playerSide, d.extra) != null)
-          return detail.player(d.playerSide, d.extra).en;
-        if (d.pick >= 0) {
-          List<Match.Player> rows =
-              d.tab == 1
-                  ? detail.sides[d.playerSide].starters
-                  : BoxScore.visible(detail, d.extra % BoxScore.pages(detail));
-          if (d.pick < rows.size()) return rows.get(d.pick).en;
-        }
-      }
-      if (!d.tools) return tabLabel(d, d.tab);
-      if (d.col == 1 || d.col == 2) return d.current().team(d.col - 1).name(d.english);
-      if (d.col == Deck.DEFAULT_TOOL)
-        return (d.defaultTab == d.tab ? d.tr("默认页", "Default tab") : d.tr("设为默认", "Set default"))
-            + "  "
-            + tabLabel(d, d.tab);
-      if (d.col == Deck.WATCH_TOOL) return d.tr("看直播", "Watch live");
-      if (d.col == 0) return d.tr("返回", "Back");
-      if (d.col == 4) return d.tr("比赛中心", "Match center");
-    } else if (d.page == HOME && d.mode != 1 && !d.inRail()) {
-      if (d.action == Deck.WATCH) return d.tr("看直播", "Watch live");
-      if (d.action == 0) return d.tr("比赛详情", "Game details");
-      if (d.action == 2)
-        return d.paused ? d.tr("继续轮播", "Resume rotation") : d.tr("暂停轮播", "Pause rotation");
-    } else if (d.page == RANKINGS || d.page == HISTORY) {
-      Browse b = d.browse;
-      return b.league.label(d.english)
-          + (d.page == RANKINGS ? "  " + b.metric().title(d.english, b.league) : "");
-    } else if (d.page == SCHEDULE && d.filterFocus) {
-      return d.filter == 0
-          ? d.tr("全部赛事", "All Games")
-          : League.ALL.get(d.filter - 1).label(d.english);
-    } else return "";
-    return d.favorite(d.current()) ? d.tr("取消关注", "Unfollow") : d.tr("关注比赛", "Follow game");
-  }
 
   private float navWidth() {
     return en ? 1068 : 914;

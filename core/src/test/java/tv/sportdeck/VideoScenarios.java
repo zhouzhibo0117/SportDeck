@@ -261,7 +261,7 @@ final class VideoScenarios {
         canvas.labels.clear();
         new DeckPainter(canvas, d, now).draw();
         check(
-            canvas.labels.contains(watch) && DeckPainter.focusLabel(d).equals(watch),
+            canvas.labels.contains(watch) && FocusLabels.focusLabel(d).equals(watch),
             "Watch action + spoken label");
         d.input(OK, now);
         check(d.consumeWatch(game.key) && !d.consumeWatch(game.key), "One action per press");
@@ -280,7 +280,7 @@ final class VideoScenarios {
         canvas.labels.clear();
         new DeckPainter(canvas, d, now).draw();
         check(
-            canvas.labels.contains(watch) && DeckPainter.focusLabel(d).equals(watch),
+            canvas.labels.contains(watch) && FocusLabels.focusLabel(d).equals(watch),
             "Detail watch label");
         d.input(OK, now);
         check(d.consumeWatch(game.key), "Detail playback request");
@@ -295,7 +295,7 @@ final class VideoScenarios {
         d.input(RIGHT, now);
         check(
             d.col == Deck.DEFAULT_TOOL
-                && DeckPainter.focusLabel(d).contains(english ? "Default tab" : "默认页"),
+                && FocusLabels.focusLabel(d).contains(english ? "Default tab" : "默认页"),
             "Default tab control follows Match center");
         d.input(RIGHT, now);
         check(d.col == 0, "Detail toolbar wraps to Back");

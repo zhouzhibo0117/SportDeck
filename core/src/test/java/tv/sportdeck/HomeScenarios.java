@@ -32,7 +32,7 @@ final class HomeScenarios {
     d.favorites.add(hidden.key);
     press(DOWN, UP, UP, LEFT);
     check(
-        d.nav == Deck.FILTER && DeckPainter.focusLabel(d).contains("筛选"),
+        d.nav == Deck.FILTER && FocusLabels.focusLabel(d).contains("筛选"),
         "Funnel immediately left of Home");
     canvas.labels.clear();
     new DeckPainter(canvas, d, data.now).draw();
@@ -51,7 +51,7 @@ final class HomeScenarios {
         new DeckPainter(canvas, d, data.now).draw();
         check(
             canvas.labels.contains(League.CONFERENCE.label(en))
-                && DeckPainter.focusLabel(d).contains(League.NBA.label(en)),
+                && FocusLabels.focusLabel(d).contains(League.NBA.label(en)),
             "Localized picker and focus");
       }
     press(OK);

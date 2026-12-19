@@ -227,49 +227,9 @@ public final class MainActivity extends Activity {
     if (hasFocus) immersive();
   }
 
-  private static Key map(int code) {
-    switch (code) {
-      case KeyEvent.KEYCODE_DPAD_UP:
-        return Key.UP;
-      case KeyEvent.KEYCODE_DPAD_DOWN:
-        return Key.DOWN;
-      case KeyEvent.KEYCODE_DPAD_LEFT:
-        return Key.LEFT;
-      case KeyEvent.KEYCODE_DPAD_RIGHT:
-        return Key.RIGHT;
-      case KeyEvent.KEYCODE_DPAD_CENTER:
-      case KeyEvent.KEYCODE_BUTTON_A:
-      case KeyEvent.KEYCODE_NUMPAD_ENTER:
-      case KeyEvent.KEYCODE_ENTER:
-        return Key.OK;
-      case KeyEvent.KEYCODE_BACK:
-      case KeyEvent.KEYCODE_BUTTON_B:
-      case KeyEvent.KEYCODE_ESCAPE:
-        return Key.BACK;
-      case KeyEvent.KEYCODE_MENU:
-      case KeyEvent.KEYCODE_S:
-        return Key.MENU;
-      case KeyEvent.KEYCODE_F:
-      case KeyEvent.KEYCODE_STAR:
-      case KeyEvent.KEYCODE_PROG_YELLOW:
-        return Key.STAR;
-      case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-      case KeyEvent.KEYCODE_SPACE:
-        return Key.PAUSE;
-      case KeyEvent.KEYCODE_PAGE_UP:
-      case KeyEvent.KEYCODE_CHANNEL_UP:
-        return Key.PREV;
-      case KeyEvent.KEYCODE_PAGE_DOWN:
-      case KeyEvent.KEYCODE_CHANNEL_DOWN:
-        return Key.NEXT;
-      default:
-        return null;
-    }
-  }
-
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
-    Key key = map(event.getKeyCode());
+    Key key = RemoteKeys.map(event.getKeyCode());
     if (key == null || stage == null) return super.dispatchKeyEvent(event);
     if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
     if (event.getRepeatCount() != 0
@@ -542,7 +502,7 @@ public final class MainActivity extends Activity {
                   + m.away.name(deck.english)
                   + "  "
                   + m.status(deck.english);
-      String action = DeckPainter.focusLabel(deck);
+      String action = FocusLabels.focusLabel(deck);
       if (!action.isEmpty()) label = action + "  ·  " + label;
       if (!label.contentEquals(getContentDescription() == null ? "" : getContentDescription()))
         setContentDescription(label);
