@@ -38,7 +38,7 @@ def require(*items):
         if not item.is_file():
             raise SystemExit(f"Missing {item}. See docs/DEVELOPMENT.md")
 
-def suite(work, mode, rounds):
+def suite(work, mode, rounds, selected=None):
     jar = Path(os.environ.get("JSON_JAR", ROOT / ".gradle/json-20250107.jar")).resolve()
     require(jar)
     out = work / "tests"
@@ -46,7 +46,7 @@ def suite(work, mode, rounds):
     run("javac", "--release", 8, "-encoding", "UTF-8", "-cp", jar, "-d", out,
         *java_files(CORE), *java_files(TEST))
     name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "preview": "Preview"}[mode]
-    extra = [rounds] if mode == "live" else []
+    extra = [rounds] if mode == "live" else ([selected] if selected is not None else [])
     run("java", "-Djava.awt.headless=true", "-cp", os.pathsep.join([str(out), str(jar)]),
         "tv.sportdeck." + name, *extra)
 
@@ -137,15 +137,18 @@ def build(work, live_test=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["test", "live", "browse", "archive", "center", "preview", "apk", "check"])
+    parser.add_argument("--suite", metavar="NAME", help="Run one offline group (test only)")
     parser.add_argument("--rounds", type=int, default=1, choices=range(1,11))
     parser.add_argument("--live-test", type=int, metavar="BUILD",
                         help="Build SportDeck Live Test alongside the release using a separate app ID")
     args = parser.parse_args()
+    if args.suite is not None and args.mode != "test":
+        parser.error("--suite requires test. The release check always runs every suite.")
     if args.live_test is not None and (args.mode not in ("apk", "check") or not 1 <= args.live_test <= 2100000000):
         parser.error("--live-test requires apk or check and a positive Android version code")
     with tempfile.TemporaryDirectory(prefix="sportdeck-") as temp:
         folder = Path(temp)
         if args.mode != "apk":
-            suite(folder, "test" if args.mode == "check" else args.mode, args.rounds)
+            suite(folder, "test" if args.mode == "check" else args.mode, args.rounds, args.suite)
         if args.mode in ("check", "apk"):
             build(folder, args.live_test)
