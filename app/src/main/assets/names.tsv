@@ -287,18 +287,6 @@ soccer.94	瓦伦西亚	Valencia
 soccer.96	阿拉维斯	Alavés
 soccer.97	奥萨苏纳	Osasuna
 soccer.99	马拉加	Málaga
-venue.10439	贝尼托·斯蒂尔佩球场	https://www.frosinonecalcio.com/wp-content/uploads/2026/10/stadio-benito-stirpe.jpeg
-venue.10721	维亚德尔马雷球场	https://www.stadiumguide.com/wp-content/uploads/viadelmare_top.jpg
-venue.1625	诺坎普球场	https://www.stadiumguide.com/wp-content/uploads/campnou_top.jpg
-venue.1845	费城 Xfinity Mobile 球馆	https://a.espncdn.com/i/venues/nba/day/1845.jpg
-venue.1893	光谱中心	https://a.espncdn.com/i/venues/nba/day/1893.jpg
-venue.192	安菲尔德球场	https://www.stadiumguide.com/wp-content/uploads/anfield_top.jpg
-venue.1935	安联球场	https://www.stadiumguide.com/wp-content/uploads/allianzmunich8.jpg
-venue.2183	甘布里奇球馆	https://a.espncdn.com/i/venues/nba/day/2183.jpg
-venue.4727	大都会人寿体育场	https://a.espncdn.com/i/venues/nfl/day/3839.jpg
-venue.6499	安盟球场	https://olvallee.twic.pics/wp-content/themes/olvalleetheme/assets/images/stadium-inside.jpg
-venue.8121	普斯卡什竞技场	https://editorial.uefa.com/resources/02a9-2198c07fc2a5-41d4a13d4dff-1000/format/wide1/paris_saint-germain_v_arsenal_fc_-_uefa_champions_league_final_2026.jpeg
-venue.892	波尔球馆	https://a.espncdn.com/i/venues/nba/day/892.jpg
 honors.nba.13	nba=2020
 honors.nba.15	nba=2021
 honors.nba.18	nba=2026
@@ -3388,3 +3376,92 @@ soccer.9726	西雅图海湾人	Seattle Sounders FC
 soccer.9727	温哥华白浪	Vancouver Whitecaps
 soccer.371	西汉姆联	West Ham United
 soccer.375	莱斯特城	Leicester City
+venue.soccer.10018	瓦伦西亚城市球场	https://www.stadiumguide.com/wp-content/uploads/ciutat_top-1100x740.jpg	ESP	瓦伦西亚	Valencia	-0.40	39.49
+venue.soccer.10021	威悉球场	https://www.stadiumguide.com/wp-content/uploads/weserstadion_top.jpg	GER	不来梅	Bremen	8.80	53.08
+venue.soccer.10022	门迪索罗萨球场	https://www.stadiumguide.com/wp-content/uploads/mendizorroza_top.jpg	ESP	维多利亚	Vitoria	-2.67	42.85
+venue.soccer.10344	伊杜纳信号公园球场	https://www.stadiumguide.com/wp-content/uploads/signalidunapark_top.jpg	GER	多特蒙德	Dortmund	7.45	51.53
+venue.soccer.10378	美国运通社区球场	https://www.stadiumguide.com/wp-content/uploads/amex_top.jpg	GBR	布莱顿	Brighton	-0.17	50.83
+venue.soccer.10409	罗马奥林匹克球场	https://www.stadiumguide.com/wp-content/uploads/olimpico_top.jpg	ITA	罗马	Rome	12.48	41.90
+venue.soccer.10439	贝尼托·斯蒂尔佩球场	https://www.frosinonecalcio.com/wp-content/uploads/2026/10/stadio-benito-stirpe.jpeg
+venue.soccer.10548	塔尔迪尼球场	https://www.stadiumguide.com/wp-content/uploads/enniotardini_top.jpg	ITA	帕尔马	Parma	10.32	44.81
+venue.soccer.10626	里亚索球场	https://www.stadiumguide.com/wp-content/uploads/riazor_top.jpg	ESP	拉科鲁尼亚	La Coruña	-8.42	43.33
+venue.soccer.10627	巴莱多斯球场	https://www.stadiumguide.com/wp-content/uploads/balaidos_top1.jpg	ESP	维戈	Vigo	-8.73	42.22
+venue.soccer.10628	皮斯胡安球场	https://www.stadiumguide.com/wp-content/uploads/ramonsanchez_top.jpg	ESP	塞维利亚	Seville	-5.98	37.41
+venue.soccer.10629	埃尔萨达尔球场	https://www.stadiumguide.com/wp-content/uploads/sadar_top-1-1100x655.jpg	ESP	潘普洛纳	Pamplona	-1.65	42.82
+venue.soccer.10630	伯纳乌球场	https://www.stadiumguide.com/wp-content/uploads/bernabeu_top1-1100x761.jpg	ESP	马德里	Madrid	-3.69	40.40
+venue.soccer.10631	阿诺埃塔球场	https://www.stadiumguide.com/wp-content/uploads/realearena_top-1100x711.jpg	ESP	圣塞瓦斯蒂安	San Sebastian	-1.98	43.32
+venue.soccer.10633	大都会球场	https://www.stadiumguide.com/wp-content/uploads/wanda_top2.jpg	ESP	马德里	Madrid	-3.69	40.40
+venue.soccer.10638	玫瑰园球场	https://www.stadiumguide.com/wp-content/uploads/rosaleda_top.jpg	ESP	马拉加	Malaga	-4.42	36.72
+venue.soccer.10688	皮埃尔·路易吉·彭佐球场	https://www.stadiumguide.com/wp-content/uploads/pierluigipenzo_top.jpg	ITA	威尼斯	Venice	12.33	45.44
+venue.soccer.10689	费拉里斯球场	https://www.stadiumguide.com/wp-content/uploads/luigi_top-1100x713.jpg	ITA	热那亚	Genoa	8.93	44.41
+venue.soccer.10716	都灵奥林匹克球场	https://www.stadiumguide.com/wp-content/uploads/olimpicoditorino.jpg	ITA	都灵	Turin	7.67	45.07
+venue.soccer.10717	马拉多纳球场	https://www.stadiumguide.com/wp-content/uploads/sanpaolo_top1.jpg	ITA	那不勒斯	Naples	14.24	40.84
+venue.soccer.10720	弗兰基球场	https://www.stadiumguide.com/wp-content/uploads/artemio_top1-1100x619.jpg	ITA	佛罗伦萨	Florence	11.25	43.78
+venue.soccer.10721	维亚德尔马雷球场	https://www.stadiumguide.com/wp-content/uploads/viadelmare_top.jpg	ITA	莱切	Lecce	18.15	40.36
+venue.soccer.112	拜耳竞技场	https://www.stadiumguide.com/wp-content/uploads/bayarena_top2.jpg
+venue.soccer.131	城市球场	https://www.stadiumguide.com/wp-content/uploads/cityground_top.jpg	GBR	诺丁汉	Nottingham	-1.17	52.97
+venue.soccer.135	塞尔赫斯特公园球场	https://www.stadiumguide.com/wp-content/uploads/selhurstpark_top.jpg	GBR	伦敦	London	-0.12	51.50
+venue.nba.1392	-	-	NORTH	孟菲斯	Memphis	-90.00	35.12
+venue.soccer.1541	普鲁士公园球场	https://www.stadiumguide.com/wp-content/uploads/borussiapark_top_o.jpg
+venue.soccer.1625	诺坎普球场	https://www.stadiumguide.com/wp-content/uploads/campnou_top.jpg	ESP	巴塞罗那	Barcelona	2.18	41.39
+venue.soccer.1680	考文垂建筑协会竞技场	https://www.stadiumguide.com/wp-content/uploads/ricoh_top-1100x731.jpg	GBR	考文垂	Coventry	-1.50	52.42
+venue.nba.1823	-	-	NORTH	华盛顿	Washington DC	-77.01	38.90
+venue.nba.1824	-	-	NORTH	波士顿	Boston	-71.07	42.33
+venue.nba.1827	-	-	NORTH	亚特兰大	Atlanta	-84.40	33.83
+venue.nba.1838	-	-	NORTH	多伦多	Toronto	-79.42	43.70
+venue.nba.1841	-	-	NORTH	洛杉矶	Los Angeles	-118.18	33.99
+venue.nba.1845	费城 Xfinity Mobile 球馆	https://a.espncdn.com/i/venues/nba/day/1845.jpg	NORTH	费城	Philadelphia	-75.17	40.00
+venue.nba.1847	-	-	NORTH	芝加哥	Chicago	-87.75	41.83
+venue.nba.1893	光谱中心	https://a.espncdn.com/i/venues/nba/day/1893.jpg	NORTH	夏洛特	Charlotte	-80.83	35.21
+venue.soccer.190	埃兰路球场	https://www.stadiumguide.com/wp-content/uploads/ellandroad_top.jpg	GBR	利兹	Leeds	-1.58	53.83
+venue.soccer.192	安菲尔德球场	https://www.stadiumguide.com/wp-content/uploads/anfield_top.jpg	GBR	利物浦	Liverpool	-2.92	53.42
+venue.soccer.1935	安联球场	https://www.stadiumguide.com/wp-content/uploads/allianzmunich8.jpg	GER	慕尼黑	Munich	11.57	48.13
+venue.soccer.194	光明球场	https://www.stadiumguide.com/wp-content/uploads/stadiumoflight_top1.jpg	GBR	桑德兰	Sunderland	-1.38	54.92
+venue.nba.1949	-	-	NORTH	菲尼克斯	Phoenix	-112.07	33.54
+venue.nba.2029	-	-	NORTH	明尼阿波利斯	Minneapolis	-93.25	44.98
+venue.nba.2183	甘布里奇球馆	https://a.espncdn.com/i/venues/nba/day/2183.jpg	NORTH	印第安纳波利斯	Indianapolis	-86.17	39.75
+venue.soccer.2267	酋长球场	https://www.stadiumguide.com/wp-content/uploads/emirates_top.jpg	GBR	伦敦	London	-0.12	51.50
+venue.soccer.2271	王子公园球场	https://www.stadiumguide.com/wp-content/uploads/parcdesprinces_top.jpg	FRA	巴黎	Paris	2.33	48.87
+venue.soccer.2323	雷恩公园球场	https://www.stadiumguide.com/wp-content/uploads/roazhon_top.jpg	FRA	雷恩	Rennes	-1.67	48.10
+venue.soccer.2332	穆斯图瓦球场	https://www.stadiumguide.com/wp-content/uploads/yvesallainmat_top-1100x757.jpg	FRA	洛里昂	Lorient	-3.37	47.75
+venue.nba.2559	-	-	NORTH	俄克拉荷马城	Oklahoma City	-97.52	35.47
+venue.soccer.257	波特曼路球场	https://www.stadiumguide.com/wp-content/uploads/portmanroad_top-1100x691.jpg	GBR	伊普斯维奇	Ipswich	1.17	52.07
+venue.soccer.26	圣西罗球场	https://www.stadiumguide.com/wp-content/uploads/sansiro_top3-1100x801.jpg	ITA	米兰	Milan	9.20	45.47
+venue.soccer.2781	拉卡图哈球场	https://www.stadiumguide.com/wp-content/uploads/cartuja_top.jpg	ESP	塞维利亚	Seville	-5.98	37.41
+venue.soccer.279	克拉文农场球场	https://www.stadiumguide.com/wp-content/uploads/cravencottage_top.jpg	GBR	伦敦	London	-0.12	51.50
+venue.nba.3093	-	-	NORTH	盐湖城	Salt Lake City	-111.93	40.78
+venue.soccer.3369	雷蒙·科帕球场	https://www.stadiumguide.com/wp-content/uploads/jeanbouin_top.jpg	FRA	昂热	Angers	-0.53	47.48
+venue.nba.3417	-	-	NORTH	克利夫兰	Cleveland	-81.70	41.47
+venue.nba.3423	-	-	NORTH	波特兰	Portland	-122.68	45.52
+venue.nba.3432	-	-	NORTH	奥兰多	Orlando	-81.38	28.51
+venue.nba.3438	-	-	NORTH	迈阿密	Miami	-80.23	25.79
+venue.nba.3559	-	-	NORTH	纽约	New York	-73.98	40.75
+venue.soccer.3697	普瑞泽罗竞技场	https://www.stadiumguide.com/wp-content/uploads/rheinneckararena_top.jpg
+venue.soccer.3845	帕德博恩竞技场	https://www.stadiumguide.com/wp-content/uploads/benteler_top-1100x714.jpg
+venue.soccer.3857	莱茵能源球场	https://www.stadiumguide.com/wp-content/uploads/rheinenergie_top.jpg	GER	科隆	Cologne	6.95	50.93
+venue.soccer.4036	伊蒂哈德球场	https://www.stadiumguide.com/wp-content/uploads/etihad_top.jpg	GBR	曼彻斯特	Manchester	-2.25	53.50
+venue.soccer.4154	赫塔费体育场	https://www.stadiumguide.com/wp-content/uploads/coliseum_top1.jpg
+venue.soccer.4237	莱比锡红牛竞技场	https://www.stadiumguide.com/wp-content/uploads/zentralstadion_top.jpg	GER	莱比锡	Leipzig	12.41	51.34
+venue.soccer.4253	贝加莫新百伦竞技场	https://www.stadiumguide.com/wp-content/uploads/atletiazzurri_top.jpg	ITA	贝加莫	Bergamo	9.67	45.70
+venue.soccer.4450	美瓦竞技场	https://www.stadiumguide.com/wp-content/uploads/mewa_top-1100x735.jpg	GER	美因茨	Mainz	8.27	49.98
+venue.soccer.4618	弗朗西斯·勒布莱球场	https://www.stadiumguide.com/wp-content/uploads/francisleble_top-1100x669.jpg	FRA	布雷斯特	Brest	-4.50	48.39
+venue.soccer.4645	巴列卡斯球场	https://www.stadiumguide.com/wp-content/uploads/vallecas_top.jpg	ESP	马德里	Madrid	-3.69	40.40
+venue.soccer.4727	大都会人寿体育场	https://a.espncdn.com/i/venues/nfl/day/3839.jpg
+venue.soccer.4844	海洋球场	https://www.stadiumguide.com/wp-content/uploads/oceane_top.jpg	FRA	勒阿弗尔	Le Havre	0.10	49.50
+venue.nba.516	-	-	NORTH	达拉斯	Dallas	-96.84	32.82
+venue.soccer.5275	马佩球场	https://www.stadiumguide.com/wp-content/uploads/mapei_top.jpg
+venue.nba.5310	-	-	NORTH	萨克拉门托	Sacramento	-121.47	38.58
+venue.soccer.5324	安联里维埃拉球场	https://www.stadiumguide.com/wp-content/uploads/allianzriviera_top.jpg	FRA	尼斯	Nice	7.26	43.72
+venue.soccer.55	陶瓷球场	https://www.stadiumguide.com/wp-content/uploads/madrigal_top.jpg
+venue.nba.5777	-	-	NORTH	密尔沃基	Milwaukee	-87.92	43.05
+venue.soccer.5934	西尼加利亚球场	https://www.stadiumguide.com/wp-content/uploads/como_top-1100x765.jpg	ITA	科莫	Como	9.08	45.81
+venue.soccer.6020	活力球场	https://www.stadiumguide.com/wp-content/uploads/deancourt_top.jpg	GBR	伯恩茅斯	Bournemouth	-1.90	50.73
+venue.soccer.6499	安盟球场	https://olvallee.twic.pics/wp-content/themes/olvalleetheme/assets/images/stadium-inside.jpg	FRA	里昂	Lyon	4.83	45.77
+venue.nba.780	-	-	NORTH	圣安东尼奥	San Antonio	-98.51	29.49
+venue.soccer.8121	普斯卡什竞技场	https://editorial.uefa.com/resources/02a9-2198c07fc2a5-41d4a13d4dff-1000/format/wide1/paris_saint-germain_v_arsenal_fc_-_uefa_champions_league_final_2026.jpeg	EUROPE	布达佩斯	Budapest	19.08	47.50
+venue.nba.892	波尔球馆	https://a.espncdn.com/i/venues/nba/day/892.jpg	NORTH	丹佛	Denver	-104.99	39.74
+venue.soccer.9608	WWK 竞技场	https://www.stadiumguide.com/wp-content/uploads/augsburg_top-1-1100x679.jpg	GER	奥格斯堡	Augsburg	10.90	48.35
+venue.soccer.9656	斯图加特 MHP 竞技场	https://www.stadiumguide.com/wp-content/uploads/mercedesstut_top-1100x746.jpg	GER	斯图加特	Stuttgart	9.20	48.78
+venue.soccer.9658	布伦特福德社区球场	https://www.stadiumguide.com/wp-content/uploads/brentfordnew_top.jpg	GBR	伦敦	London	-0.12	51.50
+venue.soccer.9659	梅斯塔利亚球场	https://www.stadiumguide.com/wp-content/uploads/mestalla_top.jpg	ESP	瓦伦西亚	Valencia	-0.40	39.49
+venue.nba.985	-	-	NORTH	新奥尔良	New Orleans	-90.04	30.00

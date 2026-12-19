@@ -293,7 +293,13 @@ final class VideoScenarios {
         d.input(RIGHT, now);
         d.input(RIGHT, now);
         d.input(RIGHT, now);
+        check(
+            d.col == Deck.DEFAULT_TOOL
+                && DeckPainter.focusLabel(d).contains(english ? "Default tab" : "默认页"),
+            "Default tab control follows Match center");
+        d.input(RIGHT, now);
         check(d.col == 0, "Detail toolbar wraps to Back");
+        d.input(LEFT, now);
         d.input(LEFT, now);
         d.input(LEFT, now);
         d.input(LEFT, now);

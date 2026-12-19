@@ -1,5 +1,13 @@
 # Release history
 
+## 0.7.1
+
+Android version code 25 · 2026-12-20
+
+- Choose competitions and layouts on Home. Following now opens follow management and game alerts directly. Pin a default tab from any game.
+- Schedule, Results and Rankings share a grouped competition list and offline maps. Known host cities appear when a game has focus.
+- Added 56 football venue photo links and illustrated stadiums for missing or loading photos.
+
 ## 0.7.0
 
 Android version code 24 · 2026-12-20

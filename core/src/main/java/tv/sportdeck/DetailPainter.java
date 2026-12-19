@@ -32,21 +32,32 @@ final class DetailPainter extends Painter {
     league(m, 205, 87, 45);
     left(m.league.label(en), 244, 87, 480, 28, ink);
     boolean liveVideo = d.watchable(m, now);
-    if (liveVideo) watchButton(1510, 87, 242, d.tools && d.col == Deck.WATCH_TOOL);
+    if (liveVideo) watchButton(1258, 87, 242, d.tools && d.col == Deck.WATCH_TOOL);
     String where = en ? m.venue : m.venueZh;
     caption(
         where.isEmpty() ? Icon.CALENDAR : Icon.LOCATION,
         Dates.format(m.start, "MM/dd") + (where.isEmpty() ? "" : "   ·   " + where),
-        liveVideo ? 1356 : 1636,
+        liveVideo ? 1115 : 1385,
         87,
-        liveVideo ? 476 : 756,
+        liveVideo ? 378 : 648,
         25,
         muted,
         RIGHT,
         false,
         false);
-    symbol(1798, 87, Icon.CENTER_HUB, d.tools && d.col == 4, false);
-    symbol(1704, 87, d.favorite(m) ? Icon.STARRED : Icon.STAR, d.tools && d.col == 3, false);
+    boolean defaultTab = d.defaultTab == d.tab;
+    control(1588, 53, 244, 68, 34, false);
+    pill(
+        1710,
+        87,
+        244,
+        68,
+        defaultTab ? Icon.CHECK : Icon.PIN,
+        defaultTab ? t("默认页", "Default tab") : t("设为默认", "Set default"),
+        defaultTab,
+        d.tools && d.col == Deck.DEFAULT_TOOL);
+    symbol(1534, 87, Icon.CENTER_HUB, d.tools && d.col == 4, false);
+    symbol(1440, 87, d.favorite(m) ? Icon.STARRED : Icon.STAR, d.tools && d.col == 3, false);
     if (d.tools && (d.col == 1 || d.col == 2)) {
       float x = d.col == 1 ? 84 : 1194;
       control(x, 151, 642, 158, 39, false);

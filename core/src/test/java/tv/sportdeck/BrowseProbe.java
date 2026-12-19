@@ -65,7 +65,7 @@ public final class BrowseProbe {
     deck.input(Deck.Key.RIGHT, now);
     deck.input(Deck.Key.RIGHT, now);
     deck.input(Deck.Key.OK, now);
-    for (int i = 0; i < l.ordinal(); i++) deck.input(Deck.Key.DOWN, now);
+    for (int i = 0; i < l.position(); i++) deck.input(Deck.Key.DOWN, now);
     BlockingQueue<Runnable> ui = new LinkedBlockingQueue<>();
     BrowseEngine browser = new BrowseEngine(feed, deck, ui::add, () -> {});
     try {

@@ -98,7 +98,7 @@ final class StudioScenarios {
     }
     deck.studio.close();
     deck.studio.open(Studio.View.LEAGUES);
-    deck.studio.screen.cursor = League.MLS.ordinal();
+    deck.studio.screen.cursor = League.MLS.position();
     canvas.requested.clear();
     new DeckPainter(canvas, deck, data.now).draw();
     check(

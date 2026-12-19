@@ -186,7 +186,7 @@ final class BrowseScenarios {
     check(b.weeksAgo == 5, "four-week jump");
     press(NEXT, RIGHT, RIGHT);
     check(b.weeksAgo == 0, "future disabled");
-    press(BACK, DOWN, DOWN);
+    press(BACK, UP, UP, UP);
     check(b.league == League.PREMIER, "choose league");
     b.publish(data.feed.parse(League.PREMIER, TestData.bytes("results-eng")), now);
     press(RIGHT, DOWN, NEXT);
@@ -252,7 +252,7 @@ final class BrowseScenarios {
         canvas.labels.contains("Nickeil") && canvas.labels.contains("Alexander-Walker")
             || canvas.labels.contains("Nickeil Alexander-Walker"),
         "long English name in full");
-    press(BACK, MENU, DOWN, DOWN, LEFT, OK, BACK, OK);
+    press(RIGHT, RIGHT, UP, LEFT, LEFT, OK, BACK, OK);
     check(d.tab == 4, "default technical page persists in navigation");
     press(BACK);
     data.choose("401910133");

@@ -29,7 +29,44 @@ public enum League {
   AMERICAS("conmebol.america", "美洲杯", "Copa América"),
   MLS("usa.1", "美职联", "MLS");
 
-  static final List<League> ALL = Collections.unmodifiableList(Arrays.asList(values()));
+  // One stable display order for navigation, search and filters. Fetch order and saved keys
+  // are independent of where an item appears on screen.
+  static final List<League> ALL =
+      Collections.unmodifiableList(
+          Arrays.asList(
+              NBA,
+              PREMIER,
+              LIGA,
+              SERIE_A,
+              BUNDESLIGA,
+              LIGUE_1,
+              MLS,
+              CHAMPIONS,
+              EUROPA,
+              CONFERENCE,
+              CLUB_WORLD,
+              FA_CUP,
+              EFL_CUP,
+              COPA,
+              COPPA,
+              POKAL,
+              COUPE,
+              WORLD,
+              EURO,
+              ASIAN,
+              AMERICAS,
+              NATIONS,
+              WORLD_QUAL,
+              EURO_QUAL));
+
+  int position() {
+    return ALL.indexOf(this);
+  }
+
+  boolean startsGroup() {
+    return this == PREMIER || this == CHAMPIONS || this == FA_CUP || this == WORLD;
+  }
+
   private static final EnumSet<League> KNOCKOUT =
       EnumSet.of(FA_CUP, EFL_CUP, COPA, POKAL, COPPA, COUPE);
 

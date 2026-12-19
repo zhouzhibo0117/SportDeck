@@ -1,5 +1,17 @@
 # Release verification
 
+2026-12-20 · SportDeck 0.7.1 · version code 25
+
+## Home controls and maps
+
+The signed 0.7.1 APK updated 0.7.0 (24) in place on the TCL Q9L Pro. The TV reported version code 25 after installation and at launch. The signing certificate matches 0.7.0. The APK is 311,906 bytes with SHA-256 `6e356d0cc4089c7c4e2b96e094292984feab92cd7a89e97c4d20d46cda52795e`. The executable and assets match the uninstrumented trial build. The release contains no scripted input or diagnostic receiver.
+
+The desktop suite passed 1,460 checks and rendered 70 previews. It tests navigation across all 24 competitions, sport-specific venue IDs, point placement in Solid mode and both offline arena illustrations.
+
+The separate 0.7.1-v9 installation verified the filter, layout, wall editor, rotation, follow management, alerts and saved default tab. Version v10 selected the NBA alone, restored all competitions, opened Schedule, moved through 12 rapid league changes and returned to the Premier League. The map tracked World, North America, the United Kingdom and France. The app reached Results and Rankings, returned to Home and reported both the illustrated fallback and a decoded photo. These checks measured app state, not the panel frame rate.
+
+## Previous version
+
 2026-12-20 · SportDeck 0.7.0 · version code 24
 
 ## Home and live listings

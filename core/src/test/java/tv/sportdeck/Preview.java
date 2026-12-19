@@ -46,8 +46,8 @@ public final class Preview {
     d.input(RIGHT, data.now);
     d.input(RIGHT, data.now);
     d.input(OK, data.now);
-    d.input(DOWN, data.now);
-    d.input(DOWN, data.now);
+    for (int i = d.browse.league.position(); i > League.PREMIER.position(); i--)
+      d.input(UP, data.now);
     List<Match> games =
         new ArrayList<>(data.feed.parse(League.PREMIER, TestData.bytes("results-eng")));
     games.removeIf(m -> !d.browse.week.contains(m));
@@ -249,11 +249,17 @@ public final class Preview {
     TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
     Preview p = new Preview();
     p.show("01-home");
+    p.surface.unavailable.add(p.d.hero().background);
+    p.show("01a-football-offline");
+    p.surface.unavailable.clear();
     p.show("02-events", OK);
     p.show("03-lineup", RIGHT);
     p.show("04-players", RIGHT);
     p.d.input(BACK, p.data.now);
     p.data.choose("401910132");
+    p.surface.unavailable.add(p.d.hero().background);
+    p.show("05a-basketball-offline");
+    p.surface.unavailable.clear();
     p.show("05-nba", OK);
     p.show("06-shots", RIGHT);
     p.d.english = true;
@@ -263,17 +269,22 @@ public final class Preview {
     p.data.choose("401910133");
     p.show("08-long-name");
     p.show("09-schedule", UP, RIGHT, OK);
+    p.show("09a-munich", RIGHT);
+    p.d.input(LEFT, p.data.now);
     p.d.english = false;
     p.d.appearance = 2;
     p.show("10-settings", BACK, MENU);
-    p.show("10a-home-competitions", DOWN, OK, UP, RIGHT, OK, DOWN);
+    p.show("10-filter", BACK, UP, LEFT);
+    p.show("10a-home-competitions", OK, OK, RIGHT, RIGHT, RIGHT, DOWN, OK);
     p.d.english = true;
     p.d.appearance = 1;
     p.show("10b-home-competitions-en", DOWN, RIGHT);
     p.d.english = false;
     p.d.appearance = 2;
-    p.show("11-multiview", UP, UP, LEFT, LEFT, OK, BACK, UP, RIGHT, OK, BACK);
-    p.show("12-director", MENU, RIGHT, OK, BACK);
+    p.show("10c-layout", UP, UP, UP, LEFT, LEFT, OK, BACK, UP, LEFT, LEFT, OK);
+    p.show("11-multiview", RIGHT, OK, BACK);
+    p.show("12-director", UP, UP, LEFT, LEFT, OK, RIGHT, OK, BACK);
+    p.show("12a-following", UP, RIGHT, RIGHT, RIGHT, RIGHT, OK, UP);
     new Preview().additions();
     new Preview().directory();
     new Preview().center();

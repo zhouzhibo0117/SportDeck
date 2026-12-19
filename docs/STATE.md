@@ -1,12 +1,14 @@
 # Project state
 
-Updated 2026-12-20 · SportDeck 0.7.0 · version code 24 · `tv.sportdeck.live`
+Updated 2026-12-20 · SportDeck 0.7.1 · version code 25 · `tv.sportdeck.live`
 
-The signed 0.7.0 APK updated 0.6.0 in place on the TCL Q9L Pro. The TV reported version code 24 after installation and after a launch request. The [Home and playback tests](VERIFICATION.md#home-and-live-listings) ran in a separate installation. GitHub download links still point to the published 0.5.0 files.
+The TCL Q9L Pro reported 0.7.1 (25) after the signed update from 0.7.0 and again on launch. See the [device checks](VERIFICATION.md#home-controls-and-maps). GitHub download links still point to the published 0.5.0 files.
 
 ## Home
 
 [Home competitions](REMOTE.md#home) defaults to the full catalog. Selection is stored by competition key. Reuse the filtered board for the score strip, pinned wall and both rotation modes. Schedule, history, rankings and follows keep the original board.
+
+The Home funnel and layout controls are separate from global Settings. The competition order is defined in `League.ALL`, independent of enum order and saved provider keys. The same map layer is reused across Schedule, Results and Rankings.
 
 ## Live video
 

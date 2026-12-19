@@ -10,8 +10,22 @@ final class GameInfo {
   static final GameInfo EMPTY = new GameInfo(0, "", 0, -1, -1, "", "");
   final int year, leg, home, away;
   final String stage, advancing, cards;
+  final Geography.City city;
 
   GameInfo(int year, String stage, int leg, int home, int away, String advancing, String cards) {
+    this(year, stage, leg, home, away, advancing, cards, null);
+  }
+
+  private GameInfo(
+      int year,
+      String stage,
+      int leg,
+      int home,
+      int away,
+      String advancing,
+      String cards,
+      Geography.City city) {
+    this.city = city;
     this.year = year;
     this.stage = stage;
     this.leg = leg;
@@ -26,7 +40,12 @@ final class GameInfo {
   }
 
   static GameInfo read(
-      League league, JSONObject event, JSONObject c, Match.Team home, Match.Team away) {
+      League league,
+      JSONObject event,
+      JSONObject c,
+      Match.Team home,
+      Match.Team away,
+      Geography.City city) {
     JSONObject season = obj(event, "season"), series = obj(c, "series");
     int[] counts = {-1, -1};
     String winner = "";
@@ -61,7 +80,7 @@ final class GameInfo {
     if (playoff)
       stage = first(c, "notes").optString("headline", stage).replaceFirst(" - Game [0-9]+.*$", "");
     return new GameInfo(
-        season.optInt("year"), stage, leg, counts[0], counts[1], winner, cards.toString());
+        season.optInt("year"), stage, leg, counts[0], counts[1], winner, cards.toString(), city);
   }
 
   String label(boolean en) {

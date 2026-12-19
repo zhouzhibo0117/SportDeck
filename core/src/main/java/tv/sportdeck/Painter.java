@@ -152,6 +152,13 @@ abstract class Painter {
       s.line(x + r, y + 1.5f, x + w - r, y + 1.5f, 1.5f, alpha(WHITE, dark ? 84 : 240));
   }
 
+  void mapRow(float x, float y, float w, float h, float r, boolean selected) {
+    int fill = selected ? soft : card;
+    s.box(x, y, w, h, r, d.glass() ? alpha(fill, selected ? 228 : dark ? 182 : 193) : fill);
+    if (d.glass())
+      s.border(x + .7f, y + .7f, w - 1.4f, h - 1.4f, r, 1.4f, alpha(ink, dark ? 22 : 14));
+  }
+
   void panelBox(float x, float y, float w, float h, float r) {
     if (d.glass()) s.box(x + 2, y + 6, w - 4, h - 1, r, alpha(BLACK, dark ? 97 : 14));
     s.box(x, y, w, h, r, card);
@@ -297,9 +304,7 @@ abstract class Painter {
   }
 
   String mode(int i) {
-    return i == 0
-        ? t("主赛场", "Spotlight")
-        : i == 1 ? t("多场同屏", "Multiview") : t("自动导播", "Auto Director");
+    return ViewerOptions.MODE.value(d, i);
   }
 
   String tab(int i) {

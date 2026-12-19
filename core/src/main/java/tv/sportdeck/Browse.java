@@ -11,7 +11,7 @@ final class Browse {
   }
 
   Focus focus = Focus.LEAGUE;
-  League league = League.BUNDESLIGA;
+  League league = League.ALL.get(0);
   int weeksAgo, metricIndex, page;
   HistoryWeek week;
   Rankings ranking;
@@ -111,7 +111,7 @@ final class Browse {
       return false;
     }
     if (focus == Focus.LEAGUE) {
-      int index = league.ordinal();
+      int index = league.position();
       if (dy < 0 && index == 0) return true;
       if (dy != 0 && index + dy < League.ALL.size()) {
         league = League.ALL.get(index + dy);

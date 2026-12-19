@@ -58,6 +58,24 @@ final class AndroidSurface implements Surface {
   }
 
   @Override
+  public void atlas(String region, boolean dark, Runnable draw) {
+    if (scene == null) {
+      draw.run();
+      return;
+    }
+    Canvas output = canvas;
+    Canvas recording = scene.beginBackground(output, region, dark, null, 0, 0, 1080);
+    if (recording == null) return;
+    canvas = recording;
+    try {
+      draw.run();
+    } finally {
+      canvas = output;
+      scene.endStadium(output);
+    }
+  }
+
+  @Override
   public void beginContent() {
     if (scene != null) {
       base = canvas;

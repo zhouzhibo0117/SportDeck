@@ -11,12 +11,12 @@ The directional pad, **OK** and **Back** cover every main task. The highlight sh
 | Open the current game | Select **Game Details** and press **OK**. |
 | Change games | Press **Down** for the score strip, then **Left** or **Right**. From Spotlight, channel buttons move directly between games. |
 | Reach the top bar | Press **Up** from the main score or top row. From the strip, press **Up** once to return to the main score, then again for navigation. |
-| Filter Home | In **Settings**, press **Down** once, then **OK** on **Home competitions**. Use the arrows and **OK** to toggle entries. **Back** returns to Settings. Changes save immediately. |
-| Change layout | Open the gear on the top bar. Pick **Spotlight**, **Multiview** or **Auto Director** and press **OK**. |
-| Pin games | Open **Center → Customize multiview**. Choose a layout, assign games to slots and select **Show multiview**. Leave a slot on **Auto** to fill it from the schedule. |
-| Pause rotation | In **Auto Director**, select the pause button or use **Play/Pause**. Choose 8, 15 or 30 seconds in **Settings → Rotation Interval**. **Center → Smart rotation** can hold a close finish. |
+| Filter Home | From the main score, press **Up → Left → OK** to open the funnel. Toggle entries with **OK**. Changes save immediately. **Back** returns to Home. |
+| Change layout | Press **Up → Left → Left → OK** from the main score. Pick **Spotlight**, **Multiview** or **Auto Director**. |
+| Pin games | Open **Home layout → Customize multiview**. Choose a layout, assign games to slots and select **Show multiview**. Leave a slot on **Auto** to fill it from the schedule. |
+| Pause rotation | In **Auto Director**, select the pause button or use **Play/Pause**. Choose 8, 15 or 30 seconds in **Home layout → Rotation interval**. **Smart rotation** can hold a close finish. |
 
-Home starts with all 24 competitions. **Top eight** selects the Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Champions League, World Cup and NBA. **Clear selection** lets you start with an empty list. If the selection has no games, press **OK** on Home to edit it.
+Home starts with all 24 competitions. Use **Clear selection** to start from scratch. If the selection has no games, press **OK** on Home to edit it.
 
 The filter applies to Spotlight, the score strip, Multiview and Auto Director. Hidden pins return when you reselect their competitions. Schedule, Results, Rankings and Following keep their full lists.
 
@@ -35,6 +35,8 @@ On a live game, allow a few seconds for [feed discovery](SOURCES.md#live-video).
 
 ## Find a game or player
 
+The NBA comes first, followed by football leagues, international club competitions, domestic cups and national teams. Results and Rankings open on the competition you were viewing. A game with a known venue can show its host city. Otherwise the map shows the competition region.
+
 | Section | Controls |
 | --- | --- |
 | Schedule | Choose a competition. **Right** enters the schedule and **Left** returns to the competition list. |
@@ -43,13 +45,13 @@ On a live game, allow a few seconds for [feed discovery](SOURCES.md#live-video).
 | Center → Search | Choose **Find a name or date**. Enter a team, competition, player name, month (`YYYYMM`) or date (`YYYYMMDD`). Pick a competition for date searches. **Tonight** covers loaded games from 18:00 to noon the next day in the TV's time zone. |
 | Profiles | Use **Left** and **Right** for **Overview**, **Seasons**, **Honours** and, for a team, **Squad**. On **Overview**, press **OK** for **Follow** and other actions. The yellow button toggles a follow directly from the profile. |
 
-**Following** on the top bar lists games. **Center → Following** manages long-term follows. Player names keep their original spelling and accents in both languages.
+From the first row of **Following**, press **Up** for **Following** and **Game alerts**. Center also offers these tools. Player names keep their original spelling and accents in both languages.
 
 ## Inside a game
 
 **Left** and **Right** switch tabs. **Down** advances through available pages. From a lineup or box score, press **OK** to select a player, then **OK** again to open the profile. **Back** clears the selection.
 
-Press **Up** to reach the toolbar. In **Insights** and **Box Score**, move back through earlier pages to reach the toolbar. The two team badges open profiles. The star saves the game. The rightmost tool opens **Match center**.
+Press **Up** to reach the toolbar. In **Insights** and **Box Score**, move back through earlier pages to reach the toolbar. The two team badges open profiles. The star saves the game. Choose the tool next to the star for **Match center**. Use **Set default** on the right to open future games on the current tab.
 
 - **Football** — In **Shots by interval**, move down to filter by five-minute interval. **Right** switches to shootout attempts when available.
 - **NBA** — In **Scoring by period**, use **Left** and **Right** for individual scores, clutch plays, periods and runs. In **Lineups and on/off**, switch between five-player groups and individual differentials.

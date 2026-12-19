@@ -20,7 +20,7 @@ Follow up to six games live. Press OK for lineups, shot charts and player stats.
 
 You need Android TV 6.0 or later, a directional remote and internet access. The GitHub download is 0.5.0, which covers scores, match events and analysis.
 
-**0.7.0** lets you choose which competitions appear on [Home](docs/REMOTE.md#home). Live icons pulse gently. **Watch live** appears when the TV finds a compatible [feed](docs/REMOTE.md#live-video). Press **Up** during playback to switch feeds. [Build 0.7.0 from source](docs/DEVELOPMENT.md#sdk-harness).
+**0.7.1** brings competition filters and layouts to [Home](docs/REMOTE.md#home). Schedule, Results and Rankings show offline maps. Select **Watch live** when a [feed](docs/REMOTE.md#live-video) is available. Press **Up** during playback to switch feeds. [Build 0.7.1 from source](docs/DEVELOPMENT.md#sdk-harness).
 
 1. Download the [signed APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) (241 KiB) and its [SHA-256 file](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
 2. Open `SportDeck-0.5.0.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.
@@ -60,10 +60,10 @@ Four TCL Q9L Pro captures, two seconds each. [Screenshot sources](docs/MEDIA.md#
 
 ## Matchday tools
 
-- **Home competitions** — Press **Down** once in Settings and choose **Home competitions**. All 24 start enabled. The score strip, Multiview and Auto Director share the selection. Schedule still covers every competition.
-- **Multiview** — Pin two, three or six games in **Center → Customize multiview**. Or choose **Settings → Auto Director** and let smart rotation stay with close finishes.
+- **Home competitions** — From the main score, press **Up → Left → OK** to open the filter. All 24 competitions start enabled. The strip, Multiview and Auto Director share your selection. Schedule keeps every game.
+- **Layout** — Open the layout icon beside the filter. Pin games to a wall, change the rotation interval or enable smart rotation for close finishes.
 - **Player profiles** — Use **Center → Search** to find past seasons and honours. Set a game target in **Player focus**. The star on a matchup saves just that game.
-- **Match analysis** — Open **Match center** from the right end of the game toolbar. Review shootouts, scoring runs or five-player lineups. **Insights** adds true shooting and estimated points per 100 possessions for NBA games.
+- **Match analysis** — Choose **Match center** beside the star in the game toolbar. Set your preferred tab with the pin. Review shootouts, scoring runs or five-player lineups. **Insights** adds true shooting and estimated points per 100 possessions for NBA games.
 - **Score replay** — Add two to four completed games to **Parallel matchday**. Replay scoring events on a shared clock. A temporary table ranks just the selected football games.
 
 ## Competitions
@@ -71,10 +71,10 @@ Four TCL Q9L Pro captures, two seconds each. [Screenshot sources](docs/MEDIA.md#
 | Category | Coverage |
 | --- | --- |
 | Basketball | NBA |
-| Football leagues | Premier League, LaLiga, Bundesliga, Serie A, Ligue 1, MLS |
+| Football leagues | Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, MLS |
 | International clubs | Champions League, Europa League, Conference League, Club World Cup |
-| Domestic cups | FA Cup, EFL Cup, Copa del Rey, DFB-Pokal, Coppa Italia, Coupe de France |
-| National teams | World Cup, EURO, Asian Cup, Copa América, UEFA Nations League, EURO Qualifiers, European World Cup qualifiers |
+| Domestic cups | FA Cup, EFL Cup, Copa del Rey, Coppa Italia, DFB-Pokal, Coupe de France |
+| National teams | World Cup, EURO, Asian Cup, Copa América, UEFA Nations League, European World Cup qualifiers, EURO Qualifiers |
 
 All 24 competitions have score feeds. Standings, player records, injuries and shot locations vary by competition and season. [Data sources and formulas](docs/SOURCES.md)
 

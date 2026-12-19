@@ -79,6 +79,8 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 | `Library`, `StudioEngine`, `LiveMoments` | Local preferences, foreground lookups, alert baselines and smart rotation |
 | `Analysis`, `Rotation`, `ParallelDay` | Event alignment, lineup reconciliation and historical replay |
 | `Surface`, painters and `DesktopSurface` | Shared drawing operations and offline previews |
+| `ViewerOptions`, `OptionsPainter` | Home layout and global display preferences |
+| `Geography`, `AtlasPainter`, `ArenaArt` | Offline regional maps and sport-specific venue placeholders |
 | `HomeCompetitions`, `HomePickerPainter`, `LivePulse` | Home selection, remote grid and live icon animation |
 | `JrsDirectory`, `ScheduleReader` | Dated address bulletin, bounded refresh and schedule fallback |
 | `WatchDiscovery`, `ListingPage`, `StreamCheck` | Event matching, channel selection and playlist validation |

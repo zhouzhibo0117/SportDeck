@@ -27,22 +27,30 @@ public final class DeckPainter extends Painter {
             && d.page == HOME
             && d.mode != 1
             && main != null;
+    AtlasPainter map =
+        d.studio.screen == null
+                && d.directory.current == null
+                && (d.page == SCHEDULE || d.page == HISTORY || d.page == RANKINGS)
+            ? new AtlasPainter(s, d, now)
+            : null;
     if (photo) {
       if (s.beginStadium(main, dark)) {
         stadium(main);
         s.endStadium();
       }
       s.box(0, 816, 1920, 264, 0, bg);
-    } else s.box(0, 0, 1920, 1080, 0, bg);
+    } else if (map != null) map.draw();
+    else s.box(0, 0, 1920, 1080, 0, bg);
     if (d.studio.screen != null) new StudioPainter(s, d, now).draw();
     else if (d.directory.current != null) new DirectoryPainter(s, d, now).draw();
     else if (d.page == DETAIL) new DetailPainter(s, d, now).draw(d.current());
     else {
       header(photo);
       s.beginContent();
-      if (d.page == HISTORY || d.page == RANKINGS) new BrowsePainter(s, d, now).draw();
-      else if (d.page == SETTINGS) settings();
-      else if (d.page == SCHEDULE) schedule();
+      if (d.page == HISTORY || d.page == RANKINGS) new BrowsePainter(s, d, now).draw(map.label());
+      else if (d.page == HOME_FILTER) new HomePickerPainter(s, d, now).draw();
+      else if (ViewerOptions.active(d.page)) new OptionsPainter(s, d, now).draw();
+      else if (d.page == SCHEDULE) schedule(map.label());
       else if (d.page == FOLLOWING || d.mode == 1) wall();
       else if (main != null) hero(main);
       else noGames(960, 515);
@@ -68,7 +76,7 @@ public final class DeckPainter extends Painter {
       }
       s.polygon(a, a == dash ? 0xffff375e : ink);
     }
-    left("SportDeck", 161, 88, 255, 43, ink);
+    if (d.page != HOME) left("SportDeck", 161, 88, 255, 43, ink);
   }
 
   private static final String[] NAV_ZH = {"赛场", "赛程", "历史", "排行", "关注", "中心", "设置"};
@@ -89,10 +97,19 @@ public final class DeckPainter extends Painter {
         return d.pickTeam || r.athlete == null ? r.team.name(d.english) : r.player;
       }
     }
-    if (d.page == SETTINGS && d.home.open()) return d.home.focus(d);
-    if (d.page == SETTINGS && d.row == 1)
-      return d.tr("首页赛事", "Home competitions") + "  " + d.home.count();
-    if (d.navigation) return (d.english ? NAV_EN : NAV_ZH)[d.nav];
+    if (d.page == HOME_FILTER) return d.home.focus(d);
+    if (ViewerOptions.active(d.page)) {
+      ViewerOptions item = ViewerOptions.at(d);
+      return item.title(d) + "  " + item.value(d, d.col);
+    }
+    if (d.navigation) {
+      if (d.nav == Deck.FILTER)
+        return d.tr("筛选首页赛事", "Filter Home competitions") + "  " + d.home.count();
+      if (d.nav == Deck.LAYOUT) return ViewerOptions.MODE.title(d);
+      if (d.nav == Deck.MANAGE_FOLLOWS) return d.tr("管理关注", "Manage follows");
+      if (d.nav == Deck.ALERTS) return d.tr("比赛提醒", "Game alerts");
+      return (d.english ? NAV_EN : NAV_ZH)[d.nav];
+    }
     if (d.filteredEmpty()) return d.tr("调整首页赛事", "Edit home competitions");
     if (d.page == DETAIL) {
       Match.Detail detail = d.boards.details(d.current());
@@ -109,6 +126,10 @@ public final class DeckPainter extends Painter {
       }
       if (!d.tools) return tabLabel(d, d.tab);
       if (d.col == 1 || d.col == 2) return d.current().team(d.col - 1).name(d.english);
+      if (d.col == Deck.DEFAULT_TOOL)
+        return (d.defaultTab == d.tab ? d.tr("默认页", "Default tab") : d.tr("设为默认", "Set default"))
+            + "  "
+            + tabLabel(d, d.tab);
       if (d.col == Deck.WATCH_TOOL) return d.tr("看直播", "Watch live");
       if (d.col == 0) return d.tr("返回", "Back");
       if (d.col == 4) return d.tr("比赛中心", "Match center");
@@ -135,6 +156,20 @@ public final class DeckPainter extends Painter {
 
   private void header(boolean over) {
     brand();
+    if (d.page == HOME) {
+      symbol(209, 89, Icon.LAYOUT, false, over);
+      control(259, 55, 144, 68, 34, over);
+      boolean filtered = !d.home.all();
+      if (filtered) s.box(259, 55, 144, 68, 34, ink);
+      centered(
+          Icon.FILTER,
+          filtered ? d.home.count() + " / " + League.ALL.size() : t("筛选", "Filter"),
+          331,
+          89,
+          126,
+          24,
+          filtered ? bg : ink);
+    }
     float width = navWidth(), step = (width - 12) / Deck.SECTIONS.size();
     control(960 - width / 2, 50, width, 78, 39, over);
     String[] names = en ? NAV_EN : NAV_ZH;
@@ -187,7 +222,11 @@ public final class DeckPainter extends Painter {
   }
 
   void moveNavigationFocus() {
-    if (d.nav == Deck.SECTIONS.size()) ring(1764, 55, 68, 68, 34);
+    if (d.nav == Deck.FILTER) ring(259, 55, 144, 68, 34);
+    else if (d.nav == Deck.LAYOUT) ring(175, 55, 68, 68, 34);
+    else if (d.nav == Deck.MANAGE_FOLLOWS) ring(1050, 176, 306, 66, 33);
+    else if (d.nav == Deck.ALERTS) ring(1376, 176, 260, 66, 33);
+    else if (d.nav == Deck.SECTIONS.size()) ring(1764, 55, 68, 68, 34);
     else {
       float step = (navWidth() - 12) / Deck.SECTIONS.size();
       ring(960 + (d.nav - NAV.length / 2f) * step, 56, step, 66, 33);
@@ -199,15 +238,7 @@ public final class DeckPainter extends Painter {
   }
 
   private void stadium(Match m) {
-    if (!s.image(m.background, 0, 0, 1920, 1035, true, false))
-      s.gradient(
-          0,
-          0,
-          1920,
-          820,
-          true,
-          new int[] {blend(bg, m.home.color, .68f), blend(bg, m.away.color, .58f)},
-          new float[] {0, 1});
+    if (!s.image(m.background, 0, 0, 1920, 1035, true, false)) ArenaArt.draw(s, m);
 
     s.gradient(
         0,
@@ -487,10 +518,16 @@ public final class DeckPainter extends Painter {
         1260,
         48,
         ink);
+    if (d.page == FOLLOWING) {
+      control(1050, 176, 306, 66, 33, false);
+      centered(Icon.PEOPLE, t("管理关注", "Manage follows"), 1203, 209, 284, 26, ink);
+      control(1376, 176, 260, 66, 33, false);
+      centered(Icon.BELL, t("比赛提醒", "Game alerts"), 1506, 209, 235, 26, ink);
+    }
     if (list.isEmpty() && d.page == FOLLOWING)
       empty(
           t("暂无可显示的关注比赛", "No followed games in this slate"),
-          t("在比赛详情页点亮星标，按确认键返回赛场", "Star a game in details. Press OK to browse games."),
+          t("在比赛详情页点亮星标，或在上方管理关注", "Star a game in details or manage your follows above."),
           960,
           510,
           1400);
@@ -523,10 +560,21 @@ public final class DeckPainter extends Painter {
             321,
             !d.navigation && sel == i,
             true);
-    footer(
-        sync(d.current()),
-        hint(Icon.DPAD, "选择比赛", "Select game"),
-        hint(Icon.OK, "比赛详情", "Game details"));
+    if (d.navigation) {
+      footer(sync(d.current()), hint(Icon.DPAD, "移动", "Move"), hint(Icon.OK, "打开", "Open"));
+    } else if (list.isEmpty()) {
+      footer(
+          sync(null),
+          hint(Icon.UP, "更多选项", "More options"),
+          d.page == FOLLOWING
+              ? hint(Icon.OK, "返回赛场", "Home")
+              : d.filteredEmpty() ? hint(Icon.OK, "筛选", "Filter") : hint(Icon.OK, "重试", "Retry"));
+    } else {
+      footer(
+          sync(d.current()),
+          hint(Icon.DPAD, "选择比赛", "Select game"),
+          hint(Icon.OK, "比赛详情", "Game details"));
+    }
   }
 
   private void stamp(Match m, float x, float y) {
@@ -588,16 +636,19 @@ public final class DeckPainter extends Painter {
         muted);
   }
 
-  private void schedule() {
+  private void schedule(String area) {
     List<Match> list = d.list();
     int sel = d.selected(list), start = sel / 6 * 6;
     heading(Icon.CALENDAR, t("赛事日程", "Schedule"), 88, 208, 1080, 47, ink);
+    heading(Icon.LOCATION, area, 504, 208, 890, 28, muted);
     if (!list.isEmpty())
       right((start / 6 + 1) + "   /   " + ((list.size() + 5) / 6), 1828, 208, 260, 27, muted);
     int begin = leagueWindow(d.filter, League.ALL.size() + 1, 9, 268, 9 * 77);
     for (int i = begin; i < begin + 9; i++) {
       League l = i == 0 ? null : League.ALL.get(i - 1);
       float y = 268 + (i - begin) * 77;
+      if (i > begin && (i == 1 || l.startsGroup()))
+        s.line(102, y - 5, 435, y - 5, 1.5f, alpha(muted, 48));
       if (d.filter == i) s.box(88, y, 369, 67, 19, soft);
       if (d.filter == i && d.filterFocus && !d.navigation) ring(88, y, 369, 67, 19);
       Match sample = l == null || d.boards.games(l).isEmpty() ? null : d.boards.games(l).get(0);
@@ -617,7 +668,7 @@ public final class DeckPainter extends Painter {
     for (int i = start; i < Math.min(list.size(), start + 6); i++) {
       Match m = list.get(i);
       float y = 269 + (i - start) * 116;
-      s.box(495, y, 1337, 103, 23, card);
+      mapRow(495, y, 1337, 103, 23, false);
       if (i == sel && !d.filterFocus && !d.navigation) ring(495, y, 1337, 103, 23);
       left(m.league.compact(en), 521, y + 34, 175, 23, muted);
       heading(Icon.CALENDAR, Dates.format(m.start, "MM/dd"), 521, y + 69, 156, 22, muted);
@@ -641,119 +692,5 @@ public final class DeckPainter extends Painter {
         hint(Icon.UPDOWN, "选择", "Select"),
         hint(Icon.LEFTRIGHT, "切换栏目", "Columns"),
         hint(Icon.OK, "查看", "Open"));
-  }
-
-  private static final Icon[] SETTING = {
-    Icon.TABLE, Icon.LANGUAGE, Icon.CONTRAST, Icon.TIMER, Icon.SPARK, Icon.PHOTO
-  };
-
-  private void settings() {
-    if (d.home.open()) {
-      new HomePickerPainter(s, d, now).draw();
-      return;
-    }
-    heading(Icon.SCREEN, t("首页模式", "Home Layout"), 88, 196, 900, 46, ink);
-    for (int i = 0; i < 3; i++) {
-      float x = 88 + i * 591;
-      s.box(x, 256, 562, 223, 28, card);
-      if (d.row == 0 && d.col == i) ring(x, 256, 562, 223, 28);
-      s.box(x + 10, 266, 542, 142, 22, blend(bg, blue, .09f));
-      if (i == 1)
-        for (int cell = 0; cell < 6; cell++) {
-          float l = x + 26 + cell % 3 * 173, top = 280 + cell / 3 * 61;
-          s.box(l, top, 161, 51, 11, soft);
-          disc(l + 24, top + 26, 12, blue);
-          disc(l + 136, top + 26, 12, orange);
-          mid("–", l + 80, top + 25, 52, 24, ink);
-        }
-      else {
-        Match game = d.hero();
-        if (game != null) {
-          badge(game.home, x + 126, 332, 82);
-          badge(game.away, x + 436, 332, 82);
-        }
-        mid(
-            game == null ? "vs" : game.scored() ? game.score() : Dates.format(game.start, "HH:mm"),
-            x + 281,
-            332,
-            216,
-            55,
-            ink);
-        if (i == 2) {
-          s.box(x + 55, 388, 450, 5, 2, muted);
-          s.box(x + 55, 388, 164, 5, 2, ink);
-        }
-      }
-      heading(MODES[i], mode(i), x + 29, 443, 430, 30, ink);
-      if (d.mode == i) Icon.CHECK.draw(s, x + 508, 443, 31, ink);
-    }
-    String[] captions = {
-      t("单场默认页", "Default Game Tab"),
-      t("界面语言", "Language"),
-      t("外观", "Appearance"),
-      t("导播切换间隔", "Rotation Interval"),
-      t("视觉效果", "Visual effects"),
-      t("图片缓存", "Image Cache")
-    };
-    String[][] items = {
-      {tab(0), tab(1), tab(2), tab(3), tab(4)},
-      {"简体中文", "English"},
-      {t("跟随系统", "System"), t("浅色", "Light"), t("深色", "Dark")},
-      {t("8 秒", "8 sec"), t("15 秒", "15 sec"), t("30 秒", "30 sec")},
-      {t("完整", "Full"), t("减少动态", "Less Motion"), t("简洁高对比", "Solid")},
-      {t("清理缓存", "Clear Cache")}
-    };
-    panelBox(88, 498, 1744, 462, 30);
-    heading(Icon.GRID, t("首页赛事", "Home competitions"), 120, 532, 475, 29, ink);
-    text(
-        d.home.all()
-            ? t("全部赛事", "All competitions")
-            : d.home.count() + " / " + League.ALL.size() + t(" 项已选", " selected"),
-        1511,
-        532,
-        720,
-        25,
-        false,
-        RIGHT,
-        muted);
-    pill(1690, 532, 204, 50, Icon.RIGHT, t("选择", "Choose"), false, d.row == 1);
-    for (int i = 0; i < 6; i++) {
-      float y = 598 + i * 66;
-      s.line(119, y - 33, 1800, y - 33, 1.5f, soft);
-      heading(SETTING[i], captions[i], 120, y, 475, 29, ink);
-      if (i == 5)
-        text(
-            t("仅按需加载 · 磁盘上限 48 MB", "On demand · 48 MB disk limit"),
-            1511,
-            y,
-            690,
-            24,
-            false,
-            RIGHT,
-            muted);
-      for (int j = 0; j < items[i].length; j++) {
-        float cx = 1690 - (items[i].length - 1 - j) * 226;
-        boolean selected = i != 5 && d.choice(i + 2) == j, hot = d.row == i + 2 && d.col == j;
-        if (selected || hot) s.box(cx - 102, y - 26, 204, 52, 26, soft);
-        if (hot) ring(cx - 102, y - 26, 204, 52, 26);
-        if (selected) Icon.CHECK.draw(s, cx - 73, y, 26, ink);
-        if (i == 5) {
-          centered(Icon.DELETE, items[i][j], cx, y, 187, 25, hot ? ink : muted);
-          continue;
-        }
-        mid(
-            items[i][j],
-            cx + (selected ? 13 : 0),
-            y,
-            selected ? 143 : 185,
-            26,
-            selected || hot ? ink : muted);
-      }
-    }
-    footer(
-        t("选择后自动保存", "Changes save automatically"),
-        hint(Icon.DPAD, "选择", "Select"),
-        hint(Icon.OK, "应用", "Apply"),
-        hint(Icon.RETURN, "完成", "Done"));
   }
 }

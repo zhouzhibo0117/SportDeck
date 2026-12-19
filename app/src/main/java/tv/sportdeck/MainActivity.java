@@ -427,7 +427,6 @@ public final class MainActivity extends Activity {
         next += "/" + deck.hero().key;
       else if (deck.page == Deck.Page.RANKINGS)
         next += "/" + deck.browse.page + "/" + deck.browse.metricIndex;
-      else if (deck.page == Deck.Page.SETTINGS) next += "/" + deck.home.open();
       else if (deck.page == Deck.Page.HISTORY) next += "/" + deck.browse.weeksAgo;
       Directory.Entry entry = deck.directory.current;
       if (entry != null) next = "directory/" + entry.key + "/" + entry.tab + "/" + entry.offset();
@@ -577,7 +576,7 @@ public final class MainActivity extends Activity {
       if (moving
           || deck.animated() && cursor.settling(uptime)
           || highlight
-          || director && !deck.paused) {
+          || director && !deck.paused && !deck.navigation) {
         if (!deck.animated()) postInvalidateDelayed(highlight ? 1150 - age : 1000);
         else postInvalidateOnAnimation();
       } else if (glow || live) postInvalidateDelayed(42);

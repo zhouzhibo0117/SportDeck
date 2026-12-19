@@ -95,6 +95,14 @@ See the [media index](MEDIA.md) for identity checks and trophy links. Logos, NBA
 
 The app uses system fonts. Test fixtures are compact response extracts. Source links identify provenance. Rights to logos, data and portraits remain with their owners. See also [Gradle Wrapper license](../gradle/wrapper/LICENSE) · [JSON-java](https://github.com/stleary/JSON-java).
 
+### Venue photos and maps
+
+The venue index pairs each sport and venue ID with a photo URL when available. It includes 64 football grounds. NBA arenas can also use the ESPN venue image service. SportDeck draws a football stadium or basketball arena while loading and when a photo is missing. The drawings are illustrative.
+
+Maps use public-domain [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) data. The map follows the competition until a selected match has a verified city. The marker shows the approximate city center. The basemap shifts slightly to keep that point visible between rows. No location permission or map service is needed.
+
+Run `python3 tools/atlas.py ne_50m_land.zip ne_50m_admin_0_countries.zip` with the original [land](https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_land.zip) and [country](https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_0_countries.zip) archives to regenerate the simplified outlines in `Land.java`. City coordinates in `names.tsv` are rounded from [Natural Earth populated places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/).
+
 ## Local storage
 
 The app requests internet access. Private preferences hold language, theme, layouts, Home competition keys, follows, pinned matches, recent subjects and targets. The TV also keeps a short list of schedule roots, the last working root and bulletin timestamps. Search text is sent to ESPN on submission. The app stores no account, analytics identifier or advertising profile. Scoreboard files expire within 24 hours. Image caching respects response directives, with a seven-day ceiling and an in-memory bound of 24 MiB or one sixth of the heap, whichever is smaller. Clearing the image cache keeps preferences.

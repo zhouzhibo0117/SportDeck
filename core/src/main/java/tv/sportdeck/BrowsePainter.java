@@ -18,7 +18,7 @@ final class BrowsePainter extends Painter {
     active = !d.navigation;
   }
 
-  void draw() {
+  void draw(String area) {
     heading(
         history ? Icon.HISTORY : Icon.PODIUM,
         history ? t("历史赛果", "Results") : t("排行榜", "Rankings"),
@@ -27,10 +27,11 @@ final class BrowsePainter extends Painter {
         256,
         43,
         ink);
-    int firstLeague = leagueWindow(b.league.ordinal(), League.ALL.size(), 8, 278, 680);
+    int firstLeague = leagueWindow(b.league.position(), League.ALL.size(), 8, 278, 680);
     for (int i = 0; i < 8; i++) {
       League l = League.ALL.get(firstLeague + i);
       float y = 278 + i * 85;
+      if (i > 0 && l.startsGroup()) s.line(102, y - 6, 433, y - 6, 1.5f, alpha(muted, 48));
       boolean selected = l == b.league;
       if (selected) s.box(88, y, 362, 72, 21, soft);
       if (selected && active && b.focus == LEAGUE) ring(88, y, 362, 72, 21);
@@ -41,8 +42,8 @@ final class BrowsePainter extends Painter {
             .draw(s, 128, y + 36, 34, selected ? blue : muted);
       left(l.label(en), 167, y + 36, 251, 28, selected ? ink : muted);
     }
-    if (history) history();
-    else rankings();
+    if (history) history(area);
+    else rankings(area);
     if (!b.hasRows(history)) {
       String title =
           b.pending > 0
@@ -122,7 +123,7 @@ final class BrowsePainter extends Painter {
           hint(Icon.RETURN, "榜单", "Categories"));
   }
 
-  private void history() {
+  private void history(String area) {
     if (b.week == null) return;
     boolean hot = active && b.focus == OPTIONS;
     s.box(493, 173, 578, 69, 35, hot ? ink : card);
@@ -130,15 +131,18 @@ final class BrowsePainter extends Painter {
     arrow(533, 207, -1, .86f, hot ? bg : ink);
     centered(Icon.CALENDAR, b.week.label(), 780, 207, 449, 29, hot ? bg : ink);
     if (b.weeksAgo > 0) arrow(1030, 207, 1, .86f, hot ? bg : ink);
-    left(
-        b.weeksAgo == 0
-            ? t("最近 7 天", "Last 7 days")
-            : t(b.weeksAgo + " 周前", b.weeksAgo + (b.weeksAgo == 1 ? " week ago" : " weeks ago")),
-        1104,
-        207,
-        304,
-        27,
-        muted);
+    if (b.focus == RESULTS && !b.results.isEmpty())
+      heading(Icon.LOCATION, area, 1104, 207, 325, 27, muted);
+    else
+      left(
+          b.weeksAgo == 0
+              ? t("最近 7 天", "Last 7 days")
+              : t(b.weeksAgo + " 周前", b.weeksAgo + (b.weeksAgo == 1 ? " week ago" : " weeks ago")),
+          1104,
+          207,
+          304,
+          27,
+          muted);
     int total = b.results.size(), i = b.index(), start = i / 6 * 6;
     if (total > 0)
       right(
@@ -156,7 +160,7 @@ final class BrowsePainter extends Painter {
       float y = 276 + (j - start) * 115;
       Match m = b.results.get(j);
       boolean chosen = active && b.focus == RESULTS && i == j;
-      s.box(493, y, 1339, 102, 24, chosen ? soft : card);
+      mapRow(493, y, 1339, 102, 24, chosen);
       if (chosen) ring(493, y, 1339, 102, 24);
       left(Dates.format(m.start, "MM/dd"), 523, y + 34, 114, 27, ink);
       text(Dates.format(m.start, "HH:mm"), 523, y + 69, 114, 22, false, LEFT, muted);
@@ -171,7 +175,7 @@ final class BrowsePainter extends Painter {
     }
   }
 
-  private void rankings() {
+  private void rankings(String area) {
     List<Rankings.Metric> tabs = Rankings.Metric.forLeague(b.league);
     float step = b.league.basketball() ? 215 : 240;
     control(493, 167, step * tabs.size() + 16, 80, 40, false);
@@ -187,6 +191,8 @@ final class BrowsePainter extends Painter {
           selected,
           active && b.focus == OPTIONS && selected);
     }
+    if (!b.league.basketball())
+      caption(Icon.LOCATION, area, 1824, 207, 544, 27, muted, RIGHT, false, false);
     if (b.pages() == 0) return;
     Rankings r = b.ranking;
     Rankings.Page page = r.pages.get(b.page);
@@ -212,7 +218,7 @@ final class BrowsePainter extends Painter {
     float first = table ? 1014 : nba ? 1306 : 1460;
     float stepCell = (1808 - first) / labels.length;
     float h = 68 * page.rows.size() + 70;
-    panelBox(493, 350, 1339, h, 29);
+    mapRow(493, 350, 1339, h, 29, false);
     if (active && b.focus == RESULTS && d.pick < 0) ring(493, 350, 1339, h, 29);
     s.box(
         first + primary * stepCell + 2,
