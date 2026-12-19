@@ -1,8 +1,8 @@
 # Project state
 
-Updated 2026-12-20 · SportDeck 0.7.2 · version code 26 · `tv.sportdeck.live`
+Updated 2026-12-20 · SportDeck 0.7.3 · version code 27 · `tv.sportdeck.live`
 
-The TCL Q9L Pro reported 0.7.2 (26) after the signed update from 0.7.1 and on the launch check. See the [device checks](VERIFICATION.md#club-maps-and-game-center). GitHub download links still point to the published 0.5.0 files.
+The TCL Q9L Pro reported 0.7.3 (27) after the signed update from 0.7.2 and on the launch check. See the [device checks](VERIFICATION.md#maps-and-timed-captions). GitHub download links still point to the published 0.5.0 files.
 
 ## Home
 
@@ -10,7 +10,9 @@ The TCL Q9L Pro reported 0.7.2 (26) after the signed update from 0.7.1 and on th
 
 The Home funnel and layout controls are separate from global Settings. The competition order is defined in `League.ALL`, independent of enum order and saved provider keys. Game Center opens on Search, with a match action above the shortcuts when a game is available.
 
-The map layer follows the selected venue or club. It draws independently of the scoreboard and uses the same offline coordinates across the ranking table, lineup, box score and profile. The center ring has no city caption. Preserve both geographical identity scopes when updating `names.tsv`. Keep the two [image stores](SOURCES.md#local-storage) separate.
+The map layer follows the selected venue or club. It draws independently of the scoreboard and uses the same offline coordinates across the ranking table, lineup, box score and profile. The camera centers on the city without a marker or label. Preserve both geographical identity scopes when updating `names.tsv`. Keep the two [image stores](SOURCES.md#local-storage) separate.
+
+Lower-right tips use a one-second hold and a 250 ms fade on the motion layer. Keep persistent warnings, page numbers and remote controls outside the timer.
 
 ## Live video
 

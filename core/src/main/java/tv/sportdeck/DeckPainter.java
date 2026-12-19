@@ -569,9 +569,14 @@ public final class DeckPainter extends Painter {
             !d.navigation && sel == i,
             true);
     if (d.navigation) {
-      footer(sync(d.current()), hint(Icon.DPAD, "移动", "Move"), hint(Icon.OK, "打开", "Open"));
+      footer(
+          syncIcon(d.current()),
+          sync(d.current()),
+          hint(Icon.DPAD, "移动", "Move"),
+          hint(Icon.OK, "打开", "Open"));
     } else if (list.isEmpty()) {
       footer(
+          syncIcon(null),
           sync(null),
           hint(Icon.UP, "更多选项", "More options"),
           d.page == FOLLOWING
@@ -579,6 +584,7 @@ public final class DeckPainter extends Painter {
               : d.filteredEmpty() ? hint(Icon.OK, "筛选", "Filter") : hint(Icon.OK, "重试", "Retry"));
     } else {
       footer(
+          syncIcon(d.current()),
           sync(d.current()),
           hint(Icon.DPAD, "选择比赛", "Select game"),
           hint(Icon.OK, "比赛详情", "Game details"));
@@ -696,6 +702,7 @@ public final class DeckPainter extends Painter {
       else arrow(1785, y + 52, 1, .83f, muted);
     }
     footer(
+        syncIcon(d.current()) == Icon.WARNING ? Icon.WARNING : Icon.CLOCK,
         t("当地时间   ·   ", "Local time   ·   ") + sync(d.current()),
         hint(Icon.UPDOWN, "选择", "Select"),
         hint(Icon.LEFTRIGHT, "切换栏目", "Columns"),

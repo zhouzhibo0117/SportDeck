@@ -152,17 +152,9 @@ abstract class Painter {
       s.line(x + r, y + 1.5f, x + w - r, y + 1.5f, 1.5f, alpha(WHITE, dark ? 84 : 240));
   }
 
-  /** A solid card may cover the map center. Stamp the same ring beneath its labels. */
-  void insetMarker(float x, float y, float w, float h) {
-    if (x > 960 || x + w < 960 || y > 540 || y + h < 540) return;
-    AtlasPainter map = AtlasPainter.forScreen(s, d, now);
-    if (map != null && map.city != null) AtlasPainter.marker(this, 94);
-  }
-
   void mapRow(float x, float y, float w, float h, float r, boolean selected) {
     int fill = selected ? soft : card;
     s.box(x, y, w, h, r, d.glass() ? alpha(fill, selected ? 212 : dark ? 182 : 193) : fill);
-    if (!d.glass() || selected) insetMarker(x, y, w, h);
     if (d.glass())
       s.border(x + .7f, y + .7f, w - 1.4f, h - 1.4f, r, 1.4f, alpha(ink, dark ? 22 : 14));
   }
@@ -170,7 +162,6 @@ abstract class Painter {
   void panelBox(float x, float y, float w, float h, float r) {
     if (d.glass()) s.box(x + 2, y + 6, w - 4, h - 1, r, alpha(BLACK, dark ? 97 : 14));
     s.box(x, y, w, h, r, card);
-    insetMarker(x, y, w, h);
     if (d.glass())
       s.border(x + .7f, y + .7f, w - 1.4f, h - 1.4f, r, 1.4f, alpha(ink, dark ? 19 : 12));
   }
@@ -402,9 +393,15 @@ abstract class Painter {
     return new Hint(key, t(cn, english));
   }
 
-  void footer(String note, Hint... hints) {
+  Icon syncIcon(Match game) {
+    if (d.archived()) return Icon.HISTORY;
+    return updateFailed() || (game != null && d.boards.stale(game, now)) ? Icon.WARNING : Icon.SYNC;
+  }
+
+  void footer(Icon icon, String note, Hint... hints) {
+    FooterNote caption = note.isEmpty() ? null : new FooterNote(s, d, icon, note, muted);
     float x = 88;
-    float limit = 1828 - Math.min(s.measure(note, 23, false), 824) - 64;
+    float limit = 1828 - (caption == null ? 0 : caption.width) - 64;
     float requested = 0;
     for (Hint hint : hints) if (hint != null) requested += s.measure(hint.label, 24, false) + 87;
     float scale = Math.min(1, (limit - x + 30) / Math.max(requested, 1));
@@ -419,7 +416,7 @@ abstract class Painter {
       text(hint.label, x, 1004, width + 2, 24 * scale, false, LEFT, muted);
       x += width + 30 * scale;
     }
-    text(note, 1832, 1004, 832, 23, false, RIGHT, muted);
+    if (caption != null) s.footerNote(caption);
   }
 
   void empty(String title, String subtitle, float x, float y, float w) {

@@ -26,9 +26,26 @@ final class DesktopSurface implements Surface {
   @Override
   public void beginFrame() {
     pulses.begin();
+    note = null;
+    noteGlyphAlpha = noteTextAlpha = centerMarks = 0;
   }
 
   final LivePulse pulses = new LivePulse();
+  FooterNote note;
+  int noteAlpha = 255;
+  int noteGlyphAlpha, noteTextAlpha, centerMarks;
+  boolean renderingNote;
+
+  @Override
+  public void footerNote(FooterNote value) {
+    note = value;
+    renderingNote = true;
+    try {
+      value.draw(this, noteAlpha);
+    } finally {
+      renderingNote = false;
+    }
+  }
 
   @Override
   public void live(Icon icon, float x, float y, float size, int tint) {
@@ -86,12 +103,14 @@ final class DesktopSurface implements Surface {
 
   @Override
   public void box(float x, float y, float w, float h, float r, int c) {
+    if (x + w / 2 == 960 && y + h / 2 == 540 && w == h && w < 60) centerMarks++;
     paint(c, 0);
     g.fill(new RoundRectangle2D.Float(x, y, w, h, r * 2, r * 2));
   }
 
   @Override
   public void border(float x, float y, float w, float h, float r, float t, int c) {
+    if (x + w / 2 == 960 && y + h / 2 == 540 && w == h && w < 60) centerMarks++;
     paint(c, t);
     g.draw(new RoundRectangle2D.Float(x, y, w, h, r * 2, r * 2));
   }
@@ -134,6 +153,7 @@ final class DesktopSurface implements Surface {
   @Override
   public void vector(
       VectorPath shape, float x, float y, float size, float width, int color, float degrees) {
+    if (renderingNote) noteGlyphAlpha = color >>> 24;
     vectors++;
     Path2D.Float cached = paths.get(shape);
     if (cached == null) {
@@ -194,6 +214,7 @@ final class DesktopSurface implements Surface {
         throw new AssertionError("Team label outside match panel: " + text);
       centeredTeams++;
     }
+    if (renderingNote) noteTextAlpha = c >>> 24;
     labels.add(text);
     paint(c, 0);
     g.setFont(font(size, strong));

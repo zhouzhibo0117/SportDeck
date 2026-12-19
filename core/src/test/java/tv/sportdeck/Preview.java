@@ -56,6 +56,13 @@ public final class Preview {
     show("13-results", RIGHT, DOWN);
     rankings("14-pl-table", League.PREMIER, Rankings.Metric.TABLE, "standings-eng", 0);
     show("14a-club-city", DOWN, OK);
+    FooterNote.Timeline timeline = new FooterNote.Timeline();
+    timeline.bind(surface.note, 0);
+    surface.noteAlpha = timeline.opacity(1125, true);
+    show("14b-caption-fading");
+    surface.noteAlpha = timeline.opacity(1250, true);
+    show("14c-club-map");
+    surface.noteAlpha = 255;
     d.input(BACK, data.now);
     rankings("15-pl-leaders", League.PREMIER, Rankings.Metric.GOALS, "leaders-eng", 0);
     rankings("16-nba-east", League.NBA, Rankings.Metric.TABLE, "standings-nba", 0);
@@ -99,6 +106,11 @@ public final class Preview {
   private void directory() throws Exception {
     data.choose("401884700");
     show("32-team-focus", OK, UP);
+    d.boards.detailError = d.current().key;
+    surface.noteAlpha = 0;
+    show("32a-stats-delayed");
+    d.boards.detailError = "";
+    surface.noteAlpha = 255;
     d.input(OK, data.now);
     Directory.Entry club = d.directory.current;
     club.club = Archive.club(Archive.json(TestData.bytes("club-132")), club.league, club.team.id);

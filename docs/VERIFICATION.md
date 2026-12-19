@@ -1,5 +1,19 @@
 # Release verification
 
+2026-12-20 · SportDeck 0.7.3 · version code 27
+
+## Maps and timed captions
+
+The TCL Q9L Pro reported 0.7.3 (27) after an in-place update from 0.7.2 (26) and on the launch check. The APK is 340,578 bytes with SHA-256 `214717a760613598759deb1c1c8a5919a917ed304c6c9300638f69972688d467`. Its certificate matches 0.7.2. The DEX and content assets match the uninstrumented trial build. The release requests only internet access.
+
+The v12 test app exercised the remote handler on the same TV. On the filter, schedule, rankings and settings screens, the first partially transparent draw occurred 1,020–1,023 ms after binding. The first clear draw followed at 1,255–1,257 ms. Each fade included 14 intermediate draws. Icon and label opacity matched throughout. A late filter repaint left the caption hidden. Switching to Settings during another hold gave the new caption its full duration.
+
+The selected Premier League club, next row and team profile all used centered city coordinates at the same zoom. The drawing probe found no fixed center marks. The filter selection stayed at 24. These checks used application counters, independent of TV panel timing.
+
+The desktop suite passed 1,767 checks and generated 77 previews. Coverage includes both languages and themes, reduced motion, fresh and delayed stats, interrupted fade timers and repeated draws.
+
+## Previous release
+
 2026-12-20 · SportDeck 0.7.2 · version code 26
 
 ## Club maps and Game Center

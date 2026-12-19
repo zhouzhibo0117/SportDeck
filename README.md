@@ -20,7 +20,7 @@ Follow up to six games live. Press OK for lineups, shot charts and player stats.
 
 You need Android TV 6.0 or later, a directional remote and internet access. The GitHub download is 0.5.0, which covers scores, match events and analysis.
 
-**0.7.2** puts the current score and six shortcuts in [Game Center](docs/REMOTE.md#game-center). Select a team or player to zoom the offline map to the club’s city. [Build 0.7.2 from source](docs/DEVELOPMENT.md#sdk-harness).
+**0.7.3** keeps the map centered on the selected club as you move between teams. [Footer tips](docs/REMOTE.md) fade after a second. The key guide stays in view. [Build 0.7.3 from source](docs/DEVELOPMENT.md#sdk-harness).
 
 1. Download the [signed APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) (241 KiB) and its [SHA-256 file](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
 2. Open `SportDeck-0.5.0.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.

@@ -64,10 +64,19 @@ final class BrowsePainter extends Painter {
                       : t("可切换赛事或榜单", "Try a different league or category");
       empty(title, sub, 1166, 566, 1220);
     }
+    boolean loading = b.pending > 0 && !b.hasRows(history);
+    Icon symbol =
+        b.failed > 0
+            ? Icon.WARNING
+            : loading
+                ? Icon.SYNC
+                : history
+                    ? Icon.CLOCK
+                    : b.metric() == Rankings.Metric.TABLE ? Icon.TABLE : Icon.forMetric(b.metric());
     String note =
         b.failed > 0
             ? t("部分数据未加载  ·  确认重试", "Partial data  ·  OK to retry")
-            : b.pending > 0
+            : loading
                 ? t("正在更新…", "Updating…")
                 : history
                     ? t("按电视当地时间显示", "Local kickoff times")
@@ -82,6 +91,7 @@ final class BrowsePainter extends Painter {
                             : t("赛季累计", "Season totals");
     if (b.focus == LEAGUE)
       footer(
+          symbol,
           note,
           hint(Icon.UPDOWN, "选赛事", "League"),
           history ? hint(Icon.RIGHT, "选日期", "Dates") : hint(Icon.RIGHT, "选榜单", "Category"),
@@ -89,6 +99,7 @@ final class BrowsePainter extends Painter {
     else if (b.focus == OPTIONS) {
       if (history)
         footer(
+            symbol,
             note,
             hint(Icon.LEFTRIGHT, "换周", "Week"),
             hint(Icon.CALENDAR, "频道键跨四周", "CH ±  Four weeks"),
@@ -96,18 +107,21 @@ final class BrowsePainter extends Painter {
             hint(Icon.RETURN, "赛事", "Leagues"));
       else
         footer(
+            symbol,
             note,
             hint(Icon.LEFTRIGHT, "换榜单", "Category"),
             hint(Icon.DOWN, "查看排名", "View ranking"),
             hint(Icon.RETURN, "赛事", "Leagues"));
     } else if (history)
       footer(
+          symbol,
           note,
           hint(Icon.UPDOWN, "选比赛", "Select game"),
           hint(Icon.OK, "详情", "Details"),
           hint(Icon.RETURN, "日期", "Dates"));
     else if (d.pick >= 0)
       footer(
+          symbol,
           note,
           hint(Icon.UPDOWN, "选行", "Row"),
           b.metric() != Rankings.Metric.TABLE
@@ -117,6 +131,7 @@ final class BrowsePainter extends Painter {
           hint(Icon.RETURN, "翻页", "Pages"));
     else
       footer(
+          symbol,
           note,
           hint(Icon.UPDOWN, "翻页", "Change page"),
           hint(Icon.OK, "选择条目", "Select row"),
@@ -253,7 +268,6 @@ final class BrowsePainter extends Painter {
         float x = table ? 512 : d.pickTeam ? teamX - 10 : 584;
         float end = table ? 1812 : d.pickTeam ? first - 10 : teamX - 22;
         s.box(x, y - 29, end - x, 58, 15, blend(card, blue, .14f));
-        insetMarker(x, y - 29, end - x, 58);
         ring(x, y - 28, end - x, 56, 15);
       }
       s.line(518, y - 34, 1802, y - 34, 1.35f, alpha(muted, dark ? 42 : 56));

@@ -16,6 +16,7 @@ final class AndroidSurface implements Surface {
   private final RectF backdropRect = new RectF();
   private Bitmap backdrop;
   final LivePulse pulses = new LivePulse();
+  FooterNote note;
   final FocusMotion cursor = new FocusMotion();
   private boolean focused, animated;
   private final java.util.LinkedHashMap<String, Float> measures =
@@ -241,7 +242,13 @@ final class AndroidSurface implements Surface {
   }
 
   @Override
+  public void footerNote(FooterNote value) {
+    note = value;
+  }
+
+  @Override
   public void beginFrame() {
+    note = null;
     pulses.begin();
   }
 

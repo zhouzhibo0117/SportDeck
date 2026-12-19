@@ -153,7 +153,6 @@ final class BoxScore extends Painter {
             ? new int[] {6, 0, 1, 2, 3, 4, 10, 7, 8, 9, 11, 5}
             : new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8};
     s.box(88, 443, 1744, 512, 30, card);
-    insetMarker(88, 443, 1744, 512);
     badge(team, 139, 494, 48);
     left(team.name(en), 180, 494, 390, 29, ink);
     float first = 599, step = 1204f / headers.length;
@@ -167,7 +166,6 @@ final class BoxScore extends Painter {
       s.line(118, y - 34, 1801, y - 34, 1.5f, soft);
       if (d.pick == i % PLAYER_ROWS) {
         s.box(110, y - 31, 1700, 62, 17, blend(card, blue, .14f));
-        insetMarker(110, y - 31, 1700, 62);
         ring(110, y - 29, 1700, 58, 15);
       }
       mid(p.number, 144, y, 62, 23, muted);

@@ -20,7 +20,7 @@
 
 需要 Android TV 6.0 及以上系统、方向键遥控器和网络连接。GitHub 下载版为 0.5.0，提供比分、比赛事件和技术统计。
 
-**0.7.2** 的[观赛中心](docs/REMOTE.md#game-center)把当前比分和六个常用入口放在同一屏。选中球队或球员，离线地图会移向球队所在城市。[从源码构建 0.7.2](docs/DEVELOPMENT.md#sdk-harness)
+**0.7.3** 在切换球队时平移地图，所选城市自然居中。右下角提示在一秒后淡出，左下角的[按键说明](docs/REMOTE.md)始终可见。[从源码构建 0.7.3](docs/DEVELOPMENT.md#sdk-harness)
 
 1. 下载[正式版 APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk)（241 KiB）和 [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
 2. 在电视上打开 U 盘里的 `SportDeck-0.5.0.apk`，按提示确认安装。部分 TCL 机型也支持通过多屏互动发送安装包。

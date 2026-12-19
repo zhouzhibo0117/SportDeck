@@ -74,6 +74,10 @@ public interface Surface {
     return false;
   }
 
+  default void footerNote(FooterNote note) {
+    note.draw(this, 255);
+  }
+
   default void beginFrame() {}
 
   default void beginContent() {}

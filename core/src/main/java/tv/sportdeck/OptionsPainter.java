@@ -74,6 +74,7 @@ final class OptionsPainter extends Painter {
       }
     }
     footer(
+        Icon.CHECK,
         t("选择后自动保存", "Changes save automatically"),
         hint(Icon.DPAD, "选择", "Select"),
         hint(Icon.OK, "应用", "Apply"),

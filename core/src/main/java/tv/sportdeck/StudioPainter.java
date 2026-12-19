@@ -51,12 +51,10 @@ final class StudioPainter extends Painter {
       boolean active = i == screen.cursor;
       if (active) {
         control(x, y, w, 99, 26, false);
-        insetMarker(x, y, w, 99);
         ring(x, y, w, 99, 26);
         s.movable(r.icon, x + 53, y + 50, 41, blue);
       } else {
         s.box(x, y, w, 99, 26, card);
-        insetMarker(x, y, w, 99);
         r.icon.draw(s, x + 53, y + 50, 38, muted);
       }
       float valueW = r.value.isEmpty() ? 0 : Math.min(294, s.measure(r.value, 31, true) + 10);
@@ -67,6 +65,7 @@ final class StudioPainter extends Painter {
       else if (r.select != null) Icon.RIGHT.draw(s, x + w - 37, y + 50, 27, active ? blue : muted);
     }
     footer(
+        ui.tip.isEmpty() ? Icon.INFO : Icon.LEFTRIGHT,
         ui.tip.isEmpty() ? "SportDeck   ·   ESPN" : ui.tip,
         hint(Icon.UPDOWN, "选择", "Select"),
         hint(Icon.LEFTRIGHT, ui.tip.isEmpty() ? "翻页" : "切换", ui.tip.isEmpty() ? "Page" : "Switch"),
@@ -221,13 +220,17 @@ final class StudioPainter extends Painter {
   private void parallel() {
     ParallelDay day = ui.replay;
     left(ui.title, 88, 181, 730, 49, ink);
-    right(
+    caption(
+        day.playing ? Icon.PLAY : Icon.PAUSE,
         t("按比赛分钟对齐", "Aligned by game clock") + "    ·    " + (day.elapsed / 60000) + "′",
         1831,
         181,
         1000,
         32,
-        blue);
+        blue,
+        RIGHT,
+        true,
+        false);
     if (day.showPoints && day.canRank()) {
       left(
           t("仅计算所选场次   ·   胜 3 平 1 负 0", "Selected games only   ·   Win 3, draw 1, loss 0"),
@@ -268,6 +271,7 @@ final class StudioPainter extends Painter {
     s.box(89, 913, 1740, 8, 4, soft);
     if (day.duration > 0) s.box(89, 913, 1740f * day.elapsed / day.duration, 8, 4, blue);
     footer(
+        day.playing ? Icon.PLAY : Icon.PAUSE,
         day.playing ? t("播放中", "Playing") : t("已暂停", "Paused"),
         hint(Icon.LEFTRIGHT, "得分节点", "Scoring play"),
         hint(Icon.OK, "播放或暂停", "Play / pause"),

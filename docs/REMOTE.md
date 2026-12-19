@@ -4,6 +4,8 @@
 
 The directional pad, **OK** and **Back** cover every main task. The highlight shows which control will receive the next key.
 
+Lower-right captions show for one second and fade over 250 ms. The remote guide stays at the lower left. The page count appears beside profile tabs, the playback icon beside the replay clock and **Stats delayed** beside the game tabs when an earlier snapshot is still on screen.
+
 ## Home
 
 | Task | Controls |
@@ -37,7 +39,7 @@ On a live game, allow a few seconds for [feed discovery](SOURCES.md#live-video).
 
 The NBA comes first, followed by football leagues, international club competitions, domestic cups and national teams. Results and Rankings open on the competition you were viewing.
 
-On the map, the center ring marks the venue city for a selected game. Select a team or player in rankings, a lineup or a box score to zoom in on the team’s city. The same location follows you into the profile. When the team or venue cannot be identified, the map stays at the competition scale.
+The map centers on the selected game’s host city when known. Select a team or player in rankings, a lineup or a box score to zoom in on the team’s city. The same location follows you into the profile. When the team or venue cannot be identified, the map stays at the competition scale.
 
 | Section | Controls |
 | --- | --- |

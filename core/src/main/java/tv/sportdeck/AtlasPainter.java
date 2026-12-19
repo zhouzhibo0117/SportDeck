@@ -99,18 +99,6 @@ final class AtlasPainter extends Painter {
   }
 
   void draw(Pose at) {
-    base(at);
-    if (city != null) marker(this, 210);
-  }
-
-  // The reticle stays behind text while the camera moves the map underneath it.
-  static void marker(Painter p, int opacity) {
-    p.disc(960, 540, 16, alpha(p.blue, opacity / 6));
-    p.s.border(946, 526, 28, 28, 14, 2.6f, alpha(p.blue, opacity));
-    p.disc(960, 540, 3.5f, alpha(p.blue, opacity));
-  }
-
-  private void base(Pose at) {
     int sea = dark ? 0xff092036 : 0xffc8e0f4;
     int coast = dark ? 0xff67bde7 : 0xff347db5;
     int region = dark ? 0xff32c2c4 : 0xff209fa6;

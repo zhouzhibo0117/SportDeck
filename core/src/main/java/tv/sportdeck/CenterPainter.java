@@ -20,6 +20,7 @@ final class CenterPainter extends Painter {
       card(ui.rows.get(i), i, x, y, game == null ? 310 : 217);
     }
     footer(
+        Icon.INFO,
         "",
         hint(Icon.DPAD, "选择", "Navigate"),
         hint(Icon.OK, "确认", "Select"),

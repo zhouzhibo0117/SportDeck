@@ -1,5 +1,13 @@
 # Release history
 
+## 0.7.3
+
+Android version code 27 · 2026-12-20
+
+- Removed the fixed circle from maps and content panels. The camera still pans to the selected city.
+- Lower-right tips pair a symbol with a short caption. Both fade together after one second. Score refreshes and image loads leave the timer alone.
+- Profile page counts, replay state and delayed statistics stay visible next to the controls they describe.
+
 ## 0.7.2
 
 Android version code 26 · 2026-12-20

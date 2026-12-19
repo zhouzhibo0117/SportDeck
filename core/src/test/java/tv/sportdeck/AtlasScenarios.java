@@ -138,11 +138,12 @@ final class AtlasScenarios {
         club.regionLabel().isEmpty()
             && club.camera.x(club.city.longitude) == 960
             && club.camera.y(club.city.northing) == 540,
-        "No extra city label and an exact center pin");
+        "No extra label and city centered in the projection");
     for (int contrast : new int[] {0, 2}) {
       d.effects = contrast;
       canvas.labels.clear();
       new DeckPainter(canvas, d, data.now).draw();
+      check(canvas.centerMarks == 0, "Map and table do not draw a fixed center mark");
       check(!canvas.labels.contains("London"), "No duplicate location in Rankings");
     }
     d.effects = 0;
@@ -204,7 +205,7 @@ final class AtlasScenarios {
     MapMotion.Pose far = new MapMotion.Pose(-106, 40, 150);
     check(
         Math.abs(far.x(-106) - 960) < .01f && Math.abs(far.y(40) - 540) < .01f,
-        "Projected marker remains on the city");
+        "Projection remains centered on the city");
     check(camera.move(start, 120, true) && !camera.moving(120), "First frame is stable");
     camera.move(end, 200, true);
     MapMotion.Pose middle = camera.sample(325);

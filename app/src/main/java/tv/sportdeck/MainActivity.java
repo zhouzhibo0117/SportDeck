@@ -173,6 +173,7 @@ public final class MainActivity extends Activity {
       content.clearStadium();
     }
     atlas.clear();
+    motion.setNote(null);
     stage.releaseCharts();
     stage.surface.cursor.hide();
     stage.animate().cancel();
@@ -565,6 +566,7 @@ public final class MainActivity extends Activity {
         pictures.end();
         canvas.restore();
         surface.attach(null);
+        motion.setNote(foreground ? surface.note : null);
         motion.invalidate();
       }
     }
@@ -572,6 +574,15 @@ public final class MainActivity extends Activity {
 
   /** Keep time-driven strokes independent from image loading, layout and text measurement. */
   private final class MotionView extends View {
+    private final FooterNote.Timeline notice = new FooterNote.Timeline();
+    private final Runnable fadeNote = this::invalidate;
+
+    void setNote(FooterNote next) {
+      if (!notice.bind(next, SystemClock.uptimeMillis())) return;
+      removeCallbacks(fadeNote);
+      if (next != null) postDelayed(fadeNote, FooterNote.HOLD_MS);
+    }
+
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     long scoreAt;
 
@@ -591,14 +602,15 @@ public final class MainActivity extends Activity {
       boolean moving = cursor.sample(uptime);
       LivePulse pulses = stage.surface.pulses;
       boolean live = deck.animated() && pulses.count() > 0;
-      if (!highlight && !director && !cursor.visible && !live) return;
+      int noteOpacity = notice.opacity(uptime, deck.animated());
+      if (!highlight && !director && !cursor.visible && !live && noteOpacity == 0) return;
       float scale = Math.min(getWidth() / 1920f, getHeight() / 1080f);
       canvas.save();
       canvas.translate((getWidth() - 1920 * scale) / 2, (getHeight() - 1080 * scale) / 2);
       canvas.scale(scale, scale);
       long now = System.currentTimeMillis();
       boolean glow = false;
-      if (cursor.visible || live) {
+      if (cursor.visible || live || noteOpacity > 0) {
         stage.surface.attach(canvas);
         try {
           if (live) {
@@ -611,6 +623,7 @@ public final class MainActivity extends Activity {
             pulses.draw(stage.surface, uptime);
             canvas.restore();
           }
+          if (noteOpacity > 0) notice.draw(stage.surface, noteOpacity);
           glow = cursor.draw(stage.surface, uptime, deck.glass(), deck.animated());
         } finally {
           stage.surface.attach(null);
@@ -632,6 +645,7 @@ public final class MainActivity extends Activity {
       }
       canvas.restore();
       if (moving
+          || notice.fading(uptime, deck.animated())
           || deck.animated() && cursor.settling(uptime)
           || highlight
           || director && !deck.paused && !deck.navigation) {

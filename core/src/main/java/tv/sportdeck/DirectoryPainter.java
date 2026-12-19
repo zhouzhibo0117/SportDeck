@@ -31,6 +31,8 @@ final class DirectoryPainter extends Painter {
           e.title(d, i),
           i == e.tab,
           i == e.tab && !squad);
+    if (e.pages() > 1)
+      right((e.offset() / e.size() + 1) + " / " + e.pages(), 1828, 327, 268, 26, muted);
     s.beginContent();
     if (e.tab == 0) overview();
     else {
@@ -47,8 +49,10 @@ final class DirectoryPainter extends Painter {
           e.person() ? "ESPN  ·  TheSportsDB" : t("近十届冠军索引", "Title index  ·  Last ten editions");
     if (e.busy()) source += "   ·   " + t("读取中", "Loading");
     else if (!e.errors.isEmpty()) source += "   ·   " + t("部分资料暂不可用", "Some data unavailable");
-    if (e.pages() > 1) source += "     " + (e.offset() / e.size() + 1) + " / " + e.pages();
     footer(
+        e.busy()
+            ? Icon.SYNC
+            : !e.errors.isEmpty() ? Icon.WARNING : e.tab == 2 ? Icon.CUP : Icon.INFO,
         source,
         hint(Icon.LEFTRIGHT, "切换栏目", "Tabs"),
         squad

@@ -44,6 +44,7 @@ final class HomePickerPainter extends Painter {
       } else s.border(x + 359, y + 26, 34, 34, 17, 2, muted);
     }
     footer(
+        Icon.CHECK,
         t("更改自动保存 · 赛程保留全部赛事", "Saved automatically · Schedule shows all competitions"),
         hint(Icon.DPAD, "移动", "Move"),
         hint(Icon.OK, "选择", "Select"),

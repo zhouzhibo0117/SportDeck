@@ -80,7 +80,8 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 | `Analysis`, `Rotation`, `ParallelDay` | Event alignment, lineup reconciliation and historical replay |
 | `Surface`, painters and `DesktopSurface` | Shared drawing operations and offline previews |
 | `ViewerOptions`, `OptionsPainter` | Home layout and global display preferences |
-| `Geography`, `AtlasPainter`, `MapMotion` | Offline geography, centered club and venue pins, camera interpolation |
+| `Geography`, `AtlasPainter`, `MapMotion` | Offline geography, club and venue coordinates, camera interpolation |
+| `FooterNote`, `MotionView` | Timed captions on the independent animation layer |
 | `CenterPainter`, `ArenaArt` | Game Center, score presentation and offline stadium artwork |
 | `Pictures`, `LogoCache`, `Disk` | Visible image requests, logo validation and disk budgets |
 | `HomeCompetitions`, `HomePickerPainter`, `LivePulse` | Home selection, remote grid and live icon animation |
