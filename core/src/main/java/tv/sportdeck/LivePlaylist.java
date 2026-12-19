@@ -7,9 +7,8 @@ import java.util.regex.*;
 /** Accept a live media list or one level of variants. Never fetch media while browsing. */
 final class LivePlaylist {
   static final int MAX_CHILDREN = 6;
-  private static final Pattern URI_ATTRIBUTE = Pattern.compile("(?:^|,)URI=\"([^\"]+)\"(?:,|$)");
-  private static final Pattern BANDWIDTH =
-      Pattern.compile("(?:^|,)BANDWIDTH=[1-9][0-9]{0,19}(?:,|$)");
+  private static final Pattern ATTRIBUTE =
+      Pattern.compile("([A-Z0-9-]+)=(\"[^\"]*\"|[^\"\\s,]+)(?:,|$)");
   private static final Pattern DURATION = Pattern.compile("#EXTINF:[0-9]+(?:\\.[0-9]+)?,.*");
   private final URI base;
   private final Set<String> children = new LinkedHashSet<>();
@@ -44,10 +43,9 @@ final class LivePlaylist {
         if (segment || variant || !DURATION.matcher(line).matches()) return false;
         segment = true;
       } else if (line.startsWith("#EXT-X-STREAM-INF:")) {
-        if (segment
-            || variant
-            || line.contains("URI=")
-            || !BANDWIDTH.matcher(line.substring(line.indexOf(':') + 1)).find()) return false;
+        if (segment || variant) return false;
+        Map<String, String> fields = attributes(line);
+        if (fields.containsKey("URI") || !bitrate(fields.get("BANDWIDTH"))) return false;
         variant = true;
       } else if (line.startsWith("#EXT-X-ENDLIST")
           || line.startsWith("#EXT-X-KEY")
@@ -55,16 +53,37 @@ final class LivePlaylist {
           || line.startsWith("#EXT-X-DEFINE")
           || line.startsWith("#EXT-X-PLAYLIST-TYPE:VOD")) {
         return false;
-      } else if (line.startsWith("#EXT") && line.contains("URI=")) {
+      } else if (line.startsWith("#EXT-X-MAP:") || line.startsWith("#EXT-X-MEDIA:")) {
         boolean map = line.startsWith("#EXT-X-MAP:");
-        if (!map && !line.startsWith("#EXT-X-MEDIA:")) return false;
-        Matcher attribute = URI_ATTRIBUTE.matcher(line.substring(line.indexOf(':') + 1));
-        if (!attribute.find()
-            || line.indexOf("URI=") != line.lastIndexOf("URI=")
-            || !reference(attribute.group(1), !map)) return false;
-      }
+        String uri = attributes(line).get("URI");
+        if (uri == null && !map) continue;
+        if (uri == null
+            || !uri.startsWith("\"")
+            || !reference(uri.substring(1, uri.length() - 1), !map)) return false;
+      } else if (line.startsWith("#EXT") && line.contains("URI=")) return false;
     }
     return !segment && !variant && media != master && (master || children.isEmpty());
+  }
+
+  // Commas inside quoted CODECS and group names do not separate attributes.
+  private static Map<String, String> attributes(String line) {
+    Map<String, String> fields = new HashMap<>();
+    Matcher item = ATTRIBUTE.matcher(line);
+    int i = line.indexOf(':') + 1;
+    if (i == line.length() || line.endsWith(",")) throw new IllegalArgumentException();
+    while (i < line.length()) {
+      item.region(i, line.length());
+      if (!item.lookingAt() || fields.put(item.group(1), item.group(2)) != null)
+        throw new IllegalArgumentException();
+      i = item.end();
+    }
+    return fields;
+  }
+
+  private static boolean bitrate(String value) {
+    if (value == null || !value.matches("[0-9]{1,20}")) return false;
+    return !value.matches("0+")
+        && (value.length() < 20 || value.compareTo("18446744073709551615") <= 0);
   }
 
   private boolean reference(String value, boolean playlist) {

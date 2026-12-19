@@ -24,12 +24,27 @@ final class PlaylistScenarios {
     check(StreamCheck.validate(ADDRESS, ignored -> MEDIA) == READY, "Relative segment");
     String master = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2000000\nvideo/index.m3u8\n";
     for (String attributes :
-        Arrays.asList("", "BANDWIDTH=oops", "BANDWIDTH=0", "AVERAGE-BANDWIDTH=30", "CODECS=avc1")) {
+        Arrays.asList(
+            "",
+            "BANDWIDTH=oops",
+            "AUDIO=\"x,BANDWIDTH=12,y\"",
+            "BANDWIDTH=0,BANDWIDTH=5000",
+            "BANDWIDTH=18446744073709551616",
+            "BANDWIDTH=0",
+            "AVERAGE-BANDWIDTH=30",
+            "CODECS=avc1")) {
       String broken = master.replace("BANDWIDTH=2000000", attributes);
       check(
           StreamCheck.validate(ADDRESS, url -> url.equals(ADDRESS) ? broken : MEDIA) == UNAVAILABLE,
           "Every variant needs a positive bandwidth");
     }
+    check(
+        LivePlaylist.parse(
+                ADDRESS,
+                master.replace(
+                    "BANDWIDTH=2000000", "CODECS=\"avc1.4D401F,mp4a.40.2\",BANDWIDTH=02000000"))
+            != null,
+        "A quoted comma and a leading zero are valid");
     List<String> requested = new ArrayList<>();
     check(
         StreamCheck.validate(
