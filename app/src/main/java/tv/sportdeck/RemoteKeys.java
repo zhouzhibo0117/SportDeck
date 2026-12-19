@@ -3,7 +3,7 @@ package tv.sportdeck;
 import android.view.KeyEvent;
 import tv.sportdeck.Deck.Key;
 
-/** Android key codes accepted by the scoreboard. */
+/** Android key codes shared by the scoreboard and player. */
 final class RemoteKeys {
   private RemoteKeys() {}
 

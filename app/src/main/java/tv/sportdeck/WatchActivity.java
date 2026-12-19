@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.media.*;
 import android.os.*;
 import android.view.*;
+import tv.sportdeck.Deck.Key;
 
 /** One visible native player. Quality checks never pause the playing feed. */
 public final class WatchActivity extends Activity implements SurfaceHolder.Callback {
@@ -394,18 +395,12 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
     if (dead || hud == null) return super.dispatchKeyEvent(event);
-    int key = event.getKeyCode();
-    boolean ok =
-        key == KeyEvent.KEYCODE_DPAD_CENTER
-            || key == KeyEvent.KEYCODE_ENTER
-            || key == KeyEvent.KEYCODE_NUMPAD_ENTER
-            || key == KeyEvent.KEYCODE_BUTTON_A;
-    boolean arrow = key >= KeyEvent.KEYCODE_DPAD_UP && key <= KeyEvent.KEYCODE_DPAD_RIGHT;
-    boolean back =
-        key == KeyEvent.KEYCODE_BACK
-            || key == KeyEvent.KEYCODE_ESCAPE
-            || key == KeyEvent.KEYCODE_BUTTON_B;
-    if (!ok && !arrow && !back && key != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+    int code = event.getKeyCode();
+    Key key = RemoteKeys.map(code);
+    boolean ok = key == Key.OK;
+    boolean arrow = key == Key.UP || key == Key.DOWN || key == Key.LEFT || key == Key.RIGHT;
+    boolean back = key == Key.BACK;
+    if (!ok && !arrow && !back && code != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
       return super.dispatchKeyEvent(event);
     if (event.getAction() != KeyEvent.ACTION_DOWN || !arrow && event.getRepeatCount() > 0)
       return true;
@@ -419,7 +414,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
         selection.manual();
         request(selected);
       } else if (arrow) {
-        int by = key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1;
+        int by = key == Key.UP || key == Key.LEFT ? -1 : 1;
         selected = Math.max(0, Math.min(tuning.size() - 1, selected + by));
         hud.choose(selected, current);
         ui.removeCallbacks(hover);
@@ -433,7 +428,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
         stop();
         finish();
       }
-    } else if (key == KeyEvent.KEYCODE_DPAD_UP && (prepared || player == null) && pending < 0) {
+    } else if (key == Key.UP && (prepared || player == null) && pending < 0) {
       keepCurrent();
       selected = Math.max(0, current);
       hud.choose(selected, current);
