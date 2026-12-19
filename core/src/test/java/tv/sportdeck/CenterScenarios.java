@@ -96,7 +96,7 @@ final class CenterScenarios {
         semi.context.leg == 2 && semi.context.home == 2 && semi.context.away == 1,
         "aggregate orientation");
     check(nba.context.home == 2 && nba.context.away == 3, "playoff series, not individual score");
-    check(MatchReports.ties(Arrays.asList(semi, semi)).size() == 1, "one row per tie");
+    check(CompetitionReports.ties(Arrays.asList(semi, semi)).size() == 1, "one row per tie");
     Match schedule = game("schedule", League.CHAMPIONS);
     check(
         schedule.scored() && schedule.start > 0 && schedule.state == Match.State.FINAL,

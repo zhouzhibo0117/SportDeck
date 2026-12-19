@@ -28,14 +28,6 @@ final class MatchReports {
   }
 
   void populate(Screen s) {
-    if (s.view == BRACKET) {
-      drawBracket(s);
-      return;
-    }
-    if (s.view == RACE) {
-      impact(s);
-      return;
-    }
     Match m = s.game;
     if (m == null) return;
     Match.Detail detail = d.boards.details(m);
@@ -73,7 +65,7 @@ final class MatchReports {
           Icon.CUP,
           t("淘汰赛对阵", "Knockout bracket"),
           m.context.label(d.english) + "   " + m.context.seriesLabel(m, d.english),
-          () -> bracket(m.league, m));
+          () -> ui.competitions.bracket(m.league, m));
       if (!m.league.knockoutOnly())
         for (int i = 0; i < 2; i++) {
           Subject club = new Subject(m.league, m.team(i), null);
@@ -81,7 +73,7 @@ final class MatchReports {
               Icon.PODIUM,
               t("晋级形势  ·  ", "Standings  ·  ") + club.name(d.english),
               t("当前赛季 · 关联场次", "Current season · Related games"),
-              () -> race(club));
+              () -> ui.competitions.race(club));
         }
       if (m.state == Match.State.FINAL)
         action(
@@ -374,206 +366,6 @@ final class MatchReports {
     }
   }
 
-  void race(Subject subject) {
-    League l = subject.league;
-    if (l.knockoutOnly()) {
-      bracket(l, null);
-      return;
-    }
-    ui.read(
-        RACE,
-        f -> {
-          Explorer.Data data = new Explorer.Data();
-          data.table = f.rankings(l, Rankings.Metric.TABLE);
-          return data;
-        });
-    ui.screen.subject = subject;
-    ui.screen.league = l;
-    ui.screen.refresh = 60000;
-    ui.rebuild();
-  }
-
-  private void impact(Screen s) {
-    ui.title = t("晋级形势", "Standings impact");
-    if (s.subject == null || s.data == null || s.data.table == null) return;
-    Rankings table = s.data.table;
-    String id = s.subject.team.id;
-    Rankings.Row chosen = null;
-    String group = null;
-    for (Rankings.Page page : table.pages)
-      for (Rankings.Row r : page.rows)
-        if (r.team.id.equals(id)) {
-          chosen = r;
-          group = page.group;
-        }
-    ui.caption = s.subject.name(d.english) + "   ·   " + table.season;
-    if (chosen == null) {
-      info(
-          Icon.INFO,
-          t("当前积分榜未收录", "Outside current standings"),
-          t("历史赛季与本季分开", "This table is for the current season"),
-          "");
-      return;
-    }
-    League l = table.league;
-    String rank = chosen.rank > 0 ? "#" + chosen.rank : "–";
-    if (l.basketball()) {
-      info(Icon.PODIUM, s.subject.name(d.english), t("当前东部或西部排名", "Current conference rank"), rank);
-      info(
-          Icon.INFO,
-          t("前六直接晋级，第 7–10 名参加附加赛", "Top six qualify · 7–10 enter the Play-In"),
-          t("按当前排名展示，非锁定席位", "Current position, no clinch implied"),
-          "");
-    } else {
-      int base = points(chosen);
-      info(
-          Icon.PODIUM,
-          s.subject.name(d.english),
-          t("当前排名与积分", "Current rank and points"),
-          rank + "   " + (base < 0 ? "–" : base));
-      if (l == League.CHAMPIONS || l == League.EUROPA || l == League.CONFERENCE)
-        info(
-            Icon.INFO,
-            t("前八直通，第 9–24 名进入附加赛", "Top eight advance · 9–24 enter play-offs"),
-            t("排名随赛果变化", "Positions may change"),
-            "");
-      else if (l.groups() && l != League.NATIONS && l != League.WORLD_QUAL && l != League.EURO_QUAL)
-        info(
-            Icon.INFO,
-            t("小组前两名直接晋级", "Top two advance"),
-            t("同分和跨组比较以官方排名为准", "Ties and third-place comparisons require official results"),
-            "");
-      if (base < 0) return;
-      for (Match game : d.boards.games(l)) {
-        if (game.state == Match.State.PRE && (game.home.id.equals(id) || game.away.id.equals(id))) {
-          info(
-              Icon.CALENDAR,
-              t("本队赛后积分", "Points after this game"),
-              t("若胜 / 平 / 负", "Win / draw / loss"),
-              (base + 3) + " / " + (base + 1) + " / " + base);
-          break;
-        }
-      }
-      for (Match game : d.boards.games(l)) {
-        if (game.state != Match.State.PRE && !game.live()) continue;
-        if (id.equals(game.home.id) || id.equals(game.away.id)) continue;
-        for (Rankings.Page page : table.pages)
-          if (page.group.equals(group))
-            for (Rankings.Row other : page.rows) {
-              int value = points(other);
-              if (value < 0
-                  || Math.abs(base - value) > 3
-                  || !other.team.id.equals(game.home.id) && !other.team.id.equals(game.away.id))
-                continue;
-              String math =
-                  game.live()
-                      ? t("进行中，积分榜可能已更新", "Live · table may include this game")
-                      : t("对手胜 / 平 / 负", "Rival W / D / L")
-                          + "   "
-                          + (value + 3)
-                          + " / "
-                          + (value + 1)
-                          + " / "
-                          + value
-                          + "    ·    "
-                          + (value + 3 == base
-                              ? t("若胜追平本队当前积分", "A win matches current points")
-                              : value <= base
-                                  ? t("若胜超过本队当前积分", "A win passes current points")
-                                  : t("目前领先", "Currently ahead"));
-              ui.action(
-                          Icon.PULSE,
-                          other.team.name(d.english) + "   ·   " + ui.pair(game),
-                          math,
-                          () -> d.visit(game))
-                      .game =
-                  game;
-            }
-      }
-    }
-    for (Rankings.Page page : table.pages)
-      if (page.group.equals(group))
-        for (Rankings.Row r : page.rows) {
-          if (r.rank > 0 && chosen.rank > 0 && Math.abs(r.rank - chosen.rank) > 3) continue;
-          info(
-              Icon.TABLE,
-              (r.rank <= 0 ? "–" : "#" + r.rank) + "   " + r.team.name(d.english),
-              page.title(d.english),
-              l.basketball() ? r.cells[0] + " – " + r.cells[1] : r.cells[7] + t(" 分", " pts"));
-        }
-  }
-
-  static int points(Rankings.Row r) {
-    if (r.cells.length <= 7) return -1;
-    try {
-      return Integer.parseInt(r.cells[7]);
-    } catch (NumberFormatException ex) {
-      return -1;
-    }
-  }
-
-  void bracket(League l, Match m) {
-    Calendar now = Calendar.getInstance();
-    int year = now.get(Calendar.YEAR);
-    if (m != null) year = Integer.parseInt(Dates.format(m.start, "yyyy"));
-    else if (l == League.ASIAN) year = year >= 2027 ? 2027 : 2024;
-    else if (l == League.AMERICAS || l == League.EURO) year = 2024;
-    else if (l == League.CLUB_WORLD) year = 2025;
-    else if (l == League.WORLD) year = year >= 2026 ? 2026 : 2022;
-    bracket(l, year);
-  }
-
-  private void bracket(League l, int year) {
-    ui.read(BRACKET, f -> f.explorer().rounds(l, year));
-    ui.screen.league = l;
-    ui.screen.year = year;
-    ui.screen.refresh = 180000;
-    ui.rebuild();
-  }
-
-  static List<Match> ties(List<Match> games) {
-    Map<String, Match> matched = new LinkedHashMap<>();
-    for (Match m : games) {
-      String stage = m.context.stage;
-      if (!m.nba()
-          && !stage.matches(".*(final|playoff|round|leg|cup|place).*")
-          && m.context.leg == 0) continue;
-      if (stage.contains("regular-season") || stage.contains("group-stage")) continue;
-      String key =
-          m.home.id.compareTo(m.away.id) < 0
-              ? m.home.id + ":" + m.away.id
-              : m.away.id + ":" + m.home.id;
-      key = stage + "/" + key;
-      Match last = matched.get(key);
-      if (last != null && last.state != Match.State.PRE && m.state == Match.State.PRE) continue;
-      if (last == null || last.state != Match.State.LIVE) matched.put(key, m);
-    }
-    return new ArrayList<>(matched.values());
-  }
-
-  private void drawBracket(Screen s) {
-    ui.title = t("淘汰赛对阵", "Knockout bracket");
-    ui.caption = s.league.label(d.english) + "   ·   " + s.year;
-    ui.tip = t("左右换年份", "Left / right · Year");
-    if (s.data == null) return;
-    if (s.data.partial) info(Icon.WARNING, t("仅显示已返回的场次", "Some results are missing"), "ESPN", "");
-    for (Match m : ties(s.data.games)) {
-      String label = m.context.seriesLabel(m, d.english);
-      ui.row(
-                  Icon.CUP,
-                  ui.pair(m),
-                  m.context.label(d.english)
-                      + "    "
-                      + Dates.format(m.start, "MM/dd")
-                      + "   "
-                      + m.status(d.english),
-                  label.isEmpty() ? m.score() : label,
-                  () -> d.visit(m))
-              .game =
-          m;
-    }
-  }
-
   boolean change(Screen s, int dx) {
     if (s.view == NBA || s.view == FOOT || s.view == UNITS) {
       int size = s.view == NBA ? Math.max(4, s.game.period) + 3 : 2;
@@ -599,7 +391,7 @@ final class MatchReports {
       year = Math.max(1900, Math.min(Calendar.getInstance().get(Calendar.YEAR) + 1, year + dx));
       ui.screen = s.parent;
       if (s.view == TEAM) ui.team(s.subject, year);
-      else bracket(s.league, year);
+      else ui.competitions.bracket(s.league, year);
       return true;
     }
     return false;
