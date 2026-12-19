@@ -4,14 +4,14 @@
 Follow six games at once. Press OK for a closer look.</p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><kbd>v0.5.0</kbd></a>
+  <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0"><kbd>v0.5.0</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
-  <a href="docs/VERIFICATION.md"><kbd>241 KiB APK</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
+  <a href="https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml"><img src="https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml/badge.svg?branch=main" alt="Build and tests" align="absmiddle"></a>
 </p>
 
 <p align="center">
-  English · <a href="README.zh-CN.md">简体中文</a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a> · <a href="CONTRIBUTING.md">Help</a>
+  English · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>Download APK</strong></a> · <a href="docs/REMOTE.md">Remote</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/issues/new/choose">Issues</a>
 </p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four other scores along the bottom](docs/images/spotlight-en.webp)
@@ -62,7 +62,7 @@ All 24 competitions have score feeds. Standings, player records, injuries and sh
 
 Requires Android TV 6.0+, a directional remote and internet access. [Tested on TCL Q9L Pro, Android 14, 60 Hz](docs/VERIFICATION.md#tcl-q9l-pro).
 
-1. When a release is available, download `SportDeck-0.5.0.apk` and its `.sha256` file from GitHub **Releases**. [Verify the APK](docs/VERIFICATION.md#release-files) or [build from source](#build).
+1. Download [SportDeck-0.5.0.apk](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) (241 KiB) and the [SHA-256 checksum](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256). [Verify the APK](docs/VERIFICATION.md#release-files) before installing.
 2. Open the APK on a USB drive, or use TCL Multi-Screen Interaction where available. Confirm installation on the TV.
 3. Launch SportDeck. In **Settings**, choose a language, theme and motion level.
 
@@ -82,6 +82,8 @@ With an authorized ADB connection, use `adb install -r SportDeck-0.5.0.apk`. Upd
 
 ## Build
 
+[0.5.0 source ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip) · [SHA-256 checksum](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip.sha256) · [All releases](https://github.com/zhouzhibo0117/SportDeck/releases)
+
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 
 ```sh
@@ -92,6 +94,6 @@ On Windows use `gradlew.bat :app:assembleDebug`. The APK at `app/build/outputs/a
 
 The [SDK harness](docs/DEVELOPMENT.md#sdk-harness) uses Python 3.9+, JSON-java 20250107 and a fresh local key per build. [Architecture](docs/DEVELOPMENT.md#code-structure) · [Tests and previews](docs/DEVELOPMENT.md#checks)
 
-[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release history](CHANGELOG.md) · [CI workflow](.github/workflows/check.yml)
+[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release history](CHANGELOG.md) · [CI workflow](https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml)
 
 SportDeck code is licensed under [MIT](LICENSE). Third-party data, logos, photos and test extracts retain their original rights. [Credits and terms](docs/SOURCES.md#images-and-fixtures)

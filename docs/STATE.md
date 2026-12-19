@@ -14,6 +14,8 @@ The signed 0.5.0 APK matches the certificate used for 0.4.0. The TCL Q9L Pro com
 
 ## Repository
 
+[GitHub](https://github.com/zhouzhibo0117/SportDeck) · [0.5.0 assets](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0) · [Builds](https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml)
+
 - Keep the Android version in [app/build.gradle.kts](../app/build.gradle.kts). Use `v<versionName>` for a release tag. Update the [changelog](../CHANGELOG.md) and both READMEs with each release.
 - Keep one copy of shared contributor guidance in [AGENTS.md](../AGENTS.md). The Claude and Gemini entry files point there.
 - Publish reviewed screenshots in `docs/images`. Keep release binaries, device recordings and private research outside Git. Only the signed APK, reviewed source ZIP and their checksums belong in the public release assets.

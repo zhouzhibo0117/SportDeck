@@ -1,6 +1,6 @@
 # Release history
 
-## 0.5.0
+## [0.5.0](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0)
 
 Android version code 22 · 2026-12-19 · [Release files and verification](docs/VERIFICATION.md)
 
