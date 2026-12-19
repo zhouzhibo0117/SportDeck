@@ -22,7 +22,7 @@ FILES = (
     "docs/images/multiview.webp", "docs/images/football.webp", "docs/images/nba.webp",
     "docs/images/player.webp", "docs/images/nba-tabs.webp",
     "docs/STATE.md", "docs/DEVELOPMENT.md", "docs/SOURCES.md", "docs/VERIFICATION.md",
-    "docs/MEDIA.md", "docs/CHAMPIONS.md",
+    "docs/MEDIA.md", "docs/CHAMPIONS.md", "docs/ACCESSIBILITY.md",
     "README.md", "build.gradle.kts", "settings.gradle.kts", "app/build.gradle.kts",
     "core/build.gradle.kts", "gradlew", "gradlew.bat", "gradle/wrapper/LICENSE",
     "gradle/wrapper/gradle-wrapper.properties", "gradle/wrapper/gradle-wrapper.jar",

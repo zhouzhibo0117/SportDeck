@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · 简体中文 · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
+  <a href="README.md">English</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
 </p>
 
 ![主赛场显示拜仁慕尼黑对云达不来梅的比分，下方列出另外四场比赛](docs/images/spotlight-zh.webp)
@@ -22,7 +22,7 @@
 
 1. 下载[正式版 APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk)（241 KiB）和 [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
 2. 在电视上打开 U 盘里的 `SportDeck-0.5.0.apk`，按提示确认安装。部分 TCL 机型也支持通过多屏互动发送安装包。
-3. 在电视应用列表打开 SportDeck。通过顶部齿轮进入「设置」，可以切换语言、亮暗主题或减少动态效果。
+3. 在电视应用列表打开 SportDeck。通过顶部齿轮进入「设置」，可以切换语言和亮暗主题。「视觉效果」可选「减少动态」或「简洁高对比」。[无障碍说明（英文）](docs/ACCESSIBILITY.md)
 
 <details>
 <summary>从 0.4.0 升级或使用 ADB 安装</summary>

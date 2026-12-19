@@ -1,7 +1,7 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
-<p align="center"><strong>Live football and NBA scores for Android TV.</strong><br>
-Follow up to six games. Press OK for lineups, shot charts and player stats.</p>
+<p align="center"><strong>Football &amp; NBA scores on Android TV</strong><br>
+Follow up to six games live. Press OK for lineups, shot charts and player stats.</p>
 
 <p align="center">
   <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0"><kbd>v0.5.0</kbd></a>
@@ -11,7 +11,7 @@ Follow up to six games. Press OK for lineups, shot charts and player stats.</p>
 </p>
 
 <p align="center">
-  English · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four other scores along the bottom](docs/images/spotlight-en.webp)
@@ -22,7 +22,7 @@ You need Android TV 6.0 or later, a directional remote and internet access. Spor
 
 1. Download the [signed APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) (241 KiB) and its [SHA-256 file](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
 2. Open `SportDeck-0.5.0.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.
-3. Open **SportDeck** in the TV's app list. Use the gear to change language, theme or motion.
+3. Open **SportDeck** in the TV's app list. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 <details>
 <summary>Updating from 0.4.0 or installing with ADB</summary>
