@@ -236,7 +236,7 @@ final class VideoScenarios {
         d.input(RIGHT, now);
         check(d.action == 1, "No focus stop before discovery");
         d.input(LEFT, now);
-        d.videoAvailable(game.key);
+        d.video.available(game.key);
         d.input(RIGHT, now);
         check(d.action == Deck.WATCH, "Watch focus");
         String watch = english ? "Watch live" : "看直播";
@@ -264,9 +264,9 @@ final class VideoScenarios {
             canvas.labels.contains(watch) && FocusLabels.focusLabel(d).equals(watch),
             "Watch action + spoken label");
         d.input(OK, now);
-        check(d.consumeWatch(game.key) && !d.consumeWatch(game.key), "One action per press");
-        d.videoAvailable("");
-        d.videoAvailable(game.key);
+        check(d.video.consume(game.key) && !d.video.consume(game.key), "One action per press");
+        d.video.available("");
+        d.video.available(game.key);
         check(d.action == Deck.WATCH, "Return from playback restores focus");
         d.input(RIGHT, now);
         check(d.action == 1, "Follow remains accessible");
@@ -283,10 +283,10 @@ final class VideoScenarios {
             canvas.labels.contains(watch) && FocusLabels.focusLabel(d).equals(watch),
             "Detail watch label");
         d.input(OK, now);
-        check(d.consumeWatch(game.key), "Detail playback request");
-        d.videoAvailable("");
+        check(d.video.consume(game.key), "Detail playback request");
+        d.video.available("");
         d.input(LEFT, now);
-        d.videoAvailable(game.key);
+        d.video.available(game.key);
         check(d.col == 1, "Do not steal focus after another key");
         d.input(RIGHT, now);
         d.input(RIGHT, now);
@@ -305,15 +305,15 @@ final class VideoScenarios {
         d.input(LEFT, now);
         check(d.col == Deck.WATCH_TOOL, "Reverse order");
         d.input(OK, now + 50000);
-        check(!d.consumeWatch(game.key) && !d.watchable(game, now + 50000), "Stale board");
-        d.videoAvailable("");
+        check(!d.video.consume(game.key) && !d.video.watchable(game, now + 50000), "Stale board");
+        d.video.available("");
         check(d.col == 2, "Removal moves focus off a missing tool");
         d.input(BACK, now);
         check(d.page == Deck.Page.HOME, "Back returns to score");
         d.mode = 1;
-        check(d.videoTarget(now) == null, "No background web load for a score wall");
+        check(d.video.target(now) == null, "No background web load for a score wall");
         d.mode = 2;
-        d.videoAvailable(game.key);
+        d.video.available(game.key);
         d.action = 2;
         d.input(RIGHT, now);
         check(d.action != Deck.WATCH, "Director wrap skips phantom action");

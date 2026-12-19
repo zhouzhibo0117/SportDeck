@@ -97,7 +97,7 @@ final class HomeScenarios {
       d.tick(data.now + 60000);
       press(NEXT);
       check(
-          d.hero().league == League.NBA && d.videoTarget(data.now) != hidden,
+          d.hero().league == League.NBA && d.video.target(data.now) != hidden,
           "Rotation and video follow Home");
       new DeckPainter(canvas, d, data.now).draw();
     }

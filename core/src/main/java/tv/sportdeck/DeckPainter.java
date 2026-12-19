@@ -252,7 +252,7 @@ public final class DeckPainter extends Painter {
     s.box(960 - statusW / 2, 469, statusW, 54, 27, live ? 0xffbe1639 : card);
     centered(statusIcon(m), status, 960, 496, statusW - 34, 27, live ? WHITE : ink);
     float cy = d.auto() ? 644 : 610;
-    boolean video = d.watchable(m, now);
+    boolean video = d.video.watchable(m, now);
     float slot = video ? (en ? 258 : 216) : 0;
     float c = (d.auto() ? 866 : 915) - slot / 2;
     boolean hot = !d.navigation && !d.inRail() && d.action == 0;

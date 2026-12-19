@@ -46,7 +46,7 @@ final class WatchDiscovery {
   }
 
   void update() {
-    Match game = deck.videoTarget(System.currentTimeMillis());
+    Match game = deck.video.target(System.currentTimeMillis());
     long now = SystemClock.elapsedRealtime();
     String target = game == null ? "" : game.key;
     if (!target.equals(key)) {
@@ -62,7 +62,7 @@ final class WatchDiscovery {
     if (offer != null && !offer.fresh()) {
       recent.remove(key);
       offer = null;
-      deck.videoAvailable("");
+      deck.video.available("");
     }
     if (target.isEmpty() || now < retryAt || reader != null || directory.busy()) return;
     retryAt = now + 45000;
@@ -85,7 +85,7 @@ final class WatchDiscovery {
   }
 
   private void match() {
-    Match current = deck.videoTarget(System.currentTimeMillis());
+    Match current = deck.video.target(System.currentTimeMillis());
     if (current == null || !key.equals(current.key)) return;
     retryAt = SystemClock.elapsedRealtime() + 45000;
     LiveSources.Game game;
@@ -121,7 +121,7 @@ final class WatchDiscovery {
 
   private void publish(
       LiveSources.Game game, List<String> labels, String selected, String address) {
-    Match current = deck.videoTarget(System.currentTimeMillis());
+    Match current = deck.video.target(System.currentTimeMillis());
     if (current == null || !game.key.equals(current.key) || !key.equals(game.key)) return;
     List<String> available = labels;
     if (selected != null) {
@@ -144,12 +144,12 @@ final class WatchDiscovery {
     retryAt = found.found + 42000;
     if (retryAt > now) ui.postDelayed(redraw, retryAt - now);
     ui.postDelayed(redraw, Math.max(1, found.found + LiveTuning.TTL - now));
-    deck.videoAvailable(found.game.key);
+    deck.video.available(found.game.key);
   }
 
   boolean open() {
-    if (!deck.consumeWatch(key)) return false;
-    Match m = deck.videoTarget(System.currentTimeMillis());
+    if (!deck.video.consume(key)) return false;
+    Match m = deck.video.target(System.currentTimeMillis());
     if (m != null && offer != null && offer.fresh() && offer.game.key.equals(m.key)) {
       watching = true;
       WatchActivity.open(
@@ -173,7 +173,7 @@ final class WatchDiscovery {
     offer = null;
     retryAt = 0;
     key = "";
-    deck.videoAvailable("");
+    deck.video.available("");
   }
 
   void stop() {

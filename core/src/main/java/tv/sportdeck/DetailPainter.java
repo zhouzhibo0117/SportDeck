@@ -39,7 +39,7 @@ final class DetailPainter extends Painter {
     symbol(122, 87, Icon.BACK, d.tools && d.col == 0, false);
     league(m, 205, 87, 45);
     left(m.league.label(en), 244, 87, 480, 28, ink);
-    boolean liveVideo = d.watchable(m, now);
+    boolean liveVideo = d.video.watchable(m, now);
     if (liveVideo) watchButton(1258, 87, 242, d.tools && d.col == Deck.WATCH_TOOL);
     String where = en ? m.venue : m.venueZh;
     caption(

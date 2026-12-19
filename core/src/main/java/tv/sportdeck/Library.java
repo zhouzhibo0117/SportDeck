@@ -70,13 +70,15 @@ final class Library {
   }
 
   private List<Match> previous, ordered;
-  private String anchor = "";
+  private int previousLayout;
+  private final List<String> previousPins = new ArrayList<>(6);
 
   List<Match> wall(List<Match> games) {
-    String state = layout + pins.toString();
-    if (previous == games && state.equals(anchor)) return ordered;
+    if (previous == games && layout == previousLayout && previousPins.equals(pins)) return ordered;
     previous = games;
-    anchor = state;
+    previousLayout = layout;
+    previousPins.clear();
+    previousPins.addAll(pins);
     List<Match> result = new ArrayList<>(games);
     for (int i = 0; i < pins.size() && i < games.size() && i < capacity(); i++) {
       String key = pins.get(i);
