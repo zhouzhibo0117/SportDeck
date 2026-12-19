@@ -61,6 +61,7 @@ final class VideoScenarios {
   }
 
   int run(DesktopSurface canvas) throws Exception {
+    count += new PlaylistScenarios().run();
     Match game = game(League.PREMIER, Match.State.LIVE, team("364", "利物浦"), team("367", "托特纳姆热刺"));
     JSONArray row = row("英超", "利物浦", "热刺");
     JSONArray schedule = new JSONArray().put(JSONObject.NULL).put(row);
@@ -154,7 +155,7 @@ final class VideoScenarios {
           "https://localhost/live.m3u8"
         }) check(!LiveSources.playlist(invalid), "Reject wrong host, port or protocol");
     String manifest = "#EXTM3U\n#EXTINF:2,\nexample.ts\n";
-    check(LiveSources.manifest(manifest), "Live playlist");
+    check(LivePlaylist.parse(media, manifest) != null, "Live playlist");
     for (String invalid :
         new String[] {
           "<html>",
@@ -162,7 +163,9 @@ final class VideoScenarios {
           "#EXTM3U",
           manifest + "#EXT-X-KEY:METHOD=AES-128",
           manifest + "#EXT-X-SESSION-KEY:"
-        }) check(!LiveSources.manifest(invalid), "No web fallback, VOD or protected playback");
+        })
+      check(
+          LivePlaylist.parse(media, invalid) == null, "No web fallback, VOD or protected playback");
     LiveTuning one = new LiveTuning(1);
     check(one.neighbour(0, now) == -1, "Single source never warms itself");
     LiveTuning tuning = new LiveTuning(labels.size());

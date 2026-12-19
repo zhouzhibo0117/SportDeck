@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
-import java.io.IOException;
 import java.util.*;
 import org.json.JSONArray;
 
@@ -18,6 +17,7 @@ final class ScheduleReader {
   private final Activity activity;
   private final SharedPreferences prefs;
   private final Handler main = new Handler(Looper.getMainLooper());
+  private final LiveRead<JrsDirectory> refreshTask = new LiveRead<>(main::post);
   private final Set<String> tried = new HashSet<>();
   private JrsDirectory bulletin;
   private String verified;
@@ -54,6 +54,7 @@ final class ScheduleReader {
 
   void stop() {
     generation++;
+    refreshTask.cancel();
     refreshing = false;
     close();
   }
@@ -70,17 +71,7 @@ final class ScheduleReader {
     if (refreshing || !JrsDirectory.due(checked, now, lost || failed)) return;
     refreshing = true;
     int attempt = ++generation;
-    new Thread(
-            () -> {
-              try {
-                JrsDirectory found = JrsDirectory.fetch();
-                main.post(() -> received(attempt, found));
-              } catch (IOException | RuntimeException unavailable) {
-                main.post(() -> received(attempt, null));
-              }
-            },
-            "schedule-bulletin")
-        .start();
+    refreshTask.start(JrsDirectory::fetch, found -> received(attempt, found));
   }
 
   private void received(int attempt, JrsDirectory found) {

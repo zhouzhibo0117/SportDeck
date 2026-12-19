@@ -1,0 +1,116 @@
+package tv.sportdeck;
+
+import static tv.sportdeck.StreamCheck.Status.*;
+
+import java.util.*;
+import java.util.concurrent.*;
+
+/** In-memory manifests and controlled executor handoffs. Nothing connects to a media host. */
+final class PlaylistScenarios {
+  private int count;
+  private static final String ADDRESS = "https://demo.njscwh.com/live/game.m3u8";
+  private static final String SEGMENT = "#EXTINF:2.00,\npart.ts\n";
+  private static final String MEDIA = "#EXTM3U\n" + SEGMENT;
+
+  private void check(boolean valid, String label) {
+    if (!valid) throw new AssertionError(label);
+    count++;
+  }
+
+  int run() throws Exception {
+    check(StreamCheck.validate(ADDRESS, ignored -> MEDIA) == READY, "Relative segment");
+    String master = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2000000\nvideo/index.m3u8\n";
+    List<String> requested = new ArrayList<>();
+    check(
+        StreamCheck.validate(
+                ADDRESS,
+                url -> {
+                  requested.add(url);
+                  return url.equals(ADDRESS) ? master : MEDIA;
+                })
+            == READY,
+        "Variant playlist");
+    check(
+        requested.equals(Arrays.asList(ADDRESS, "https://demo.njscwh.com/live/video/index.m3u8")),
+        "Only manifests, never media");
+    check(StreamCheck.validate(ADDRESS, url -> master) == UNAVAILABLE, "No recursion");
+    check(
+        StreamCheck.validate(
+                ADDRESS,
+                url -> {
+                  if (url.equals(ADDRESS)) return master;
+                  throw new StreamCheck.Denied();
+                })
+            == DENIED,
+        "Child refusal ends the attempt");
+    String mapped = "#EXTM3U\r\n#EXT-X-MAP:URI=\"init.mp4\"\r\n" + SEGMENT;
+    check(StreamCheck.validate(ADDRESS, url -> mapped) == READY, "Relative init segment");
+    for (String invalid :
+        Arrays.asList(
+            "#EXTM3U\n#EXTINF:4,\n",
+            "#EXTM3U\n#EXTINF:oops,\npart.ts\n",
+            "#EXTM3U\npart.ts\n",
+            MEDIA + "second.ts\n",
+            MEDIA + "#EXT-X-ENDLIST\n",
+            MEDIA.replace("part.ts", "http://demo.njscwh.com/a.ts"),
+            MEDIA.replace("part.ts", "https://example.org/audio.ts"),
+            MEDIA.replace("part.ts", "//example.org/audio.ts"),
+            MEDIA.replace("part.ts", "file:///data/test.ts"),
+            mapped.replace("init.mp4", "https://example.org/other.mp4"),
+            master.replace("video/index.m3u8", "https://example.org/video.m3u8"),
+            master + "#EXT-X-MEDIA:TYPE=AUDIO,URI=\"https://example.org/audio.m3u8\"",
+            master + SEGMENT,
+            MEDIA + "#EXT-X-KEY:METHOD=AES-128,URI=\"key\""))
+      check(StreamCheck.validate(ADDRESS, url -> invalid) == UNAVAILABLE, "Invalid playlist");
+    StringBuilder many = new StringBuilder("#EXTM3U\n");
+    for (int i = 0; i <= LivePlaylist.MAX_CHILDREN; i++)
+      many.append("#EXT-X-STREAM-INF:BANDWIDTH=1\n").append(i).append(".m3u8\n");
+    check(LivePlaylist.parse(ADDRESS, many.toString()) == null, "Bound the number of variants");
+    List<String> choices = Arrays.asList("first", "second", "third");
+    check("second".equals(StreamCheck.fallback(UNAVAILABLE, choices, null)), "Try one alternate");
+    check(StreamCheck.fallback(UNAVAILABLE, choices, "second") == null, "Stop after second");
+    check(StreamCheck.fallback(UNAVAILABLE, choices.subList(0, 1), null) == null, "Single feed");
+    check(StreamCheck.fallback(DENIED, choices, null) == null, "No retries on refusal");
+    for (int code : new int[] {401, 403, 407, 429, 451})
+      check(LivePlaylist.denied(code), "Respect refusal " + code);
+    cancellation();
+    return count;
+  }
+
+  private void cancellation() throws Exception {
+    BlockingQueue<Runnable> ui = new LinkedBlockingQueue<>();
+    LiveRead<String> read = new LiveRead<>(ui::add);
+    List<String> delivered = new ArrayList<>();
+    read.start(request -> "stale", delivered::add);
+    Runnable old = ui.poll(3, TimeUnit.SECONDS);
+    check(old != null, "Old response queued");
+    CountDownLatch started = new CountDownLatch(1);
+    CountDownLatch stopped = new CountDownLatch(1);
+    read.start(
+        request -> {
+          started.countDown();
+          try {
+            new CountDownLatch(1).await(5, TimeUnit.SECONDS);
+          } catch (InterruptedException cancelled) {
+            stopped.countDown();
+            Thread.currentThread().interrupt();
+          }
+          return "cancelled";
+        },
+        delivered::add);
+    check(started.await(3, TimeUnit.SECONDS), "Read started");
+    read.start(request -> "current", delivered::add);
+    check(stopped.await(3, TimeUnit.SECONDS), "Replacement interrupts the running read");
+    old.run();
+    Runnable current = ui.poll(3, TimeUnit.SECONDS);
+    check(current != null, "Replacement response queued");
+    current.run();
+    check(delivered.equals(Collections.singletonList("current")), "Ignore old and cancelled reads");
+    read.start(request -> "late", delivered::add);
+    Runnable late = ui.poll(3, TimeUnit.SECONDS);
+    check(late != null, "Late response queued");
+    read.cancel();
+    late.run();
+    check(delivered.size() == 1, "Stop suppresses queued callbacks");
+  }
+}

@@ -34,6 +34,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   private boolean english, dead, prepared, rendered, paused, hasFocus;
   private int current = -1, selected, pending = -1;
   private long deadline;
+  private final StreamCheck check = new StreamCheck(ui::post);
   private final VideoProbe probe = new VideoProbe(ui);
   private int comparing = -1;
   private boolean primed;
@@ -44,7 +45,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   private int restore = -1;
   private final AudioManager.OnAudioFocusChangeListener audioListener =
       v -> {
-        if (v < 0 && !dead && prepared && !paused) toggle();
+        if (v < 0 && !dead && hasFocus) interruptPlayback();
       };
 
   private String tr(String zh, String en) {
@@ -140,19 +141,21 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
         new ListingPage(
             game,
             selection.labels.get(index),
-            (rows, labels, address) -> {
+            (labels, address, denied) -> {
               if (dead || !tuning.active(ticket)) return;
               reader = null;
               if (address == null) {
+                if (denied) selection.manual();
                 tuning.finish(ticket);
                 if (pending == index) unavailable(index);
                 return;
               }
-              StreamCheck.check(
-                  ui,
+              check.check(
                   address,
-                  ok -> {
+                  status -> {
                     if (dead || !tuning.finish(ticket)) return;
+                    if (status == StreamCheck.Status.DENIED) selection.manual();
+                    boolean ok = status == StreamCheck.Status.READY;
                     if (ok) tuning.remember(index, address, SystemClock.elapsedRealtime());
                     if (pending == index) {
                       if (ok) prepare(index, address);
@@ -302,6 +305,8 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
       int chosen = selection.prepared(index, SystemClock.elapsedRealtime() < deadline);
       comparing = chosen == index ? -1 : chosen;
       if (!focus()) {
+        selection.manual();
+        restore = -1;
         fail(index);
         return;
       }
@@ -332,14 +337,41 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
         !paused);
   }
 
+  private void abandonFocus() {
+    if (!hasFocus) return;
+    hasFocus = false;
+    audio.abandonAudioFocus(audioListener);
+  }
+
+  private void interruptPlayback() {
+    // The old channel can still be audible while the next one is being checked.
+    cancel();
+    keepCurrent();
+    restore = -1;
+    abandonFocus();
+    hud.close();
+    if (prepared && player != null) pausePlayback();
+  }
+
+  private void pausePlayback() {
+    try {
+      if (!paused) player.pause();
+      paused = true;
+      status();
+    } catch (RuntimeException failure) {
+      fail(current);
+    }
+  }
+
   private void toggle() {
     if (!prepared || player == null || pending >= 0) return;
+    if (!paused) {
+      keepCurrent();
+      pausePlayback();
+      return;
+    }
     try {
-      if (!paused) {
-        keepCurrent();
-        player.pause();
-        paused = true;
-      } else if (focus()) {
+      if (focus()) {
         player.start();
         paused = false;
       }
@@ -374,13 +406,11 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     current = -1;
     prepared = rendered = paused = false;
     if (old != null) old.release();
-    if (hasFocus) {
-      audio.abandonAudioFocus(audioListener);
-      hasFocus = false;
-    }
+    abandonFocus();
   }
 
   private void cancelLookup() {
+    check.cancel();
     if (tuning != null) tuning.cancel();
     if (reader != null) reader.close();
     reader = null;

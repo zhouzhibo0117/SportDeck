@@ -1,7 +1,6 @@
 package tv.sportdeck;
 
 import java.io.*;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.regex.*;
@@ -78,14 +77,11 @@ final class JrsDirectory {
     return last <= 0 || last > now || now - last >= (failed ? RETRY_MS : REFRESH_MS);
   }
 
-  static JrsDirectory fetch() throws IOException {
-    HttpsURLConnection connection =
-        (HttpsURLConnection) new URL("https://www.jrs0.com/").openConnection();
+  static JrsDirectory fetch(LiveRead.Request request) throws IOException {
+    HttpsURLConnection connection = request.open("https://www.jrs0.com/");
     try {
       connection.setConnectTimeout(3500);
       connection.setReadTimeout(3500);
-      connection.setUseCaches(false);
-      connection.setInstanceFollowRedirects(false);
       connection.setRequestProperty("User-Agent", USER_AGENT);
       connection.setRequestProperty("Accept", "text/html");
       if (connection.getResponseCode() != 200 || connection.getContentLength() > LIMIT)
@@ -95,6 +91,7 @@ final class JrsDirectory {
         byte[] buffer = new byte[4096];
         long start = System.nanoTime();
         for (int n; (n = in.read(buffer)) != -1; ) {
+          request.check();
           if (n + out.size() > LIMIT || System.nanoTime() - start > 5000000000L)
             throw new IOException("Address bulletin limit");
           out.write(buffer, 0, n);
@@ -102,7 +99,7 @@ final class JrsDirectory {
         return parse(new String(out.toByteArray(), StandardCharsets.UTF_8));
       }
     } finally {
-      connection.disconnect();
+      request.disconnect();
     }
   }
 }

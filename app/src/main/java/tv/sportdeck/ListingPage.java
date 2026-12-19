@@ -16,7 +16,7 @@ import org.json.*;
  */
 final class ListingPage extends WebViewClient {
   interface Result {
-    void complete(JSONArray rows, List<String> labels, String address);
+    void complete(List<String> labels, String address, boolean denied);
   }
 
   interface ScheduleResult {
@@ -285,7 +285,7 @@ final class ListingPage extends WebViewClient {
   public void onReceivedHttpError(
       WebView v, WebResourceRequest request, WebResourceResponse response) {
     int code = response.getStatusCode();
-    if (code == 401 || code == 403 || code == 429 || code == 451) denied = true;
+    if (LivePlaylist.denied(code)) denied = true;
     if (request.isForMainFrame() || denied) {
       labels = Collections.emptyList();
       fail();
@@ -306,7 +306,7 @@ final class ListingPage extends WebViewClient {
     if (closed) return;
     close();
     if (scheduleResult != null) scheduleResult.complete(rows, denied);
-    else callback.complete(rows, labels, address);
+    else callback.complete(labels, address, denied);
   }
 
   void close() {

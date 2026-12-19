@@ -168,26 +168,22 @@ final class LiveSources {
     if (address == null || address.length() > 7100 || address.indexOf('\\') >= 0) return false;
     try {
       URI uri = new URI(address);
-      String host = uri.getHost();
-      return host != null
-          && host.matches(
-              "(?:[a-z0-9-]+\\.)*(?:njscwh\\.com|njyg56\\.com|hunbiad\\.cn|qdpengsen\\.com|ooo0ooo\\.top)")
-          && "https".equals(uri.getScheme())
-          && uri.getPort() == -1
-          && uri.getRawUserInfo() == null
-          && uri.getRawFragment() == null
-          && uri.getRawPath().endsWith(".m3u8");
+      return mediaHost(uri) && uri.getRawPath().endsWith(".m3u8");
     } catch (java.net.URISyntaxException bad) {
       return false;
     }
   }
 
-  static boolean manifest(String text) {
-    return text.startsWith("#EXTM3U")
-        && !text.contains("#EXT-X-ENDLIST")
-        && !text.contains("#EXT-X-KEY")
-        && !text.contains("#EXT-X-SESSION-KEY")
-        && (text.contains("#EXTINF:") || text.contains("#EXT-X-STREAM-INF:"));
+  static boolean mediaHost(URI uri) {
+    String host = uri.getHost();
+    return host != null
+        && host.matches(
+            "(?:[a-z0-9-]+\\.)*(?:njscwh\\.com|njyg56\\.com|hunbiad\\.cn|qdpengsen\\.com|ooo0ooo\\.top)")
+        && "https".equals(uri.getScheme())
+        && uri.getPort() == -1
+        && uri.getRawUserInfo() == null
+        && uri.getRawFragment() == null
+        && uri.getRawPath() != null;
   }
 
   private LiveSources() {}

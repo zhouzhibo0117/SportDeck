@@ -28,6 +28,7 @@ final class WatchDiscovery {
   private final Deck deck;
   private final Runnable redraw;
   private final Handler ui = new Handler(Looper.getMainLooper());
+  private final StreamCheck check = new StreamCheck(ui::post);
   private final LinkedHashMap<String, Offer> recent = new LinkedHashMap<>();
   private final ScheduleReader directory;
   private ListingPage reader;
@@ -53,7 +54,7 @@ final class WatchDiscovery {
       reset();
       key = target;
       if (game == null) {
-        directory.close();
+        directory.stop();
         return;
       }
       Offer cached = recent.get(key);
@@ -103,20 +104,32 @@ final class WatchDiscovery {
         new ListingPage(
             game,
             selected,
-            (unused, labels, address) -> {
+            (labels, address, denied) -> {
+              if (attempt != generation) return;
               reader = null;
+              if (denied) return;
               if (address == null) {
-                if (selected == null && labels.size() > 1) lookup(game, labels.get(1));
+                retry(game, labels, selected, StreamCheck.Status.UNAVAILABLE);
                 return;
               }
-              StreamCheck.check(
-                  ui,
+              check.check(
                   address,
-                  ok -> {
-                    if (ok && generation == attempt) publish(game, labels, selected, address);
+                  status -> {
+                    if (attempt != generation) return;
+                    if (status == StreamCheck.Status.READY)
+                      publish(game, labels, selected, address);
+                    else retry(game, labels, selected, status);
                   });
             });
     reader.start(activity);
+  }
+
+  private void retry(
+      LiveSources.Game game, List<String> labels, String selected, StreamCheck.Status status) {
+    String next = StreamCheck.fallback(status, labels, selected);
+    if (next == null) return;
+    Match current = deck.video.target(System.currentTimeMillis());
+    if (current != null && key.equals(game.key) && current.key.equals(game.key)) lookup(game, next);
   }
 
   private void publish(
@@ -167,6 +180,7 @@ final class WatchDiscovery {
 
   private void reset() {
     generation++;
+    check.cancel();
     ui.removeCallbacksAndMessages(null);
     if (reader != null) reader.close();
     reader = null;
