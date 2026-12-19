@@ -140,75 +140,92 @@ final class PlaylistScenarios {
     check(delivered.size() == 1, "Stop suppresses queued callbacks");
   }
 
-  /** Simulate two sockets that ignore interrupts until disconnect() runs. */
+  private static void waitFor(CountDownLatch latch) {
+    while (latch.getCount() > 0) {
+      try {
+        latch.await();
+      } catch (InterruptedException ignored) {
+        // Model blocking I/O that only responds to disconnect().
+      }
+    }
+  }
+
+  private static URL socket(CountDownLatch busy, Runnable closing) throws Exception {
+    return new URL(
+        null,
+        "https://in-memory.invalid/",
+        new URLStreamHandler() {
+          @Override
+          protected URLConnection openConnection(URL url) {
+            return new HttpsURLConnection(url) {
+              final CountDownLatch disconnected = new CountDownLatch(1);
+
+              @Override
+              public String getCipherSuite() {
+                return "";
+              }
+
+              @Override
+              public Certificate[] getLocalCertificates() {
+                return null;
+              }
+
+              @Override
+              public Certificate[] getServerCertificates() {
+                return null;
+              }
+
+              @Override
+              public boolean usingProxy() {
+                return false;
+              }
+
+              @Override
+              public void connect() {}
+
+              @Override
+              public void disconnect() {
+                closing.run();
+                disconnected.countDown();
+              }
+
+              @Override
+              public int getResponseCode() {
+                busy.countDown();
+                waitFor(disconnected);
+                return 200;
+              }
+            };
+          }
+        });
+  }
+
   private void blockedReads() throws Exception {
     CountDownLatch busy = new CountDownLatch(2);
+    CountDownLatch closing = new CountDownLatch(1);
     CountDownLatch release = new CountDownLatch(1);
-    CountDownLatch closed = new CountDownLatch(2);
-    URL address =
-        new URL(
-            null,
-            "https://in-memory.invalid/",
-            new URLStreamHandler() {
-              @Override
-              protected URLConnection openConnection(URL url) {
-                return new HttpsURLConnection(url) {
-                  @Override
-                  public String getCipherSuite() {
-                    return "";
-                  }
-
-                  @Override
-                  public Certificate[] getLocalCertificates() {
-                    return null;
-                  }
-
-                  @Override
-                  public Certificate[] getServerCertificates() {
-                    return null;
-                  }
-
-                  @Override
-                  public boolean usingProxy() {
-                    return false;
-                  }
-
-                  @Override
-                  public void connect() {}
-
-                  @Override
-                  public void disconnect() {
-                    closed.countDown();
-                  }
-
-                  @Override
-                  public int getResponseCode() {
-                    busy.countDown();
-                    while (release.getCount() > 0 && closed.getCount() > 0) {
-                      try {
-                        closed.await(20, TimeUnit.MILLISECONDS);
-                      } catch (InterruptedException ignored) {
-                        /* Only a disconnect releases this read. */
-                      }
-                    }
-                    return 200;
-                  }
-                };
-              }
+    CountDownLatch closed = new CountDownLatch(1);
+    URL slow =
+        socket(
+            busy,
+            () -> {
+              closing.countDown();
+              waitFor(release);
             });
+    URL fast = socket(busy, closed::countDown);
     BlockingQueue<Runnable> ui = new LinkedBlockingQueue<>();
     LiveRead<Integer> first = new LiveRead<>(ui::add);
     LiveRead<Integer> second = new LiveRead<>(ui::add);
-    LiveRead.Task<Integer> block = req -> req.open(address).getResponseCode();
     try {
-      first.start(block, n -> {});
-      second.start(block, n -> {});
+      first.start(req -> req.open(slow).getResponseCode(), n -> {});
+      second.start(req -> req.open(fast).getResponseCode(), n -> {});
       check(busy.await(3, TimeUnit.SECONDS), "Both network workers are busy");
       first.cancel();
+      check(closing.await(3, TimeUnit.SECONDS), "Disconnect does not need an idle read worker");
       second.start(req -> 200, n -> {});
-      check(closed.await(2, TimeUnit.SECONDS), "Disconnect must not wait for a free read worker");
+      check(closed.await(3, TimeUnit.SECONDS), "A slow disconnect cannot block the other socket");
       check(
-          ui.poll(3, TimeUnit.SECONDS) != null, "Replacement completes while sockets were blocked");
+          ui.poll(3, TimeUnit.SECONDS) != null, "Replacement completes while a socket is closing");
     } finally {
       release.countDown();
       first.cancel();

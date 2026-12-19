@@ -16,9 +16,10 @@ final class LiveRead<T> {
     void complete(T value);
   }
 
-  private static final ThreadPoolExecutor WORKERS = pool(2, "live-metadata");
+  private static final int MAX_READS = 2;
+  private static final ThreadPoolExecutor WORKERS = pool(MAX_READS, "live-metadata");
   // The read pool can be fully occupied by sockets that only disconnect() can release.
-  private static final ThreadPoolExecutor CLOSER = pool(1, "live-disconnect");
+  private static final ThreadPoolExecutor CLOSER = pool(MAX_READS, "live-disconnect");
 
   private static ThreadPoolExecutor pool(int count, String name) {
     ThreadPoolExecutor pool =
