@@ -2,7 +2,15 @@
 
 ## Setup
 
-Install JDK 17, Android SDK Platform 35, Build Tools 35.0.0 and Python 3.9 or newer. Set `ANDROID_HOME` or `ANDROID_SDK_ROOT`. Gradle 8.9 and Android Gradle Plugin 8.7.3 compile Java 8 sources. Android supplies `org.json` at runtime. The desktop suite uses JSON-java 20250107.
+Use JDK 17. For an APK, install Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. Gradle 8.9 and Android Gradle Plugin 8.7.3 compile Java 8 sources.
+
+### Gradle
+
+Run `./gradlew --configure-on-demand :core:check` for core tests or `./gradlew :app:assembleDebug` for a debug APK. On Windows use `gradlew.bat`. Gradle resolves JSON-java for the desktop tests. Android supplies `org.json` at runtime.
+
+### SDK harness
+
+The harness runs without a Gradle download. Install Python 3.9 or newer. The desktop suite uses JSON-java 20250107, which the commands below fetch and verify. Run them from the repository root on Linux or WSL.
 
 ```sh
 mkdir -p .gradle
@@ -12,7 +20,7 @@ export JSON_JAR="$PWD/.gradle/json-20250107.jar"
 python3 tools/harness.py check
 ```
 
-The Gradle equivalents for core tests and a debug APK are `./gradlew --configure-on-demand :core:check` and `./gradlew :app:assembleDebug`. On Windows, use `gradlew.bat`. The SDK harness reads version, application ID and SDK levels from the app module. It does not require a Gradle download.
+The checked local APK appears under `dist/` with a `-local.apk` suffix. Use `python3 tools/harness.py test` for offline tests without the Android SDK.
 
 ## Checks
 
@@ -29,7 +37,8 @@ Run these commands at the repository root. Only the four network probes contact 
 | `python3 tools/harness.py archive` | Profiles, roster identities, historical records, awards and portrait decoding |
 | `python3 tools/harness.py center` | Three NBA games, five football games, two player searches and four trophies |
 | `python3 tools/portrait_index.py DIRECTORY` | Verify local squad snapshots against the [media index](MEDIA.md) |
-| `python3 tools/source_archive.py` | Inspect allowlisted files and export a source ZIP with SHA-256 |
+| `python3 tools/source_archive.py` | Inspect allowlisted sources and local documentation links, then export a ZIP and SHA-256 |
+| `python3 tools/source_archive.py --check-git` | Also require a matching Git index and no unstaged tracked changes |
 
 For previews, `SD_MEDIA` may point to a UTF-8 TSV mapping URLs to local files. `SD_FONT` and `SD_BOLD` accept local fonts with Latin and Chinese glyphs. The renderer falls back to placeholders without a media library. Keep these inputs outside the project.
 
@@ -38,6 +47,13 @@ For previews, `SD_MEDIA` may point to a UTF-8 TSV mapping URLs to local files. `
 With no signing variables, the SDK harness generates a fresh PKCS12 identity in its temporary build directory. The local APK has a `-local` suffix and will not upgrade a build signed with another key. For release builds, set both `SPORTDECK_KEYSTORE` and `SPORTDECK_PASSWORD_FILE` to existing files outside the working tree. Pass the password through the file. Keep it out of commands and logs. The harness rejects incomplete configuration.
 
 The source exporter includes the wrapper, CI checks, project guides, source code, resources and small test fixtures. It rejects symlinks, local user paths, recognizable secrets and private network addresses in text. Review each release before sharing. A pattern check cannot detect every secret or inspect unavailable repository history.
+
+### Release checklist
+
+1. Set `versionName` and increment `versionCode` in [the app module](../app/build.gradle.kts). Keep the Android version unchanged for documentation-only commits.
+2. Run the SDK checks with the release signing configuration. Verify the package name, version, signing fingerprint and APK checksum. Record the results in [verification](VERIFICATION.md).
+3. Update both READMEs, the [changelog](../CHANGELOG.md) and [project state](STATE.md). Stage intended changes, then run `git diff --cached --check` and `python3 tools/source_archive.py --check-git`. Build the extracted ZIP in a clean directory.
+4. Commit and create an annotated `v<versionName>` tag. Check the tag against the intended commit. For GitHub Releases, attach only the signed APK, source ZIP and their two SHA-256 files. Keep raw logs, local builds and test archives private.
 
 ## Code structure
 

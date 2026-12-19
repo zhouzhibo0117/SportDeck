@@ -1,0 +1,22 @@
+# Release history
+
+## 0.5.0
+
+Android version code 22 · 2026-12-19 · [Release files and verification](docs/VERIFICATION.md)
+
+- Game Center adds name and date searches, pinned multiview layouts, foreground alerts and smart rotation.
+- Player focus brings recent games, upcoming fixtures and single-game targets together. Parallel matchday replays two to four scoring timelines on a shared clock.
+- Football adds five-minute shot intervals, shootouts, the Asian Cup, Club World Cup, Copa América and MLS.
+- NBA analysis now covers clutch scoring, scoring runs, five-player units and on/off differentials.
+- Fixed a crash when navigating to Settings, local-day searches across time zones and clipped team names. Reusing NBA chart geometry reduces work during repeated tab changes.
+
+## Earlier releases
+
+| Version | Android code | Highlights |
+| --- | ---: | --- |
+| 0.4.0 | 16 | Team and player profiles, season records, squads and honours |
+| 0.3.0 | 13 | Additional competitions, visual effects and match analysis |
+| 0.2.0 | 10 | Historical results, rankings and box scores |
+| 0.1.2 | 7 | Football formations and TV layout fixes |
+| 0.1.1 | 5 | TV performance improvements |
+| 0.1.0 | 1 | First native Android TV build with football and NBA scores |

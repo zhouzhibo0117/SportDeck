@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
-"""Build the source handoff from a reviewed list of project paths."""
+"""Export the reviewed source tree, including the offline documentation."""
+import argparse
 from hashlib import sha256
 from pathlib import Path
 import re
+import subprocess
+from urllib.parse import unquote
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
-    ".gitignore", ".github/workflows/check.yml", "AGENTS.md", "CLAUDE.md", "GEMINI.md",
+    ".gitattributes", ".gitignore", ".github/workflows/check.yml",
+    ".github/ISSUE_TEMPLATE/bug_report.md", ".github/ISSUE_TEMPLATE/feature_request.md",
+    "AGENTS.md", "CLAUDE.md", "GEMINI.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md",
+    "README.zh-CN.md", "CHANGELOG.md", "docs/REMOTE.md",
+    "docs/images/mark.svg", "docs/images/spotlight-en.webp", "docs/images/spotlight-zh.webp",
+    "docs/images/multiview.webp", "docs/images/football.webp", "docs/images/nba.webp",
+    "docs/images/player.webp", "docs/images/nba-tabs.webp",
     "docs/STATE.md", "docs/DEVELOPMENT.md", "docs/SOURCES.md", "docs/VERIFICATION.md",
     "docs/MEDIA.md", "docs/CHAMPIONS.md",
     "README.md", "build.gradle.kts", "settings.gradle.kts", "app/build.gradle.kts",
@@ -25,15 +34,22 @@ PRIVATE = re.compile(
     r"|(?:/mnt/[a-z]/Users/|/Users/|/home/|[a-z]:[\\/]Users[\\/])[\w .@-]+[/\\]"
     r"|(?:https?://)[^/\s:@]+:[^/@\s]+@"
     r"|(?:^|[?&])(?:access_token|api_key|apikey|password|token|secret)=[^&\s]{8,}"
-    r"|(?:Authorization:\s*Bearer\s+|github_pat_|gh[pors]_|sk-proj-)[a-z0-9._-]{12,}"
+    r"|(?:Authorization:\s*Bearer\s+|github_pat_|gh[pousr]_|sk-proj-)[a-z0-9._-]{12,}"
     r"|(?<![\d.])(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\d.])",
     re.I | re.M,
 )
 
 
-def inspect(path):
+def inspect(path, files):
     if path.resolve() != path or not path.is_file():
         raise SystemExit(f"Expected a regular file at {path.relative_to(ROOT)}")
+    if path.suffix == ".webp":
+        data = path.read_bytes()
+        # Extended WebP headers flag EXIF and XMP in bits 3 and 2.
+        metadata = data[12:16] == b"VP8X" and len(data) >= 21 and data[20] & 0x0C
+        if data[:4] != b"RIFF" or data[8:12] != b"WEBP" or metadata:
+            raise SystemExit(f"Expected a WebP screenshot without metadata: {path.name}")
+        return
     if path.suffix in {".jar", ".png"}:
         return
     text = path.read_text(encoding="utf-8")
@@ -41,9 +57,31 @@ def inspect(path):
     if match:
         number = text.count("\n", 0, match.start()) + 1
         raise SystemExit(f"Review potentially private content in {path.relative_to(ROOT)} line {number}")
+    if path.suffix == ".md":
+        for target in re.findall(r'(?:\]\(|(?:href|src)=")([^\s")]+)', text):
+            local = unquote(target.partition("#")[0])
+            if not local or local.startswith(("https://", "http://", "mailto:")):
+                continue
+            if (path.parent / local).resolve() not in files:
+                raise SystemExit(f"Unpackaged link in {path.relative_to(ROOT)}: {target}")
+
+
+def check_git(files):
+    names = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8")
+    tracked = {ROOT / name for name in names.split("\0") if name}
+    if tracked != files:
+        for path in sorted(files ^ tracked):
+            print("Only in Git:" if path in tracked else "Only in archive:", path.relative_to(ROOT))
+        raise SystemExit("Review the Git index and the source archive allowlist")
+    if subprocess.run(["git", "diff", "--quiet", "--"], cwd=ROOT).returncode:
+        raise SystemExit("Review and stage working tree changes before checking the source package")
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-git", action="store_true",
+                        help="Require a matching Git index and no unstaged changes")
+    args = parser.parse_args()
     config = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
     version = re.search(r'versionName\s*=\s*"([\w.-]+)"', config).group(1)
     out = ROOT / "dist"
@@ -55,8 +93,14 @@ def main():
         if not matches:
             raise SystemExit(f"No files for {pattern}")
         files.update(matches)
+    if args.check_git:
+        check_git(files)
     for path in files:
-        inspect(path)
+        inspect(path, files)
+    for name in ("README.md", "README.zh-CN.md"):
+        readme = (ROOT / name).read_text(encoding="utf-8")
+        if f"SportDeck-{version}.apk" not in readme or f"v{version}" not in readme:
+            raise SystemExit(f"Update the release version in {name}")
     with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(files):
             if path.resolve() != path or not path.is_file():
@@ -65,7 +109,10 @@ def main():
             entry = zipfile.ZipInfo("SportDeck/" + relative)
             entry.create_system = 3
             entry.external_attr = (0o100755 if relative == "gradlew" else 0o100644) << 16
-            archive.writestr(entry, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+            payload = path.read_bytes()
+            if relative == "gradlew.bat":
+                payload = payload.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            archive.writestr(entry, payload, compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(dest) as archive:
         if archive.testzip() or len(archive.namelist()) != len(files):
             raise SystemExit("Source archive failed integrity check")

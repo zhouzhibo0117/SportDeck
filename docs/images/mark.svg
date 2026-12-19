@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <title>SportDeck</title>
+  <defs>
+    <linearGradient id="surface" x2=".7" y2="1">
+      <stop stop-color="#273b59"/>
+      <stop offset="1" stop-color="#0c1423"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="94" height="94" rx="22" fill="url(#surface)" stroke="#64748b" stroke-opacity=".35"/>
+  <g transform="translate(15 23)">
+    <path fill="#fff" d="M13 4H56L45 15H19L13 21H1ZM23 19H56C64 19 67 26 62 32L49 46H5L16 35H43L48 30H16C8 30 6 24 10 20L13 17H24L22 19Z"/>
+    <path fill="#ff375e" d="M54 15L65 4H60L49 15Z"/>
+  </g>
+</svg>

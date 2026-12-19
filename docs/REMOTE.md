@@ -1,0 +1,46 @@
+# Remote guide
+
+[SportDeck](../README.md) · [Quick reference in Chinese](../README.zh-CN.md#遥控器速查)
+
+The directional pad, **OK** and **Back** cover every main task. The highlight shows which control will receive the next key.
+
+## Home
+
+| Task | Controls |
+| --- | --- |
+| Open the current game | Select **Game Details** and press **OK**. |
+| Change games | Press **Down** for the score strip, then **Left** or **Right**. From Spotlight, channel buttons move directly between games. |
+| Reach the top bar | Press **Up** from the main score or top row. From the strip, press **Up** once to return to the main score, then again for navigation. |
+| Change layout | Open the gear on the top bar. Pick **Spotlight**, **Multiview** or **Auto Director** and press **OK**. |
+| Pin games | Open **Center → Customize multiview**. Choose a layout, assign games to slots and select **Show multiview**. Leave a slot on **Auto** to fill it from the schedule. |
+| Pause rotation | In **Auto Director**, select the pause button or use **Play/Pause**. Choose 8, 15 or 30 seconds in **Settings → Rotation Interval**. **Center → Smart rotation** can hold a close finish. |
+
+**Back** leaves a selection before closing its page. At the root of Home, **Back** exits. **Menu** opens settings on the main pages, closes settings when open and goes back inside Center. Use the gear after leaving a profile or row selection.
+
+## Find a game or player
+
+| Section | Controls |
+| --- | --- |
+| Schedule | Choose a competition. **Right** enters the schedule and **Left** returns to the competition list. |
+| Results | Choose a competition and press **Right**. Change weeks with **Left** and **Right**, or jump four weeks with the channel buttons while on the week selector. Press **Down** to pick a game and **OK** to open it. |
+| Rankings | Press **Right** to choose a category, then **Down** to browse pages. Where rows are selectable, press **OK**, choose a row and confirm. In a player ranking, **Right** selects the team and **Left** returns to the player. |
+| Center → Search | Choose **Find a name or date**. Enter a team, competition, player name, month (`YYYYMM`) or date (`YYYYMMDD`). Pick a competition for date searches. **Tonight** covers loaded games from 18:00 to noon the next day in the TV's time zone. |
+| Profiles | Use **Left** and **Right** for **Overview**, **Seasons**, **Honours** and, for a team, **Squad**. On **Overview**, press **OK** for **Follow** and other actions. The yellow button toggles a follow directly from the profile. |
+
+**Following** on the top bar lists games. **Center → Following** manages long-term follows. Player names keep their original spelling and accents in both languages.
+
+## Inside a game
+
+**Left** and **Right** switch tabs. **Down** advances through available pages. From a lineup or box score, press **OK** to select a player, then **OK** again to open the profile. **Back** clears the selection.
+
+Press **Up** to reach the toolbar. In **Insights** and **Box Score**, move back through earlier pages to reach the toolbar. The two team badges open profiles. The star saves the game. The rightmost tool opens **Match center**.
+
+- **Football** — In **Shots by interval**, move down to filter by five-minute interval. **Right** switches to shootout attempts when available.
+- **NBA** — In **Scoring by period**, use **Left** and **Right** for individual scores, clutch plays, periods and runs. In **Lineups and on/off**, switch between five-player groups and individual differentials.
+- **Player focus** — From a player's **Overview**, press **OK** and select **Player focus**. Set a target for the game and follow the player for foreground alerts.
+
+## Parallel matchday
+
+In **Results**, open a finished game and choose **Match center → Add to parallel day**. Repeat for up to four games. Each needs a scoring timeline that agrees with the final score.
+
+Open **Center → Parallel matchday → Start together**. **OK** plays or pauses, **Left** and **Right** step through scores, and **Up** resets the clock. With only football games selected, **Down** toggles a temporary points table. Shootouts are reviewed separately.

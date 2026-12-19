@@ -2,6 +2,17 @@
 
 2026-12-19 · SportDeck 0.5.0 · version code 22
 
+## Release files
+
+The signed Android package is `tv.sportdeck.live`, version 0.5.0 (22). The values below identify the production build.
+
+| Item | SHA-256 |
+| --- | --- |
+| `SportDeck-0.5.0.apk` | `a3088256714ea5a35b097fdd2d663086a0afa595a37df039c9b1a568e4c93666` |
+| Signing certificate | `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871` |
+
+From the download directory, run `sha256sum -c SportDeck-0.5.0.apk.sha256` on Linux, or `Get-FileHash .\SportDeck-0.5.0.apk -Algorithm SHA256` in PowerShell. Compare the result with the APK row. Android Build Tools can display the certificate with `apksigner verify --print-certs SportDeck-0.5.0.apk`.
+
 ## Desktop results
 
 | Check | Result |

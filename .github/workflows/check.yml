@@ -22,5 +22,5 @@ jobs:
           echo '85d4c1ab192d3117fd02c7fff1ec0fe63ade45cf56def7fe950ef060cf06e99f  .gradle/json-20250107.jar' | sha256sum -c -
       - name: Test, package locally and verify TV entry
         run: python3 tools/harness.py check
-      - name: Verify source package
-        run: python3 tools/source_archive.py
+      - name: Verify source package, documentation and tracked files
+        run: python3 tools/source_archive.py --check-git

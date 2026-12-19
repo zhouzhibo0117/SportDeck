@@ -1,46 +1,97 @@
-# SportDeck
+<h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
-SportDeck is a remote-controlled football and NBA scoreboard for Android TV. It follows 24 competitions, including the Asian Cup, Club World Cup, Copa América and MLS. The app displays scores, events and statistics. It does not stream video.
+<p align="center"><strong>Live football and NBA scores for Android TV.</strong><br>
+Follow six games at once. Press OK for a closer look.</p>
 
-**Release 0.5.0** · Android 6.0 or later · `tv.sportdeck.live` · English and Simplified Chinese
+<p align="center">
+  <a href="CHANGELOG.md"><kbd>v0.5.0</kbd></a>
+  <a href="#install"><kbd>Android TV 6.0+</kbd></a>
+  <a href="docs/VERIFICATION.md"><kbd>241 KiB APK</kbd></a>
+  <a href="LICENSE"><kbd>MIT</kbd></a>
+</p>
 
-## Watching a game
+<p align="center">
+  English · <a href="README.zh-CN.md">简体中文</a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a> · <a href="CONTRIBUTING.md">Help</a>
+</p>
 
-Press **Up** on the home screen to reach the navigation bar. Choose **Center** for search, follows, multiview, alerts and replays. From a game, press **Up** and select the rightmost tool for match analysis.
+![Spotlight on Bayern Munich vs Werder Bremen, with four other scores along the bottom](docs/images/spotlight-en.webp)
 
-| To | Use the remote |
+## Watch a game
+
+1. Press **OK** on **Game Details**. For another matchup, move **Down** to the score strip, choose a game and press **OK**.
+2. Use **Left** and **Right** to switch tabs. **Tactics** shows formations or shot charts. **Box Score** covers team and player stats.
+3. Press **Back** to return. From the main score, press **Up** for **Schedule**, **Results**, **Rankings** and **Center**.
+
+Scores and match events only. No video streams.
+
+| Multiview · Six games on one screen | NBA · Shot charts for both teams |
 | --- | --- |
-| Find a game | Choose Search. Enter a player, team, competition, `YYYYMM` or `YYYYMMDD`. Choose a competition for date searches. Tonight covers loaded games from 18:00 to noon local time. |
-| Browse results | Select a competition, move right to the week, then use Left or Right. Channel buttons jump four weeks. Press Down to choose a result. |
-| Browse rankings | Move right to a category and down to its pages. Press OK to select a row. Player rankings also let you select the team. |
-| Keep a team or player | Open a profile and press OK on Overview. Select Follow or press the yellow button. The star on a game saves that game separately. |
-| Change multiview | Select Center → Customize multiview. Choose six games, two games or one large game and two smaller games. Assign slots, then select Show multiview. |
-| Pause rotation | Choose Director in Settings. Use Play/Pause or the on-screen pause button. Smart rotation holds close finishes when scores are fresh. |
-| Inspect a match | Left and Right switch tabs. Down advances through events, lineups, comparisons, honours or player statistics. Select a lineup or box-score row to open a profile. |
-| Review football shots | Open Shots by interval. Move down to filter the map to a five-minute interval. Right shows shootout attempts when available. |
-| Review NBA scoring | Left and Right switch between scoring plays, clutch time, periods and scoring runs. On the lineups page, switch to player on/off differentials. |
-| Track a player | Choose Player focus to see the current performance, recent log and next fixture. Set a per-game target and follow the player for alerts. |
-| Replay past games | Add two to four completed games from their match centers. Start Parallel matchday. Press OK to play or pause, Left or Right to step through scores, Up to restart and Down to toggle points for all-football selections. |
-| Return | Back restores the previous page and selection. Menu opens settings outside the Center. |
+| ![Football and NBA games in a six-tile layout](docs/images/multiview.webp) | ![Denver and Atlanta shot locations in light mode](docs/images/nba.webp) |
+| **Football · Shots by five-minute interval** | **Player focus · Recent games and targets** |
+| ![Charlotte and Orlando shots and corners by interval](docs/images/football.webp) | ![Jamal Murray's recent games, next fixture and scoring target](docs/images/player.webp) |
 
-The game log, knockout bracket, injury reports and shooting coordinates depend on provider coverage. Times are local to the TV. A player’s scheduled fixture does not guarantee participation. The player index preserves original spelling and accents in both interface languages.
+<details>
+<summary>See the NBA lead tracker and shot charts in both themes</summary>
+
+![A sequence of four TCL captures switching between the lead tracker and shot charts](docs/images/nba-tabs.webp)
+
+Four TCL Q9L Pro captures, two seconds each. [Screenshot sources](docs/MEDIA.md#readme-images)
+
+</details>
+
+## Matchday tools
+
+- **Multiview** — Pin two, three or six games in **Center → Customize multiview**. Or choose **Settings → Auto Director** and let smart rotation stay with close finishes.
+- **Player profiles** — Use **Center → Search** to find past seasons and honours. Set a game target in **Player focus**. The star on a matchup saves just that game.
+- **Match analysis** — Open **Match center** from the right end of the game toolbar. Review shootouts, scoring runs or five-player lineups. **Insights** adds true shooting and estimated points per 100 possessions for NBA games.
+- **Score replay** — Add two to four completed games to **Parallel matchday**. Replay scoring events on a shared clock. A temporary table ranks just the selected football games.
+
+## Competitions
+
+| Category | Coverage |
+| --- | --- |
+| Basketball | NBA |
+| Football leagues | Premier League, LaLiga, Bundesliga, Serie A, Ligue 1, MLS |
+| International clubs | Champions League, Europa League, Conference League, Club World Cup |
+| Domestic cups | FA Cup, EFL Cup, Copa del Rey, DFB-Pokal, Coppa Italia, Coupe de France |
+| National teams | World Cup, EURO, Asian Cup, Copa América, UEFA Nations League, EURO Qualifiers, European World Cup qualifiers |
+
+All 24 competitions have score feeds. Standings, player records, injuries and shot locations vary by competition and season. [Data sources and formulas](docs/SOURCES.md)
+
+## Install
+
+Requires Android TV 6.0+, a directional remote and internet access. [Tested on TCL Q9L Pro, Android 14, 60 Hz](docs/VERIFICATION.md#tcl-q9l-pro).
+
+1. When a release is available, download `SportDeck-0.5.0.apk` and its `.sha256` file from GitHub **Releases**. [Verify the APK](docs/VERIFICATION.md#release-files) or [build from source](#build).
+2. Open the APK on a USB drive, or use TCL Multi-Screen Interaction where available. Confirm installation on the TV.
+3. Launch SportDeck. In **Settings**, choose a language, theme and motion level.
+
+With an authorized ADB connection, use `adb install -r SportDeck-0.5.0.apk`. Updates require the same signing key. Uninstalling clears saved preferences and follows.
+
+## Common questions
+
+**Is the score current?** Active feeds normally refresh every 15 seconds in the foreground. Check the last update time for delays. If the board fails to load, press **OK** to retry. Alerts work while the app is open.
+
+**Where are older games?** Browse **Results** by week. For a local date, enter `YYYYMMDD` or `YYYYMM` in **Center → Search → Find a name or date**, then select the competition.
+
+**Why is a ranking empty?** Some seasons have no published leaders. Try another category. **Data unavailable** indicates a failed request.
+
+**Why is a photo missing?** Images load on demand. A shirt stands in for a missing or unverified portrait. Clearing **Settings → Image Cache** preserves preferences. [Image sources](docs/MEDIA.md)
+
+**What leaves the TV?** External providers serve scores and images. Text searches go to ESPN. Follows, targets, layouts and recent visits stay local. No account or analytics SDK. [Cache limits](docs/SOURCES.md#local-storage)
 
 ## Build
 
-Use JDK 17, Android SDK 35, Build Tools 35.0.0 and a local JSON-java jar. [Development](docs/DEVELOPMENT.md) includes the dependency checksum, signing procedure and all test commands.
+Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 
 ```sh
-python3 tools/harness.py check
-python3 tools/harness.py preview
-python3 tools/source_archive.py
+./gradlew :app:assembleDebug
 ```
 
-The default build uses a temporary signing identity. To update an installed copy, sign with the same release certificate. Generated APKs, checksums and previews appear under `dist/`.
+On Windows use `gradlew.bat :app:assembleDebug`. The APK at `app/build/outputs/apk/debug/app-debug.apk` cannot update a release install.
 
-## Data and privacy
+The [SDK harness](docs/DEVELOPMENT.md#sdk-harness) uses Python 3.9+, JSON-java 20250107 and a fresh local key per build. [Architecture](docs/DEVELOPMENT.md#code-structure) · [Tests and previews](docs/DEVELOPMENT.md#checks)
 
-SportDeck polls while it is in the foreground. Active competitions normally refresh every 15 seconds. Network time and publication delay can increase that interval. Alerts never take focus. Teams, players, targets, layouts and recent visits stay in private app storage. Text searches go to ESPN. There is no account or analytics SDK.
+[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release history](CHANGELOG.md) · [CI workflow](.github/workflows/check.yml)
 
-Images load on demand. A team abbreviation, shirt or trophy outline fills in when a source is unavailable. Player photos and match archives are excluded from the APK.
-
-[Sources and calculations](docs/SOURCES.md) · [Image provenance](docs/MEDIA.md) · [Champions](docs/CHAMPIONS.md) · [Verification](docs/VERIFICATION.md) · [Project state](docs/STATE.md)
+SportDeck code is licensed under [MIT](LICENSE). Third-party data, logos, photos and test extracts retain their original rights. [Credits and terms](docs/SOURCES.md#images-and-fixtures)
