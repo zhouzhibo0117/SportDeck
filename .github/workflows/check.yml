@@ -1,0 +1,26 @@
+name: SportDeck checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare SDK and test dependency
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          mkdir -p .gradle
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/json/json/20250107/json-20250107.jar -o .gradle/json-20250107.jar
+          echo '85d4c1ab192d3117fd02c7fff1ec0fe63ade45cf56def7fe950ef060cf06e99f  .gradle/json-20250107.jar' | sha256sum -c -
+      - name: Test, package locally and verify TV entry
+        run: python3 tools/harness.py check
+      - name: Verify source package
+        run: python3 tools/source_archive.py

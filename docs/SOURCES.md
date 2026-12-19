@@ -1,0 +1,88 @@
+# Data sources
+
+## Scores and results
+
+ESPN provides public JSON for its sports pages. Responses vary by sport, event, region and season. The service has no uptime or update guarantee for this project. An event is identified by the competition slug and event ID. The home and away sides are joined by ID, independent of their order in a payload.
+
+[Premier League](https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard) · [NBA](https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard) · [NBA summary](https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910132)
+
+| Competition | ESPN sport and slug |
+| --- | --- |
+| Bundesliga | soccer/ger.1 |
+| NBA | basketball/nba |
+| Premier League | soccer/eng.1 |
+| Serie A | soccer/ita.1 |
+| LaLiga | soccer/esp.1 |
+| Ligue 1 | soccer/fra.1 |
+| Champions League | soccer/uefa.champions |
+| World Cup | soccer/fifa.world |
+| EURO | soccer/uefa.euro |
+| Europa League | soccer/uefa.europa |
+| Conference League | soccer/uefa.europa.conf |
+| Nations League | soccer/uefa.nations |
+| FA Cup | soccer/eng.fa |
+| EFL Cup | soccer/eng.league_cup |
+| Copa del Rey | soccer/esp.copa_del_rey |
+| DFB-Pokal | soccer/ger.dfb_pokal |
+| Coppa Italia | soccer/ita.coppa_italia |
+| Coupe de France | soccer/fra.coupe_de_france |
+| EURO Qualifiers | soccer/uefa.euroq |
+| WCQ Europe | soccer/fifa.worldq.uefa |
+| Asian Cup | soccer/afc.asian.cup |
+| Club World Cup | soccer/fifa.cwc |
+| Copa América | soccer/conmebol.america |
+| MLS | soccer/usa.1 |
+
+Dates are displayed in the television's time zone. ESPN day requests use the US Eastern calendar. An eight-digit search requests only the provider dates that intersect the selected local day. Results are deduplicated and sorted by kick-off. A partial response keeps available games and offers a retry. The main schedule includes the provider window plus the preceding NBA day. Month and team searches have their own results. They do not replace the live board.
+
+- Weekly results use [Premier League results](https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213) · [NBA results](https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261215).
+- Standings use [Premier League](https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings) · [World Cup groups](https://site.api.espn.com/apis/v2/sports/soccer/fifa.world/standings) · [NBA conferences](https://site.api.espn.com/apis/v2/sports/basketball/nba/standings).
+- Leaders use [Football scoring and assists](https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics) · [NBA per-game statistics](https://site.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?limit=20&sort=offensive.avgPoints:desc).
+- Match details use [Football box score](https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879207) · [NBA box score](https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910116).
+- Added-time ordering can be checked against [Paderborn vs Elversberg](https://www.espn.com/soccer/match/_/gameId/401884701) · [Scoreboard](../tests/fixtures/result-401884701.json) · [Lineups and events](../tests/fixtures/formation-401884701.json).
+
+## Match analysis
+
+The [calculation code](../core/src/main/java/tv/sportdeck/Advanced.java) leaves missing data and invalid denominators blank.
+
+| Statistic | Calculation |
+| --- | --- |
+| Shot accuracy and conversion | Shots on target or team goals divided by attempts |
+| Passing, long balls, crosses and tackles | Successful actions divided by attempts |
+| NBA effective field goal percentage | (FGM + 0.5 × 3PM) / FGA |
+| NBA true shooting percentage | PTS / (2 × (FGA + 0.44 × FTA)) |
+| Offensive rebound percentage | OREB / (OREB + opponent DREB) |
+| Free throw rate | FTA / FGA |
+| Estimated possessions | FGA + 0.44 × FTA − OREB + turnovers |
+| Offensive rating | 100 × PTS / estimated possessions |
+
+Football intervals count distinct event IDs from the summary and commentary. Added time stays in its period. The pitch uses supplied coordinates only when the provider flags a shot map. Unlocated attempts may still count in the interval totals. Shootout kicks are separate from the match score. Shot conversion and shots on target describe observed outcomes. No expected-goals model is used.
+
+NBA shot charts omit free throws, heaves and out-of-range positions. The [clutch filter](https://www.nba.com/cavaliers/news/features-darius-garland-clutch-250219) uses a margin of five points or fewer immediately before a score in the final five minutes of the fourth quarter or overtime. An unanswered run stops at a period boundary, opposing score or correction. Five-player units require reconciled starters, substitutions, score and minutes. The tolerance of 65 seconds covers rounded box scores. On/off numbers are raw point differentials.
+
+Rest days count full Eastern calendar days between two games in the same competition. Availability is displayed only when reported. Ranking scenarios use the current table and show arithmetic for unplayed matches. The table may already reflect a live fixture. SportDeck avoids adding its score a second time. See the [UEFA league phase](https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Article-17-Match-system-league-phase-Online), [World Cup groups](https://gpcustomersupportfwc2026.tickets.fifa.com/hc/en-gb/articles/28784798873117-10-What-is-the-format-for-the-FIFA-World-Cup-2026-tournament) and [NBA format](https://www.nba.com/news/faq). Official standings settle tie-breaks. Parallel matchday standings use only the selected football games and the 3/1/0 convention.
+
+## Profiles and titles
+
+Search uses the [ESPN index](https://site.api.espn.com/apis/search/v2?query=Jamal%20Murray&limit=15). Player form comes from the athlete overview, for example [Jamal Murray](https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3936299/overview) and [Harry Kane](https://site.api.espn.com/apis/common/v3/sports/soccer/athletes/142200/overview). A listed next game does not establish an appearance.
+
+- Player records use [NBA profiles](https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3936299) · [Football profiles](https://site.api.espn.com/apis/common/v3/sports/soccer/athletes/323790).
+- Team records use [Current roster](https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/132/roster) · [Season records](https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/132?season=2025) · [TheSportsDB team search](https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=Bayern_Munich).
+- Player history uses [Biography and awards](https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3936299/bio) · [NBA seasons](https://site.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3936299/stats) · [Football seasons](https://site.api.espn.com/apis/common/v3/sports/soccer/athletes/312146/stats?league=uefa.euro&team=164).
+- Secondary matches use [TheSportsDB documentation](https://www.thesportsdb.com/docs/api) · [Player search](https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p=Nico%20Williams) · [Individual honours](https://www.thesportsdb.com/api/v1/json/123/lookuphonours.php?id=34179705).
+- Team titles are checked against [Champions index](CHAMPIONS.md) · [Final league standings](https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2025) · [EURO final](https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euro/scoreboard?dates=20240714) · [UEFA champions](https://www.uefa.com/uefachampionsleague/history/winners/) · [NBA champions](https://www.nba.com/news/history-nba-champions).
+
+## Images and fixtures
+
+See the [media index](MEDIA.md) for identity checks and trophy links. Logos, NBA photos and some arenas come from ESPN. Venue sources include [The Stadium Guide](https://www.stadiumguide.com/) and organizer or club sites. The [HTTPS allowlist](../core/src/main/java/tv/sportdeck/Web.java) restricts downloads. An [NBA thumbnail](https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/3936299.png&w=300&h=218) is tried before the full portrait. Player names keep source spelling and accents in both languages.
+
+- Roster references include [Bayern Munich](https://www.fotmob.com/teams/9823/squad/bayern-munchen) · [Werder Bremen](https://www.fotmob.com/teams/8697/squad/werder-bremen) · [Inter](https://www.fotmob.com/teams/8636/squad/inter) · [Lecce](https://www.fotmob.com/teams/9888/squad/lecce) · [Catalog](../app/src/main/assets/names.tsv).
+- Portrait references include [Nico Williams](https://www.fotmob.com/players/1202110/nico-williams) · [Cole Palmer](https://www.fotmob.com/en-GB/players/1096353/cole-palmer).
+- Formation examples use [Bayern vs Bremen](https://www.espn.com/soccer/match/_/gameId/401884700) · [Fixture](../tests/fixtures/formation-401884700.json) · [Lecce vs Inter](https://www.espn.com/soccer/match/_/gameId/401874996).
+- Other reviewed sources include [Bara Ndiaye](https://www.fotmob.com/players/1798782/bara-ndiaye) · [Noah Codjo-Evora](https://www.fotmob.com/players/1845066/noah-codjo-evora) · [Olaf Gorter](https://www.fotmob.com/players/1414124/olaf-gorter) · [Konan N’Dri](https://www.fotmob.com/players/1027594/konan-ndri) · [Tiago Gabriel](https://www.fotmob.com/players/1574492/tiago-gabriel) · [Marcus Thuram](https://www.fotmob.com/players/621562/marcus-thuram) · [Curtis Jones](https://www.fotmob.com/players/933768/curtis-jones) · [Paul Erevbenagie](https://www.fotmob.com/players/2155106/paul-erevbenagie).
+
+The app uses system fonts. Test fixtures are compact response extracts. Source links identify provenance. Rights to logos, data and portraits remain with their owners. See also [Gradle Wrapper license](../gradle/wrapper/LICENSE) · [JSON-java](https://github.com/stleary/JSON-java).
+
+## Local storage
+
+The app requests internet access. Private preferences hold language, theme, layouts, follows, pinned matches, recent subjects and targets. Search text is sent to ESPN on submission. The app stores no account, analytics identifier or advertising profile. Scoreboard files expire within 24 hours. Image caching respects response directives, with a seven-day ceiling and an in-memory bound of 24 MiB or one sixth of the heap, whichever is smaller. Clearing the image cache keeps preferences.

@@ -1,0 +1,157 @@
+package tv.sportdeck;
+
+import java.util.ArrayList;
+
+/** A retargetable focus outline. No queued animation can run after the user's last key. */
+final class FocusMotion {
+  private final float[] from = new float[5], to = new float[5];
+  final float[] bounds = new float[5];
+  int color;
+  boolean visible;
+  private long started, duration;
+  private long pressed = -1000;
+
+  // Reuse the largest visible set across frames, including new sections and Settings.
+  private static final class Glyph {
+    Icon icon;
+    float x, y, size;
+    int tint;
+  }
+
+  private final ArrayList<Glyph> glyphs = new ArrayList<>();
+  private int count;
+  static final long PULSE_MS = 4400;
+
+  void begin() {
+    count = 0;
+  }
+
+  void addIcon(Icon icon, float x, float y, float size, int tint) {
+    if (count == glyphs.size()) glyphs.add(new Glyph());
+    Glyph glyph = glyphs.get(count++);
+    glyph.icon = icon;
+    glyph.x = x;
+    glyph.y = y;
+    glyph.size = size;
+    glyph.tint = tint;
+  }
+
+  void hide() {
+    begin();
+    visible = false;
+    duration = 0;
+    pressed = -1000;
+  }
+
+  void press(long now) {
+    pressed = now;
+  }
+
+  void move(float x, float y, float w, float h, float radius, int ink, long now, boolean animate) {
+    color = ink;
+    if (visible
+        && x == to[0]
+        && y == to[1]
+        && w == to[2]
+        && h == to[3]
+        && radius == to[4]
+        && animate) return;
+    boolean moving = sample(now);
+    boolean near =
+        visible
+            && Math.abs(to[0] - x) < 700
+            && Math.abs(to[1] - y) < 385
+            && Math.abs(to[2] - w) < 450
+            && Math.abs(to[3] - h) < 250;
+    System.arraycopy(bounds, 0, from, 0, 5);
+    to[0] = x;
+    to[1] = y;
+    to[2] = w;
+    to[3] = h;
+    to[4] = radius;
+    visible = true;
+    started = now;
+    duration = !animate ? 0 : near ? (moving ? 90 : 150) : 135;
+    if (!near) {
+      System.arraycopy(to, 0, from, 0, 5);
+      from[0] += 4;
+      from[1] += 4;
+      from[2] -= 8;
+      from[3] -= 8;
+    }
+    if (!animate) pressed = -1000;
+    sample(now);
+  }
+
+  boolean sample(long now) {
+    if (!visible) return false;
+    float t = duration == 0 ? 1 : Math.max(0, Math.min(1, (now - started) / (float) duration));
+    float ease = 1 - (1 - t) * (1 - t) * (1 - t);
+    for (int i = 0; i < 5; i++) bounds[i] = t == 1 ? to[i] : from[i] + (to[i] - from[i]) * ease;
+    return t < 1 || now - pressed < 145;
+  }
+
+  private long age(long now) {
+    return Math.max(0, now - Math.max(started, pressed));
+  }
+
+  boolean settling(long now) {
+    return visible && duration > 0 && age(now) < 360;
+  }
+
+  // Two gentle pulses per new target. Identical repaints do not restart the clock.
+  float pulse(long now) {
+    long age = age(now);
+    if (!visible || duration == 0 || age >= PULSE_MS) return 0;
+    double wave = Math.sin(2 * Math.PI * age / PULSE_MS);
+    return (float) (wave * wave * (1 - .45 * age / PULSE_MS));
+  }
+
+  boolean draw(Surface s, long now, boolean glass, boolean animate) {
+    if (!visible) return false;
+    float a = animate ? pulse(now) : 0;
+    float inset = animate ? pressInset(now) : 0;
+    float x = bounds[0] + inset,
+        y = bounds[1] + inset,
+        w = bounds[2] - inset * 2,
+        h = bounds[3] - inset * 2,
+        r = bounds[4];
+    if (glass) {
+      if (a > 0) s.border(x, y, w, h, r, 14 + 8 * a, Painter.alpha(color, (int) (23 * a)));
+      s.border(x, y, w, h, r, 9 + 3 * a, Painter.alpha(color, 28 + (int) (37 * a)));
+    }
+    s.border(x, y, w, h, r, glass ? 3.5f + .8f * a : 5, color);
+    for (int i = 0; i < count; i++) {
+      Glyph glyph = glyphs.get(i);
+      boolean hot =
+          glyph.x >= to[0]
+              && glyph.x <= to[0] + to[2]
+              && glyph.y >= to[1]
+              && glyph.y <= to[1] + to[3];
+      Icon icon = glyph.icon;
+      float q = 0;
+      if (hot && animate && settling(now)) {
+        double p = age(now) / 360.0;
+        q = (float) (Math.sin(p * Math.PI * 1.7) * (1 - p) * (1 - p) * 1.7);
+      }
+      float angle =
+          icon == Icon.GEAR
+              ? 38
+              : icon == Icon.STAR || icon == Icon.STARRED ? -15 : icon == Icon.HISTORY ? -24 : 0;
+      s.vector(
+          icon.path,
+          glyph.x,
+          glyph.y - q * 1.8f,
+          glyph.size * (1 + .17f * q),
+          icon.stroke,
+          glyph.tint,
+          angle * q);
+    }
+    return animate && glass && duration > 0 && age(now) < PULSE_MS;
+  }
+
+  float pressInset(long now) {
+    float age = (now - pressed) / 145f;
+    return age < 0 || age >= 1 ? 0 : 3.5f * (float) Math.sin(Math.PI * age);
+  }
+}

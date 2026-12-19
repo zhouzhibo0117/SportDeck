@@ -1,0 +1,3390 @@
+nba.1	亚特兰大老鹰	Atlanta Hawks	atl
+nba.10	休斯敦火箭	Houston Rockets	hou
+nba.11	印第安纳步行者	Indiana Pacers	ind
+nba.12	洛杉矶快船	LA Clippers	lac
+nba.13	洛杉矶湖人	Los Angeles Lakers	lal
+nba.14	迈阿密热火	Miami Heat	mia
+nba.15	密尔沃基雄鹿	Milwaukee Bucks	mil
+nba.16	明尼苏达森林狼	Minnesota Timberwolves	min
+nba.17	布鲁克林篮网	Brooklyn Nets	bkn
+nba.18	纽约尼克斯	New York Knicks	ny
+nba.19	奥兰多魔术	Orlando Magic	orl
+nba.2	波士顿凯尔特人	Boston Celtics	bos
+nba.20	费城76人	Philadelphia 76ers	phi
+nba.21	菲尼克斯太阳	Phoenix Suns	phx
+nba.22	波特兰开拓者	Portland Trail Blazers	por
+nba.23	萨克拉门托国王	Sacramento Kings	sac
+nba.24	圣安东尼奥马刺	San Antonio Spurs	sa
+nba.25	俄克拉荷马城雷霆	Oklahoma City Thunder	okc
+nba.26	犹他爵士	Utah Jazz	utah
+nba.27	华盛顿奇才	Washington Wizards	wsh
+nba.28	多伦多猛龙	Toronto Raptors	tor
+nba.29	孟菲斯灰熊	Memphis Grizzlies	mem
+nba.3	新奥尔良鹈鹕	New Orleans Pelicans	no
+nba.30	夏洛特黄蜂	Charlotte Hornets	cha
+nba.4	芝加哥公牛	Chicago Bulls	chi
+nba.5	克利夫兰骑士	Cleveland Cavaliers	cle
+nba.6	达拉斯独行侠	Dallas Mavericks	dal
+nba.7	丹佛掘金	Denver Nuggets	den
+nba.8	底特律活塞	Detroit Pistons	det
+nba.9	金州勇士	Golden State Warriors	gs
+p.nba.1966	-	https://a.espncdn.com/i/headshots/nba/players/full/1966.png
+p.nba.3059318	-	https://a.espncdn.com/i/headshots/nba/players/full/3059318.png
+p.nba.3112335	-	https://a.espncdn.com/i/headshots/nba/players/full/3112335.png
+p.nba.3149673	-	https://a.espncdn.com/i/headshots/nba/players/full/3149673.png
+p.nba.3936299	-	https://a.espncdn.com/i/headshots/nba/players/full/3936299.png
+p.nba.3978	-	https://a.espncdn.com/i/headshots/nba/players/full/3978.png
+p.nba.4017837	-	https://a.espncdn.com/i/headshots/nba/players/full/4017837.png
+p.nba.4278039	-	https://a.espncdn.com/i/headshots/nba/players/full/4278039.png
+p.nba.4278049	-	https://a.espncdn.com/i/headshots/nba/players/full/4278049.png
+p.nba.4278073	-	https://a.espncdn.com/i/headshots/nba/players/full/4278073.png
+p.nba.4279888	-	https://a.espncdn.com/i/headshots/nba/players/full/4279888.png
+p.nba.4396909	-	https://a.espncdn.com/i/headshots/nba/players/full/4396909.png
+p.nba.4431678	-	https://a.espncdn.com/i/headshots/nba/players/full/4431678.png
+p.nba.4431680	-	https://a.espncdn.com/i/headshots/nba/players/full/4431680.png
+p.nba.4431736	-	https://a.espncdn.com/i/headshots/nba/players/full/4431736.png
+p.nba.4433287	-	https://a.espncdn.com/i/headshots/nba/players/full/4433287.png
+p.nba.4593125	-	https://a.espncdn.com/i/headshots/nba/players/full/4593125.png
+p.nba.4683021	-	https://a.espncdn.com/i/headshots/nba/players/full/4683021.png
+p.nba.5041939	-	https://a.espncdn.com/i/headshots/nba/players/full/5041939.png
+p.nba.5149077	-	https://a.espncdn.com/i/headshots/nba/players/full/5149077.png
+p.soccer.120829	-	https://images.fotmob.com/image_resources/playerimages/1395447.png
+p.soccer.147625	-	https://images.fotmob.com/image_resources/playerimages/73167.png
+p.soccer.157688	-	https://images.fotmob.com/image_resources/playerimages/828159.png
+p.soccer.158626	-	https://images.fotmob.com/image_resources/playerimages/268375.png
+p.soccer.170257	-	https://images.fotmob.com/image_resources/playerimages/276791.png
+p.soccer.177812	-	https://images.fotmob.com/image_resources/playerimages/362200.png
+p.soccer.178980	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250041770.jpg
+p.soccer.181836	-	https://images.fotmob.com/image_resources/playerimages/364822.png
+p.soccer.190257	-	https://images.fotmob.com/image_resources/playerimages/933768.png
+p.soccer.192060	-	https://img.uefa.com/imgml/TP/players/14/2027/324x324/250054829.jpg
+p.soccer.194450	-	https://images.fotmob.com/image_resources/playerimages/493165.png
+p.soccer.194748	-	https://images.fotmob.com/image_resources/playerimages/605224.png
+p.soccer.203669	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250081341.jpg
+p.soccer.204441	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250066739.jpg
+p.soccer.204669	-	https://images.fotmob.com/image_resources/playerimages/541555.png
+p.soccer.214562	-	https://images.fotmob.com/image_resources/playerimages/521318.png
+p.soccer.214596	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250115436.jpg
+p.soccer.215378	-	https://images.fotmob.com/image_resources/playerimages/611223.png
+p.soccer.217331	-	https://images.fotmob.com/image_resources/playerimages/621562.png
+p.soccer.219713	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250118281.jpg
+p.soccer.222793	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250079545.jpg
+p.soccer.223947	-	https://images.fotmob.com/image_resources/playerimages/664587.png
+p.soccer.227765	-	https://images.fotmob.com/image_resources/playerimages/614834.png
+p.soccer.229744	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250066886.jpg
+p.soccer.231050	-	https://images.fotmob.com/image_resources/playerimages/696679.png
+p.soccer.231182	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250087938.jpg
+p.soccer.235662	-	https://images.fotmob.com/image_resources/playerimages/690107.png
+p.soccer.236721	-	https://images.fotmob.com/image_resources/playerimages/751202.png
+p.soccer.238262	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250083732.jpg
+p.soccer.238296	-	https://images.fotmob.com/image_resources/playerimages/749488.png
+p.soccer.240109	-	https://images.fotmob.com/image_resources/playerimages/1410437.png
+p.soccer.241405	-	https://images.fotmob.com/image_resources/playerimages/789243.png
+p.soccer.257390	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250132811.jpg
+p.soccer.259743	-	https://images.fotmob.com/image_resources/playerimages/844437.png
+p.soccer.259744	-	https://images.fotmob.com/image_resources/playerimages/883824.png
+p.soccer.261363	-	https://images.fotmob.com/image_resources/playerimages/869326.png
+p.soccer.265953	-	https://img.uefa.com/imgml/TP/players/14/2027/324x324/250162112.jpg
+p.soccer.266660	-	https://images.fotmob.com/image_resources/playerimages/889535.png
+p.soccer.267711	-	https://images.fotmob.com/image_resources/playerimages/894803.png
+p.soccer.270389	-	https://images.fotmob.com/image_resources/playerimages/919742.png
+p.soccer.274745	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250101808.jpg
+p.soccer.275844	-	https://images.fotmob.com/image_resources/playerimages/765998.png
+p.soccer.276329	-	https://images.fotmob.com/image_resources/playerimages/950824.png
+p.soccer.277206	-	https://images.fotmob.com/image_resources/playerimages/974753.png
+p.soccer.277441	-	https://images.fotmob.com/image_resources/playerimages/879065.png
+p.soccer.277525	-	https://images.fotmob.com/image_resources/playerimages/956659.png
+p.soccer.280555	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250106939.jpg
+p.soccer.282646	-	https://images.fotmob.com/image_resources/playerimages/982692.png
+p.soccer.285969	-	https://images.fotmob.com/image_resources/playerimages/1020963.png
+p.soccer.286582	-	https://images.fotmob.com/image_resources/playerimages/1027594.png
+p.soccer.286831	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250171184.jpg
+p.soccer.289114	-	https://images.fotmob.com/image_resources/playerimages/1265963.png
+p.soccer.291550	-	https://images.fotmob.com/image_resources/playerimages/1016093.png
+p.soccer.305821	-	https://images.fotmob.com/image_resources/playerimages/1283403.png
+p.soccer.305853	-	https://images.fotmob.com/image_resources/playerimages/1024292.png
+p.soccer.306263	-	https://images.fotmob.com/image_resources/playerimages/959597.png
+p.soccer.307391	-	https://images.fotmob.com/image_resources/playerimages/1185260.png
+p.soccer.3104145	-	https://images.fotmob.com/image_resources/playerimages/1845066.png
+p.soccer.312112	-	https://images.fotmob.com/image_resources/playerimages/1146376.png
+p.soccer.318604	-	https://images.fotmob.com/image_resources/playerimages/1206806.png
+p.soccer.323790	-	https://images.fotmob.com/image_resources/playerimages/1285872.png
+p.soccer.324660	-	https://images.fotmob.com/image_resources/playerimages/1286183.png
+p.soccer.330550	-	https://images.fotmob.com/image_resources/playerimages/1311977.png
+p.soccer.334374	-	https://images.fotmob.com/image_resources/playerimages/1353457.png
+p.soccer.334793	-	https://images.fotmob.com/image_resources/playerimages/1332538.png
+p.soccer.336388	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250162177.jpg
+p.soccer.340639	-	https://images.fotmob.com/image_resources/playerimages/1137364.png
+p.soccer.344844	-	https://images.fotmob.com/image_resources/playerimages/1306664.png
+p.soccer.356536	-	https://images.fotmob.com/image_resources/playerimages/1523327.png
+p.soccer.356576	-	https://images.fotmob.com/image_resources/playerimages/1429871.png
+p.soccer.360714	-	https://images.fotmob.com/image_resources/playerimages/1342748.png
+p.soccer.362150	-	https://images.fotmob.com/image_resources/playerimages/1467236.png
+p.soccer.362674	-	https://img.uefa.com/imgml/TP/players/1/2027/324x324/250163404.jpg
+p.soccer.370758	-	https://img.uefa.com/imgml/TP/players/14/2027/324x324/250189047.jpg
+p.soccer.374812	-	https://images.fotmob.com/image_resources/playerimages/1414124.png
+p.soccer.379865	-	https://images.fotmob.com/image_resources/playerimages/1574492.png
+p.soccer.399865	-	https://images.fotmob.com/image_resources/playerimages/1714103.png
+p.soccer.402841	-	https://images.fotmob.com/image_resources/playerimages/1737700.png
+p.soccer.409016	-	https://images.fotmob.com/image_resources/playerimages/1798782.png
+p.soccer.45843	-	https://images.fotmob.com/image_resources/playerimages/30981.png
+soccer.101	巴列卡诺	Rayo Vallecano
+soccer.102	比利亚雷亚尔	Villarreal
+soccer.103	AC米兰	AC Milan
+soccer.10388	埃尔弗斯贝格	SV Elversberg
+soccer.104	罗马	AS Roma
+soccer.105	亚特兰大	Atalanta
+soccer.1068	马德里竞技	Atlético Madrid
+soccer.107	博洛尼亚	Bologna
+soccer.109	佛罗伦萨	Fiorentina
+soccer.110	国际米兰	Internazionale
+soccer.111	尤文图斯	Juventus
+soccer.112	拉齐奥	Lazio
+soccer.113	莱切	Lecce
+soccer.114	那不勒斯	Napoli
+soccer.11420	RB莱比锡	RB Leipzig
+soccer.115	帕尔马	Parma
+soccer.11678	库拉索	Curaçao
+soccer.118	乌迪内斯	Udinese
+soccer.122	科隆	FC Cologne
+soccer.124	多特蒙德	Borussia Dortmund
+soccer.125	法兰克福	Eintracht Frankfurt
+soccer.126	弗赖堡	SC Freiburg
+soccer.127	汉堡	Hamburg SV
+soccer.131	勒沃库森	Bayer Leverkusen
+soccer.132	拜仁慕尼黑	Bayern Munich
+soccer.133	沙尔克04	Schalke 04
+soccer.134	斯图加特	VfB Stuttgart
+soccer.137	云达不来梅	Werder Bremen
+soccer.142	费耶诺德	Feyenoord Rotterdam
+soccer.148	埃因霍温	PSV Eindhoven
+soccer.1538	莱万特	Levante
+soccer.160	巴黎圣日耳曼	Paris Saint-Germain
+soccer.164	西班牙	Spain
+soccer.166	里尔	Lille
+soccer.167	里昂	Lyon
+soccer.169	雷恩	Stade Rennais
+soccer.170	特鲁瓦	Troyes
+soccer.172	欧塞尔	AJ Auxerre
+soccer.174	摩纳哥	AS Monaco
+soccer.175	朗斯	Lens
+soccer.17530	威尼斯	Venezia
+soccer.176	马赛	Marseille
+soccer.179	图卢兹	Toulouse
+soccer.180	斯特拉斯堡	Strasbourg
+soccer.202	阿根廷	Argentina
+soccer.203	墨西哥	Mexico
+soccer.205	巴西	Brazil
+soccer.206	加拿大	Canada
+soccer.208	哥伦比亚	Colombia
+soccer.209	厄瓜多尔	Ecuador
+soccer.210	巴拉圭	Paraguay
+soccer.212	乌拉圭	Uruguay
+soccer.21922	萨巴赫	Sabah FK
+soccer.2250	葡萄牙体育	Sporting CP
+soccer.239	都灵	Torino
+soccer.243	塞维利亚	Sevilla
+soccer.244	皇家贝蒂斯	Real Betis
+soccer.2502	尼斯	Nice
+soccer.2570	乌兹别克斯坦	Uzbekistan
+soccer.2572	科莫	Como
+soccer.2597	佛得角	Cape Verde
+soccer.2620	埃及	Egypt
+soccer.2654	海地	Haiti
+soccer.2659	巴拿马	Panama
+soccer.2666	新西兰	New Zealand
+soccer.268	门兴格拉德巴赫	Borussia Mönchengladbach
+soccer.2697	勒芒	Le Mans
+soccer.273	洛里昂	Lorient
+soccer.2850	刚果（金）	Congo DR
+soccer.2869	摩洛哥	Morocco
+soccer.2917	约旦	Jordan
+soccer.2922	赫塔费	Getafe
+soccer.2925	卡利亚里	Cagliari
+soccer.2950	美因茨	Mainz
+soccer.2980	博德闪耀	Bodo/Glimt
+soccer.306	赫尔城	Hull City
+soccer.3236	勒阿弗尔	Le Havre AC
+soccer.3263	热那亚	Genoa
+soccer.3307	帕德博恩	SC Paderborn 07
+soccer.331	布莱顿	Brighton & Hove Albion
+soccer.337	布伦特福德	Brentford
+soccer.349	伯恩茅斯	AFC Bournemouth
+soccer.357	利兹联	Leeds United
+soccer.359	阿森纳	Arsenal
+soccer.360	曼联	Manchester United
+soccer.361	纽卡斯尔联	Newcastle United
+soccer.362	阿斯顿维拉	Aston Villa
+soccer.363	切尔西	Chelsea
+soccer.364	利物浦	Liverpool
+soccer.366	桑德兰	Sunderland
+soccer.367	托特纳姆热刺	Tottenham Hotspur
+soccer.368	埃弗顿	Everton
+soccer.370	富勒姆	Fulham
+soccer.373	伊普斯维奇	Ipswich Town
+soccer.3751	埃尔切	Elche
+soccer.382	曼城	Manchester City
+soccer.384	水晶宫	Crystal Palace
+soccer.3841	奥格斯堡	FC Augsburg
+soccer.388	考文垂	Coventry City
+soccer.393	诺丁汉森林	Nottingham Forest
+soccer.3997	萨索洛	Sassuolo
+soccer.4007	蒙扎	Monza
+soccer.4057	弗罗西诺内	Frosinone
+soccer.432	加拉塔萨雷	Galatasaray
+soccer.436	费内巴切	Fenerbahce
+soccer.437	波尔图	FC Porto
+soccer.4375	伊拉克	Iraq
+soccer.4398	卡塔尔	Qatar
+soccer.4411	林茨	LASK Linz
+soccer.4469	加纳	Ghana
+soccer.448	英格兰	England
+soccer.449	荷兰	Netherlands
+soccer.450	捷克	Czechia
+soccer.451	韩国	South Korea
+soccer.452	波黑	Bosnia-Herzegovina
+soccer.459	比利时	Belgium
+soccer.464	挪威	Norway
+soccer.465	土耳其	Türkiye
+soccer.466	瑞典	Sweden
+soccer.467	南非	South Africa
+soccer.469	伊朗	Iran
+soccer.474	奥地利	Austria
+soccer.475	瑞士	Switzerland
+soccer.477	克罗地亚	Croatia
+soccer.478	法国	France
+soccer.4789	科特迪瓦	Ivory Coast
+soccer.481	德国	Germany
+soccer.482	葡萄牙	Portugal
+soccer.493	顿涅茨克矿工	Shakhtar Donetsk
+soccer.494	布拉格斯拉维亚	Slavia Prague
+soccer.510	维京	Viking FK
+soccer.521	布拉迪斯拉发	Slovan Bratislava
+soccer.570	布鲁日	Club Brugge
+soccer.580	苏格兰	Scotland
+soccer.598	柏林联合	1. FC Union Berlin
+soccer.624	阿尔及利亚	Algeria
+soccer.627	日本	Japan
+soccer.628	澳大利亚	Australia
+soccer.654	塞内加尔	Senegal
+soccer.655	沙特阿拉伯	Saudi Arabia
+soccer.659	突尼斯	Tunisia
+soccer.660	美国	United States
+soccer.6851	巴黎FC	Paris FC
+soccer.6997	布雷斯特	Brest
+soccer.7868	昂热	Angers
+soccer.7911	霍芬海姆	TSG Hoffenheim
+soccer.83	巴塞罗那	Barcelona
+soccer.85	塞尔塔	Celta Vigo
+soccer.86	皇家马德里	Real Madrid
+soccer.87	桑坦德竞技	Racing Santander
+soccer.88	西班牙人	Espanyol
+soccer.887	雅典AEK	AEK Athens
+soccer.89	皇家社会	Real Sociedad
+soccer.90	拉科鲁尼亚	Deportivo
+soccer.93	毕尔巴鄂竞技	Athletic Club
+soccer.94	瓦伦西亚	Valencia
+soccer.96	阿拉维斯	Alavés
+soccer.97	奥萨苏纳	Osasuna
+soccer.99	马拉加	Málaga
+venue.10439	贝尼托·斯蒂尔佩球场	https://www.frosinonecalcio.com/wp-content/uploads/2026/10/stadio-benito-stirpe.jpeg
+venue.10721	维亚德尔马雷球场	https://www.stadiumguide.com/wp-content/uploads/viadelmare_top.jpg
+venue.1625	诺坎普球场	https://www.stadiumguide.com/wp-content/uploads/campnou_top.jpg
+venue.1845	费城 Xfinity Mobile 球馆	https://a.espncdn.com/i/venues/nba/day/1845.jpg
+venue.1893	光谱中心	https://a.espncdn.com/i/venues/nba/day/1893.jpg
+venue.192	安菲尔德球场	https://www.stadiumguide.com/wp-content/uploads/anfield_top.jpg
+venue.1935	安联球场	https://www.stadiumguide.com/wp-content/uploads/allianzmunich8.jpg
+venue.2183	甘布里奇球馆	https://a.espncdn.com/i/venues/nba/day/2183.jpg
+venue.4727	大都会人寿体育场	https://a.espncdn.com/i/venues/nfl/day/3839.jpg
+venue.6499	安盟球场	https://olvallee.twic.pics/wp-content/themes/olvalleetheme/assets/images/stadium-inside.jpg
+venue.8121	普斯卡什竞技场	https://editorial.uefa.com/resources/02a9-2198c07fc2a5-41d4a13d4dff-1000/format/wide1/paris_saint-germain_v_arsenal_fc_-_uefa_champions_league_final_2026.jpeg
+venue.892	波尔球馆	https://a.espncdn.com/i/venues/nba/day/892.jpg
+honors.nba.13	nba=2020
+honors.nba.15	nba=2021
+honors.nba.18	nba=2026
+honors.nba.2	nba=2024
+honors.nba.25	nba=2025
+honors.nba.28	nba=2019
+honors.nba.7	nba=2023
+honors.nba.9	nba=2022,2018,2017
+honors.soccer.102	uefa.europa=2021
+honors.soccer.103	ita.1=2022
+honors.soccer.104	uefa.europa.conf=2022
+honors.soccer.105	uefa.europa=2024
+honors.soccer.1068	esp.1=2021|uefa.europa=2018
+honors.soccer.107	ita.coppa_italia=2025
+honors.soccer.110	ita.1=2026,2024,2021|ita.coppa_italia=2026,2023,2022
+honors.soccer.111	ita.1=2020,2019,2018,2017|ita.coppa_italia=2024,2021,2018,2017
+honors.soccer.112	ita.coppa_italia=2019
+honors.soccer.114	ita.1=2025,2023|ita.coppa_italia=2020
+honors.soccer.11420	ger.dfb_pokal=2023,2022
+honors.soccer.124	ger.dfb_pokal=2021,2017
+honors.soccer.125	uefa.europa=2022|ger.dfb_pokal=2018
+honors.soccer.131	ger.1=2024|ger.dfb_pokal=2024
+honors.soccer.132	ger.1=2026,2025,2023,2022,2021,2020,2019,2018,2017|uefa.champions=2020|ger.dfb_pokal=2026,2020,2019|fifa.cwc=2020
+honors.soccer.134	ger.dfb_pokal=2025
+honors.soccer.160	fra.1=2026,2025,2024,2023,2022,2020,2019,2018|uefa.champions=2026,2025|fra.coupe_de_france=2025,2024,2021,2020,2018,2017
+honors.soccer.162	uefa.euro=2020
+honors.soccer.164	fifa.world=2026|uefa.euro=2024|uefa.nations=2023
+honors.soccer.165	fra.coupe_de_france=2022
+honors.soccer.166	fra.1=2021
+honors.soccer.169	fra.coupe_de_france=2019
+honors.soccer.174	fra.1=2017
+honors.soccer.175	fra.coupe_de_france=2026
+honors.soccer.17606	usa.1=2021
+honors.soccer.179	fra.coupe_de_france=2023
+honors.soccer.183	usa.1=2023,2020
+honors.soccer.18418	usa.1=2018
+honors.soccer.187	usa.1=2024
+honors.soccer.18966	usa.1=2022
+honors.soccer.202	fifa.world=2022|conmebol.america=2024,2021
+honors.soccer.20232	usa.1=2025
+honors.soccer.205	conmebol.america=2019
+honors.soccer.243	uefa.europa=2023,2020
+honors.soccer.244	esp.copa_del_rey=2022
+honors.soccer.359	eng.1=2026|eng.fa=2020,2017
+honors.soccer.360	uefa.europa=2017|eng.fa=2024|eng.league_cup=2023,2017
+honors.soccer.361	eng.league_cup=2025
+honors.soccer.362	uefa.europa=2026
+honors.soccer.363	eng.1=2017|uefa.champions=2021|uefa.europa=2019|uefa.europa.conf=2025|eng.fa=2018|fifa.cwc=2025,2021
+honors.soccer.364	eng.1=2025,2020|uefa.champions=2019|eng.fa=2022|eng.league_cup=2024,2022|fifa.cwc=2019
+honors.soccer.367	uefa.europa=2025
+honors.soccer.371	uefa.europa.conf=2023
+honors.soccer.375	eng.fa=2021
+honors.soccer.382	eng.1=2024,2023,2022,2021,2019,2018|uefa.champions=2023|eng.fa=2026,2023,2019|eng.league_cup=2026,2021,2020,2019,2018|fifa.cwc=2023
+honors.soccer.384	uefa.europa.conf=2026|eng.fa=2025
+honors.soccer.435	uefa.europa.conf=2024
+honors.soccer.4398	afc.asian.cup=2023,2019
+honors.soccer.478	fifa.world=2018|uefa.nations=2021
+honors.soccer.482	uefa.nations=2025,2019
+honors.soccer.7318	usa.1=2017
+honors.soccer.83	esp.1=2026,2025,2023,2019,2018|esp.copa_del_rey=2025,2021,2018,2017
+honors.soccer.86	esp.1=2024,2022,2020,2017|uefa.champions=2024,2022,2018,2017|esp.copa_del_rey=2023|fifa.cwc=2022,2018,2017
+honors.soccer.89	esp.copa_del_rey=2026,2020
+honors.soccer.93	esp.copa_del_rey=2024
+honors.soccer.94	esp.copa_del_rey=2019
+honors.soccer.9726	usa.1=2019
+honors.soccer.9727	usa.1=2026
+soccer.1010	克里特	OFI Crete
+soccer.10675	凡尔赛	Versailles 78
+soccer.10834	索非亚中央陆军	CSKA Sofia
+soccer.11505	乔治罗尼亚	Jagiellonia Bialystok
+country.CUW	库拉索
+soccer.11706	比尔森胜利	Viktoria Plzen
+soccer.11884	巴黎红星	Red Star FC 93
+soccer.121	波鸿	VfL Bochum
+soccer.130	凯泽斯劳滕	Kaiserslautern
+soccer.13083	贝尔谢巴工人	Hapoel Be'er
+soccer.134120	奥伯劳特巴赫	Oberlauterbach
+soccer.134148	波尔多体育	Stade Bordelais
+soccer.139	阿贾克斯	Ajax Amsterdam
+soccer.140	阿尔克马尔	AZ Alkmaar
+soccer.14439	蓬塔利耶	Pontarlier
+soccer.147	奈梅亨	NEC Nijmegen
+soccer.152	特温特	FC Twente
+soccer.162	意大利	Italy
+country.ITA	意大利
+country.ESP	西班牙
+soccer.165	南特	Nantes
+soccer.16721	直布罗陀	Gibraltar
+country.GIB	直布罗陀
+soccer.178	圣埃蒂安	Saint-Étienne
+soccer.17856	林肯红魔	Lincoln Red Imps
+soccer.18272	科索沃	Kosovo
+country.KOS	科索沃
+soccer.1895	贝西克塔斯	Besiktas
+soccer.19246	里加	Riga FC
+soccer.1929	本菲卡	Benfica
+soccer.20024	阿拉拉特亚美尼亚	Ararat-Armenia
+soccer.20025	伊比利亚 1999	Iberia 1999
+soccer.20028	考纳斯扎尔吉里斯	Kauno Zalgiris
+soccer.20179	安道尔FC	FC Andorra
+country.ARG	阿根廷
+country.MEX	墨西哥
+soccer.20301	米亚尔比	Mjällby AIF
+country.BRA	巴西
+country.CAN	加拿大
+soccer.20703	埃斯卡尔德斯国际	Inter D'Escaldes
+soccer.20710	巴尼亚卢卡战士	Borac Banja Luka
+country.COL	哥伦比亚
+country.ECU	厄瓜多尔
+country.PAR	巴拉圭
+country.URU	乌拉圭
+soccer.21306	戛纳	AS Cannes
+soccer.21615	托伦斯	Torreense
+soccer.21943	埃格纳蒂亚	Egnatia
+soccer.22281	帕福斯	Pafos
+soccer.22439	皇家阿维拉	Real Ávila
+soccer.2290	贝尔格莱德红星	Red Star Belgrade
+soccer.245	特内里费	Tenerife
+soccer.2528	阿拉木图凯拉特	Kairat Almaty
+soccer.256	凯尔特人	Celtic
+country.UZB	乌兹别克斯坦
+soccer.2588	吉英瑟莱	Guiseley
+country.CPV	佛得角
+soccer.2619	哈萨克斯坦	Kazakhstan
+country.KAZ	哈萨克斯坦
+soccer.262	哈茨	Heart of Midlothian
+country.EGY	埃及
+country.HAI	海地
+country.PAN	巴拿马
+country.NZL	新西兰
+soccer.2790	萨尔茨堡红牛	RB Salzburg
+country.COD	刚果（金）
+country.MAR	摩洛哥
+country.JOR	约旦
+soccer.2990	波兹南莱赫	Lech Poznan
+soccer.2994	布拉加	Braga
+soccer.3024	图恩	FC Thun
+soccer.3101	北西兰	FC Nordsjælland
+soccer.3171	克莱蒙	Clermont Foot
+soccer.3243	兰斯	Stade de Reims
+soccer.3362	采列	NK Celje
+soccer.340	诺茨郡	Notts County
+soccer.3611	根特	KAA Gent
+soccer.3746	格拉茨风暴	SK Sturm Graz
+soccer.3747	格拉纳达	Granada
+soccer.3788	希洪竞技	Sporting Gijón
+soccer.3842	加的斯	Cádiz
+soccer.3891	弗利特伍德	Fleetwood Town
+soccer.433	布拉格斯巴达	Sparta Prague
+soccer.435	奥林匹亚科斯	Olympiacos
+country.IRQ	伊拉克
+country.QAT	卡塔尔
+soccer.441	安德莱赫特	Anderlecht
+soccer.443	帕纳辛奈科斯	Panathinaikos
+soccer.444	爱沙尼亚	Estonia
+country.EST	爱沙尼亚
+soccer.445	塞浦路斯	Cyprus
+country.CYP	塞浦路斯
+country.GHA	加纳
+soccer.447	法罗群岛	Faroe Islands
+country.FRO	法罗群岛
+country.ENG	英格兰
+country.NED	荷兰
+country.CZE	捷克
+country.KOR	韩国
+country.BIH	波黑
+soccer.453	马耳他	Malta
+country.MLT	马耳他
+soccer.455	希腊	Greece
+country.GRE	希腊
+soccer.456	拉脱维亚	Latvia
+country.LVA	拉脱维亚
+soccer.457	乌克兰	Ukraine
+country.UKR	乌克兰
+soccer.458	芬兰	Finland
+country.FIN	芬兰
+country.BEL	比利时
+soccer.460	立陶宛	Lithuania
+country.LTU	立陶宛
+soccer.461	以色列	Israel
+country.ISR	以色列
+soccer.462	保加利亚	Bulgaria
+country.BUL	保加利亚
+soccer.463	北马其顿	North Macedonia
+country.MKD	北马其顿
+country.NOR	挪威
+country.TUR	土耳其
+country.SWE	瑞典
+country.RSA	南非
+soccer.468	斯洛伐克	Slovakia
+country.SVK	斯洛伐克
+country.IRN	伊朗
+soccer.470	冰岛	Iceland
+country.ISL	冰岛
+soccer.471	波兰	Poland
+country.POL	波兰
+soccer.472	斯洛文尼亚	Slovenia
+country.SVN	斯洛文尼亚
+soccer.473	罗马尼亚	Romania
+country.ROU	罗马尼亚
+country.AUT	奥地利
+country.SUI	瑞士
+soccer.476	爱尔兰	Republic of Ireland
+country.IRL	爱尔兰
+country.CRO	克罗地亚
+country.FRA	法国
+country.CIV	科特迪瓦
+soccer.479	丹麦	Denmark
+country.DEN	丹麦
+soccer.480	匈牙利	Hungary
+country.HUN	匈牙利
+country.GER	德国
+country.POR	葡萄牙
+soccer.483	摩尔多瓦	Moldova
+country.MDA	摩尔多瓦
+soccer.489	斯普利特海杜克	Hajduk Split
+soccer.490	索非亚列夫斯基	Levski Sofia
+soccer.572	中日德兰	FC Midtjylland
+soccer.578	威尔士	Wales
+country.WAL	威尔士
+soccer.579	亚美尼亚	Armenia
+country.ARM	亚美尼亚
+country.SCO	苏格兰
+soccer.5807	圣吉罗斯联合	Union St.-Gilloise
+soccer.581	阿塞拜疆	Azerbaijan
+country.AZE	阿塞拜疆
+soccer.582	卢森堡	Luxembourg
+country.LUX	卢森堡
+soccer.583	白俄罗斯	Belarus
+country.BLR	白俄罗斯
+soccer.584	格鲁吉亚	Georgia
+country.GEO	格鲁吉亚
+soccer.585	阿尔巴尼亚	Albania
+country.ALB	阿尔巴尼亚
+soccer.586	北爱尔兰	Northern Ireland
+country.NIR	北爱尔兰
+soccer.587	安道尔	Andorra
+country.AND	安道尔
+soccer.588	圣马力诺	San Marino
+country.SMR	圣马力诺
+soccer.589	列支敦士登	Liechtenstein
+country.LIE	列支敦士登
+soccer.597	萨格勒布迪纳摩	Dinamo Zagreb
+soccer.617	尼科西亚奥莫尼亚	Omonia Nicosia
+soccer.620	布兰	SK Brann
+soccer.622	费伦茨瓦罗斯	Ferencvaros
+country.ALG	阿尔及利亚
+country.JPN	日本
+country.AUS	澳大利亚
+country.SEN	塞内加尔
+country.KSA	沙特阿拉伯
+country.TUN	突尼斯
+country.USA	美国
+soccer.6757	塞尔维亚	Serbia
+country.SRB	塞尔维亚
+soccer.6775	黑山	Montenegro
+country.MNE	黑山
+soccer.7672	卢加诺	FC Lugano
+soccer.7730	尼姆	Nimes
+soccer.7733	巴约讷	Bayonne
+soccer.7853	奥胡斯	AGF
+soccer.7922	亚布洛内茨	Jablonec
+soccer.8089	克拉约瓦大学	Universitatea Craiova
+soccer.8169	古比斯	KuPS Kuopio
+soccer.9009	鲁昂	Rouen
+soccer.909	哥本哈根	F.C. København
+soccer.936	圣图尔登	Sint-Truidense
+soccer.987	利勒斯特罗姆	Lillestrom
+soccer.997	特拉布宗体育	Trabzonspor
+p.soccer.312146	-	https://images.fotmob.com/image_resources/playerimages/1202110.png
+p.soccer.296395	-	https://images.fotmob.com/image_resources/playerimages/1096353.png
+p.soccer.235334	-	https://r2.thesportsdb.com/images/media/player/cutout/x6kvnj1793801374.png/small
+u.3368	1	250042521
+u.9167	1	250145630
+u.21990	14	250189205
+u.24412	14	250194564
+u.26731	2019	250189649
+u.26853	2019	250200512
+u.28261	1	250040614
+u.31969	14	250052341
+u.32572	1	250154417
+u.37442	1	250162184
+u.38721	2019	250198240
+u.42250	1	69582
+u.50959	2019	70098
+u.68802	14	250102291
+u.70224	1	250101313
+u.72487	14	250076590
+u.74630	1	250172343
+u.75689	2019	250173554
+u.76762	14	74699
+u.77266	14	250147520
+u.78836	1	250138957
+u.83802	2019	98834
+u.84049	14	250014042
+u.84774	1	97923
+u.88965	1	250020851
+u.92800	14	109132
+u.93197	1	97746
+u.93435	14	250075704
+u.94947	1	250193829
+u.96970	1	250144325
+u.97111	1	250181455
+u.98193	2019	1903428
+u.98398	2019	1900733
+u.98573	2019	250197535
+u.99685	14	250205702
+u.99909	2019	250144551
+u.99920	2019	64287
+u.101451	1	101529
+u.102053	1	250058215
+u.102368	14	250145251
+u.103485	1	103310
+u.105237	1	250223275
+u.107995	2019	250113790
+u.108662	1	250154983
+u.111114	2019	1901678
+u.112048	2019	250141139
+u.113733	1	1902445
+u.115713	2019	250220575
+u.116893	14	250002613
+u.119620	1	102420
+u.120829	1	250190350
+u.121036	14	250000104
+u.122268	14	250003646
+u.122292	2019	250090767
+u.122575	14	1902464
+u.122954	14	250025144
+u.123683	1	250025791
+u.124091	1	250078886
+u.124204	1	250064482
+u.124880	1	103243
+u.125749	2019	250014556
+u.126489	2019	108908
+u.128260	14	250227642
+u.128714	1	250103561
+u.130877	1	250021790
+u.131424	1	250005335
+u.131634	1	108501
+u.131742	1	107754
+u.132233	1	250006714
+u.132659	2019	250029535
+u.133099	14	250004766
+u.133852	14	250174602
+u.134169	2019	1907188
+u.134283	1	250011668
+u.134827	14	250004768
+u.134909	14	250003912
+u.134947	1	250008901
+u.136597	14	250101677
+u.136673	2019	1909874
+u.137073	2019	108473
+u.138213	14	250005333
+u.138398	14	250061507
+u.138448	14	250211823
+u.138481	14	250026285
+u.138564	14	1908198
+u.139437	1	250010802
+u.139520	14	1906416
+u.140350	14	250019243
+u.140740	2019	250007631
+u.140791	1	1909917
+u.141303	14	1909868
+u.141443	2019	50327428
+u.141472	2019	250006514
+u.141978	2019	250008911
+u.142200	1	250016833
+u.142670	1	1909059
+u.143100	14	250175436
+u.143564	1	150711837
+u.143970	1	250216973
+u.145078	1	250010245
+u.145190	14	250118284
+u.145392	14	250021048
+u.145645	2019	250074048
+u.146127	14	250008348
+u.146335	1	250014709
+u.146803	2019	250020385
+u.147106	2019	250021043
+u.147625	1	98023
+u.148110	1	108567
+u.148146	14	250026340
+u.148624	14	1909688
+u.148868	2019	250022282
+u.148974	1	250020885
+u.149479	1	1905505
+u.149577	2019	250014668
+u.149622	1	250012069
+u.149981	14	250004721
+u.150166	14	250007589
+u.150199	14	1909094
+u.150441	2019	250021837
+u.150601	2019	250055722
+u.151053	2019	250122937
+u.151272	2019	250054578
+u.151757	2019	250010472
+u.151855	14	250028705
+u.151931	2019	250064625
+u.152270	14	250014009
+u.152469	1	250007655
+u.152600	14	250023097
+u.152749	14	250011167
+u.154595	1	250023551
+u.155143	2019	250066115
+u.155532	2019	250050416
+u.155904	1	250064229
+u.156172	1	250074565
+u.156898	1	250050319
+u.157073	1	250075007
+u.157133	14	250056048
+u.157892	1	50327420
+u.157974	1	250064233
+u.158066	1	250012551
+u.158174	2019	250087291
+u.158254	2019	250186596
+u.159047	1	250064064
+u.159051	14	250100056
+u.159248	1	250027008
+u.159348	2019	250081223
+u.159543	14	250026986
+u.160020	14	250017753
+u.160115	1	250014002
+u.161825	14	250051291
+u.162162	1	250051754
+u.162338	14	250007234
+u.162424	14	250040956
+u.162484	2019	250055967
+u.162495	1	250022815
+u.162843	1	250058958
+u.164126	14	250059123
+u.164279	1	250051338
+u.164826	1	250172673
+u.164839	1	250086333
+u.165085	14	250052988
+u.165422	14	1905155
+u.165580	2019	250005676
+u.166396	1	250042422
+u.166473	14	250029318
+u.166785	2019	250051297
+u.167127	1	250042705
+u.167192	1	250073918
+u.167559	2019	250008358
+u.168421	14	250047106
+u.168993	2019	250013855
+u.169050	2019	250043076
+u.169189	1	250065413
+u.169213	1	250041741
+u.169214	14	250043185
+u.169402	1	250014109
+u.169438	1	250028211
+u.169532	1	250039900
+u.169583	14	250041532
+u.169753	2019	250110988
+u.170209	2019	250055962
+u.170222	2019	250173805
+u.170553	2019	250041626
+u.170636	2019	250026924
+u.170670	1	250013058
+u.170785	1	250022829
+u.171701	2019	250110872
+u.171781	14	250006148
+u.172917	2019	250005635
+u.173247	2019	250146783
+u.173266	14	250132409
+u.173355	2019	250040967
+u.173356	1	250027039
+u.173556	1	250097248
+u.173663	2019	67521
+u.173816	2019	250182774
+u.173896	2019	250052469
+u.173907	1	250024349
+u.174200	2019	250024392
+u.174496	1	250024301
+u.174521	1	250077579
+u.174526	1	250043066
+u.174550	1	250041771
+u.174617	14	250057117
+u.174618	2019	250062174
+u.174915	2019	250082738
+u.174967	14	250040521
+u.174980	14	250023009
+u.174981	2019	250029862
+u.175069	14	250040599
+u.175195	1	250041563
+u.175221	2019	250010523
+u.175264	1	250085391
+u.175766	1	250012660
+u.175812	14	250052554
+u.175887	1	250046524
+u.176145	1	250221031
+u.176203	14	250053905
+u.176287	2019	250053907
+u.176399	1	250024746
+u.176668	2019	250041664
+u.176883	1	250084903
+u.176948	1	250073809
+u.177042	2019	250078682
+u.177084	2019	250053203
+u.177293	2019	250012772
+u.177355	14	250220715
+u.177545	1	250011491
+u.177782	1	250024370
+u.177821	14	250167143
+u.177898	1	250062141
+u.177927	1	250137521
+u.178363	2019	250022358
+u.178380	1	250174737
+u.178607	2019	250007255
+u.178760	14	250054959
+u.178894	2019	250174055
+u.178978	1	250047082
+u.178980	1	250041770
+u.179187	1	250057690
+u.179571	2019	250066467
+u.180047	1	250046901
+u.180927	2019	250099650
+u.180998	14	250055957
+u.181007	14	250134247
+u.181312	1	250133856
+u.181322	1	250017814
+u.181403	2019	250174796
+u.181525	14	250081952
+u.181530	1	250057121
+u.181729	1	250134357
+u.181777	2019	250042222
+u.181836	1	250088946
+u.181946	1	250061132
+u.182466	2019	250041667
+u.182573	2019	250223899
+u.182627	2019	250064232
+u.182680	2019	250042602
+u.183003	2019	250186130
+u.183154	14	250041536
+u.183562	14	250005387
+u.184118	1	250042773
+u.184423	2019	250062142
+u.184757	1	250176947
+u.184869	14	250054394
+u.184876	2019	250109560
+u.186004	2019	250110384
+u.186071	1	250055970
+u.186151	2019	250062140
+u.186172	1	250065289
+u.186381	1	250080553
+u.186430	1	250041718
+u.186483	2019	250055305
+u.186505	14	250056566
+u.187638	14	250085543
+u.187877	14	250190668
+u.187897	14	250050346
+u.187946	1	250042625
+u.187956	2019	250042632
+u.188052	1	250055660
+u.188230	1	250061361
+u.188306	1	250050381
+u.188391	14	250153794
+u.188412	1	250055982
+u.188962	14	250055931
+u.189026	14	250042780
+u.189045	1	250059361
+u.189386	14	250050819
+u.189394	14	250025007
+u.189668	2019	250042631
+u.189717	1	250050391
+u.189775	1	250133203
+u.190161	1	250070417
+u.190257	1	250106935
+u.190806	14	250066342
+u.190976	1	250046909
+u.190977	14	250062058
+u.191176	14	250058731
+u.191209	14	250061048
+u.191222	1	250053044
+u.191253	2019	1909564
+u.191450	14	250066203
+u.191574	14	250224673
+u.191847	2019	250090690
+u.191945	14	250041551
+u.192060	14	250054829
+u.192115	2019	250082812
+u.192133	1	250075625
+u.192146	1	250164785
+u.192278	2019	250218468
+u.192421	14	250063447
+u.192453	14	250042380
+u.192475	14	250024701
+u.192505	14	250086826
+u.192660	2019	250112291
+u.192793	2019	250221992
+u.192943	1	250042749
+u.193149	1	250043129
+u.193291	1	250042209
+u.193294	1	250055894
+u.193297	1	250064006
+u.193462	2019	250060817
+u.193610	1	108923
+u.193721	14	250068763
+u.193849	1	250064188
+u.193870	2019	250056015
+u.193917	14	250042779
+u.194121	1	250056572
+u.194277	14	250024176
+u.194289	1	250185405
+u.194630	2019	250223474
+u.194711	2019	250097791
+u.194721	14	250085635
+u.194747	2019	250058044
+u.194748	1	250056189
+u.194767	2019	250056080
+u.194772	2019	250056077
+u.194779	2019	250056070
+u.194800	2019	250028268
+u.194865	14	250144982
+u.194917	2019	250173392
+u.195226	2019	250111362
+u.195501	2019	250058227
+u.195738	14	250101144
+u.195790	14	250071301
+u.195821	1	250080570
+u.196062	14	250024486
+u.196176	1	250171278
+u.196200	1	250063803
+u.196339	2019	250081368
+u.196567	14	250073741
+u.196876	1	250099867
+u.196982	2019	250186038
+u.197105	1	250099374
+u.197187	1	250007575
+u.197342	2019	250046550
+u.197628	2019	250046522
+u.198082	1	250064393
+u.198154	14	250224975
+u.198906	2019	250042544
+u.199030	2019	250221114
+u.199330	2019	250042038
+u.199378	2019	250052744
+u.199382	2019	250051110
+u.199675	14	250196075
+u.199731	2019	250065189
+u.199833	1	250059115
+u.200759	2019	250188335
+u.201100	2019	250057151
+u.201123	1	250070418
+u.201803	1	250058260
+u.202100	2019	250055748
+u.202101	1	250066521
+u.202422	2019	250195989
+u.202641	1	250063984
+u.202681	2019	250127080
+u.202696	14	250054646
+u.202717	1	250086709
+u.202728	2019	250156467
+u.203669	1	250081341
+u.203670	1	250141867
+u.203868	1	250050403
+u.204082	14	250178594
+u.204320	1	250070130
+u.204441	1	250066739
+u.204679	1	250055905
+u.204701	14	250041561
+u.204769	14	250223441
+u.204778	1	250188243
+u.205081	1	250177777
+u.205240	2019	250064524
+u.205279	14	250055715
+u.205496	14	250040465
+u.205576	1	250059233
+u.205582	2019	250188529
+u.205737	2019	250067337
+u.205750	14	250087102
+u.205924	1	250065292
+u.205976	1	250212173
+u.206030	2019	250042305
+u.206153	14	250066866
+u.206356	14	250004269
+u.206405	2019	250052849
+u.206469	14	250085405
+u.206474	1	250079670
+u.206587	1	250058930
+u.206722	2019	250075924
+u.206782	2019	250073778
+u.206847	14	250110900
+u.207136	14	250144222
+u.207343	1	250100013
+u.207401	14	250004178
+u.207720	14	250196188
+u.207780	2019	250081931
+u.208027	14	250107521
+u.208353	1	250141862
+u.208518	2019	250178062
+u.208595	2019	250055149
+u.208767	2019	250099057
+u.208815	14	250029377
+u.209581	1	250080572
+u.209746	1	250066753
+u.210092	2019	250023553
+u.210397	1	250106003
+u.210415	2019	250222788
+u.210822	14	250064337
+u.211923	1	250046542
+u.212231	2019	250058270
+u.212250	2019	250074252
+u.212330	14	250055110
+u.212345	14	250088110
+u.212534	2019	250101057
+u.212597	1	250075982
+u.212900	14	250061027
+u.212973	1	250118286
+u.213050	1	250091175
+u.213141	14	250054760
+u.213181	14	250080549
+u.213248	1	250112690
+u.213392	1	250012957
+u.214012	14	250054969
+u.214188	14	250121329
+u.214203	2019	250112852
+u.214312	14	250213455
+u.214373	2019	250159433
+u.214375	1	250080569
+u.214401	2019	250055663
+u.214527	2019	250073693
+u.214534	2019	250054640
+u.214562	1	250085369
+u.214567	2019	250098712
+u.214596	1	250115436
+u.214635	14	250003976
+u.214649	14	250084887
+u.214689	14	250147277
+u.214740	1	250074004
+u.214794	14	250067541
+u.214888	1	250112513
+u.214995	14	250132180
+u.215077	2019	250222510
+u.215172	1	250056685
+u.215319	14	250066239
+u.215340	2019	250076171
+u.215378	1	250081921
+u.215401	14	250132188
+u.215687	1	250186121
+u.215721	1	250086987
+u.216017	2019	250068808
+u.216225	1	250090766
+u.216579	2019	250081634
+u.217092	1	250078922
+u.217267	1	250073722
+u.217289	1	250106649
+u.217319	14	250066244
+u.217331	1	250068805
+u.217374	2019	250098496
+u.217381	1	250066559
+u.217476	14	250081204
+u.217668	14	250088773
+u.218120	2019	250050483
+u.218122	2019	250062599
+u.218248	2019	250066959
+u.218466	1	250109274
+u.218522	1	250138893
+u.218528	14	250225061
+u.218529	1	250197412
+u.218561	1	250078507
+u.218714	1	250101240
+u.218793	2019	250076701
+u.218951	1	250066898
+u.218980	14	250098953
+u.219022	1	50327423
+u.219273	14	250094540
+u.219280	2019	250161427
+u.219284	2019	250177904
+u.219294	14	250065301
+u.219316	2019	250073627
+u.219318	2019	250078634
+u.219362	14	250132313
+u.219444	1	250065179
+u.219448	14	250087296
+u.219449	14	250083472
+u.219531	1	250065792
+u.219536	14	250055207
+u.219543	14	250047100
+u.219713	1	250118281
+u.219762	14	250085188
+u.220165	1	250223131
+u.220703	1	250119677
+u.220705	14	250056162
+u.220711	1	250058258
+u.220714	1	250101238
+u.220718	14	250073684
+u.220819	14	250078012
+u.220849	14	250083602
+u.220904	2019	250071550
+u.221047	2019	250065028
+u.221130	14	250078593
+u.221149	2019	250084222
+u.221189	2019	250082757
+u.221278	14	250084109
+u.221332	1	250058244
+u.221334	2019	250067370
+u.221466	14	250081686
+u.221614	2019	250161586
+u.221738	2019	250074854
+u.221788	1	250056266
+u.222063	2019	250022910
+u.222175	14	250064587
+u.222176	1	250076654
+u.222180	1	250076641
+u.222211	2019	250070139
+u.222212	2019	250056272
+u.222529	1	250063940
+u.222580	14	250056735
+u.222595	2019	250064252
+u.222628	2019	250079677
+u.222670	1	250086090
+u.222728	14	250085048
+u.222776	14	250116903
+u.222793	1	250079545
+u.222922	1	250078452
+u.222967	2019	250072239
+u.222991	1	250092517
+u.223120	14	250077610
+u.223137	14	250083386
+u.223222	14	250058122
+u.223234	2019	250055744
+u.223452	14	250068917
+u.223532	1	250076357
+u.223776	1	250097271
+u.224042	1	250088106
+u.224045	2019	250088115
+u.224144	14	250067295
+u.224246	2019	250074073
+u.224305	14	250096737
+u.224632	2019	250099503
+u.224704	1	250065421
+u.224720	1	250086599
+u.224809	14	250099054
+u.225426	14	250078763
+u.225510	14	250119557
+u.225563	14	250081693
+u.225570	2019	250081694
+u.225607	14	250096698
+u.225632	2019	250064896
+u.226111	14	250022872
+u.226123	2019	250196473
+u.226177	1	250076631
+u.226179	14	250065883
+u.226181	1	250064444
+u.226979	1	250065934
+u.227259	2019	250057871
+u.227283	14	250077768
+u.227441	14	250107821
+u.227625	1	250085663
+u.227697	14	250121218
+u.227714	1	250092715
+u.227765	1	250081720
+u.227784	1	250076233
+u.227794	1	250077450
+u.228279	2019	250138503
+u.228294	1	250138504
+u.228296	1	250132987
+u.228298	14	250122746
+u.228334	14	250098468
+u.228402	1	250121965
+u.228424	2019	250076025
+u.228557	1	250102866
+u.228619	14	250200308
+u.228707	14	250079056
+u.228734	2019	250078708
+u.228805	2019	250222358
+u.229018	14	250097180
+u.229392	14	250076167
+u.229443	14	250067658
+u.229562	2019	250081551
+u.229645	1	250099258
+u.229655	14	250156404
+u.229744	1	250066886
+u.230945	1	250088246
+u.231050	1	250112880
+u.231167	1	250076240
+u.231182	1	250087938
+u.231190	2019	250089209
+u.231228	2019	250186799
+u.231325	2019	250186256
+u.231338	14	250223442
+u.231388	1	250076574
+u.231692	1	250096309
+u.231718	14	250155947
+u.231778	1	250062684
+u.231780	14	250099419
+u.231828	1	250082664
+u.231838	14	250186923
+u.231859	1	250123068
+u.232280	2019	250065796
+u.233140	2019	250076743
+u.233199	1	250221057
+u.233669	2019	250079374
+u.233894	14	250112380
+u.233937	1	250132803
+u.233973	14	250076626
+u.234172	14	250064823
+u.234684	2019	250141620
+u.234698	1	250169376
+u.234787	2019	250074850
+u.234878	1	250058220
+u.234881	1	250134196
+u.234973	14	250223213
+u.234989	2019	250187644
+u.235045	1	250013022
+u.235072	14	250088328
+u.235180	14	250081799
+u.235319	1	250188465
+u.235500	14	250174133
+u.235504	14	250084904
+u.235662	1	250089868
+u.235669	1	250079003
+u.235672	14	250079601
+u.235677	14	250099180
+u.235680	1	250123440
+u.235693	14	250112514
+u.235789	1	250104487
+u.235818	1	250101284
+u.236185	14	250144858
+u.236209	1	250067629
+u.236210	14	250067630
+u.236211	14	250226110
+u.236301	14	250117455
+u.236466	2019	250059360
+u.236721	1	250128120
+u.237079	2019	250224679
+u.237240	14	250073167
+u.237435	2019	250091841
+u.237549	1	250098470
+u.237643	2019	250098689
+u.237712	14	250098797
+u.237713	14	250098487
+u.237718	1	250087979
+u.238004	14	250177964
+u.238025	14	250174798
+u.238129	1	250058261
+u.238262	1	250083732
+u.238294	2019	250089287
+u.238318	2019	250091943
+u.238412	2019	250175647
+u.238472	1	250117617
+u.238490	1	250065405
+u.238525	2019	250177475
+u.238544	1	250069832
+u.238798	1	250076007
+u.238878	14	250091355
+u.238899	2019	250066104
+u.238902	1	250081628
+u.238903	1	250076675
+u.238917	14	250090713
+u.238919	2019	250099251
+u.238952	2019	250087877
+u.238953	2019	250077744
+u.238955	2019	250091568
+u.238958	1	250061721
+u.238991	14	250105717
+u.239132	14	250099206
+u.239148	14	250060881
+u.239253	14	250103431
+u.239312	2019	250091155
+u.239349	1	50327424
+u.239350	1	250075995
+u.239360	2019	250110715
+u.239411	14	250096795
+u.239414	14	250081747
+u.239559	2019	250131543
+u.239710	2019	250077677
+u.239721	2019	250088881
+u.239724	2019	250066711
+u.239738	1	250055294
+u.239754	14	250065224
+u.239756	14	250066621
+u.239807	2019	250142343
+u.239813	2019	250110991
+u.239870	14	250123430
+u.239895	2019	250091827
+u.239915	2019	250097041
+u.239925	1	250102068
+u.239999	14	250075997
+u.240055	14	250101201
+u.240109	1	250163409
+u.240209	1	250059699
+u.240233	1	250088061
+u.240235	14	250056275
+u.240254	2019	250081963
+u.240353	2019	250101097
+u.240479	1	250209341
+u.240517	2019	250087455
+u.240533	1	250096761
+u.240551	2019	250223224
+u.240623	1	250188937
+u.240660	2019	250088122
+u.240871	2019	250099429
+u.240911	1	250174851
+u.240912	1	250105890
+u.240965	1	250099671
+u.241012	14	250118429
+u.241032	14	250206776
+u.241066	14	250174767
+u.241077	1	250156002
+u.241138	2019	250105821
+u.241187	14	250106635
+u.241392	2019	250097317
+u.241404	2019	250222576
+u.241468	1	250161762
+u.241486	14	250124008
+u.241696	14	250223114
+u.241742	1	250196709
+u.241783	2019	250098527
+u.241991	14	250076611
+u.242008	1	250123073
+u.242580	14	250065740
+u.242593	1	250122785
+u.242710	1	250147278
+u.242738	14	250091287
+u.242850	2019	250134853
+u.243191	14	250076619
+u.243196	14	250210411
+u.243364	14	250087029
+u.243787	14	250130510
+u.243844	14	250087872
+u.243863	2019	250132138
+u.245243	14	250101087
+u.245553	14	250105734
+u.245637	1	250106648
+u.245805	1	250104534
+u.245916	14	250087443
+u.245918	1	250088117
+u.246532	1	250088039
+u.246666	1	250183450
+u.246771	2019	250097313
+u.246836	2019	250076453
+u.247940	14	250118383
+u.248276	1	250209023
+u.248633	1	250087919
+u.248676	1	250122927
+u.248677	14	250105284
+u.248699	1	250090101
+u.248761	2019	250104094
+u.249171	2019	250077955
+u.249280	1	250091199
+u.249299	1	250172672
+u.249304	2019	250221617
+u.249524	1	250096849
+u.249525	1	250077931
+u.249548	1	250110361
+u.249663	14	250186120
+u.250068	2019	250112807
+u.250183	1	250135607
+u.250284	1	250196543
+u.250465	1	250143693
+u.250529	14	250087437
+u.250543	14	250081703
+u.250758	14	250225232
+u.250760	2019	250173942
+u.250787	1	250101534
+u.250853	1	250068803
+u.250906	2019	250174903
+u.250920	14	250057874
+u.250936	1	250091722
+u.250945	1	250123067
+u.251100	1	250088461
+u.251400	1	250134376
+u.251634	1	250091013
+u.252107	1	250121533
+u.252372	1	250223139
+u.252683	14	250209289
+u.252741	2019	250090247
+u.252747	14	250103755
+u.252971	14	250146926
+u.253989	1	250103758
+u.253991	14	250120326
+u.255253	2019	250078001
+u.255261	1	250115134
+u.255311	1	250117917
+u.255344	1	250091165
+u.255549	2019	250090724
+u.255740	14	250211841
+u.255822	14	250197427
+u.255850	1	250088240
+u.255889	1	250144229
+u.255892	2019	250212451
+u.255922	14	250091198
+u.256587	14	250147279
+u.256715	14	250116904
+u.256751	1	250210225
+u.256773	14	250104089
+u.256909	1	250159919
+u.257078	2019	250089258
+u.257085	2019	250077921
+u.257206	1	250104066
+u.257237	1	250089824
+u.257267	1	250102646
+u.257287	14	250118391
+u.257336	1	250042406
+u.257343	2019	250077929
+u.257351	2019	250088143
+u.257390	1	250132811
+u.257786	1	250092668
+u.257897	2019	250109524
+u.257925	14	250097221
+u.258030	2019	250070413
+u.258158	2019	250105227
+u.258203	14	250057991
+u.258307	14	250132322
+u.258421	1	250090285
+u.258439	2019	250110990
+u.258736	1	250110137
+u.258875	2019	250090955
+u.258886	2019	250121287
+u.258894	1	250159904
+u.258906	1	250105927
+u.258909	1	250107477
+u.258915	14	250087566
+u.258917	1	250089228
+u.258932	2019	250092049
+u.258963	1	250104720
+u.258968	14	250081553
+u.259023	2019	250076570
+u.259054	14	250087252
+u.259126	2019	250101255
+u.259131	1	250116789
+u.259136	1	250122213
+u.259165	2019	250089269
+u.259208	14	250200307
+u.259481	1	250081555
+u.259486	14	250077451
+u.259743	14	250101129
+u.259878	1	250101564
+u.259902	1	250110943
+u.259910	1	250076168
+u.260026	1	250110953
+u.260346	1	250131541
+u.260408	2019	250146301
+u.260550	14	250221593
+u.260554	1	250197123
+u.260751	1	250105502
+u.260775	1	250177879
+u.260843	2019	250102765
+u.260848	1	250110583
+u.261078	14	250105534
+u.261087	2019	250169725
+u.261131	2019	250142385
+u.261594	1	250161248
+u.261596	14	250087436
+u.262071	1	250116683
+u.262604	14	250110578
+u.262740	2019	250116664
+u.263134	14	250077453
+u.264211	1	250063509
+u.264705	2019	250123431
+u.264828	1	250104075
+u.265366	2019	250141619
+u.265869	1	250088320
+u.265907	1	250086928
+u.265912	1	250101128
+u.265915	14	250107357
+u.265917	2019	250105239
+u.265919	1	250105244
+u.265921	1	250127437
+u.265944	14	250145629
+u.265953	14	250162112
+u.265958	1	250218560
+u.265984	2019	250107061
+u.265993	14	250101274
+u.266002	1	250097238
+u.266027	14	250101472
+u.266070	14	250101494
+u.266180	2019	250087668
+u.266291	1	250112998
+u.266318	1	250127400
+u.266565	14	250103777
+u.266575	1	250103764
+u.266660	1	250116951
+u.266839	1	250127538
+u.266937	14	250197239
+u.267062	14	250121309
+u.267613	14	250113845
+u.267711	1	250171293
+u.267804	1	250132829
+u.268019	1	250128222
+u.268437	1	250128223
+u.268452	2019	250091828
+u.268460	1	250109026
+u.268478	1	250199220
+u.268529	1	250174049
+u.268601	1	250163279
+u.268641	1	250181626
+u.268688	14	250216986
+u.268751	14	250088448
+u.268782	1	250117036
+u.268796	1	250117015
+u.268810	14	250197248
+u.268951	1	250192048
+u.268966	14	250091290
+u.269136	1	250079383
+u.269497	2019	250209785
+u.269610	14	250106211
+u.269654	14	250224976
+u.269655	1	250122839
+u.269732	1	250134063
+u.269735	2019	250102058
+u.269948	1	250188092
+u.270325	2019	250208989
+u.270670	14	250087432
+u.270821	1	250134170
+u.271044	2019	250120681
+u.271088	1	250107249
+u.271129	1	250106707
+u.271132	14	250101735
+u.271170	1	250137260
+u.271215	2019	250089514
+u.271429	2019	250132780
+u.271555	1	250128118
+u.271679	2019	250105617
+u.271767	14	250223216
+u.271769	1	250188223
+u.271854	14	250089626
+u.271873	14	250067420
+u.271904	1	250177929
+u.272030	2019	250113231
+u.272148	14	250103981
+u.272185	14	250079125
+u.272239	14	250101452
+u.272512	1	250127436
+u.272585	14	250121528
+u.272624	14	250126445
+u.272700	14	250113211
+u.272701	1	250103898
+u.272722	1	250147458
+u.273292	1	250181717
+u.273300	1	250194673
+u.273480	1	250143322
+u.273495	14	250121503
+u.273499	1	250102035
+u.274217	1	250107117
+u.274272	14	250107375
+u.274277	1	250181460
+u.274285	2019	250127411
+u.274346	1	250106774
+u.274394	14	250221980
+u.274522	14	250108687
+u.274574	2019	250100912
+u.274632	1	250113001
+u.274742	1	250101805
+u.274745	1	250101808
+u.274816	14	250110159
+u.274860	14	250106747
+u.274897	1	250089289
+u.274911	1	250101557
+u.274913	1	250127347
+u.274923	14	250128211
+u.274948	14	250144671
+u.274954	14	250103588
+u.274974	2019	250120816
+u.275128	1	250067422
+u.275269	14	250110098
+u.275362	2019	250120910
+u.275414	14	250083922
+u.275486	1	250157134
+u.275714	2019	250078433
+u.275765	2019	250120533
+u.275833	14	250132771
+u.275853	2019	250108708
+u.275935	14	250131924
+u.275994	2019	250101922
+u.276070	1	250087118
+u.276081	1	250121017
+u.276091	2019	250108230
+u.276119	2019	250187041
+u.276160	14	250182405
+u.276221	1	250116767
+u.276260	1	250187845
+u.276265	14	250096954
+u.276279	1	250187148
+u.276327	1	250106762
+u.276329	1	250112220
+u.276334	14	250106063
+u.276348	14	250096808
+u.276407	2019	250121340
+u.276440	14	250127158
+u.276546	14	250087538
+u.276577	2019	250100903
+u.276579	14	250116708
+u.276602	2019	250116738
+u.276659	14	250026229
+u.276672	2019	250115321
+u.276692	2019	250101412
+u.276822	1	250117839
+u.277007	2019	250109023
+u.277106	1	250174850
+u.277206	1	250172668
+u.277213	2019	250156680
+u.277224	2019	250222016
+u.277226	2019	250092165
+u.277301	14	250185882
+u.277313	1	250117491
+u.277315	2019	250187220
+u.277327	1	250128268
+u.277376	14	250100827
+u.277377	1	250118787
+u.277385	1	250127439
+u.277525	14	250224610
+u.277718	2019	250181712
+u.277855	2019	250137350
+u.277876	2019	250223180
+u.277882	2019	250134340
+u.278061	2019	250118966
+u.278210	2019	250188474
+u.278790	14	250163145
+u.278822	14	250110724
+u.278919	14	250135206
+u.279135	2019	250101539
+u.279155	14	250172597
+u.279660	1	250076131
+u.279790	1	250109003
+u.279904	14	250173126
+u.280555	1	250106939
+u.280650	14	250134250
+u.280711	14	250171282
+u.280810	2019	250117646
+u.280885	1	250054481
+u.280963	1	250117864
+u.281119	1	250113276
+u.281121	1	250117505
+u.281122	1	250112224
+u.281125	1	250117581
+u.281316	14	250181613
+u.281558	1	250144211
+u.282229	14	250112997
+u.282230	14	250101727
+u.282381	14	250144292
+u.282397	2019	250109019
+u.282562	2019	250132146
+u.282564	1	250164476
+u.282585	1	250113290
+u.282643	2019	250118797
+u.282675	14	250106709
+u.282680	2019	250081721
+u.282716	1	250101728
+u.283008	1	250115749
+u.283026	1	250137804
+u.283626	1	250146610
+u.283672	1	250113142
+u.283681	14	250113291
+u.283682	14	250102315
+u.283691	14	250108732
+u.283699	2019	250137259
+u.283819	2019	250087546
+u.283827	1	250076692
+u.283891	14	250147203
+u.283892	1	250212322
+u.283941	14	250128806
+u.283951	14	250123642
+u.284131	2019	250174468
+u.284209	2019	250225101
+u.284210	14	250130640
+u.284591	14	250117577
+u.284643	2019	250108997
+u.284769	1	250173127
+u.284804	2019	250105612
+u.284822	2019	250132810
+u.284854	2019	250139157
+u.285150	1	250128270
+u.285226	1	250132062
+u.285427	1	250187689
+u.285434	2019	250079395
+u.285450	1	250174838
+u.285471	14	250102754
+u.285629	14	250188372
+u.285699	2019	250221494
+u.285756	14	250218482
+u.285947	1	250186245
+u.285974	14	250138493
+u.286011	1	250181167
+u.286109	14	250113444
+u.286180	14	250117512
+u.286369	1	250146919
+u.286468	2019	250197732
+u.286533	1	250222222
+u.286569	1	250132323
+u.286826	1	250174059
+u.286828	1	250134856
+u.286831	1	250171184
+u.286853	1	250116667
+u.286984	14	250222281
+u.287005	1	250174126
+u.287172	14	250106752
+u.287225	1	250136348
+u.287240	2019	250174525
+u.287266	1	250143679
+u.287274	2019	250121410
+u.287279	1	250172703
+u.287328	2019	250101930
+u.287461	1	250092129
+u.287494	1	250187727
+u.287678	1	250163343
+u.287713	2019	250137491
+u.287830	14	250221225
+u.288340	14	250163236
+u.288481	1	250105686
+u.288488	2019	250124155
+u.288490	14	250115487
+u.288813	2019	250174053
+u.288896	14	250116654
+u.288897	1	250101444
+u.288925	1	250135068
+u.288959	14	250129446
+u.289072	1	250210289
+u.289073	2019	250174872
+u.289114	14	250177886
+u.289120	1	250187620
+u.289155	1	250127111
+u.289159	14	250100783
+u.289203	2019	250106139
+u.289322	1	250106750
+u.289334	1	250225049
+u.289363	2019	250188350
+u.289506	14	250157810
+u.289513	1	250144327
+u.289600	2019	250132038
+u.289645	2019	250130793
+u.289683	2019	250066798
+u.289724	2019	250128959
+u.289749	14	250104464
+u.289786	2019	250097330
+u.289824	14	250102133
+u.289840	1	250113263
+u.289942	2019	250133834
+u.289988	14	250226093
+u.290034	2019	250171445
+u.290035	2019	250143979
+u.290044	14	250106969
+u.290069	14	250123994
+u.290101	14	250130347
+u.290107	2019	250126267
+u.290116	1	250124916
+u.290129	14	250122983
+u.290165	1	250118959
+u.290207	14	250118678
+u.290216	14	250080241
+u.290232	1	250112217
+u.290375	14	250115948
+u.290401	14	250116067
+u.290517	2019	250174849
+u.290538	2019	250147240
+u.290539	14	250188565
+u.290590	1	250117415
+u.290591	1	250136465
+u.290630	14	250090805
+u.290638	1	250124223
+u.290639	1	250124222
+u.290642	1	250186986
+u.290802	1	250150915
+u.290811	1	250138382
+u.290814	1	250212172
+u.291203	2019	250112241
+u.291281	1	250128377
+u.291285	1	250116003
+u.291359	14	250116359
+u.291360	14	250118907
+u.291407	1	250115748
+u.291504	14	250128488
+u.291609	2019	250160574
+u.291613	14	250163447
+u.291614	14	250188511
+u.291629	1	250113350
+u.291630	1	250121405
+u.291669	14	250116363
+u.291708	2019	250139280
+u.291730	14	250209945
+u.291750	2019	250118962
+u.291791	1	250081185
+u.291966	2019	250160939
+u.292062	1	250163454
+u.292169	14	250114001
+u.292222	1	250153599
+u.292223	14	250222817
+u.292268	1	250137272
+u.292270	1	250223247
+u.292393	2019	250117579
+u.292921	14	250139154
+u.293236	1	250113134
+u.293691	14	250181680
+u.293925	2019	250182370
+u.294039	1	250195532
+u.294317	1	250169276
+u.294618	1	250064811
+u.295559	14	250221448
+u.295861	2019	250090259
+u.296319	2019	250117705
+u.296461	2019	250143657
+u.296557	14	250123628
+u.296885	2019	250113131
+u.296969	1	250145845
+u.297080	2019	250210116
+u.297084	1	250163731
+u.297141	14	250211378
+u.297157	1	250112700
+u.297183	14	250206771
+u.297239	2019	250223219
+u.297298	2019	250123556
+u.297300	1	250123555
+u.297354	1	250126914
+u.297359	14	250118766
+u.297360	1	250129412
+u.297362	1	250118131
+u.297370	14	250126916
+u.297371	14	250129415
+u.297373	1	250106963
+u.297569	2019	250223222
+u.297743	14	250225234
+u.297751	14	250124560
+u.297754	1	250187664
+u.297829	14	250123954
+u.298008	1	250124063
+u.298020	2019	250185949
+u.298329	1	250113392
+u.298343	14	250163181
+u.298349	14	250127360
+u.298407	2019	250129514
+u.298522	14	250124400
+u.298524	14	250128391
+u.298901	14	250181746
+u.299212	2019	250221623
+u.299225	2019	250221374
+u.299294	2019	250221892
+u.299530	14	250172704
+u.299619	2019	250218690
+u.299910	1	250127284
+u.299919	14	250090234
+u.300002	1	250155025
+u.300089	1	250103750
+u.300095	14	250138426
+u.300111	2019	250196593
+u.300410	14	250161164
+u.300853	14	250150429
+u.300912	1	250174874
+u.301093	14	250210425
+u.301279	1	250177927
+u.301297	2019	250223486
+u.301327	2019	250123695
+u.301348	2019	250134697
+u.301354	14	250211851
+u.301369	2019	250210608
+u.301416	14	250123677
+u.301417	2019	250128149
+u.301425	1	250118908
+u.301449	14	250128450
+u.301524	1	250194571
+u.301526	1	250187998
+u.301564	2019	250216948
+u.301648	1	250218467
+u.302108	2019	250222092
+u.302122	2019	250209771
+u.302487	1	250143747
+u.302516	14	250198282
+u.302721	2019	250126131
+u.303000	2019	250124570
+u.303031	2019	250197308
+u.303105	1	250210010
+u.303115	2019	250210995
+u.303125	14	250139026
+u.303281	1	250139481
+u.303308	14	250200469
+u.303651	2019	250221989
+u.303702	14	250117397
+u.303704	14	250129175
+u.303726	14	250135711
+u.303740	1	250129159
+u.303748	1	250139445
+u.303785	1	250145803
+u.303792	14	250127354
+u.303793	1	250124460
+u.303808	2019	250193534
+u.303810	2019	250196057
+u.303821	1	250124430
+u.303919	14	250171100
+u.303927	14	250117541
+u.303934	14	250175643
+u.303973	14	250171283
+u.303977	1	250144866
+u.303988	2019	250138174
+u.304011	1	250129343
+u.304019	1	250126369
+u.304106	1	250136464
+u.304140	14	250223212
+u.304204	2019	250121978
+u.304225	2019	250128924
+u.304227	2019	250117480
+u.304242	2019	250155436
+u.304478	1	250189506
+u.304489	14	250144223
+u.304503	1	250119185
+u.304571	2019	250193532
+u.304572	1	250134320
+u.304592	14	250197264
+u.304636	2019	250221300
+u.304683	2019	250223241
+u.304740	1	250153851
+u.304742	14	250221441
+u.304749	2019	250197642
+u.304752	14	250210430
+u.304768	2019	250100824
+u.304795	14	250124239
+u.304901	1	250144643
+u.304905	2019	250174848
+u.304933	14	250124940
+u.304949	2019	250131843
+u.304956	1	250124826
+u.304965	1	250105681
+u.305058	2019	250103810
+u.305080	2019	250130025
+u.305350	2019	250113877
+u.305372	2019	250142299
+u.305403	2019	250106956
+u.305410	2019	250078605
+u.305431	14	250105334
+u.305459	2019	250130073
+u.305480	2019	250141457
+u.305501	2019	250129833
+u.305503	14	250173567
+u.305542	2019	250126467
+u.305545	14	250124384
+u.305565	2019	250223243
+u.305590	2019	250128433
+u.305610	2019	250124180
+u.305629	1	250174144
+u.305632	14	250130059
+u.305659	2019	250187851
+u.305677	14	250133832
+u.305684	14	250136341
+u.305774	2019	250196713
+u.305782	14	250145840
+u.305906	2019	250136698
+u.305907	2019	250131945
+u.305956	1	250114167
+u.306030	14	250164011
+u.306031	14	250185904
+u.306033	2019	250171067
+u.306034	2019	250221459
+u.306134	2019	250130452
+u.306193	14	250083917
+u.306197	2019	250118659
+u.306199	14	250117960
+u.306263	14	250127293
+u.306289	2019	250208798
+u.306340	2019	250116045
+u.306519	2019	250222276
+u.306537	2019	250224971
+u.306595	14	250143414
+u.306615	14	250145957
+u.306789	1	250146674
+u.306806	14	250129578
+u.306809	2019	250066235
+u.306895	14	250130777
+u.306899	1	250130771
+u.307060	14	250105332
+u.307098	14	250106880
+u.307115	14	250119784
+u.307163	2019	250118655
+u.307206	14	250124267
+u.307364	1	250144303
+u.307390	1	250168991
+u.307477	14	250163238
+u.307484	1	250114171
+u.307487	14	250129880
+u.307527	14	250117511
+u.307601	1	250188256
+u.307631	14	250117408
+u.307648	1	250210287
+u.307713	14	250163249
+u.307798	1	250187645
+u.307928	1	250176491
+u.307930	1	250197406
+u.308029	14	250163623
+u.308049	2019	250173807
+u.308143	2019	250144848
+u.308238	2019	250087575
+u.308246	1	250147342
+u.308366	2019	250087417
+u.308402	2019	250225095
+u.308461	1	250136347
+u.308472	14	250112330
+u.308524	1	250163689
+u.308547	14	250137241
+u.308552	2019	250167111
+u.308603	14	250119181
+u.308784	14	250092617
+u.308834	14	250135656
+u.308907	1	250198298
+u.308980	14	250141424
+u.309090	14	250119775
+u.309111	14	250144383
+u.309185	1	250173062
+u.309241	1	250182150
+u.309273	1	250130221
+u.309563	1	250136342
+u.309570	14	250135571
+u.309812	2019	250129755
+u.309838	2019	250182345
+u.309842	14	250150540
+u.310002	2019	250197389
+u.310023	1	250128898
+u.310026	14	250135716
+u.310027	14	250135725
+u.310131	1	250130406
+u.310231	2019	250197625
+u.310259	2019	250134766
+u.310290	2019	250197284
+u.310325	1	250165376
+u.310419	1	250223119
+u.310452	1	250161881
+u.310482	14	250224593
+u.310607	1	250139057
+u.310637	1	250153945
+u.310640	2019	250169730
+u.310709	1	250156423
+u.310724	2019	250174916
+u.310801	2019	250106763
+u.310828	2019	250221490
+u.310883	2019	250139443
+u.310991	2019	250129344
+u.311168	2019	250138124
+u.311475	1	250140940
+u.311476	14	250113993
+u.311984	1	250129575
+u.312011	14	250154323
+u.312015	1	250197801
+u.312162	14	250117391
+u.312187	14	250160807
+u.312550	2019	250209938
+u.312584	1	250139102
+u.312659	14	250117405
+u.312660	14	250114987
+u.312664	14	250118656
+u.312714	14	250191983
+u.312862	2019	250174149
+u.312881	14	250223217
+u.312929	14	250174523
+u.312960	2019	250166532
+u.313256	14	250173996
+u.313415	14	250138999
+u.313889	2019	250163876
+u.313890	14	250172577
+u.314403	2019	250135177
+u.314433	1	250194557
+u.314473	1	250137390
+u.314648	2019	250221614
+u.314790	14	250169277
+u.314851	1	250193518
+u.314858	1	250182090
+u.315217	2019	250174154
+u.315227	2019	250223242
+u.315335	2019	250220725
+u.315387	2019	250209905
+u.315621	2019	250161882
+u.315668	14	250181490
+u.315681	14	250224979
+u.315712	14	250135171
+u.316128	1	250193442
+u.316526	2019	250197260
+u.316540	14	250117953
+u.316614	1	250221487
+u.316646	14	250143709
+u.317238	2019	250159577
+u.317404	2019	250174749
+u.317453	2019	250197577
+u.318063	14	250193521
+u.318090	14	250174784
+u.318098	1	250188006
+u.318256	14	250221983
+u.318316	1	250124756
+u.318357	2019	250175404
+u.318389	2019	250136346
+u.318522	2019	250197951
+u.318534	14	250139070
+u.318554	1	250216944
+u.318577	1	250130418
+u.318779	1	250128943
+u.318781	2019	250148143
+u.318956	1	250223201
+u.319066	1	250138997
+u.319100	1	250124068
+u.319167	1	250136353
+u.319271	14	250223903
+u.319296	1	250208803
+u.319368	1	250163400
+u.319468	14	250167107
+u.319555	14	250131904
+u.319697	1	250211008
+u.319985	14	250222040
+u.320074	14	250121972
+u.320258	2019	250197736
+u.320391	14	250187295
+u.320678	1	250174185
+u.320850	2019	250174140
+u.320852	2019	250174139
+u.320939	14	250114170
+u.320945	14	250126257
+u.320982	1	250135831
+u.321152	2019	250126448
+u.321179	1	250089337
+u.321249	2019	250138349
+u.321356	1	250225045
+u.321360	14	250171267
+u.321364	14	250224973
+u.321407	2019	250156837
+u.322014	2019	250066644
+u.322066	2019	250129476
+u.322096	2019	250159124
+u.322169	1	250158167
+u.322244	2019	250159440
+u.322483	14	250078950
+u.322489	2019	250156925
+u.322510	14	250124360
+u.322513	2019	250136324
+u.322538	1	250158929
+u.322548	2019	250153683
+u.322652	14	250159442
+u.322771	14	250150469
+u.322792	14	250210632
+u.322807	2019	250181645
+u.322813	1	250118077
+u.322908	1	250212313
+u.323084	14	250135747
+u.323110	1	250163153
+u.323117	2019	250137621
+u.323147	14	250172907
+u.323228	1	250160835
+u.323273	1	250113686
+u.323702	1	250139255
+u.323703	1	250135416
+u.323778	2019	250159456
+u.323790	1	250153936
+u.323807	1	250187059
+u.323813	14	250103421
+u.323816	14	250210409
+u.323838	1	250153634
+u.323847	1	250127149
+u.323850	14	250101612
+u.323974	1	250140929
+u.323975	14	250135575
+u.324008	2019	250134349
+u.324043	2019	250212384
+u.324097	14	250125051
+u.324192	2019	250123719
+u.324201	14	250126076
+u.324228	14	250124496
+u.324419	1	250160006
+u.324434	2019	250154453
+u.324583	2019	250186357
+u.324593	1	250210435
+u.324660	1	250168211
+u.324802	2019	250186534
+u.324811	14	250135755
+u.324820	1	250167832
+u.324895	1	250139356
+u.324930	2019	250110983
+u.324932	1	250160883
+u.324960	14	250189215
+u.325338	2019	250165615
+u.325410	1	250200525
+u.325526	14	250178782
+u.325550	1	250128702
+u.325555	1	250135496
+u.325564	1	250139207
+u.325609	2019	250153349
+u.325947	14	250124921
+u.326078	14	250120802
+u.326230	1	250154426
+u.326475	14	250171301
+u.326504	2019	250127458
+u.326583	14	250127092
+u.326587	14	250163186
+u.326624	14	250163422
+u.326637	2019	250105708
+u.326670	1	250112978
+u.326671	2019	250129509
+u.326760	14	250162997
+u.326900	14	250177917
+u.327995	1	250138479
+u.328011	2019	250188542
+u.328238	1	250134138
+u.328289	1	250197651
+u.328393	14	250220910
+u.328464	1	250165221
+u.328466	1	250165175
+u.328492	2019	250210525
+u.328497	1	250129972
+u.328535	1	250198116
+u.328541	1	250192004
+u.328742	2019	250187061
+u.328745	1	250225251
+u.328795	2019	250163081
+u.329031	1	250160990
+u.329449	1	250130405
+u.329465	1	250200895
+u.329479	14	250127051
+u.329483	14	250169888
+u.329484	1	250139010
+u.329485	14	250135694
+u.329490	14	250129632
+u.329653	14	250130428
+u.329690	1	250160436
+u.329691	14	250117410
+u.329971	14	250189203
+u.329972	14	250139063
+u.330042	2019	250172600
+u.330077	14	250209642
+u.330233	1	250171161
+u.330271	14	250153678
+u.330298	14	250154458
+u.330352	1	250193666
+u.330626	14	250130104
+u.331047	1	250139241
+u.331057	14	250129511
+u.331153	1	250169764
+u.331297	1	250153408
+u.331396	14	250199304
+u.331426	1	250130006
+u.331586	14	250134910
+u.332081	14	250192005
+u.332082	2019	250210556
+u.332362	1	250113342
+u.332394	2019	250208952
+u.332411	1	250165363
+u.332428	2019	250169615
+u.332465	14	250164611
+u.332466	14	250139069
+u.332563	1	250221230
+u.332573	1	250123956
+u.332574	1	250186841
+u.332613	1	250194472
+u.332648	14	250153814
+u.332862	14	250212123
+u.332947	2019	250181436
+u.333209	1	250179137
+u.333228	1	250118957
+u.333310	14	250187791
+u.333312	2019	250174052
+u.333399	1	250163784
+u.333419	14	250178736
+u.333609	2019	250209467
+u.333663	2019	250211189
+u.333739	2019	250209940
+u.333755	1	250173424
+u.333776	14	250166536
+u.333782	2019	250175067
+u.333892	14	250189789
+u.333936	2019	250222349
+u.333970	14	250209320
+u.334024	14	250134838
+u.334064	14	250164616
+u.334103	2019	250221880
+u.334111	14	250180298
+u.334167	2019	250222220
+u.334198	14	250166381
+u.334283	2019	250137611
+u.335201	1	250181849
+u.335203	14	250220206
+u.335207	14	250164721
+u.335276	2019	250222577
+u.335377	14	250221227
+u.335450	2019	250220540
+u.335870	1	250128150
+u.335914	1	250117638
+u.335996	1	250166772
+u.336104	1	250129645
+u.336355	14	250224606
+u.336388	1	250162177
+u.336480	1	250212314
+u.336494	2019	250223223
+u.336589	1	250176201
+u.336595	1	250154129
+u.336634	1	250139036
+u.336809	1	250212316
+u.336951	2019	250223552
+u.337011	1	250164935
+u.337084	1	250183808
+u.337855	1	250178658
+u.337970	1	250153621
+u.338057	2019	250138635
+u.338199	14	250169408
+u.338208	2019	250091934
+u.338238	2019	250137512
+u.338311	1	250134776
+u.338713	14	250223086
+u.338775	14	250164590
+u.338814	1	250188249
+u.338852	2019	250139039
+u.338854	14	250187143
+u.338948	1	250223204
+u.338959	14	250200383
+u.339191	14	250197866
+u.339797	14	250224986
+u.340206	1	250165232
+u.340212	14	250130787
+u.340237	14	250186054
+u.340240	14	250175059
+u.340252	1	250187458
+u.340556	1	250116653
+u.340645	14	250169622
+u.340678	14	250138953
+u.340683	14	250139052
+u.340685	14	250218498
+u.340691	2019	250169127
+u.340705	1	250166174
+u.340709	2019	250166785
+u.340723	1	250139101
+u.340741	14	250190337
+u.340760	1	250174644
+u.340900	1	250188247
+u.341367	14	250129690
+u.341375	14	250172227
+u.341382	2019	250185955
+u.341418	14	250129735
+u.341444	14	250172414
+u.341494	1	250135339
+u.341711	1	250198119
+u.341715	1	250218556
+u.341726	2019	250185977
+u.341736	14	250188130
+u.342493	2019	250118944
+u.342523	14	250129217
+u.342563	2019	250173949
+u.342633	14	250173597
+u.342725	14	250173984
+u.342877	14	250168446
+u.342928	2019	250193846
+u.342959	1	250130045
+u.343114	14	250174153
+u.343202	1	250182482
+u.343237	2019	250168488
+u.343261	2019	250174510
+u.343364	2019	250173366
+u.343368	2019	250126385
+u.343607	1	250187771
+u.343640	1	250193930
+u.343733	1	250092161
+u.343924	14	250177269
+u.343969	2019	250175667
+u.343985	14	250222208
+u.343993	1	250225138
+u.344182	2019	250078656
+u.344231	2019	250181551
+u.344245	2019	250089240
+u.344517	1	250181514
+u.344608	2019	250187251
+u.344701	2019	250173947
+u.344763	14	250148277
+u.344857	14	250186489
+u.344870	14	250153490
+u.345110	1	250135429
+u.345172	2019	250156581
+u.345212	14	250163518
+u.345243	14	250183510
+u.345270	14	250174256
+u.345320	14	250174893
+u.345447	14	250223750
+u.345481	2019	250181392
+u.345485	14	250168506
+u.345509	1	250178085
+u.345526	14	250222979
+u.345556	14	250178824
+u.345579	2019	250153846
+u.345581	1	250153849
+u.345605	14	250209314
+u.345637	14	250177381
+u.345645	2019	250178063
+u.345652	14	250211106
+u.345737	2019	250174960
+u.345768	14	250165357
+u.345797	2019	250174661
+u.345830	2019	250174260
+u.345905	1	250168144
+u.345988	1	250198114
+u.346111	1	250174182
+u.346208	2019	250200484
+u.346213	14	250183845
+u.346269	14	250164609
+u.346306	2019	250222405
+u.346501	2019	250218565
+u.346564	2019	250170924
+u.346588	14	250128468
+u.346612	1	250194573
+u.346619	2019	250211835
+u.346622	1	250175777
+u.346636	14	250136355
+u.346678	2019	250164114
+u.346680	2019	250172231
+u.346749	14	250153412
+u.346896	1	250216420
+u.346925	14	250186112
+u.346947	14	250167977
+u.347026	2019	250154163
+u.347073	14	250189053
+u.347263	14	250177277
+u.347384	14	250175004
+u.347386	14	250171618
+u.347406	14	250181792
+u.347443	14	250177267
+u.347459	2019	250187838
+u.347559	2019	250164087
+u.347628	14	250181636
+u.347980	2019	250223174
+u.348273	2019	250196386
+u.349733	1	250170117
+u.349812	1	250192699
+u.350351	1	250154301
+u.350513	1	250163534
+u.350520	2019	250170823
+u.350525	2019	250172340
+u.350661	1	250164834
+u.351280	14	250168141
+u.351281	2019	250128330
+u.351301	1	250153677
+u.351373	1	250138985
+u.351442	14	250076686
+u.351573	14	250221598
+u.351860	14	250139162
+u.352200	2019	250128470
+u.352291	2019	250187405
+u.352303	1	250170001
+u.352322	14	250180147
+u.352651	2019	250164890
+u.352661	1	250188376
+u.352758	1	250181082
+u.353151	14	250169301
+u.353363	1	250154132
+u.353365	14	250164617
+u.353736	14	250211825
+u.353771	14	250173323
+u.353772	14	250173340
+u.354014	14	250178781
+u.354334	1	250164780
+u.354378	1	250212698
+u.354456	2019	250210517
+u.354730	1	250223202
+u.354737	1	250165085
+u.355033	14	250135682
+u.355061	1	250164991
+u.355246	2019	250139028
+u.355408	1	250139182
+u.355433	14	250168062
+u.355487	1	250164450
+u.355971	1	250189110
+u.355980	1	250177928
+u.355982	14	250182142
+u.356000	1	250194474
+u.356044	1	250189295
+u.356075	1	250200248
+u.356080	2019	250205700
+u.356107	1	250176200
+u.356281	2019	250221988
+u.356295	14	250181080
+u.356390	2019	250166528
+u.356478	14	250222826
+u.356479	1	250223129
+u.356925	2019	250164737
+u.356927	2019	250221893
+u.356940	1	250190140
+u.356949	14	250177624
+u.357025	14	250222328
+u.357140	2019	250221991
+u.357141	2019	250186173
+u.357147	2019	250168870
+u.357205	1	250210900
+u.357683	1	250178786
+u.357719	14	250218372
+u.357736	14	250182272
+u.357801	1	250182174
+u.357804	2019	250197261
+u.358084	14	250206660
+u.358180	1	250182699
+u.358299	14	250170069
+u.358392	14	250196205
+u.358436	2019	250189249
+u.358451	14	250205699
+u.358555	14	250154039
+u.358699	2019	250176401
+u.359097	2019	250200228
+u.359286	1	250182524
+u.359370	1	250163777
+u.359400	2019	250187837
+u.359420	1	250209228
+u.359714	14	250169918
+u.359744	14	250175050
+u.359745	2019	250175037
+u.359754	14	250172558
+u.359797	2019	250180294
+u.359823	2019	250186621
+u.359826	2019	250223181
+u.359912	1	250221822
+u.360062	14	250153701
+u.360149	14	250183034
+u.360153	1	250183092
+u.360185	2019	250135304
+u.360235	1	250183335
+u.360348	2019	250181301
+u.360381	14	250130781
+u.360422	1	250138982
+u.360927	2019	250166851
+u.361211	14	250220544
+u.361212	14	250194495
+u.361258	14	250164940
+u.361355	14	250210221
+u.361399	1	250224147
+u.361429	1	250216956
+u.361432	1	250209227
+u.361434	1	250205653
+u.361629	1	250187671
+u.361750	14	250180309
+u.362066	1	250169894
+u.362150	1	250176450
+u.362211	1	250187698
+u.362288	2019	250223476
+u.362298	2019	250197340
+u.362336	1	250209340
+u.362560	2019	250199320
+u.362585	1	250170952
+u.362590	14	250178666
+u.362670	2019	250223220
+u.362672	14	250198501
+u.362674	1	250163404
+u.362691	2019	250221489
+u.362789	2019	250222180
+u.362826	14	250170941
+u.362875	1	250192955
+u.362910	14	250190529
+u.362961	14	250216987
+u.363001	14	250169939
+u.363039	14	250171667
+u.363064	2019	250181298
+u.363067	14	250138984
+u.363068	1	250163786
+u.363213	2019	250198706
+u.363412	14	250222907
+u.363446	2019	250079452
+u.363494	14	250185950
+u.363516	14	250225146
+u.363541	2019	250223228
+u.363569	14	250118640
+u.363572	2019	250181563
+u.363661	2019	250164118
+u.363891	2019	250186219
+u.363935	2019	250186370
+u.363993	2019	250186512
+u.364040	2019	250106870
+u.364127	2019	250164939
+u.364169	14	250187307
+u.364179	2019	250187084
+u.364180	1	250169350
+u.364204	2019	250167821
+u.364416	2019	250088068
+u.364541	14	250192902
+u.364582	1	250176378
+u.364596	2019	250129052
+u.364626	1	250126069
+u.364646	14	250138126
+u.364656	1	250163561
+u.364657	1	250163559
+u.364672	1	250164927
+u.364679	14	250178779
+u.364742	1	250186227
+u.364814	1	250171006
+u.364897	1	250170137
+u.364962	2019	250172054
+u.365021	1	250178067
+u.365027	2019	250171626
+u.365165	1	250197947
+u.365315	14	250168673
+u.365318	1	250194007
+u.365343	14	250171063
+u.365392	1	250201827
+u.365562	14	250170946
+u.365703	2019	250216430
+u.365771	14	250189461
+u.365789	2019	250176320
+u.365810	2019	250208992
+u.365817	1	250216983
+u.365869	2019	250182730
+u.365884	14	250177644
+u.365962	1	250184494
+u.365988	14	250192810
+u.366064	2019	250177105
+u.366131	14	250186432
+u.366248	1	250199792
+u.366462	14	250169971
+u.366476	14	250187386
+u.366509	14	250171055
+u.366512	14	250163662
+u.366547	2019	250223221
+u.366781	1	250178823
+u.366885	14	250179704
+u.366886	14	250187655
+u.366911	1	250183342
+u.366929	14	250168647
+u.367430	14	250216984
+u.367557	2019	250139444
+u.367558	2019	250182166
+u.367591	14	250212186
+u.367662	14	250225266
+u.367663	2019	250160831
+u.367999	14	250180107
+u.368003	1	250162917
+u.368077	2019	250187460
+u.368078	14	250223215
+u.368327	14	250136441
+u.368542	14	250163519
+u.368543	14	250184660
+u.368585	14	250173334
+u.368628	2019	250162898
+u.368818	2019	250180115
+u.368878	1	250210288
+u.368992	1	250176453
+u.369489	14	250177099
+u.369878	2019	250212072
+u.369978	14	250172533
+u.370134	2019	250171102
+u.370144	14	250189057
+u.370490	2019	250188916
+u.370492	14	250130410
+u.370502	2019	250221620
+u.370742	14	250190354
+u.370744	1	250190353
+u.370757	14	250189045
+u.370758	14	250189047
+u.370760	14	250153430
+u.370762	14	250129728
+u.371409	2019	250189541
+u.371532	1	250224970
+u.371548	2019	250222509
+u.371605	1	250184340
+u.371984	2019	250183043
+u.372026	1	250170132
+u.372027	1	250180810
+u.372033	14	250170125
+u.372034	14	250170133
+u.372035	14	250170135
+u.372232	1	250177722
+u.372260	14	250188725
+u.372632	2019	250170829
+u.372633	2019	250182553
+u.372851	14	250192808
+u.373520	1	250169957
+u.373759	1	250192702
+u.373927	1	250191448
+u.374108	1	250169206
+u.374530	14	250177436
+u.374533	14	250192873
+u.374738	14	250224981
+u.375380	14	250186947
+u.375383	1	250191115
+u.376028	2019	250196056
+u.376110	14	250217486
+u.376147	14	250154140
+u.376339	14	250224674
+u.376422	1	250189858
+u.376423	1	250190383
+u.376424	14	250215989
+u.376476	2019	250222636
+u.376559	1	250199540
+u.376625	14	250209920
+u.376638	2019	250223539
+u.376664	1	250205755
+u.376797	2019	250144649
+u.377563	14	250182794
+u.377601	1	250196225
+u.377693	14	250189108
+u.377831	2019	250193410
+u.378197	2019	250182965
+u.378549	2019	250222179
+u.379025	2019	250195677
+u.379066	14	250202882
+u.379088	1	250177597
+u.379193	14	250209032
+u.379245	14	250209312
+u.379297	2019	250182407
+u.379417	2019	250176188
+u.379588	1	250195782
+u.379705	14	250184588
+u.379802	14	250176275
+u.379839	2019	250198230
+u.379855	1	250165088
+u.379956	2019	250172432
+u.380023	14	250196086
+u.380082	1	250203207
+u.380286	1	250223168
+u.380318	1	250176488
+u.380332	1	250164004
+u.380351	2019	250166906
+u.380383	14	250193667
+u.380420	1	250176838
+u.380527	14	250164861
+u.380529	1	250177501
+u.380624	1	250165087
+u.380662	1	250172155
+u.380916	14	250170950
+u.380942	14	250189536
+u.380963	14	250211218
+u.381055	1	250190131
+u.381057	1	250202328
+u.381074	2019	250190193
+u.381082	14	250177405
+u.381341	1	250192294
+u.381464	1	250167633
+u.381587	14	250193555
+u.382244	14	250194469
+u.382379	1	250220576
+u.382432	14	250224987
+u.382456	2019	250107789
+u.382642	2019	250167087
+u.382780	14	250128474
+u.382839	1	250221088
+u.382966	1	250225023
+u.382970	1	250212206
+u.383068	1	250211402
+u.383912	2019	250223906
+u.383942	2019	250187179
+u.384005	14	250195038
+u.384127	2019	250192391
+u.384290	14	250222038
+u.384305	14	250177333
+u.384380	1	250223167
+u.384470	2019	250209068
+u.384570	2019	250222093
+u.384571	2019	250222094
+u.384600	2019	250197274
+u.384643	14	250153833
+u.384990	14	250202849
+u.385284	14	250135600
+u.385377	1	250196599
+u.385431	2019	250027692
+u.385442	2019	250196636
+u.385531	14	250196745
+u.385608	14	250183317
+u.385662	2019	250195973
+u.385789	2019	250196068
+u.385845	2019	250172467
+u.385846	2019	250193152
+u.385849	14	250183857
+u.385863	2019	250197726
+u.385886	14	250192549
+u.385889	2019	250190306
+u.385890	2019	250193105
+u.386054	2019	250184526
+u.386199	1	250190132
+u.386238	14	250192614
+u.386242	14	250197280
+u.386252	14	250183340
+u.386491	2019	250221380
+u.386509	1	250210294
+u.386592	1	250208842
+u.386881	1	250201840
+u.386884	14	250194180
+u.386885	1	250192037
+u.386923	1	250203364
+u.386927	14	250170060
+u.386948	2019	250182155
+u.386962	2019	250196201
+u.386992	1	250192993
+u.387041	2019	250197755
+u.387044	1	250171976
+u.387061	1	250173262
+u.387200	14	250176940
+u.387202	14	250190792
+u.387204	1	250177837
+u.387224	14	250196569
+u.387346	1	250179746
+u.387380	1	250189213
+u.387434	14	250172564
+u.387437	1	250168729
+u.387472	2019	250171056
+u.387489	2019	250176533
+u.387494	2019	250197202
+u.387534	2019	250182727
+u.387642	2019	250178703
+u.387654	14	250190484
+u.387655	2019	250179367
+u.387671	14	250190301
+u.387672	14	250190302
+u.387684	14	250190505
+u.387723	1	250182962
+u.387725	1	250193777
+u.387768	14	250203110
+u.387837	1	250189632
+u.387841	2019	250172058
+u.387861	14	250198105
+u.387865	14	250177471
+u.387866	14	250182664
+u.387869	14	250198278
+u.388068	14	250190237
+u.388070	14	250204783
+u.388235	14	250204291
+u.388239	14	250224613
+u.388284	14	250164781
+u.388328	2019	250185049
+u.388329	2019	250192969
+u.388338	1	250153617
+u.388339	1	250191276
+u.388497	1	250193107
+u.388522	1	250190117
+u.388592	14	250204898
+u.388601	14	250177915
+u.388605	14	250210996
+u.388606	14	250203206
+u.388683	1	250189610
+u.388898	2019	250223271
+u.389282	14	250222980
+u.389322	14	250195225
+u.389351	14	250181131
+u.389354	14	250204901
+u.389427	2019	250222620
+u.389637	2019	250206690
+u.389638	2019	250192399
+u.390031	2019	250211834
+u.390071	2019	250211904
+u.390091	1	250194260
+u.390094	1	250193656
+u.390095	1	250190774
+u.390378	14	250184578
+u.390501	1	250184503
+u.390975	1	250199773
+u.391012	14	250200344
+u.391021	14	250178613
+u.391034	14	250181052
+u.391744	2019	250210984
+u.392107	14	250226108
+u.392253	2019	250217012
+u.392560	14	250203109
+u.392584	14	250182477
+u.392602	1	250169944
+u.392622	1	250180059
+u.392690	1	250189922
+u.392712	14	250201673
+u.392827	14	250226202
+u.392836	14	250221226
+u.392978	2019	250182548
+u.393138	1	250182726
+u.393321	1	250201718
+u.393424	1	250190777
+u.393432	1	250189812
+u.394419	14	250180814
+u.394493	2019	250201096
+u.394700	14	250189627
+u.394701	14	250164016
+u.395008	1	250182655
+u.395463	1	250194516
+u.395479	2019	250223270
+u.395631	1	250184377
+u.395638	1	250193070
+u.395940	2019	250172223
+u.395941	1	250178134
+u.395942	14	250202834
+u.396040	2019	250169995
+u.396504	1	250212190
+u.396599	1	250210106
+u.396607	14	250189031
+u.396613	14	250189568
+u.397119	2019	250177504
+u.397120	14	250197868
+u.397133	1	250190133
+u.397257	2019	250201467
+u.397258	14	250225517
+u.397263	1	250195774
+u.397492	2019	250172221
+u.397545	1	250164215
+u.397863	2019	250177691
+u.397881	1	250213748
+u.397994	2019	250194296
+u.398044	14	250176836
+u.398054	1	250182436
+u.398120	1	250205559
+u.398192	2019	250204951
+u.398386	2019	250170964
+u.398462	14	250210953
+u.398701	2019	250221093
+u.398709	14	250210178
+u.398766	14	250180633
+u.398977	14	250225226
+u.399007	1	250212925
+u.399114	2019	250222456
+u.399200	1	250221011
+u.399213	2019	250197955
+u.399216	1	250169491
+u.399227	14	250197790
+u.399408	14	250170087
+u.399455	1	250224143
+u.399460	14	250205736
+u.399510	2019	250184861
+u.399540	2019	250172136
+u.399631	2019	250205733
+u.399697	2019	250223460
+u.399714	1	250193618
+u.399864	1	250201122
+u.399894	1	250190779
+u.400110	14	250211211
+u.400113	1	250200405
+u.400284	1	250199801
+u.400352	1	250201719
+u.400366	2019	250221997
+u.400779	2019	250204690
+u.400970	2019	250194408
+u.401048	14	250191647
+u.401106	2019	250201316
+u.401246	2019	250183656
+u.401306	1	250189550
+u.401307	2019	250190021
+u.401410	14	250181477
+u.401431	2019	250223448
+u.401465	2019	250204688
+u.401989	1	250210296
+u.402292	2019	250212144
+u.402344	1	250210895
+u.402479	1	250220373
+u.402526	2019	250222127
+u.402624	14	250201099
+u.402676	2019	250201309
+u.402677	2019	250201313
+u.402680	14	250184936
+u.402841	1	250201120
+u.402949	14	250195786
+u.402986	1	250216977
+u.402998	2019	250198492
+u.403042	2019	250182543
+u.403046	2019	250206750
+u.403062	2019	250206661
+u.403110	14	250200898
+u.403145	2019	250184788
+u.403153	2019	250221994
+u.403175	2019	250202416
+u.403328	2019	250222128
+u.403411	1	250224881
+u.403413	1	250224838
+u.403419	1	250177602
+u.403421	14	250202831
+u.403445	2019	250201078
+u.403523	2019	250194755
+u.403524	1	250218236
+u.403575	1	250190376
+u.403576	1	250192613
+u.403578	1	250192609
+u.403582	1	250190377
+u.403583	1	250192220
+u.403585	1	250190374
+u.403587	1	250190381
+u.403588	2019	250184353
+u.403590	2019	250192617
+u.403592	1	250200748
+u.403618	2019	250191931
+u.403675	2019	250172146
+u.403741	1	250184508
+u.403762	1	250204916
+u.403778	1	250195749
+u.403781	1	250200705
+u.403802	14	250206558
+u.403807	14	250193220
+u.403808	1	250195897
+u.403821	14	250195271
+u.403832	2019	250198065
+u.403833	1	250200715
+u.403839	14	250203739
+u.403842	14	250193815
+u.403867	14	250206726
+u.403873	14	250198314
+u.403874	14	250198316
+u.403875	1	250198318
+u.403877	2019	250198328
+u.403878	14	250206714
+u.403919	2019	250225225
+u.403926	1	250208021
+u.403927	2019	250212676
+u.403933	1	250200716
+u.403974	14	250195750
+u.403980	14	250195753
+u.403981	1	250200894
+u.404034	14	250206588
+u.404546	1	250206586
+u.404675	14	250214520
+u.405490	1	250185081
+u.405500	2019	250208826
+u.405527	2019	250203372
+u.405541	14	250177265
+u.405542	14	250182435
+u.405544	1	250179703
+u.405585	1	250193156
+u.405586	1	250205321
+u.405623	14	250177740
+u.405624	2019	250222360
+u.405631	2019	250173290
+u.405634	2019	250181085
+u.405644	2019	250192319
+u.405661	2019	250201519
+u.405667	2019	250209263
+u.405673	1	250218836
+u.405700	14	250209346
+u.405755	14	250189946
+u.405885	2019	250210559
+u.405942	14	250189681
+u.405965	2019	250210558
+u.406013	2019	250210756
+u.406106	2019	250112725
+u.406125	1	250209358
+u.406189	2019	250183842
+u.406299	2019	250118963
+u.406347	2019	250209904
+u.406379	14	250218628
+u.406383	14	250188936
+u.406463	2019	250221881
+u.406537	2019	250182546
+u.406832	2019	250223182
+u.406909	14	250211009
+u.406923	1	250200578
+u.406968	2019	250201500
+u.406976	2019	250181105
+u.406998	2019	250223225
+u.407089	14	250209622
+u.407170	1	250188875
+u.407331	1	250207790
+u.407499	1	250202766
+u.407654	1	250177185
+u.407682	14	250218494
+u.407690	14	250204752
+u.407692	14	250210749
+u.407754	14	250210431
+u.407780	2019	250113881
+u.407906	14	250201774
+u.407934	14	250209345
+u.408050	14	250193854
+u.408331	14	250215781
+u.408345	14	250202855
+u.408358	1	250201706
+u.408359	1	250201725
+u.408385	2019	250172557
+u.408480	1	250198497
+u.408528	14	250184933
+u.408530	14	250226140
+u.408614	2019	250223060
+u.408703	14	250182457
+u.408764	14	250226197
+u.408896	2019	250184315
+u.409016	1	250221022
+u.409019	1	250205688
+u.409310	1	250190784
+u.409318	1	250225046
+u.409371	1	250216846
+u.409491	14	250195733
+u.409595	1	250210649
+u.409598	14	250208137
+u.409600	14	250220427
+u.409658	14	250222909
+u.409757	14	250193861
+u.409784	14	250186941
+u.409810	14	250184956
+u.409827	1	250214530
+u.410093	1	250212505
+u.410123	2019	250180089
+u.410135	2019	250166687
+u.410320	1	250193658
+u.410382	2019	250202073
+u.410415	14	250206213
+u.410486	14	250189566
+u.410533	14	250218141
+u.410536	14	250207808
+u.410548	2019	250207797
+u.410646	1	250201762
+u.410687	14	250224672
+u.410817	2019	250197766
+u.411027	2019	250201863
+u.411096	2019	250182491
+u.411167	14	250222936
+u.411168	2019	250191357
+u.411273	14	250201393
+u.411276	1	250195910
+u.411353	14	250180062
+u.411356	2019	250182544
+u.411357	2019	250193686
+u.411418	14	250213049
+u.411449	2019	250192966
+u.411588	2019	250222126
+u.411685	2019	250221478
+u.411696	1	250176510
+u.411697	2019	250223459
+u.411858	1	250204451
+u.411862	14	250190648
+u.412120	1	250215254
+u.412245	1	250211929
+u.413274	2019	250223451
+u.413630	1	250213104
+u.413713	1	250206921
+u.413729	14	250195736
+u.413777	14	250205670
+u.413817	1	250193505
+u.413837	1	250201514
+u.413855	1	250225269
+u.413940	1	250170005
+u.414123	1	250202036
+u.414124	1	250202032
+u.414191	14	250220325
+u.414292	14	250215640
+u.414293	14	250215642
+u.414315	1	250211913
+u.414316	14	250212854
+u.414396	1	250211967
+u.414465	14	250177629
+u.414540	2019	250221894
+u.414673	2019	250173292
+u.414987	14	250225518
+u.415003	14	250192402
+u.415036	14	250215641
+u.415042	2019	250222726
+u.415052	1	250183765
+u.415054	14	250215988
+u.415080	14	250208674
+u.415122	1	250212934
+u.415170	2019	250208133
+u.415281	14	250226130
+u.415396	14	250184180
+u.415421	1	250216711
+u.415433	14	250186934
+u.415438	1	250212013
+u.415466	2019	250193684
+u.415473	2019	250203527
+u.415478	1	250189623
+u.415969	1	250216080
+u.416234	2019	250204856
+u.416393	14	250212233
+u.416395	1	250211969
+u.416455	2019	250198018
+u.416475	14	250184653
+u.416476	1	250216848
+u.416496	1	250206576
+u.416559	14	250223210
+u.416573	14	250223908
+u.416575	14	250223907
+u.416643	1	250182835
+u.416646	2019	250221996
+u.417344	1	250224146
+u.417366	2019	250189668
+u.417373	1	250212724
+u.417541	2019	250176944
+u.417559	1	250211683
+u.417684	2019	250212667
+u.417813	2019	250200396
+u.417931	1	250221826
+u.417984	2019	250223227
+u.417995	14	250184957
+u.418000	2019	250185309
+u.418001	2019	250203941
+u.418004	1	250213093
+u.418014	1	250191087
+u.418016	14	250212908
+u.418044	1	250201752
+u.418398	2019	250221301
+u.418535	1	250211977
+u.418588	2019	250222723
+u.418601	14	250184181
+u.418762	14	250223678
+u.418783	2019	250190597
+u.418785	14	250177732
+u.418789	14	250228018
+u.418966	14	250217226
+u.418988	2019	250221890
+u.419197	2019	250217158
+u.419199	2019	250217159
+u.419211	2019	250221993
+u.419274	2019	250212455
+u.419385	14	250185338
+u.419920	2019	250221488
+u.419943	14	250202847
+u.420445	2019	250216226
+u.420713	1	250176861
+u.420872	2019	250204834
+u.420882	2019	250220483
+u.420913	1	250218489
+u.420982	1	250215287
+u.421172	2019	250221113
+u.421471	2019	250201086
+u.421472	2019	250183311
+u.421739	14	250193130
+u.421851	14	250224611
+u.422013	1	250224184
+u.422037	2019	250182433
+u.422051	2019	250201510
+u.422055	2019	250192323
+u.422095	14	250212903
+u.422185	14	250109383
+u.422325	2019	250200931
+u.422327	2019	250206200
+u.422946	14	250218139
+u.3093483	2019	250216270
+u.3093843	2019	250225270
+u.3095852	14	250222118
+u.3097520	2019	250208246
+u.3097934	14	250136176
+u.3098218	1	250184843
+u.3098291	14	250224988
+u.3098500	2019	250217223
+u.3098533	14	250209264
+u.3098581	2019	250218148
+u.3098582	2019	250184596
+u.3098632	2019	250207643
+u.3098695	2019	250182404
+u.3098711	2019	250182635
+u.3098715	2019	250221377
+u.3098721	2019	250229347
+u.3098722	2019	250198175
+u.3098951	14	250223381
+u.3099044	1	250208297
+u.3099078	2019	250222680
+u.3099101	2019	250218284
+u.3099324	2019	250198058
+u.3099524	1	250223130
+u.3099575	14	250200722
+u.3100054	14	250216294
+u.3100691	2019	250222116
+u.3100692	2019	250222115
+u.3101324	1	250224969
+u.3101981	1	250182651
+u.3102111	14	250130055
+u.3102140	2019	250221304
+u.3102141	2019	250221312
+u.3102157	2019	250118193
+u.3102195	1	250199597
+u.3102200	1	250199819
+u.3102531	14	250192272
+u.3102535	14	250184908
+u.3102556	1	250200719
+u.3102679	14	250195310
+u.3102913	2019	250225097
+u.3102991	2019	250221961
+u.3104145	1	250201115
+u.3104151	1	250201112
+u.3106084	1	250217981
+u.3106890	2019	250202472
+u.3106891	2019	250222628
+u.3106899	14	250201459
+u.3106900	14	250202029
+u.3106901	14	250201454
+u.3107403	14	250222668
+u.3107588	14	250197967
+u.3107589	14	250222610
+u.3107678	2019	250193735
+u.3107701	2019	250207983
+u.3107812	1	250222608
+u.3107817	1	250201960
+u.3108858	14	250223209
+u.3109222	2019	250222272
+u.3110063	14	250192417
+u.3111009	14	250226109
+u.3111010	14	250226107
+u.3111011	14	250226104
+u.3111131	14	250200747
+u.3111135	14	250200751
+u.3111595	1	250211986
+u.3113466	2019	250182432
+u.3114284	2019	250223166
+u.3114681	2019	250216995
+u.3114844	14	250217165
+u.3122145	2019	250223917
+u.3124793	2019	250211953
+u.3124794	2019	250213018
+u.3124795	2019	250213045
+u.3126788	1	250222121
+u.3126810	14	250202294
+u.3128679	14	250218052
+u.3128979	2019	250214016
+u.3129007	2019	250219081
+u.3129010	2019	250183375
+u.3129012	2019	250190178
+u.3130136	14	250226128
+u.3130628	2019	250212795
+u.3130704	1	250212817
+u.3131055	14	250208748
+u.3133951	1	250213128
+u.3133980	1	250213129
+u.3133983	1	250213099
+u.3134323	2019	250222725
+u.3138556	2019	250225109
+u.3138825	1	250213090
+u.3140226	1	250225019
+u.3141428	14	250222117
+u.3143886	1	250213230
+u.3143991	2019	250228582
+u.3143993	2019	250202427
+u.3144071	14	250229189
+u.3144976	14	250208681
+u.3144977	14	250206719
+u.3144978	14	250220016
+u.3145423	1	250200576
+u.3145986	2019	250225098
+u.3145987	2019	250225096
+u.5323143	2019	250223117
+u.5323144	2019	250165789
+u.5323356	14	250217035
+u.5325769	14	250215888
+u.5325770	2019	250213408
+u.5325771	2019	250215821
+u.5326303	2019	250227690
+u.5326345	14	250228272
+u.5327646	1	250213076
+u.5327647	1	250213061
+u.5328183	1	250224292
+u.5328215	1	250201709
+u.5330604	1	250224229
+u.5330733	14	250227719
+u.5334104	2019	250212340
+u.5334152	2019	250219994
+u.5334373	1	250224408
+u.5334374	1	250224234
+u.5334546	2019	250201876
+u.5334548	14	250223108
+u.5334558	14	250229188
+u.5334561	14	250223149
+u.5336096	14	250226088
+u.5336098	14	250225937
+u.5337617	2019	250223916
+soccer.10207	开罗国民	Al Ahly
+soccer.1038	牙买加	Jamaica
+soccer.10739	费城联合	Philadelphia Union
+soccer.12011	奥兰多城	Orlando City SC
+soccer.16	河床	River Plate
+soccer.17362	明尼苏达联	Minnesota United FC
+soccer.17606	纽约城	New York City FC
+soccer.182	芝加哥火焰	Chicago Fire FC
+soccer.18267	辛辛那提	FC Cincinnati
+soccer.183	哥伦布机员	Columbus Crew
+soccer.184	科罗拉多急流	Colorado Rapids
+soccer.18418	亚特兰大联	Atlanta United FC
+soccer.185	达拉斯	FC Dallas
+soccer.186	堪萨斯城竞技	Sporting Kansas City
+soccer.187	洛杉矶银河	LA Galaxy
+soccer.189	新英格兰革命	New England Revolution
+soccer.18966	洛杉矶FC	LAFC
+soccer.18986	纳什维尔	Nashville SC
+soccer.190	纽约红牛	Red Bull New York
+soccer.191	圣何塞地震	San Jose Earthquakes
+soccer.193	华盛顿联	D.C. United
+soccer.20232	迈阿密国际	Inter Miami CF
+soccer.2029	帕尔梅拉斯	Palmeiras
+soccer.204	玻利维亚	Bolivia
+soccer.207	智利	Chile
+soccer.20906	奥斯汀	Austin FC
+soccer.211	秘鲁	Peru
+soccer.213	委内瑞拉	Venezuela
+soccer.21300	夏洛特	Charlotte FC
+soccer.214	哥斯达黎加	Costa Rica
+soccer.21812	圣路易斯城	St. Louis CITY SC
+soccer.220	蒙特雷	Monterrey
+soccer.22529	圣迭戈	San Diego FC
+soccer.227	墨西哥美洲	América
+soccer.234	帕丘卡	Pachuca
+soccer.2841	阿曼	Oman
+soccer.3385	浦和红钻	Urawa Red Diamonds
+soccer.3445	弗鲁米嫩塞	Fluminense
+soccer.4380	叙利亚	Syria
+soccer.4381	巴林	Bahrain
+soccer.4384	新加坡	Singapore
+soccer.4396	泰国	Thailand
+soccer.4397	阿联酋	United Arab Emirates
+soccer.4771	皇家盐湖城	Real Salt Lake
+soccer.4860	朝鲜	North Korea
+soccer.4895	印度尼西亚	Indonesia
+soccer.5	博卡青年	Boca Juniors
+soccer.6014	也门	Yemen
+soccer.6077	休斯敦迪纳摩	Houston Dynamo FC
+soccer.6086	博塔弗戈	Botafogo
+soccer.6167	巴勒斯坦	Palestine
+soccer.658	中国	China
+soccer.6723	塔吉克斯坦	Tajikistan
+soccer.6724	吉尔吉斯斯坦	Kyrgyz Republic
+soccer.7084	马梅洛迪日落	Mamelodi Sundowns
+soccer.7120	蔚山HD	Ulsan HD
+soccer.7128	艾因	Al Ain
+soccer.7279	奥克兰城	Auckland City
+soccer.7318	多伦多	Toronto FC
+soccer.7349	越南	Vietnam
+soccer.819	弗拉门戈	Flamengo
+soccer.8377	突尼斯希望	Esperance Sportive de Tunis
+soccer.841	科威特	Kuwait
+soccer.8625	卡萨布兰卡维达德	Wydad AC
+soccer.929	利雅得新月	Al Hilal
+soccer.9720	蒙特利尔	CF Montréal
+soccer.9723	波特兰伐木者	Portland Timbers
+soccer.9726	西雅图海湾人	Seattle Sounders FC
+soccer.9727	温哥华白浪	Vancouver Whitecaps
+soccer.371	西汉姆联	West Ham United
+soccer.375	莱斯特城	Leicester City

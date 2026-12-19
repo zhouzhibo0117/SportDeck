@@ -1,0 +1,302 @@
+package tv.sportdeck;
+
+import android.graphics.*;
+import android.os.*;
+import android.util.LruCache;
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+/** Visible-scene image loader. Encoded files and decoded pixels have separate budgets. */
+final class Pictures {
+  private final Handler main = new Handler(Looper.getMainLooper());
+  private final Disk files;
+  private final LruCache<String, Bitmap> memory;
+  // A tiny prefiltered stadium texture gives controls local colour without blurring entire frames.
+  private final Map<Bitmap, Bitmap> frosted = new WeakHashMap<>();
+
+  Bitmap backdrop(Bitmap source) {
+    return frosted.get(source);
+  }
+
+  private static Bitmap diffuse(Bitmap image) {
+    Bitmap tiny =
+        Bitmap.createScaledBitmap(
+            image, 80, Math.max(1, Math.min(90, 80 * image.getHeight() / image.getWidth())), true);
+    int width = tiny.getWidth(), height = tiny.getHeight();
+    int[] pixels = new int[width * height], result = new int[pixels.length];
+    tiny.getPixels(pixels, 0, width, 0, 0, width, height);
+    for (int y = 0; y < height; y++)
+      for (int x = 0; x < width; x++) {
+        int r = 0, g = 0, b = 0, n = 0;
+        for (int j = Math.max(0, y - 2); j <= Math.min(height - 1, y + 2); j++)
+          for (int i = Math.max(0, x - 2); i <= Math.min(width - 1, x + 2); i++) {
+            int c = pixels[j * width + i];
+            r += Color.red(c);
+            g += Color.green(c);
+            b += Color.blue(c);
+            n++;
+          }
+        result[y * width + x] = Color.rgb(r / n, g / n, b / n);
+      }
+    Bitmap backdrop = Bitmap.createBitmap(result, width, height, Bitmap.Config.ARGB_8888);
+    backdrop.prepareToDraw();
+    return backdrop;
+  }
+
+  private final Runnable invalidate;
+  private final Set<String> visible = new HashSet<>();
+  private final Map<String, Load> requests = new HashMap<>();
+  private final Map<String, Long> retry = new HashMap<>();
+  private final Set<String> transientFrames = new HashSet<>();
+  private final Map<String, Long> expiry = new HashMap<>();
+  private final ExecutorService diskWorker = Executors.newSingleThreadExecutor();
+  private ExecutorService pool;
+  private volatile int generation;
+
+  Pictures(File cache, Runnable invalidate) {
+    files = new Disk(new File(cache, "art-v1"), 48L * 1024 * 1024);
+    this.invalidate = invalidate;
+    int budget = (int) Math.min(24L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 6);
+    memory =
+        new LruCache<String, Bitmap>(budget) {
+          @Override
+          protected int sizeOf(String key, Bitmap bmp) {
+            return bmp.getAllocationByteCount();
+          }
+
+          @Override
+          protected void entryRemoved(boolean evicted, String key, Bitmap old, Bitmap replacement) {
+            if (replacement == null) expiry.remove(key);
+          }
+        };
+  }
+
+  void resume() {
+    if (pool == null) pool = Executors.newFixedThreadPool(3);
+  }
+
+  void stop() {
+    generation++;
+    if (pool != null) pool.shutdownNow();
+    pool = null;
+    for (Load job : requests.values()) job.cancel();
+    requests.clear();
+    visible.clear();
+    for (String key : transientFrames) memory.remove(key);
+    transientFrames.clear();
+  }
+
+  void trim() {
+    memory.evictAll();
+    frosted.clear();
+    expiry.clear();
+  }
+
+  void destroy() {
+    stop();
+    trim();
+    diskWorker.shutdown();
+  }
+
+  void clear(Runnable done) {
+    stop();
+    trim();
+    retry.clear();
+    int token = generation;
+    diskWorker.execute(
+        () -> {
+          files.clear();
+          main.post(
+              () -> {
+                if (token == generation) {
+                  resume();
+                  done.run();
+                  invalidate.run();
+                }
+              });
+        });
+  }
+
+  void begin() {
+    visible.clear();
+  }
+
+  void end() {
+    Iterator<Map.Entry<String, Load>> it = requests.entrySet().iterator();
+    while (it.hasNext()) {
+      Map.Entry<String, Load> request = it.next();
+      if (!visible.contains(request.getKey())) {
+        request.getValue().cancel();
+        it.remove();
+      }
+    }
+    Iterator<String> sessionImages = transientFrames.iterator();
+    while (sessionImages.hasNext()) {
+      String key = sessionImages.next();
+      if (!visible.contains(key)) {
+        memory.remove(key);
+        sessionImages.remove();
+      }
+    }
+    if (retry.size() > 512) retry.clear();
+  }
+
+  boolean failed(String url) {
+    Long until = retry.get(url);
+    return until != null && SystemClock.elapsedRealtime() < until;
+  }
+
+  Bitmap get(String url, float width) {
+    if (url == null || url.isEmpty()) return null;
+    // Stable identity keeps an in-flight portrait alive when the same athlete opens full screen.
+    int target =
+        Web.portrait(url) ? 256 : width > 1000 ? 1440 : width > 200 ? 384 : width > 100 ? 256 : 128;
+    String key = url + "#" + target;
+    visible.add(key);
+    Bitmap cached = memory.get(key);
+    long now = SystemClock.elapsedRealtime();
+    if (cached != null) {
+      Long until = expiry.get(key);
+      if (until == null || until > now) return cached;
+      memory.remove(key);
+    }
+    Long failed = retry.get(url);
+    if (pool == null || requests.containsKey(key) || failed != null && now < failed) return null;
+    if (!Web.allowed(url, true)) {
+      retry.put(url, Long.MAX_VALUE);
+      return null;
+    }
+    Load job = new Load(key, url, target);
+    requests.put(key, job);
+    job.task = diskWorker.submit(job::readCache);
+    return null;
+  }
+
+  /**
+   * Fast local hits must not queue behind three slow CDN connections. Each job is owned by one
+   * visible key, so a late callback cannot replace an image after navigating away.
+   */
+  private final class Load {
+    final String key, url, compact;
+    final int target, token = generation;
+    long retryAfter = 60000;
+    final Runnable startNetwork = this::downloadIfVisible;
+    Future<?> task;
+
+    Load(String key, String url, int target) {
+      this.key = key;
+      this.url = url;
+      compact = Web.compactPortrait(url);
+      this.target = target;
+    }
+
+    void cancel() {
+      main.removeCallbacks(startNetwork);
+      if (task != null) task.cancel(true);
+    }
+
+    boolean current() {
+      return token == generation
+          && pool != null
+          && requests.get(key) == this
+          && visible.contains(key);
+    }
+
+    void readCache() {
+      if (token != generation) return;
+      Disk.Entry entry = files.get(compact, System.currentTimeMillis());
+      if (entry == null && !compact.equals(url)) entry = files.get(url, System.currentTimeMillis());
+      if (entry != null) {
+        try {
+          Bitmap bmp = decode(entry.data, target);
+          if (bmp != null) {
+            complete(bmp, entry.expires - System.currentTimeMillis());
+            return;
+          }
+        } catch (RuntimeException ignored) {
+          // A corrupt cache entry gets a fresh download if the image stays visible.
+        }
+      }
+      if (token == generation && !Thread.currentThread().isInterrupted())
+        main.postDelayed(startNetwork, 90);
+    }
+
+    void downloadIfVisible() {
+      if (!current()) return;
+      task =
+          pool.submit(
+              () -> {
+                Bitmap bmp = null;
+                long ttl = 0;
+                String source = compact;
+                while (true) {
+                  try {
+                    Web.Response response = Web.get(source, true);
+                    bmp = decode(response.bytes, target);
+                    ttl = response.cacheSeconds * 1000;
+                    synchronized (files) {
+                      if (bmp != null
+                          && token == generation
+                          && !Thread.currentThread().isInterrupted())
+                        files.put(
+                            source,
+                            response.bytes,
+                            System.currentTimeMillis(),
+                            response.cacheSeconds);
+                    }
+                  } catch (Web.MissingImage missing) {
+                    if (source.equals(url)) retryAfter = 6 * 60 * 60000L;
+                  } catch (IOException | RuntimeException ignored) {
+                    // A size-specific CDN transformation can be missing even if the original
+                    // exists.
+                  }
+                  if (bmp != null
+                      || source.equals(url)
+                      || token != generation
+                      || Thread.currentThread().isInterrupted()) break;
+                  source = url;
+                }
+                complete(bmp, ttl);
+              });
+    }
+
+    void complete(Bitmap result, long lifetime) {
+      if (token != generation || Thread.currentThread().isInterrupted()) return;
+      Bitmap blur = result != null && target > 1000 ? diffuse(result) : null;
+      main.post(
+          () -> {
+            if (!current()) return;
+            requests.remove(key);
+            if (result == null || result.getAllocationByteCount() > memory.maxSize()) {
+              retry.put(url, SystemClock.elapsedRealtime() + retryAfter);
+              invalidate.run();
+              return;
+            }
+            retry.remove(url);
+            if (blur != null) frosted.put(result, blur);
+            memory.put(key, result);
+            if (lifetime <= 0) transientFrames.add(key);
+            else expiry.put(key, SystemClock.elapsedRealtime() + lifetime);
+            invalidate.run();
+          });
+    }
+  }
+
+  private static Bitmap decode(byte[] data, int target) {
+    BitmapFactory.Options o = new BitmapFactory.Options();
+    o.inJustDecodeBounds = true;
+    BitmapFactory.decodeByteArray(data, 0, data.length, o);
+    if (o.outWidth <= 0 || o.outHeight <= 0 || o.outWidth > 12000 || o.outHeight > 12000)
+      return null;
+    o.inJustDecodeBounds = false;
+    o.inSampleSize = 1;
+    while (Math.max(o.outWidth, o.outHeight) / o.inSampleSize > target * 1.5f
+        || (long) o.outWidth * o.outHeight / o.inSampleSize / o.inSampleSize > 2400000L)
+      o.inSampleSize *= 2;
+    Bitmap decoded = BitmapFactory.decodeByteArray(data, 0, data.length, o);
+    // Warm the decoded texture on this worker before the first TV frame using it.
+    if (decoded != null && !Thread.currentThread().isInterrupted()) decoded.prepareToDraw();
+    return decoded;
+  }
+}

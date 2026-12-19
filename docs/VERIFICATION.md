@@ -1,0 +1,89 @@
+# Release verification
+
+2026-12-19 · SportDeck 0.5.0 · version code 22
+
+## Desktop results
+
+| Check | Result |
+| --- | --- |
+| Offline suite | 779 scenarios, assertions and remote transitions passed |
+| SDK build | TV launcher present, ZIP alignment verified, APK signatures v1, v2 and v3 verified |
+| Upgrade identity | The single signing certificate matches 0.4.0 |
+| APK | 246,370 bytes, with only `assets/names.tsv` under assets |
+| Preview | 62 desktop frames at 1920 × 1080, including both languages and themes |
+| Current schedules | All 24 competition endpoints returned data. The second check observed a completed game. |
+| Rankings | 65 populated categories and four empty categories across 24 competitions |
+| History | Seven Premier League and 55 NBA results in the reference week. Both selected box scores contained team and player statistics. |
+| Profiles | NBA, Bundesliga and EURO roster, season, portrait and identity checks passed |
+| Game Center | Three NBA games, five football games, two local-day lookups, two athlete searches and four trophy images passed |
+
+The 2027 Asian Cup and 2028 EURO qualifying goals and assists categories were empty. An empty response is kept separate from a network error. Older results remain available through date search.
+
+## Fixed regression cases
+
+| Game ID | Observed data |
+| --- | --- |
+| NBA 401910130 | 105 scores, 42 reconciled five-player units across both teams |
+| NBA 401910131 | 114 scores, 37 units |
+| NBA 401910132 | 126 scores, 25 units |
+| Champions League 401862897 | 1–1 before the shootout, 10 kicks and a 4–3 shootout result |
+| Asian Cup 698531 | Four goals |
+| Club World Cup 735958 | Three goals |
+| Copa América 703953 | One goal in extra time |
+| MLS 761922 | Four goals and 31 located attempts |
+
+Of 345 scoring plays in the three NBA games, 31 used a seconds-only clock. The timeline converts both clock formats to milliseconds. An additional two-leg tie reported a home-first aggregate of 2–1. The NBA playoff fixture reported a home-first series score of 2–3. Harry Kane and Jamal Murray each returned five game-log records and a next fixture.
+
+The offline suite covers incomplete timelines, repeated event IDs, lineup rejection, score changes through ties, mute preferences, stale callbacks, fixed slots, date boundaries and nested Back navigation. The matchday table is a temporary comparison of selected football results. Each track uses elapsed game time, with shootouts reviewed separately.
+
+## TCL Q9L Pro
+
+The television reported Android 14 and a 60 Hz display. The temporary builds used isolated preferences. They captured the SportDeck window at 1920 × 1080 and collected Android frame metrics. All scripted keys went through the activity's key handler. The production APK has no test runner, capture or results transport.
+
+### Navigation crash
+
+The first test build stopped before the second checkpoint. The Android exit history recorded six app crashes. The desktop renderer previously drew every icon in place, bypassing the Android motion layer. Replaying the actual header through that layer reproduced an exception on the seventh icon. Settings followed the six navigation sections, but the array only had six entries. The overlay now reuses a growable list. The regression test checks every section, Settings and the next frame reset.
+
+### Functional checks
+
+- t12 completed 572 scripted keys and 71 captures. It covered follow and target changes, multiview focus, the NBA scoring log, five-player groups, individual differentials, player profiles, date search, shot locations, shootouts, brackets, two simultaneous replays and the four new competition tables.
+- t13 completed 351 scripted keys and 36 captures. The match panel kept both team names inside their columns in English and Chinese. The Asian Cup, Copa América and MLS each loaded their own trophy. The profile header omitted an empty team marker and the knockout play-off round used its Chinese name.
+- t14 completed 328 scripted keys and 27 captures. It exercised navigation, Settings, NBA game 401910132, a theme change, game 401910131 and a return to the home screen. The previous app exit at launch was an update.
+- t15 completed 328 scripted keys and 28 captures, including a second first-visit burst after switching games. The three pairs of court plots were prepared before activating Tactics. The dark and light courts, labels and lead lines matched the two games. Both runs had one start, zero unfinished steps, zero step timeouts and zero recorded crashes.
+- The Android search field received focus on the TV. The test supplied text and submitted the dialog. It did not measure typing speed or physical remote latency.
+- Image tasks interrupted when their list left the screen were counted separately from failed decodes. The tests did not force a network outage or witness a goal during a live refresh.
+
+### Frame times
+
+Each sample used direction keys spaced 68 ms apart. P95 is calculated from Android window frame duration in the selected burst. It does not include all loading and page entry frames.
+
+| Build and input | Frames | P95 (ms) | Over 16.667 ms | Over 33.334 ms |
+| --- | ---: | ---: | ---: | ---: |
+| t12, enter and leave navigation | 120 | 12.020 | 0 | 0 |
+| t12, Game Center | 186 | 9.223 | 0 | 0 |
+| t12, competition list | 171 | 9.183 | 0 | 0 |
+| t12, multiview | 106 | 11.270 | 0 | 0 |
+| t12, NBA scoring log | 146 | 9.481 | 0 | 0 |
+| t12, NBA tabs | 124 | 19.095 | 17 | 0 |
+| t13, enter and leave navigation | 120 | 11.901 | 0 | 0 |
+| t13, move between sections | 156 | 9.219 | 0 | 0 |
+| t13, light theme navigation | 121 | 11.996 | 0 | 0 |
+| t13, NBA tabs | 122 | 19.299 | 22 | 0 |
+| t13, repeated NBA tabs | 221 | 17.568 | 18 | 0 |
+| t14, first NBA burst | 126 | 17.083 | 9 | 0 |
+| t14, repeated NBA tabs | 221 | 12.813 | 0 | 0 |
+| t15, enter and leave navigation | 121 | 12.518 | 0 | 0 |
+| t15, move between sections | 158 | 9.533 | 0 | 0 |
+| t15, first NBA burst | 123 | 16.376 | 7 | 0 |
+| t15, repeated NBA tabs | 220 | 12.540 | 0 | 0 |
+| t15, second game, first burst | 123 | 12.923 | 2 | 0 |
+| t15, second game, repeated tabs | 121 | 12.552 | 0 | 0 |
+| t15, navigation after returning home | 220 | 12.365 | 0 | 0 |
+
+The first NBA burst used 24 direction keys. The repeat used 48. P95 uses the sorted sample at zero-based index floor((n − 1) × 0.95). In t15, nine of 587 frames across the four NBA bursts took longer than 16.667 ms. The slowest took 29.821 ms. These short samples measure window rendering during input. Launch, loading and page transitions can still take longer.
+
+t14 cached only the chart shapes, leaving labels and scores live. t15 schedules the two court plots after 320 ms on the overview. The app cancels this work on navigation, pause or memory pressure. The cache holds at most three tiles, about 2.2 MiB, keyed by detail identity, period and theme.
+
+After the viewer confirmed the update, the TV reported SportDeck 0.5.0, version code 22. A separate package query after the launch request returned the same version. Capture ended with the last test build. These results do not include a recording of the production screen.
+
+The production build follows t15. The TV test package and release APK use the same signing certificate. The release contains only the internet permission and the names table under assets. A clean build of the exported sources reproduced the application payload, excluding signing metadata.

@@ -1,0 +1,11 @@
+# Contributing to SportDeck
+
+Read the [remote guide](README.md), [current state](docs/STATE.md) and [build instructions](docs/DEVELOPMENT.md). Use this file as the shared entry point for coding tools.
+
+- Keep Android APIs in `app`. Put focus transitions, parsing and layouts in `core` so desktop tests exercise the same paths as the TV.
+- Treat a competition and event ID as the match identity. Join teams by ID. Cover away-first payloads, missing fields, different match states and late callbacks. Keep past results and replay state outside the live board.
+- Test both languages, both themes, reduced motion, long names, offline placeholders and Back. Keep player names in their original Latin spelling. Load media only for visible records.
+- Scope identities to a sport. Validate team and athlete matches before using alternate portraits. Keep individual awards separate from team titles. Update [title references](docs/CHAMPIONS.md) with the catalog.
+- Run `python3 tools/harness.py check` for releases. Run the relevant network probes for feed changes. Keep desktop results separate from measurements on hardware.
+- Keep signing material, local paths, device identifiers, caches and raw media out of commits and source releases. Use the source archive allowlist.
+- Update [project state](docs/STATE.md) when a durable decision or verified release changes. Record unresolved coverage limits. Do not infer an installation from a successful build.

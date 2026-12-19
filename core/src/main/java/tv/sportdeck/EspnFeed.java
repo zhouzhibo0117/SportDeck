@@ -1,0 +1,236 @@
+package tv.sportdeck;
+
+import java.io.*;
+import java.util.*;
+import org.json.*;
+
+/** Public ESPN website feed. It has no guaranteed availability or update interval. */
+public final class EspnFeed implements Feed {
+  private final Catalog names;
+  private final ArchiveFeed archive;
+
+  public ArchiveFeed archive() {
+    return archive;
+  }
+
+  private final Disk cache;
+  private final SummaryParser summary;
+  private final RankingParser rankingParser;
+
+  public EspnFeed(Catalog names, Disk cache) {
+    this.names = names;
+    archive = new EspnArchive(names);
+    this.cache = cache;
+    this.summary = new SummaryParser(names);
+    this.rankingParser = new RankingParser(names);
+  }
+
+  @Override
+  public Explorer explorer() {
+    return new Explorer(this, names);
+  }
+
+  static String base(League l) {
+    return "https://site.api.espn.com/apis/site/v2/sports/"
+        + (l.basketball() ? "basketball/" : "soccer/")
+        + l.key
+        + "/";
+  }
+
+  @Override
+  public List<Match> board(League l, String day) throws IOException {
+    if (!day.isEmpty() && !day.matches("[0-9]{8}")) throw new IOException("Invalid date");
+    String url = base(l) + "scoreboard" + (day.isEmpty() ? "" : "?dates=" + day);
+    byte[] raw = Web.get(url, false).bytes;
+    List<Match> board = parse(l, raw);
+    if (cache != null && day.isEmpty()) cache.put(l.key, raw, System.currentTimeMillis(), 86400);
+    return board;
+  }
+
+  @Override
+  public Rankings rankings(League league, Rankings.Metric metric) throws IOException {
+    if (!Rankings.Metric.forLeague(league).contains(metric))
+      throw new IOException("Unsupported ranking");
+    String url;
+    if (metric == Rankings.Metric.TABLE) {
+      url = base(league).replace("/apis/site/v2/", "/apis/v2/") + "standings";
+    } else if (league.basketball()) {
+      url =
+          "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?limit=20&sort="
+              + metric.field
+              + ":desc";
+    } else url = base(league) + "statistics";
+    return rankingParser.parse(league, metric, Web.get(url, false).bytes);
+  }
+
+  @Override
+  public Profile profile(League league, String athleteId) throws IOException {
+    String url = EspnArchive.athlete(league, athleteId);
+    return Profile.parse(Web.get(url, false).bytes, athleteId, names);
+  }
+
+  @Override
+  public Match.Detail detail(Match game) throws IOException {
+    return summary.parse(
+        game, Web.get(base(game.league) + "summary?event=" + game.id, false).bytes);
+  }
+
+  @Override
+  public List<Saved> restore() {
+    if (cache == null) return Collections.emptyList();
+    List<Saved> batch = new ArrayList<>();
+    for (League league : League.values()) {
+      if (Thread.currentThread().isInterrupted()) break;
+      Disk.Entry entry = cache.get(league.key, System.currentTimeMillis());
+      if (entry == null) continue;
+      try {
+        batch.add(new Saved(league, parse(league, entry.data), entry.saved));
+      } catch (IOException | RuntimeException ignored) {
+        // Corrupt data for one competition must not prevent the other caches from loading.
+      }
+    }
+    return batch;
+  }
+
+  public List<Match> parse(League l, byte[] data) throws IOException {
+    try {
+      JSONObject root = new JSONObject(new String(data, "UTF-8"));
+      JSONArray events = root.getJSONArray("events");
+      JSONObject league = first(root, "leagues");
+      String slug = league.optString("slug");
+      if (!slug.isEmpty() && !slug.equals(l.key)) throw new IOException("Wrong competition");
+      String logo = first(league, "logos").optString("href");
+      List<Match> result = new ArrayList<>();
+      for (int i = 0; i < events.length(); i++) {
+        JSONObject e = events.optJSONObject(i);
+        if (e == null) continue;
+        JSONObject c = first(e, "competitions"), v = obj(c, "venue");
+        JSONObject status = obj(c, "status");
+        if (!status.has("type")) status = obj(e, "status");
+        JSONObject type = obj(status, "type");
+        String phase = type.optString("name"), id = e.optString("id");
+        long start = Dates.parse(e.optString("date"));
+        Match.State state = state(type);
+        if (!id.matches("[0-9]{1,16}") || start == 0 || state == null) continue;
+        Match.Team home = null, away = null;
+        for (JSONObject t : list(c, "competitors")) {
+          if ("home".equals(t.optString("homeAway"))) home = team(l, t, state);
+          if ("away".equals(t.optString("homeAway"))) away = team(l, t, state);
+        }
+        if (home == null || away == null || home.id.equals(away.id)) continue;
+        String venue = v.optString("fullName"),
+            venueId = v.optString("id"),
+            key = "venue." + venueId;
+        String photo =
+            l.basketball() && venueId.matches("[0-9]+")
+                ? "https://a.espncdn.com/i/venues/nba/day/" + venueId + ".jpg"
+                : "";
+        result.add(
+            new Match(
+                l,
+                id,
+                start,
+                state,
+                phase,
+                status.optString("displayClock").replace("'", "′"),
+                status.optInt("period"),
+                home,
+                away,
+                venue,
+                names.get(key, 1, venue),
+                names.get(key, 2, photo),
+                logo,
+                GameInfo.read(l, e, c, home, away)));
+      }
+      if (events.length() > 0 && result.isEmpty())
+        throw new IOException("Unrecognized event schema");
+      return Collections.unmodifiableList(result);
+    } catch (JSONException e) {
+      throw new IOException("Invalid scoreboard", e);
+    }
+  }
+
+  private static Match.State state(JSONObject type) {
+    String n = type.optString("name");
+    if (n.contains("CANCEL") || n.contains("ABANDON")) return Match.State.CANCELLED;
+    if (n.contains("POSTPON")) return Match.State.POSTPONED;
+    if (n.contains("SUSPEND") || n.contains("DELAY")) return Match.State.PAUSED;
+    switch (type.optString("state")) {
+      case "in":
+        return Match.State.LIVE;
+      case "post":
+        return type.has("completed")
+                && !type.optBoolean("completed")
+                && !n.contains("FINAL")
+                && !n.contains("FULL_TIME")
+            ? Match.State.PAUSED
+            : Match.State.FINAL;
+      case "pre":
+        return Match.State.PRE;
+      default:
+        return null;
+    }
+  }
+
+  private Match.Team team(League league, JSONObject c, Match.State state) {
+    JSONObject t = obj(c, "team");
+    String id = t.optString("id"), name = t.optString("displayName", t.optString("name"));
+    if (!id.matches("[0-9]{1,16}") || name.isEmpty() || "null".equals(name)) return null;
+    List<String> quarters = new ArrayList<>();
+    for (JSONObject q : list(c, "linescores"))
+      quarters.add(q.optString("displayValue", String.valueOf(q.optInt("value"))));
+    boolean played =
+        state == Match.State.LIVE || state == Match.State.FINAL || state == Match.State.PAUSED;
+    String logo =
+        t.optString("logo", first(t, "logos").optString("href"))
+            .replace("/500/scoreboard/", "/500/");
+    return new Match.Team(
+        id,
+        name,
+        names.get(league.sport() + "." + id, 1, name),
+        t.optString("shortDisplayName", t.optString("name", name)),
+        t.optString("abbreviation", name),
+        logo,
+        first(c, "records").optString("summary"),
+        color(t.optString("color")),
+        played ? c.optInt("score", obj(c, "score").optInt("value", -1)) : -1,
+        c.optInt("shootoutScore", -1),
+        quarters,
+        stats(c, "statistics"));
+  }
+
+  static int color(String value) {
+    return value.matches("[a-fA-F0-9]{6}") ? 0xff000000 | Integer.parseInt(value, 16) : 0xff465365;
+  }
+
+  static JSONObject obj(JSONObject p, String k) {
+    JSONObject o = p.optJSONObject(k);
+    return o != null ? o : new JSONObject();
+  }
+
+  static JSONObject first(JSONObject p, String k) {
+    JSONArray a = p.optJSONArray(k);
+    JSONObject v = a == null ? null : a.optJSONObject(0);
+    return v == null ? new JSONObject() : v;
+  }
+
+  static List<JSONObject> list(JSONObject p, String k) {
+    JSONArray a = p.optJSONArray(k);
+    List<JSONObject> out = new ArrayList<>();
+    if (a != null)
+      for (int i = 0; i < a.length(); i++)
+        if (a.optJSONObject(i) != null) out.add(a.optJSONObject(i));
+    return out;
+  }
+
+  static Map<String, String> stats(JSONObject p, String k) {
+    Map<String, String> values = new HashMap<>();
+    for (JSONObject s : list(p, k)) {
+      String name = s.optString("name"), v = s.optString("displayValue");
+      if (name.isEmpty() || v.isEmpty()) continue;
+      if (name.endsWith("Pct") && !v.contains("%") && v.matches("[0-9.]+")) v += "%";
+      values.put(name, v);
+    }
+    return values;
+  }
+}

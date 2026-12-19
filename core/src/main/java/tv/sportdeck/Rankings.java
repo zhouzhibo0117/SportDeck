@@ -1,0 +1,99 @@
+package tv.sportdeck;
+
+import java.util.*;
+
+/** A season ranking is paged within its conference or group, never across a group boundary. */
+public final class Rankings {
+  public enum Metric {
+    TABLE("积分榜", "Table", ""),
+    GOALS("射手榜", "Goals", "goalsLeaders"),
+    ASSISTS("助攻榜", "Assists", "assistsLeaders"),
+    PTS("得分", "Points", "offensive.avgPoints"),
+    REB("篮板", "Rebounds", "general.avgRebounds"),
+    AST("助攻", "Assists", "offensive.avgAssists"),
+    STL("抢断", "Steals", "defensive.avgSteals"),
+    BLK("盖帽", "Blocks", "defensive.avgBlocks");
+    final String zh, en, field;
+
+    Metric(String zh, String en, String field) {
+      this.zh = zh;
+      this.en = en;
+      this.field = field;
+    }
+
+    String title(boolean english, League league) {
+      if (this == TABLE && league.basketball()) return english ? "Standings" : "分区排名";
+      if (this == TABLE && league.groups()) return english ? "Groups" : "小组积分";
+      return english ? en : zh;
+    }
+
+    static List<Metric> forLeague(League league) {
+      return league.basketball() ? BASKETBALL : league.knockoutOnly() ? KNOCKOUT : FOOTBALL;
+    }
+
+    private static final List<Metric> KNOCKOUT =
+        Collections.unmodifiableList(Arrays.asList(GOALS, ASSISTS));
+    private static final List<Metric> FOOTBALL =
+        Collections.unmodifiableList(Arrays.asList(TABLE, GOALS, ASSISTS));
+    private static final List<Metric> BASKETBALL =
+        Collections.unmodifiableList(Arrays.asList(TABLE, PTS, REB, AST, STL, BLK));
+  }
+
+  static final int PER_PAGE = 8;
+
+  static final class Row {
+    final int rank;
+    final Match.Team team;
+    final String player;
+    final Match.Player athlete;
+    final String[] cells;
+
+    Row(int rank, Match.Team team, String player, String[] cells) {
+      this(rank, team, player, cells, null);
+    }
+
+    Row(int rank, Match.Team team, String player, String[] cells, Match.Player athlete) {
+      this.athlete = athlete;
+      this.rank = rank;
+      this.team = team;
+      this.player = player;
+      this.cells = cells;
+    }
+  }
+
+  static final class Page {
+    final String group;
+    final List<Row> rows;
+
+    Page(String group, List<Row> rows) {
+      this.group = group;
+      this.rows = Collections.unmodifiableList(new ArrayList<>(rows));
+    }
+
+    String title(boolean en) {
+      if (en) return group;
+      if (group.equals("Eastern Conference") || group.equals("Eastern Conference Table")) return "东部";
+      if (group.equals("Western Conference")) return "西部";
+      if (group.equals("League Phase")) return "联赛阶段";
+      if (group.startsWith("Group ")) return group.substring(6) + " 组";
+      return group;
+    }
+  }
+
+  final League league;
+  final Metric metric;
+  final String season;
+  final List<Page> pages;
+
+  Rankings(League league, Metric metric, String season, List<Page> pages) {
+    this.league = league;
+    this.metric = metric;
+    this.season = season;
+    this.pages = Collections.unmodifiableList(new ArrayList<>(pages));
+  }
+
+  static void paginate(List<Page> pages, String group, List<Row> rows) {
+    for (int i = 0; i < rows.size(); i += PER_PAGE)
+      pages.add(new Page(group, rows.subList(i, Math.min(i + PER_PAGE, rows.size()))));
+  }
+}

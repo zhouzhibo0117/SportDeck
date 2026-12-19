@@ -1,0 +1,89 @@
+package tv.sportdeck;
+
+import static tv.sportdeck.EspnFeed.*;
+
+import java.io.IOException;
+import java.util.*;
+import java.util.regex.*;
+import org.json.*;
+
+/** An athlete's current profile is independent of the club and statistics of a historical match. */
+final class Profile {
+  final String name, birthday, team, teamZh, jersey;
+  final String position, origin, originZh, birth, height, weight, draft, college, season, photo;
+  final List<String[]> metrics = new ArrayList<>();
+  private static final Pattern HEIGHT = Pattern.compile("(\\d+)'\\s*(\\d+)\\x22");
+  private static final Pattern KG = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*lbs?");
+  private static final Pattern YEAR = Pattern.compile("\\b(?:19|20)\\d\\d\\b");
+
+  static Profile parse(byte[] bytes, String id, Catalog catalog) throws IOException {
+    try {
+      JSONObject a = new JSONObject(new String(bytes, "UTF-8")).getJSONObject("athlete");
+      if (!id.equals(a.optString("id"))) throw new IOException("Wrong athlete");
+      return new Profile(a, catalog);
+    } catch (JSONException e) {
+      throw new IOException("Invalid player profile", e);
+    }
+  }
+
+  static String isoDate(String date) {
+    if (!date.matches("[0-9]{1,2}/[0-9]{1,2}/[12][0-9]{3}")) return "";
+    String[] parts = date.split("/");
+    Calendar c = new GregorianCalendar();
+    c.setLenient(false);
+    c.clear();
+    c.set(Integer.parseInt(parts[2]), Integer.parseInt(parts[1]) - 1, Integer.parseInt(parts[0]));
+    try {
+      return String.format(
+          Locale.US,
+          "%04d-%02d-%02d",
+          c.get(Calendar.YEAR),
+          c.get(Calendar.MONTH) + 1,
+          c.get(Calendar.DAY_OF_MONTH));
+    } catch (IllegalArgumentException invalid) {
+      return "";
+    }
+  }
+
+  private Profile(JSONObject a, Catalog names) {
+    name = PlayerNames.full(a);
+    team = obj(a, "team").optString("displayName");
+    String sport = a.optString("uid").startsWith("s:40~") ? "nba" : "soccer";
+    teamZh = names.get(sport + "." + obj(a, "team").optString("id"), 1, team);
+    jersey = a.optString("jersey");
+    birthday = isoDate(a.optString("displayDOB"));
+    position = obj(a, "position").optString("abbreviation");
+    origin = a.optString("citizenship", a.optString("displayBirthPlace"));
+    originZh =
+        names.get("country." + obj(a, "citizenshipCountry").optString("abbreviation"), 1, origin);
+    Matcher y = YEAR.matcher(a.optString("displayDOB"));
+    birth = y.find() ? y.group() : "";
+    Matcher h = HEIGHT.matcher(a.optString("displayHeight"));
+    height =
+        h.matches()
+            ? Math.round(
+                    (Double.parseDouble(h.group(1)) * 12 + Double.parseDouble(h.group(2))) * 2.54)
+                + " cm"
+            : a.optString("displayHeight");
+    Matcher w = KG.matcher(a.optString("displayWeight"));
+    weight =
+        w.matches()
+            ? Math.round(Double.parseDouble(w.group(1)) * .45359237) + " kg"
+            : a.optString("displayWeight");
+    draft = a.optString("displayDraft");
+    college = obj(a, "college").optString("name");
+    photo = obj(a, "headshot").optString("href");
+    JSONObject summary = obj(a, "statsSummary");
+    season = summary.optString("displayName");
+    for (JSONObject stat : list(summary, "statistics")) {
+      String value = stat.optString("displayValue");
+      if (value.isEmpty() || metrics.size() >= 4) continue;
+      metrics.add(
+          new String[] {
+            stat.optString("name"),
+            stat.optString("abbreviation", stat.optString("displayName")),
+            value
+          });
+    }
+  }
+}

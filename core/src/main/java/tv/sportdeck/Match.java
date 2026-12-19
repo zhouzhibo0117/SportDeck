@@ -1,0 +1,272 @@
+package tv.sportdeck;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+/** Immutable scoreboard row. Rich data lives separately and can never overwrite a newer score. */
+public final class Match {
+  public enum State {
+    PRE,
+    LIVE,
+    FINAL,
+    POSTPONED,
+    CANCELLED,
+    PAUSED
+  }
+
+  public final League league;
+  public final String id, key, venue, venueZh, background, logo, clock, phase;
+  public final long start;
+  public final State state;
+  public final int period;
+  public final Team home, away;
+  final GameInfo context;
+
+  Match(
+      League league,
+      String id,
+      long start,
+      State state,
+      String phase,
+      String clock,
+      int period,
+      Team home,
+      Team away,
+      String venue,
+      String venueZh,
+      String background,
+      String logo) {
+    this(
+        league,
+        id,
+        start,
+        state,
+        phase,
+        clock,
+        period,
+        home,
+        away,
+        venue,
+        venueZh,
+        background,
+        logo,
+        GameInfo.EMPTY);
+  }
+
+  Match(
+      League league,
+      String id,
+      long start,
+      State state,
+      String phase,
+      String clock,
+      int period,
+      Team home,
+      Team away,
+      String venue,
+      String venueZh,
+      String background,
+      String logo,
+      GameInfo context) {
+    this.context = context;
+    this.league = league;
+    this.id = id;
+    key = league.key + ":" + id;
+    this.start = start;
+    this.state = state;
+    this.phase = phase;
+    this.clock = clock;
+    this.period = period;
+    this.home = home;
+    this.away = away;
+    this.venue = venue;
+    this.venueZh = venueZh;
+    this.background = background;
+    this.logo = logo;
+  }
+
+  public Team team(int i) {
+    return i == 0 ? home : away;
+  }
+
+  public boolean live() {
+    return state == State.LIVE;
+  }
+
+  public boolean nba() {
+    return league.basketball();
+  }
+
+  public boolean scored() {
+    return home.score >= 0 && away.score >= 0;
+  }
+
+  public String score() {
+    return scored() ? home.score + " – " + away.score : "–";
+  }
+
+  public String status(boolean en) {
+    switch (state) {
+      case PRE:
+        return en ? "Upcoming" : "未开赛";
+      case POSTPONED:
+        return en ? "Postponed" : "延期";
+      case CANCELLED:
+        return en ? "Cancelled" : "取消";
+      case PAUSED:
+        return en ? "Suspended" : "暂停";
+      case FINAL:
+        if (home.pens >= 0 && away.pens >= 0 && home.pens != away.pens)
+          return (en ? "Pens " : "点球 ") + home.pens + "–" + away.pens;
+        if (phase.contains("AET")) return en ? "AET" : "加时完场";
+        return en ? (nba() ? "Final" : "FT") : "已完场";
+      default:
+        if (phase.contains("HALFTIME") || phase.contains("HALF_TIME"))
+          return en ? "Halftime" : "中场休息";
+        if (phase.contains("PENALT")) return en ? "Penalties" : "点球大战";
+        String s;
+        if (nba()) {
+          if (period > 4) s = en ? "OT" + (period - 4) : "加时 " + (period - 4);
+          else s = en ? "Q" + period : "第 " + period + " 节";
+          if (phase.contains("END_PERIOD")) return en ? "End of " + s : s + "结束";
+        } else if (period > 2) s = en ? "Extra time" : "加时";
+        else s = period == 1 ? (en ? "1st Half" : "上半场") : (en ? "2nd Half" : "下半场");
+        return (s + "  " + clock).trim();
+    }
+  }
+
+  public static final class Team {
+    public final String id, en, zh, shortEn, abbr, logo, record;
+    public final int color, score, pens;
+    public final List<String> periods;
+    public final Map<String, String> stats;
+
+    Team(
+        String id,
+        String en,
+        String zh,
+        String shortEn,
+        String abbr,
+        String logo,
+        String record,
+        int color,
+        int score,
+        int pens,
+        List<String> periods,
+        Map<String, String> stats) {
+      this.id = id;
+      this.en = en;
+      this.zh = zh;
+      this.shortEn = shortEn.isEmpty() ? en : shortEn;
+      this.abbr = abbr;
+      this.logo = logo;
+      this.record = record;
+      this.color = color;
+      this.score = score;
+      this.pens = pens;
+      this.periods = Collections.unmodifiableList(periods);
+      this.stats = Collections.unmodifiableMap(stats);
+    }
+
+    public String name(boolean english) {
+      return english ? en : zh;
+    }
+  }
+
+  public static final class Player {
+    public final String id, en, shortEn, number, position, photo, alternate;
+    public final String[] stats;
+
+    Player(
+        String id,
+        String en,
+        String shortEn,
+        String number,
+        String position,
+        String photo,
+        String[] stats) {
+      this(id, en, shortEn, number, position, photo, "", stats);
+    }
+
+    Player(
+        String id,
+        String en,
+        String shortEn,
+        String number,
+        String position,
+        String photo,
+        String alternate,
+        String[] stats) {
+      this.alternate = alternate;
+      this.en = en;
+      this.shortEn = shortEn;
+      this.id = id;
+      this.number = number;
+      this.position = position;
+      this.photo = photo;
+      this.stats = stats;
+    }
+  }
+
+  public static final class Moment {
+    public final String time, en, kind;
+    public final int side;
+
+    Moment(String time, int side, String kind, String en) {
+      this.time = time;
+      this.side = side;
+      this.kind = kind;
+      this.en = en;
+    }
+  }
+
+  public static final class Shot {
+    public final double x, y;
+    public final boolean made;
+
+    Shot(double x, double y, boolean made) {
+      this.x = x;
+      this.y = y;
+      this.made = made;
+    }
+  }
+
+  public static final class Side {
+    public String formation = "", honors = "";
+    public final List<Player> starters = new ArrayList<>(), players = new ArrayList<>();
+    public final List<Shot> shots = new ArrayList<>();
+    public final List<String[]> recent = new ArrayList<>();
+    public Map<String, String> stats = Collections.emptyMap();
+  }
+
+  /** Constructed only on the feed worker and published as a complete unit. */
+  public static final class Detail {
+    public final String key;
+    public final Side[] sides = {new Side(), new Side()};
+    public final List<Moment> events = new ArrayList<>();
+    final Analysis analysis = new Analysis();
+    public final List<int[]> lead = new ArrayList<>();
+    public final long fetched;
+
+    Detail(String key, long fetched) {
+      this.key = key;
+      this.fetched = fetched;
+    }
+
+    Player player(int side, int index) {
+      List<Player> list = sides[side].players;
+      return list.isEmpty() ? null : list.get((index % pairs()) % list.size());
+    }
+
+    String athleteKey(int side, int index) {
+      Player p = player(side, index);
+      return p == null ? "" : p.id;
+    }
+
+    public int pairs() {
+      return Math.max(sides[0].players.size(), sides[1].players.size());
+    }
+  }
+}

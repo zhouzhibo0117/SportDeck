@@ -1,0 +1,275 @@
+package tv.sportdeck;
+
+import static tv.sportdeck.Deck.Key.*;
+
+import java.io.*;
+import java.util.*;
+import javax.imageio.ImageIO;
+
+public final class Preview {
+  private final TestData data;
+  private final DesktopSurface surface;
+  private final Deck d;
+
+  Preview() throws Exception {
+    data = new TestData();
+    d = data.deck;
+    surface = new DesktopSurface();
+  }
+
+  void show(String name, Deck.Key... input) throws Exception {
+    for (Deck.Key key : input) d.input(key, data.now);
+    surface.requested.clear();
+    new DeckPainter(surface, d, data.now).draw();
+    File folder = new File("dist/preview");
+    folder.mkdirs();
+    ImageIO.write(surface.frame, "png", new File(folder, name + ".png"));
+    System.out.println(name + "  " + surface.requested.size() + " visible image URLs");
+  }
+
+  private void rankings(
+      String file, League league, Rankings.Metric metric, String fixture, int page)
+      throws Exception {
+    d.page = Deck.Page.RANKINGS;
+    Browse b = d.browse;
+    b.enter(league, data.now, false);
+    b.metricIndex = Rankings.Metric.forLeague(league).indexOf(metric);
+    b.ranking = new RankingParser(data.names).parse(league, metric, TestData.bytes(fixture));
+    b.page = page;
+    b.focus = Browse.Focus.OPTIONS;
+    b.received = data.now;
+    show(file);
+  }
+
+  private void additions() throws Exception {
+    d.input(UP, data.now);
+    d.input(RIGHT, data.now);
+    d.input(RIGHT, data.now);
+    d.input(OK, data.now);
+    d.input(DOWN, data.now);
+    d.input(DOWN, data.now);
+    List<Match> games =
+        new ArrayList<>(data.feed.parse(League.PREMIER, TestData.bytes("results-eng")));
+    games.removeIf(m -> !d.browse.week.contains(m));
+    games.sort((a, b) -> Long.compare(b.start, a.start));
+    d.browse.publish(games, data.now);
+    show("13-results", RIGHT, DOWN);
+    rankings("14-pl-table", League.PREMIER, Rankings.Metric.TABLE, "standings-eng", 0);
+    rankings("15-pl-leaders", League.PREMIER, Rankings.Metric.GOALS, "leaders-eng", 0);
+    rankings("16-nba-east", League.NBA, Rankings.Metric.TABLE, "standings-nba", 0);
+    rankings("17-nba-scoring", League.NBA, Rankings.Metric.PTS, "leaders-nba", 0);
+    d.appearance = 1;
+    d.english = true;
+    rankings("18-world-cup", League.WORLD, Rankings.Metric.TABLE, "standings-world", 0);
+    d.input(BACK, data.now);
+    d.input(BACK, data.now);
+    data.choose("401910132");
+    show("19-nba-team-stats", OK, LEFT);
+    show("20-nba-box-score", DOWN, DOWN);
+    d.input(BACK, data.now);
+    d.english = false;
+    d.appearance = 2;
+    data.choose("401884700");
+    show("21-football-team-stats", OK, LEFT);
+    show("22-football-box-score", DOWN, DOWN);
+    show("23-english-names", LEFT, LEFT);
+    show("24-starting-xi", LEFT, DOWN);
+    d.input(BACK, data.now);
+    data.choose("401910132");
+    show("25-long-player-name", OK, RIGHT, RIGHT);
+    for (String id : new String[] {"3936299", "4278039"})
+      d.profileCache.put(
+          "nba." + id, Profile.parse(TestData.bytes("profile-" + id), id, data.names));
+    show("26-profiles", OK);
+    show("27-insights", BACK, RIGHT);
+    show("28-honours", DOWN);
+    d.input(BACK, data.now);
+    data.choose("401884700");
+    d.english = true;
+    d.appearance = 1;
+    show("29-football-analysis", OK, LEFT, LEFT);
+    show("30-club-honours", DOWN);
+    rankings("31-nations", League.NATIONS, Rankings.Metric.TABLE, "standings-nations", 1);
+  }
+
+  private void directory() throws Exception {
+    data.choose("401884700");
+    show("32-team-focus", OK, UP);
+    d.input(OK, data.now);
+    Directory.Entry club = d.directory.current;
+    club.club = Archive.club(Archive.json(TestData.bytes("club-132")), club.league, club.team.id);
+    club.roster =
+        Archive.roster(Archive.json(TestData.bytes("roster-132")), "132", club.league, data.names);
+    club.awards.addAll(data.feed.archive().titles(club.league, club.team.id));
+    for (int y : new int[] {2025, 2024})
+      club.history.add(
+          Archive.record(
+              Archive.json(TestData.bytes("season-bayern" + (y - 2000))),
+              club.league,
+              club.team.id,
+              y));
+    show("33-club-overview");
+    show("34-club-seasons", RIGHT);
+    show("35-club-awards", RIGHT);
+    show("36-squad", RIGHT, DOWN, DOWN);
+    d.profileCache.put(
+        "soccer.323790", Profile.parse(TestData.bytes("profile-323790"), "323790", data.names));
+    show("37-goalkeeper", OK);
+    show("38-squad-return", BACK);
+    show("39-box-pick", BACK, DOWN, LEFT, DOWN, DOWN, OK, DOWN);
+    show("49-lineup-pick", BACK, RIGHT, RIGHT, OK, RIGHT, DOWN);
+    show("50-lineup-away", RIGHT);
+    d.input(BACK, data.now);
+    d.input(BACK, data.now);
+    data.choose("401910132");
+    for (Deck.Key k : new Deck.Key[] {OK, RIGHT, RIGHT, OK, OK}) d.input(k, data.now);
+    Directory.Entry player = d.directory.current;
+    d.profileCache.put(
+        player.key,
+        Profile.parse(TestData.bytes("profile-3936299"), player.athlete.id, data.names));
+    player.bio =
+        Archive.bio(Archive.json(TestData.bytes("bio-3936299")), player.league, data.names);
+    player.awards.addAll(player.bio.awards);
+    player.history.addAll(
+        Archive.career(Archive.json(TestData.bytes("career-nba")), player.league, data.names));
+    d.english = true;
+    d.appearance = 1;
+    show("40-nba-player");
+    show("41-nba-seasons", RIGHT);
+    show("42-nba-awards", RIGHT);
+    for (int i = 0; i < 3; i++) d.input(BACK, data.now);
+    rankings("43-leaders", League.PREMIER, Rankings.Metric.GOALS, "leaders-eng", 0);
+    show("44-rank-player", DOWN, OK);
+    show("45-rank-team", RIGHT);
+    d.input(BACK, data.now);
+    d.english = false;
+    d.appearance = 2;
+    Match.Team team =
+        new Match.Team(
+            "164",
+            "Spain",
+            "西班牙",
+            "Spain",
+            "ESP",
+            "https://a.espncdn.com/i/teamlogos/soccer/500/164.png",
+            "",
+            0xffbd3034,
+            -1,
+            -1,
+            Collections.emptyList(),
+            Collections.emptyMap());
+    Match.Player nico =
+        new Match.Player("312146", "Nico Williams", "Williams", "17", "F", "", new String[0]);
+    d.directory.open(League.EURO, team, nico);
+    player = d.directory.current;
+    Profile profile = Profile.parse(TestData.bytes("profile-312146"), nico.id, data.names);
+    d.profileCache.put(player.key, profile);
+    Archive.Identity match =
+        Archive.identify(Archive.json(TestData.bytes("photo-source")), profile, League.EURO);
+    d.directory.identities.put(player.key, match);
+    player.bio = Archive.bio(Archive.json(TestData.bytes("bio-312146")), League.EURO, data.names);
+    player.awards.addAll(
+        Archive.honours(Archive.json(TestData.bytes("player-titles")), match, League.EURO));
+    for (String file : new String[] {"career-football", "career-euro"})
+      player.history.addAll(
+          Archive.career(Archive.json(TestData.bytes(file)), League.EURO, data.names));
+    Collections.sort(player.history, (a, b) -> Integer.compare(b.year, a.year));
+    show("46-football-profile");
+    show("47-football-seasons", RIGHT);
+    show("48-football-honours", RIGHT);
+  }
+
+  private void center() throws Exception {
+    CenterScenarios samples = new CenterScenarios(data);
+    data.choose("401910132");
+    Studio ui = d.studio;
+    ui.root();
+    show("51-game-center");
+    show("52-wall-editor", DOWN, DOWN, OK, OK, OK);
+    ui.close();
+    d.showWall();
+    show("53-feature-wall");
+    d.library.layout = 1;
+    d.english = true;
+    d.appearance = 1;
+    show("54-two-games");
+    d.mode = 0;
+    data.choose("401910132");
+    ui.root();
+    ui.person(samples.search().people.get(0));
+    ui.open(Studio.View.RECENT);
+    ui.screen.data = samples.recent();
+    ui.rebuild();
+    show("55-player-focus");
+    ui.close();
+    ui.match(d.hero());
+    show("56-scoring", OK, RIGHT);
+    ui.close();
+    d.english = false;
+    d.appearance = 2;
+    Match mls = samples.game("mls", League.MLS), ucl = samples.game("ucl", League.CHAMPIONS);
+    ui.match(mls);
+    show("57-shots", OK);
+    ui.close();
+    ui.match(ucl);
+    show("58-penalties", OK, RIGHT);
+    ui.close();
+    ui.open(Studio.View.BRACKET);
+    ui.screen.year = 2026;
+    ui.screen.league = League.CHAMPIONS;
+    ui.screen.data = new Explorer.Data();
+    ui.screen.data.games.add(samples.game("semi", League.CHAMPIONS));
+    ui.screen.data.games.add(ucl);
+    ui.rebuild();
+    show("59-bracket");
+    ui.close();
+    for (Match m :
+        Arrays.asList(
+            mls,
+            samples.game("cup", League.CLUB_WORLD),
+            samples.game("asia", League.ASIAN),
+            samples.game("copa", League.AMERICAS))) ui.replay.toggle(m, data.boards.details(m));
+    ui.open(Studio.View.PLAY);
+    ui.replay.elapsed = 65 * 60000;
+    show("60-parallel");
+    d.appearance = 1;
+    show("61-parallel-points", DOWN);
+    ui.close();
+    d.english = true;
+    ui.root();
+    ui.results("Arsenal");
+    ui.screen.data = new Explorer.Data();
+    ui.screen.data.people.add(samples.search().people.get(1));
+    ui.rebuild();
+    d.input(DOWN, data.now);
+    show("62-search");
+  }
+
+  public static void main(String[] args) throws Exception {
+    TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
+    Preview p = new Preview();
+    p.show("01-home");
+    p.show("02-events", OK);
+    p.show("03-lineup", RIGHT);
+    p.show("04-players", RIGHT);
+    p.d.input(BACK, p.data.now);
+    p.data.choose("401910132");
+    p.show("05-nba", OK);
+    p.show("06-shots", RIGHT);
+    p.d.english = true;
+    p.d.appearance = 1;
+    p.show("07-duel", RIGHT);
+    p.d.input(BACK, p.data.now);
+    p.data.choose("401910133");
+    p.show("08-long-name");
+    p.show("09-schedule", UP, RIGHT, OK);
+    p.d.english = false;
+    p.d.appearance = 2;
+    p.show("10-settings", BACK, MENU);
+    p.show("11-multiview", RIGHT, OK, BACK);
+    p.show("12-director", MENU, RIGHT, OK, BACK);
+    new Preview().additions();
+    new Preview().directory();
+    new Preview().center();
+  }
+}

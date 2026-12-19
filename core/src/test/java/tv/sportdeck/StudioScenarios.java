@@ -1,0 +1,260 @@
+package tv.sportdeck;
+
+import static tv.sportdeck.Deck.Key.*;
+import static tv.sportdeck.Rankings.Metric.*;
+
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+import org.json.*;
+
+final class StudioScenarios {
+  private int assertions;
+  private final TestData data;
+  private final DesktopSurface canvas;
+
+  StudioScenarios(DesktopSurface canvas) throws Exception {
+    this.canvas = canvas;
+    data = new TestData();
+  }
+
+  private void check(boolean ok, String message) {
+    if (!ok) throw new AssertionError(message);
+    assertions++;
+  }
+
+  int run() throws Exception {
+    motion();
+    animatedHeader();
+    centerLayout();
+    shotPreparation();
+    competitions();
+    analytics();
+    profiles();
+    assertions += new DirectoryScenarios(canvas).run();
+    return assertions;
+  }
+
+  private void motion() {
+    FocusMotion f = new FocusMotion();
+    f.move(20, 50, 200, 60, 28, 2, 0, false);
+    check(!f.sample(0) && f.bounds[0] == 20, "static selection");
+    f.move(180, 50, 200, 60, 28, 2, 100, true);
+    check(f.sample(155) && f.bounds[0] > 20 && f.bounds[0] < 180, "moving focus");
+    float mid = f.bounds[0];
+    f.move(340, 50, 200, 60, 28, 2, 155, true);
+    check(f.bounds[0] == mid, "retarget starts at visible position");
+    check(!f.sample(246) && f.bounds[0] == 340, "no stale key queue");
+    f.move(100, 700, 420, 228, 26, 2, 250, true);
+    check(f.bounds[1] >= 700, "no sweep across unrelated controls");
+    f.move(20, 50, 200, 60, 28, 2, 260, false);
+    check(!f.sample(260) && f.bounds[0] == 20, "less motion snaps");
+    f.hide();
+    check(!f.visible, "hidden when no item is focused");
+  }
+
+  private void animatedHeader() {
+    Deck deck = new Deck(new Boards());
+    FocusMotion focus = new FocusMotion();
+    canvas.overlay = focus;
+    try {
+      deck.input(UP, data.now);
+      for (int i = 0; i <= Deck.SECTIONS.size(); i++) {
+        focus.begin();
+        new DeckPainter(canvas, deck, data.now).draw();
+        focus.move(1764, 55, 68, 68, 34, 2, 0, true);
+        int before = canvas.vectors;
+        focus.draw(canvas, 30, true, true);
+        check(
+            deck.navigation && deck.nav == i && canvas.vectors - before == Deck.SECTIONS.size() + 1,
+            "all section icons and settings on the animated navigation bar");
+        deck.input(RIGHT, data.now);
+      }
+      focus.begin();
+      int before = canvas.vectors;
+      focus.draw(canvas, 60, true, true);
+      check(canvas.vectors == before, "no icons retained after a frame reset");
+    } finally {
+      canvas.overlay = null;
+    }
+  }
+
+  private void centerLayout() {
+    Deck deck = new Deck(data.boards);
+    Match game = data.boards.match("nba:401910132");
+    deck.studio.match(game);
+    try {
+      canvas.checkMatchPanel = true;
+      for (boolean english : new boolean[] {false, true}) {
+        deck.english = english;
+        deck.studio.rebuild();
+        canvas.centeredTeams = 0;
+        new DeckPainter(canvas, deck, data.now).draw();
+        check(canvas.centeredTeams >= 2, "team names centered below the two badges");
+      }
+    } finally {
+      canvas.checkMatchPanel = false;
+    }
+    deck.studio.close();
+    deck.studio.open(Studio.View.LEAGUES);
+    deck.studio.screen.cursor = League.MLS.ordinal();
+    canvas.requested.clear();
+    new DeckPainter(canvas, deck, data.now).draw();
+    check(
+        canvas.requested.contains(Trophy.MLS.url) && !canvas.requested.contains(Trophy.ASIAN.url),
+        "only the highlighted competition requests its trophy");
+  }
+
+  private void shotPreparation() {
+    Match game = data.boards.match("nba:401910132");
+    Match.Detail source = data.boards.details(game);
+    DetailPainter renderer = new DetailPainter(canvas, data.deck, data.now);
+    canvas.prepared.clear();
+    canvas.requested.clear();
+    renderer.prepareShots(game, source);
+    check(
+        canvas.prepared.equals(EnumSet.of(Surface.Chart.HOME_SHOTS, Surface.Chart.AWAY_SHOTS)),
+        "both shot charts prepared from loaded game");
+    check(canvas.requested.isEmpty(), "preparation never requests player or team art");
+    Match.Detail partial = new Match.Detail(game.key, 0);
+    partial.sides[1].shots.addAll(source.sides[1].shots);
+    canvas.prepared.clear();
+    renderer.prepareShots(game, partial);
+    check(
+        canvas.prepared.equals(EnumSet.of(Surface.Chart.AWAY_SHOTS)),
+        "a missing court has no cached placeholder");
+  }
+
+  private void competitions() throws Exception {
+    JSONObject samples = new JSONObject(new String(TestData.bytes("cups"), "UTF-8"));
+    int parsed = 0;
+    for (League l : League.ALL) {
+      if (!samples.has(l.key)) continue;
+      List<Match> list =
+          data.feed.parse(l, samples.getJSONObject(l.key).toString().getBytes("UTF-8"));
+      check(!list.isEmpty() && list.get(0).league == l, l.key);
+      check(!list.get(0).home.zh.isEmpty() && !list.get(0).away.zh.isEmpty(), "local team names");
+      check(forLeague(l).contains(TABLE) != l.knockoutOnly(), "categories " + l.key);
+      parsed++;
+    }
+    check(parsed == 12 && League.ALL.size() == 24, "competition coverage");
+    RankingParser parser = new RankingParser(data.names);
+    Rankings nations = parser.parse(League.NATIONS, TABLE, TestData.bytes("standings-nations"));
+    check(nations.pages.get(1).title(false).equals("A2 组"), "group label");
+    check(
+        parser.parse(League.COUPE, GOALS, TestData.bytes("cup-unpublished")).pages.isEmpty(),
+        "unpublished statistics");
+    Deck deck = data.deck;
+    for (Deck.Key k : new Deck.Key[] {UP, RIGHT, OK}) deck.input(k, data.now);
+    for (int i = 1; i <= League.ALL.size(); i++) {
+      deck.input(DOWN, data.now);
+      canvas.labels.clear();
+      canvas.requested.clear();
+      new DeckPainter(canvas, deck, data.now).draw();
+      check(
+          deck.filter == i && canvas.labels.contains(League.ALL.get(i - 1).zh),
+          "rolling schedule " + i);
+    }
+    deck.input(BACK, data.now);
+  }
+
+  private void analytics() throws Exception {
+    Match nba = data.boards.match("nba:401910132");
+    Advanced rates = new Advanced(nba, data.boards.details(nba));
+    check(
+        rates.display(0, 0).equals("53.9%") && rates.display(1, 0).equals("51.0%"),
+        "effective field goals");
+    check(
+        rates.display(0, 1).equals("57.9%") && rates.display(1, 1).equals("55.3%"),
+        "true shooting");
+    check(
+        rates.display(0, 4).equals("109.2") && rates.display(1, 5).equals("114.7"),
+        "estimated possessions and rating");
+    Match ger = data.boards.match("ger.1:401884700");
+    Match.Detail info = data.boards.details(ger);
+    check(info.sides[0].honors.contains("uefa.champions=2020"), "title keyed to event team");
+    check(new Advanced(ger, info).display(0, 2).equals("90.2%"), "333 completed of 369 passes");
+    Match.Detail absent = new Match.Detail(ger.key, 0);
+    absent.sides[0].stats = Collections.singletonMap("totalShots", "0");
+    check(new Advanced(ger, absent).display(0, 1).equals("–"), "no division by zero");
+    check(new Advanced(nba, absent).display(1, 4).equals("–"), "missing components are not zero");
+  }
+
+  private void profiles() throws Exception {
+    Profile keeper = Profile.parse(TestData.bytes("profile-323790"), "323790", data.names);
+    check(
+        keeper.originZh.equals("德国") && keeper.height.equals("188 cm"),
+        "football country and height");
+    try {
+      Profile.parse(TestData.bytes("profile-323790"), "77", data.names);
+      throw new AssertionError("wrong profile");
+    } catch (IOException e) {
+      assertions++;
+    }
+    Deck d = data.deck;
+    data.choose("401910132");
+    for (Deck.Key k : new Deck.Key[] {OK, RIGHT, RIGHT}) d.input(k, data.now);
+    BlockingQueue<Runnable> ui = new LinkedBlockingQueue<>();
+    AtomicInteger calls = new AtomicInteger();
+    Feed feed =
+        new Feed() {
+          public List<Match> board(League l, String date) {
+            throw new AssertionError();
+          }
+
+          public Match.Detail detail(Match m) {
+            throw new AssertionError();
+          }
+
+          public Rankings rankings(League l, Rankings.Metric metric) {
+            throw new AssertionError();
+          }
+
+          public Profile profile(League l, String id) throws IOException {
+            calls.incrementAndGet();
+            return Profile.parse(TestData.bytes("profile-" + id), id, data.names);
+          }
+        };
+    ProfileEngine engine = new ProfileEngine(feed, d, ui::add, () -> {});
+    try {
+      engine.check();
+      check(d.profilePending.isEmpty(), "no prefetch on player comparison");
+      d.input(OK, data.now);
+      engine.check();
+      check(d.profiles && d.profilePending.size() == 2, "only visible profiles");
+      Runnable a = ui.poll(3, TimeUnit.SECONDS), b = ui.poll(3, TimeUnit.SECONDS);
+      d.input(BACK, data.now);
+      engine.check();
+      a.run();
+      b.run();
+      check(
+          !d.profiles && d.page == Deck.Page.DETAIL && d.profileCache.isEmpty(),
+          "late callback ignored");
+      d.input(OK, data.now);
+      engine.check();
+      for (int i = 0; i < 2; i++) ui.poll(3, TimeUnit.SECONDS).run();
+      check(d.profileCache.size() == 2 && d.profilePending.isEmpty(), "two matching profiles");
+      check(d.profileCache.get("nba.3936299").metrics.size() == 4, "season data");
+      d.input(BACK, data.now);
+      engine.check();
+      d.input(OK, data.now);
+      engine.check();
+      check(calls.get() == 4 && d.profilePending.isEmpty(), "profile cache is reused");
+      for (boolean en : new boolean[] {true, false}) {
+        d.appearance = en ? 1 : 2;
+        d.english = en;
+        canvas.labels.clear();
+        new DeckPainter(canvas, d, data.now).draw();
+        check(
+            canvas.labels.contains("193 cm") && canvas.labels.contains("1997"),
+            "biographical facts");
+        check(
+            canvas.labels.stream().noneMatch(text -> text.contains("…")),
+            "no clips on player profiles");
+      }
+    } finally {
+      engine.stop();
+    }
+  }
+}
