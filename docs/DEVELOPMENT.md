@@ -37,10 +37,20 @@ Run these commands at the repository root. Only the four network probes contact 
 | `python3 tools/harness.py archive` | Profiles, roster identities, historical records, awards and portrait decoding |
 | `python3 tools/harness.py center` | Three NBA games, five football games, two player searches and four trophies |
 | `python3 tools/portrait_index.py DIRECTORY` | Verify local squad snapshots against the [media index](MEDIA.md) |
-| `python3 tools/source_archive.py` | Inspect allowlisted sources and local documentation links, then export a ZIP and SHA-256 |
-| `python3 tools/source_archive.py --check-git` | Also require a matching Git index and no unstaged tracked changes |
+| `python3 tools/source_archive.py --output-dir dist/check` | Check allowlisted files, local links, headings and both guides' release URLs. Write a ZIP and SHA-256 under `dist/check/`. |
+| `python3 tools/source_archive.py --check-git --output-dir dist/check` | Also require a matching Git index and no unstaged tracked changes |
 
 For previews, `SD_MEDIA` may point to a UTF-8 TSV mapping URLs to local files. `SD_FONT` and `SD_BOLD` accept local fonts with Latin and Chinese glyphs. The renderer falls back to placeholders without a media library. Keep these inputs outside the project.
+
+### Continuous integration
+
+[SportDeck checks](../.github/workflows/check.yml) runs three jobs on pull requests, pushes to `main` and version tags. You can also start it from the Actions tab.
+
+- **Documentation and source ZIP** checks the Git index, validates links and rebuilds the archive from the extracted files. The two ZIPs must match byte for byte.
+- **Offline tests and TV package** runs the SDK harness with a temporary signing key and verifies the TV launcher, signature, size and assets.
+- **Gradle debug build** validates the wrapper, runs `:core:check` and builds `:app:assembleDebug` using the dependencies declared in Gradle.
+
+CI needs no production signing credentials. The data probes are manual so a provider outage cannot block a pull request. Dependabot groups GitHub Actions updates into a monthly review.
 
 ## Signing and packaging
 
@@ -52,8 +62,9 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 
 1. Set `versionName` and increment `versionCode` in [the app module](../app/build.gradle.kts). Keep the Android version unchanged for documentation-only commits.
 2. Run the SDK checks with the release signing configuration. Verify the package name, version, signing fingerprint and APK checksum. Record the results in [verification](VERIFICATION.md).
-3. Update both READMEs, the [changelog](../CHANGELOG.md) and [project state](STATE.md). Stage intended changes, then run `git diff --cached --check` and `python3 tools/source_archive.py --check-git`. Build the extracted ZIP in a clean directory.
-4. Commit and create an annotated `v<versionName>` tag. Check the tag against the intended commit. For GitHub Releases, attach only the signed APK, source ZIP and their two SHA-256 files. Keep raw logs, local builds and test archives private.
+3. Update both READMEs, the [changelog](../CHANGELOG.md) and [project state](STATE.md). Stage intended changes, then run `git diff --cached --check` and `python3 tools/source_archive.py --check-git --output-dir dist/check`. Build the extracted ZIP in a clean directory.
+4. Commit and create an annotated `v<versionName>` tag. From a clean checkout of the tag, run `python3 tools/source_archive.py --check-git` to generate the release ZIP and checksum in `dist/`. Attach only the signed APK, source ZIP and their two SHA-256 files to the release.
+5. Compare the uploaded digests with the local files. After publishing, download both pairs without signing in and verify the checksums. Record the published source digest on `main` after tagging to avoid a self-referential checksum. Keep the published tag and files intact.
 
 ## Code structure
 

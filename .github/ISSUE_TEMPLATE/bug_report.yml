@@ -1,0 +1,32 @@
+name: TV or app problem
+description: Report a crash, a stuck remote, an installation failure or a display issue.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Chinese are welcome. For a wrong score or missing photo, use **Match or player data**.
+        [Report security issues privately](https://github.com/zhouzhibo0117/SportDeck/security/advisories/new).
+  - type: input
+    id: setup
+    attributes:
+      label: SportDeck version and device
+      description: Include the Android version, language and theme if known.
+      placeholder: 0.5.0, TCL Q9L Pro, Android 14, English, dark
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start with the screen name. List the remote buttons in order and mention any long presses.
+      placeholder: Open an NBA game, move to Tactics, then press Left and Right several times.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Include how often it happens. Remove account details, device IDs and network addresses from any screenshots or logs.
+    validations:
+      required: true

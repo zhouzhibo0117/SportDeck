@@ -9,9 +9,19 @@ The signed Android package is `tv.sportdeck.live`, version 0.5.0 (22). The value
 | Item | SHA-256 |
 | --- | --- |
 | `SportDeck-0.5.0.apk` | `a3088256714ea5a35b097fdd2d663086a0afa595a37df039c9b1a568e4c93666` |
+| `SportDeck-0.5.0-source.zip` | `5be1d849e39dcf0dfc9d221c4decb4750e94bf5e67fb37f885e7d361f89ae0f3` |
 | Signing certificate | `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871` |
 
-From the download directory, run `sha256sum -c SportDeck-0.5.0.apk.sha256` on Linux, or `Get-FileHash .\SportDeck-0.5.0.apk -Algorithm SHA256` in PowerShell. Compare the result with the APK row. Android Build Tools can display the certificate with `apksigner verify --print-certs SportDeck-0.5.0.apk`.
+Download a file and its matching `.sha256` from [the 0.5.0 release](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0). The source digest covers the named ZIP built from [the release commit](https://github.com/zhouzhibo0117/SportDeck/tree/95298b6484a44772079814bf032953b633ad0568). GitHub also generates two archives labelled **Source code** with different checksums.
+
+From the download directory, run the command for the file you chose.
+
+```sh
+sha256sum -c SportDeck-0.5.0.apk.sha256
+sha256sum -c SportDeck-0.5.0-source.zip.sha256
+```
+
+In PowerShell, use `Get-FileHash .\SportDeck-0.5.0.apk -Algorithm SHA256` or substitute the ZIP filename. Compare the result with the corresponding row. Android Build Tools can display the certificate with `apksigner verify --print-certs SportDeck-0.5.0.apk`.
 
 ## Desktop results
 

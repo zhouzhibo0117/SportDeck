@@ -1,0 +1,29 @@
+name: Match or player data
+description: Flag an incorrect score, missing photo, ranking or player record.
+labels: [bug]
+body:
+  - type: input
+    id: event
+    attributes:
+      label: Competition, teams or player
+      description: Include the season or the local match date and time zone.
+      placeholder: NBA, Denver vs Atlanta, 2026-12-19, UTC+8
+    validations:
+      required: true
+  - type: textarea
+    id: discrepancy
+    attributes:
+      label: What looks wrong?
+      description: Name the screen, the value shown and what you expected. For live games, include the last update time shown on the TV.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SportDeck version and interface language
+      placeholder: 0.5.0, Simplified Chinese
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Public reference or screenshot
+      description: A match report or box score helps us check the feed. Remove private details from links and images.

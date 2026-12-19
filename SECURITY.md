@@ -1,7 +1,7 @@
 # Security reports
 
-For a vulnerability, use **Security → Report a vulnerability** on the GitHub repository when available. If that option is missing, open an issue asking for a private contact channel. Keep technical details out of the public issue.
+[Report a vulnerability privately](https://github.com/zhouzhibo0117/SportDeck/security/advisories/new) through GitHub. Keep the report and any reproduction files out of public issues and pull requests.
 
 Include the affected version, Android version, impact and a minimal reproduction in the private report. Remove passwords, signing material, account details, network addresses and device identifiers.
 
-For score delays, missing images or navigation problems, use the [bug report](.github/ISSUE_TEMPLATE/bug_report.md).
+For delayed scores, missing images or navigation problems, [choose an issue form](https://github.com/zhouzhibo0117/SportDeck/issues/new/choose).

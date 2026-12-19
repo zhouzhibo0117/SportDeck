@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Export the reviewed source tree, including the offline documentation."""
 import argparse
+from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -9,9 +10,12 @@ from urllib.parse import unquote
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO = "https://github.com/zhouzhibo0117/SportDeck"
 FILES = (
-    ".gitattributes", ".gitignore", ".github/workflows/check.yml",
-    ".github/ISSUE_TEMPLATE/bug_report.md", ".github/ISSUE_TEMPLATE/feature_request.md",
+    ".gitattributes", ".gitignore", ".github/workflows/check.yml", ".github/dependabot.yml",
+    ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/feature_request.yml",
+    ".github/ISSUE_TEMPLATE/data.yml", ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/pull_request_template.md", "CODE_OF_CONDUCT.md",
     "AGENTS.md", "CLAUDE.md", "GEMINI.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md",
     "README.zh-CN.md", "CHANGELOG.md", "docs/REMOTE.md",
     "docs/images/mark.svg", "docs/images/spotlight-en.webp", "docs/images/spotlight-zh.webp",
@@ -40,6 +44,32 @@ PRIVATE = re.compile(
 )
 
 
+def links(text):
+    return re.findall(r'(?:\]\(|(?:href|src)=")([^\s")]+)', text)
+
+
+@lru_cache(maxsize=None)
+def headings(path):
+    # The guides use plain ATX headings in English and Simplified Chinese.
+    titles = re.findall(r"^#{1,6} +(.+)$", path.read_text(encoding="utf-8"), re.M)
+    return {re.sub(r"[^\w -]", "", title.lower()).strip().replace(" ", "-") for title in titles}
+
+
+def check_guide(path, version):
+    targets = set(links(path.read_text(encoding="utf-8")))
+    prefix = f"{REPO}/releases/download/"
+    assets = {f"{prefix}v{version}/SportDeck-{version}{suffix}"
+              for suffix in (".apk", ".apk.sha256", "-source.zip", "-source.zip.sha256")}
+    workflow = f"{REPO}/actions/workflows/check.yml"
+    required = assets | {f"{REPO}/releases/tag/v{version}", workflow, workflow + "/badge.svg?branch=main"}
+    stale = {target for target in targets if target.startswith(prefix)} - assets
+    if stale:
+        raise SystemExit(f"Outdated download in {path.name}: {min(stale)}")
+    missing = required - targets
+    if missing:
+        raise SystemExit(f"Missing link in {path.name}: {min(missing)}")
+
+
 def inspect(path, files):
     if path.resolve() != path or not path.is_file():
         raise SystemExit(f"Expected a regular file at {path.relative_to(ROOT)}")
@@ -58,12 +88,15 @@ def inspect(path, files):
         number = text.count("\n", 0, match.start()) + 1
         raise SystemExit(f"Review potentially private content in {path.relative_to(ROOT)} line {number}")
     if path.suffix == ".md":
-        for target in re.findall(r'(?:\]\(|(?:href|src)=")([^\s")]+)', text):
-            local = unquote(target.partition("#")[0])
-            if not local or local.startswith(("https://", "http://", "mailto:")):
+        for target in links(text):
+            if target.startswith(("https://", "http://", "mailto:")):
                 continue
-            if (path.parent / local).resolve() not in files:
+            local, _, anchor = target.partition("#")
+            linked = (path.parent / unquote(local)).resolve() if local else path
+            if linked not in files:
                 raise SystemExit(f"Unpackaged link in {path.relative_to(ROOT)}: {target}")
+            if anchor and linked.suffix == ".md" and unquote(anchor) not in headings(linked):
+                raise SystemExit(f"Missing heading in link from {path.relative_to(ROOT)}: {target}")
 
 
 def check_git(files):
@@ -81,11 +114,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-git", action="store_true",
                         help="Require a matching Git index and no unstaged changes")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "dist",
+                        help="Write the ZIP and checksum here (default: dist/)")
     args = parser.parse_args()
     config = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
     version = re.search(r'versionName\s*=\s*"([\w.-]+)"', config).group(1)
-    out = ROOT / "dist"
-    out.mkdir(exist_ok=True)
+    out = args.output_dir
     dest = out / f"SportDeck-{version}-source.zip"
     files = {ROOT / path for path in FILES}
     for pattern in PATTERNS:
@@ -95,12 +129,11 @@ def main():
         files.update(matches)
     if args.check_git:
         check_git(files)
-    for path in files:
+    for path in sorted(files):
         inspect(path, files)
     for name in ("README.md", "README.zh-CN.md"):
-        readme = (ROOT / name).read_text(encoding="utf-8")
-        if f"SportDeck-{version}.apk" not in readme or f"v{version}" not in readme:
-            raise SystemExit(f"Update the release version in {name}")
+        check_guide(ROOT / name, version)
+    out.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(files):
             if path.resolve() != path or not path.is_file():

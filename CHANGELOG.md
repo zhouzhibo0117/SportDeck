@@ -2,7 +2,7 @@
 
 ## [0.5.0](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0)
 
-Android version code 22 · 2026-12-19 · [Release files and verification](docs/VERIFICATION.md)
+Android version code 22 · 2026-12-19 · [Download APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) · [Source at v0.5.0](https://github.com/zhouzhibo0117/SportDeck/tree/v0.5.0) · [Checksums and device tests](docs/VERIFICATION.md)
 
 - Game Center adds name and date searches, pinned multiview layouts, foreground alerts and smart rotation.
 - Player focus brings recent games, upcoming fixtures and single-game targets together. Parallel matchday replays two to four scoring timelines on a shared clock.

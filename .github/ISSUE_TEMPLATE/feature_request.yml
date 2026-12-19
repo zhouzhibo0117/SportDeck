@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a new competition, statistic or way to follow games on TV.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: What would you like to do on the TV?
+      description: Describe a game or situation where the current controls or data fall short.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should it work?
+      description: Mention the screen or remote buttons. For new statistics or competitions, a public source and an example match help.

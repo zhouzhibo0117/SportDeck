@@ -1,26 +1,77 @@
 name: SportDeck checks
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
-  verify:
+  source:
+    name: Documentation and source ZIP
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check guides, release links and tracked files
+        run: python3 tools/source_archive.py --check-git --output-dir dist/check
+      - name: Rebuild the ZIP from its own contents
+        run: |
+          cd dist/check
+          sha256sum -c *.zip.sha256
+          unzip -q *.zip
+          test -x SportDeck/gradlew
+          python3 SportDeck/tools/source_archive.py
+          cmp ./*.zip SportDeck/dist/*.zip
+
+  sdk:
+    name: Offline tests and TV package
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
-      - name: Prepare SDK and test dependency
+      - name: Install Android SDK and verify JSON-java
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           mkdir -p .gradle
           curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/json/json/20250107/json-20250107.jar -o .gradle/json-20250107.jar
           echo '85d4c1ab192d3117fd02c7fff1ec0fe63ade45cf56def7fe950ef060cf06e99f  .gradle/json-20250107.jar' | sha256sum -c -
-      - name: Test, package locally and verify TV entry
+      - name: Run offline scenarios and verify a locally signed TV APK
         run: python3 tools/harness.py check
-      - name: Verify source package, documentation and tracked files
-        run: python3 tools/source_archive.py --check-git
+
+  gradle:
+    name: Gradle debug build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Validate Gradle wrapper and cache dependencies
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      - name: Test core and assemble the debug APK
+        run: |
+          ./gradlew --no-daemon :core:check :app:assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk

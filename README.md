@@ -1,7 +1,7 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
 <p align="center"><strong>Live football and NBA scores for Android TV.</strong><br>
-Follow six games at once. Press OK for a closer look.</p>
+Follow up to six games. Press OK for lineups, shot charts and player stats.</p>
 
 <p align="center">
   <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0"><kbd>v0.5.0</kbd></a>
@@ -11,18 +11,35 @@ Follow six games at once. Press OK for a closer look.</p>
 </p>
 
 <p align="center">
-  English · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>Download APK</strong></a> · <a href="docs/REMOTE.md">Remote</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/issues/new/choose">Issues</a>
+  English · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four other scores along the bottom](docs/images/spotlight-en.webp)
+
+## Install
+
+You need Android TV 6.0 or later, a directional remote and internet access. SportDeck shows scores and match events. It does not stream video.
+
+1. Download the [signed APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) (241 KiB) and its [SHA-256 file](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Open `SportDeck-0.5.0.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.
+3. Open **SportDeck** in the TV's app list. Use the gear to change language, theme or motion.
+
+<details>
+<summary>Updating from 0.4.0 or installing with ADB</summary>
+
+The two releases share a signing certificate. Install over 0.4.0 to keep your follows and settings. Uninstalling clears them. A debug APK uses a different key.
+
+With an authorized device connected, run `adb install -r SportDeck-0.5.0.apk`.
+
+[Signing fingerprint](docs/VERIFICATION.md#release-files) · [TCL Q9L Pro test results](docs/VERIFICATION.md#tcl-q9l-pro) · [All releases](https://github.com/zhouzhibo0117/SportDeck/releases)
+
+</details>
 
 ## Watch a game
 
 1. Press **OK** on **Game Details**. For another matchup, move **Down** to the score strip, choose a game and press **OK**.
 2. Use **Left** and **Right** to switch tabs. **Tactics** shows formations or shot charts. **Box Score** covers team and player stats.
 3. Press **Back** to return. From the main score, press **Up** for **Schedule**, **Results**, **Rankings** and **Center**.
-
-Scores and match events only. No video streams.
 
 | Multiview · Six games on one screen | NBA · Shot charts for both teams |
 | --- | --- |
@@ -58,16 +75,6 @@ Four TCL Q9L Pro captures, two seconds each. [Screenshot sources](docs/MEDIA.md#
 
 All 24 competitions have score feeds. Standings, player records, injuries and shot locations vary by competition and season. [Data sources and formulas](docs/SOURCES.md)
 
-## Install
-
-Requires Android TV 6.0+, a directional remote and internet access. [Tested on TCL Q9L Pro, Android 14, 60 Hz](docs/VERIFICATION.md#tcl-q9l-pro).
-
-1. Download [SportDeck-0.5.0.apk](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) (241 KiB) and the [SHA-256 checksum](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256). [Verify the APK](docs/VERIFICATION.md#release-files) before installing.
-2. Open the APK on a USB drive, or use TCL Multi-Screen Interaction where available. Confirm installation on the TV.
-3. Launch SportDeck. In **Settings**, choose a language, theme and motion level.
-
-With an authorized ADB connection, use `adb install -r SportDeck-0.5.0.apk`. Updates require the same signing key. Uninstalling clears saved preferences and follows.
-
 ## Common questions
 
 **Is the score current?** Active feeds normally refresh every 15 seconds in the foreground. Check the last update time for delays. If the board fails to load, press **OK** to retry. Alerts work while the app is open.
@@ -80,9 +87,11 @@ With an authorized ADB connection, use `adb install -r SportDeck-0.5.0.apk`. Upd
 
 **What leaves the TV?** External providers serve scores and images. Text searches go to ESPN. Follows, targets, layouts and recent visits stay local. No account or analytics SDK. [Cache limits](docs/SOURCES.md#local-storage)
 
+Still stuck? [Report an app issue](https://github.com/zhouzhibo0117/SportDeck/issues/new?template=bug_report.yml) or [flag incorrect data](https://github.com/zhouzhibo0117/SportDeck/issues/new?template=data.yml). Include the match and local time for score reports.
+
 ## Build
 
-[0.5.0 source ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip) · [SHA-256 checksum](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip.sha256) · [All releases](https://github.com/zhouzhibo0117/SportDeck/releases)
+[0.5.0 source ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip) · [SHA-256 checksum](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 
@@ -90,10 +99,10 @@ Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOM
 ./gradlew :app:assembleDebug
 ```
 
-On Windows use `gradlew.bat :app:assembleDebug`. The APK at `app/build/outputs/apk/debug/app-debug.apk` cannot update a release install.
+On Windows use `gradlew.bat :app:assembleDebug`. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Run `./gradlew :core:check` to test the core module.
 
 The [SDK harness](docs/DEVELOPMENT.md#sdk-harness) uses Python 3.9+, JSON-java 20250107 and a fresh local key per build. [Architecture](docs/DEVELOPMENT.md#code-structure) · [Tests and previews](docs/DEVELOPMENT.md#checks)
 
-[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Release history](CHANGELOG.md) · [CI workflow](https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml)
+[Contribute](CONTRIBUTING.md) · [Issues](https://github.com/zhouzhibo0117/SportDeck/issues) · [Security](SECURITY.md) · [Release history](CHANGELOG.md) · [CI workflow](https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml)
 
 SportDeck code is licensed under [MIT](LICENSE). Third-party data, logos, photos and test extracts retain their original rights. [Credits and terms](docs/SOURCES.md#images-and-fixtures)

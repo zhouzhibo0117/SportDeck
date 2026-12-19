@@ -1,7 +1,7 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
 <p align="center"><strong>在 Android TV 上看足球和 NBA 实时比分。</strong><br>
-一屏看六场，按确认键展开单场分析。</p>
+最多六场同屏。按确认键，查看阵型、投篮图和球员数据。</p>
 
 <p align="center">
   <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0"><kbd>v0.5.0</kbd></a>
@@ -11,18 +11,35 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · 简体中文 · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>下载 APK</strong></a> · <a href="#遥控器速查">按键</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/issues/new/choose">反馈</a>
+  <a href="README.md">English</a> · 简体中文 · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
 </p>
 
 ![主赛场显示拜仁慕尼黑对云达不来梅的比分，下方列出另外四场比赛](docs/images/spotlight-zh.webp)
+
+## 安装
+
+需要 Android TV 6.0 及以上系统、方向键遥控器和网络连接。SportDeck 提供比分、比赛事件和技术统计，不提供视频直播。
+
+1. 下载[正式版 APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk)（241 KiB）和 [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
+2. 在电视上打开 U 盘里的 `SportDeck-0.5.0.apk`，按提示确认安装。部分 TCL 机型也支持通过多屏互动发送安装包。
+3. 在电视应用列表打开 SportDeck。通过顶部齿轮进入「设置」，可以切换语言、亮暗主题或减少动态效果。
+
+<details>
+<summary>从 0.4.0 升级或使用 ADB 安装</summary>
+
+两个正式版使用相同签名。直接覆盖安装可以保留关注和偏好，卸载会清除这些记录。调试包签名不同，无法覆盖正式版。
+
+已连接电视并完成 ADB 授权时，可执行 `adb install -r SportDeck-0.5.0.apk`。
+
+[签名指纹](docs/VERIFICATION.md#release-files) · [TCL Q9L Pro 真机测试](docs/VERIFICATION.md#tcl-q9l-pro) · [全部版本](https://github.com/zhouzhibo0117/SportDeck/releases)
+
+</details>
 
 ## 看第一场比赛
 
 1. 在主赛场选中「比赛详情」，按**确认**。换场时按**下**进入底部列表，**左右**选场，再按**确认**。
 2. 进入详情后，**左右**切页。「战术」看足球阵型或 NBA 投篮图，「技术统计」看球队和球员数据。
 3. 按**返回**回到主赛场。在主比分区按**上**，从顶部导航进入「赛程」「历史」「排行」或「中心」。
-
-SportDeck 提供比分、比赛事件与技术统计，不提供视频直播。
 
 | 多场同屏 · 六场比赛同时看 | NBA · 两队投篮分布 |
 | --- | --- |
@@ -58,16 +75,6 @@ SportDeck 提供比分、比赛事件与技术统计，不提供视频直播。
 
 24 项赛事均已接入比分。排行榜、球员履历、伤停和射门坐标的覆盖范围因赛事和赛季而异。[数据来源与计算方法](docs/SOURCES.md)
 
-## 安装
-
-需要 Android TV 6.0 及以上系统、方向键遥控器和网络连接。[TCL Q9L Pro 真机验证（Android 14、60 Hz）](docs/VERIFICATION.md#tcl-q9l-pro)
-
-1. 下载 [SportDeck-0.5.0.apk](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk)（241 KiB）和 [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对安装包。
-2. 在电视上打开 U 盘里的 APK，按提示确认安装。部分 TCL 机型也支持通过多屏互动发送安装包。
-3. 在电视应用列表打开 SportDeck。「设置 → 界面语言」切换中英文，「外观」切换亮暗主题，「视觉效果」可减少动态或提高对比度。
-
-已通过 ADB 授权的电脑可执行 `adb install -r SportDeck-0.5.0.apk`。覆盖安装需签名一致。卸载会清除本机偏好和关注记录。
-
 ## 遥控器速查
 
 | 想做什么 | 操作 |
@@ -94,9 +101,11 @@ SportDeck 提供比分、比赛事件与技术统计，不提供视频直播。
 
 **哪些信息会联网传输？** 比分和图片来自外部服务，提交的文字搜索会发往 ESPN。关注、目标、布局和最近浏览记录保存在电视上。无需账号，未集成分析 SDK。[本地存储与缓存](docs/SOURCES.md#local-storage)
 
+还有问题？可以直接[反馈应用故障](https://github.com/zhouzhibo0117/SportDeck/issues/new?template=bug_report.yml)或[纠正比赛数据](https://github.com/zhouzhibo0117/SportDeck/issues/new?template=data.yml)，支持中文。反馈比分时，请附上比赛双方和当地时间。
+
 ## 构建
 
-[0.5.0 源码 ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip) · [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip.sha256) · [全部版本](https://github.com/zhouzhibo0117/SportDeck/releases)
+[0.5.0 源码 ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip) · [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip.sha256)
 
 安装 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0，设置 `ANDROID_HOME`，在仓库根目录运行 Gradle Wrapper。
 
@@ -104,10 +113,10 @@ SportDeck 提供比分、比赛事件与技术统计，不提供视频直播。
 ./gradlew :app:assembleDebug
 ```
 
-Windows 使用 `gradlew.bat :app:assembleDebug`。调试包生成在 `app/build/outputs/apk/debug/app-debug.apk`，无法覆盖正式版。
+Windows 使用 `gradlew.bat :app:assembleDebug`。调试包生成在 `app/build/outputs/apk/debug/app-debug.apk`。运行 `./gradlew :core:check` 可测试核心模块。
 
 [SDK 构建脚本](docs/DEVELOPMENT.md#sdk-harness)需要 Python 3.9+ 和 JSON-java 20250107，默认每次使用新的临时签名。[代码结构](docs/DEVELOPMENT.md#code-structure) · [测试与预览](docs/DEVELOPMENT.md#checks)
 
-[参与贡献](CONTRIBUTING.md) · [安全反馈](SECURITY.md) · [版本记录](CHANGELOG.md) · [持续集成](https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml)
+[参与贡献](CONTRIBUTING.md) · [问题列表](https://github.com/zhouzhibo0117/SportDeck/issues) · [安全反馈](SECURITY.md) · [版本记录](CHANGELOG.md) · [持续集成](https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml)
 
 SportDeck 自有代码采用 [MIT 许可证](LICENSE)。第三方数据、标志、照片和测试样本的权利归原权利人所有。[来源与许可](docs/SOURCES.md#images-and-fixtures)
