@@ -520,6 +520,7 @@ public final class Scenarios {
     t.television();
     t.seasonChanges();
     t.layout();
+    t.assertions += new NavigationScenarios().run();
     t.assertions += new HomeScenarios().run(t.canvas);
     t.assertions += new AtlasScenarios().run(t.canvas);
     t.assertions += new NoteScenarios().run(t.canvas);
