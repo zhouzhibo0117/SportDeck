@@ -10,6 +10,7 @@ import javax.net.ssl.HttpsURLConnection;
  * Fixed network boundary. No cookies, API secrets, cross-origin redirects or user-provided hosts.
  */
 public final class Web {
+  static final String USER_AGENT = "SportDeck (Linux; Android TV)";
   static final String COPA_TROPHY =
       "https://www.thesportsdb.com/images/icons/honours/Copa_America-trophy.png";
   private static final Set<String> MEDIA =
@@ -113,7 +114,7 @@ public final class Web {
         c.setReadTimeout(8500);
         c.setUseCaches(false);
         c.setInstanceFollowRedirects(false);
-        c.setRequestProperty("User-Agent", "SportDeck/0.5 (Android TV)");
+        c.setRequestProperty("User-Agent", USER_AGENT);
         c.setRequestProperty("Accept-Encoding", "gzip");
         c.setRequestProperty(
             "Accept", media ? "image/png,image/jpeg,image/webp" : "application/json");

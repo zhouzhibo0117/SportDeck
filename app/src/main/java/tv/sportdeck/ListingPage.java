@@ -102,7 +102,7 @@ final class ListingPage extends WebViewClient {
       settings.setJavaScriptCanOpenWindowsAutomatically(false);
       settings.setJavaScriptEnabled(true);
       // Identify the TV on the schedule instead of being redirected to the phone-only mirrors.
-      if (game == null) settings.setUserAgentString(JrsDirectory.USER_AGENT);
+      if (game == null) settings.setUserAgentString(Web.USER_AGENT);
       CookieManager.getInstance().setAcceptCookie(false);
       CookieManager.getInstance().setAcceptThirdPartyCookies(view, false);
       view.setWebChromeClient(

@@ -8,7 +8,6 @@ import javax.net.ssl.HttpsURLConnection;
 
 /** The address bulletin can nominate schedule roots only, never match pages or media hosts. */
 final class JrsDirectory {
-  static final String USER_AGENT = "SportDeck/0.7 (Linux; Television)";
   static final String FALLBACK = "https://www.jrs33.com/";
   static final long REFRESH_MS = 12 * 60 * 60 * 1000L, RETRY_MS = 10 * 60 * 1000L;
   private static final int LIMIT = 65536;
@@ -82,7 +81,7 @@ final class JrsDirectory {
     try {
       connection.setConnectTimeout(3500);
       connection.setReadTimeout(3500);
-      connection.setRequestProperty("User-Agent", USER_AGENT);
+      connection.setRequestProperty("User-Agent", Web.USER_AGENT);
       connection.setRequestProperty("Accept", "text/html");
       if (connection.getResponseCode() != 200 || connection.getContentLength() > LIMIT)
         throw new IOException("Address bulletin unavailable");
