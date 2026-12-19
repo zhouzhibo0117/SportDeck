@@ -13,11 +13,12 @@ import android.widget.FrameLayout;
 import java.io.*;
 import java.util.*;
 
-/** Native launcher for Android television sets. No web engine or background service. */
+/** Native launcher for Android television sets. Score updates stop when playback takes focus. */
 public final class MainActivity extends Activity {
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Deck deck = new Deck(new Boards());
   private LiveEngine live;
+  private WatchDiscovery video;
   private Pictures pictures;
   private BoardView stage;
   private SharedPreferences prefs;
@@ -107,6 +108,7 @@ public final class MainActivity extends Activity {
     screen.addView(motion);
     setContentView(screen);
     Disk scores = new Disk(new File(getCacheDir(), "scores-v1"), 8L * 1024 * 1024);
+    video = new WatchDiscovery(this, deck, stage::update);
     live = new LiveEngine(new EspnFeed(names, scores), deck, main::post, this::dataChanged);
   }
 
@@ -168,6 +170,7 @@ public final class MainActivity extends Activity {
     stage.animate().cancel();
     stage.setTranslationY(0);
     stage.setAlpha(1);
+    video.stop();
     live.stop();
     pictures.stop();
     super.onPause();
@@ -336,6 +339,7 @@ public final class MainActivity extends Activity {
       finish();
       return;
     }
+    if (k == Key.OK && video.open()) return;
     // A navigation-only step changes neither content nor the set of visible images.
     if ((navOnly && deck.navigation)
         || (railMove && deck.inRail() && oldRail / 4 == deck.railIndex(deck.others()) / 4)) {
@@ -403,6 +407,7 @@ public final class MainActivity extends Activity {
     }
 
     void update() {
+      if (foreground) video.update();
       Match m = deck.current();
       // Wait for the entry transition and cancel on a new selection, pause or memory pressure.
       main.removeCallbacks(prepareCharts);

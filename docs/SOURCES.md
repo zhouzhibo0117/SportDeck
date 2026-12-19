@@ -1,5 +1,15 @@
 # Data sources
 
+## Live video
+
+SportDeck 0.6.0 uses [JRS33](https://www.jrs33.com/) as a third-party directory. A live score must match one schedule row by competition, Beijing kickoff time and both teams in home and away order. SportDeck rechecks the match title and selected channel. Unknown and streamer-labelled channels are excluded.
+
+The TV uses Android System WebView to read the public schedule and select a channel. Media requests in the reader are blocked. A compatible anonymous HTTPS HLS playlist is checked before the watch button appears. Android MediaPlayer connects directly to the provider. The app keeps temporary playback URLs in memory and does not relay the stream through another device.
+
+The in-memory schedule lasts two minutes. Up to three recent games can reuse a checked playlist for one minute. During playback, the TV can check a nearby feed or a highlighted channel before the viewer presses **OK**. If the first Chinese feed is below 1080p, a muted native player can read another feed's dimensions while the current game continues. The probe never starts playback.
+
+Listings, hosts and feed quality can change. A missing system WebView, access restrictions, protected playlists or an unrecognized page can leave a game without video. The provider controls availability. The MIT license does not grant rights to broadcasts.
+
 ## Scores and results
 
 ESPN provides public JSON for its sports pages. Responses vary by sport, event, region and season. The service has no uptime or update guarantee for this project. An event is identified by the competition slug and event ID. The home and away sides are joined by ID, independent of their order in a payload.

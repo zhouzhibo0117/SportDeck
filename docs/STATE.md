@@ -1,8 +1,14 @@
 # Project state
 
-Updated 2026-12-19 · SportDeck 0.5.0 · version code 22 · `tv.sportdeck.live`
+Updated 2026-12-20 · SportDeck 0.6.0 · version code 23 · `tv.sportdeck.live`
 
-The signed 0.5.0 APK matches the certificate used for 0.4.0. The TCL Q9L Pro completed t14 and t15 without a crash across 656 automated key events. The TCL reported the production package 0.5.0, version code 22, after installation and again after the launch request. The [device report](VERIFICATION.md#tcl-q9l-pro) separates test-build frame times from production installation checks.
+The signed 0.6.0 APK updated 0.5.0 in place on the TCL Q9L Pro. The TV reported version code 23 after installation and after a launch request. [Playback timings](VERIFICATION.md#playback-timings) cover the separate instrumented build. GitHub download links still point to the published 0.5.0 files.
+
+## Live video
+
+The TV handles [listing discovery and playback](REMOTE.md#live-video) without a companion device. Start the first working feed, then check the native dimensions of another Chinese feed if needed. A remote selection takes priority. Keep temporary addresses out of persistent storage, logs, intents and release files.
+
+The viewer verified Chinese sound and picture, opened the player from the scoreboard and switched feeds with the physical remote in the 0.5.0-v5 trial. In the later 0.6.0-v7 run, feed ⑦ carried 1080p and feed ⑥ carried 720p. Never infer resolution from a channel number. The measurements cover one football fixture. NBA video still needs a live hardware check.
 
 ## Product decisions
 

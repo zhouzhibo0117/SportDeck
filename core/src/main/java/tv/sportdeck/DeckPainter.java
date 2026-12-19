@@ -104,9 +104,11 @@ public final class DeckPainter extends Painter {
       }
       if (!d.tools) return tabLabel(d, d.tab);
       if (d.col == 1 || d.col == 2) return d.current().team(d.col - 1).name(d.english);
+      if (d.col == Deck.WATCH_TOOL) return d.tr("看直播", "Watch live");
       if (d.col == 0) return d.tr("返回", "Back");
       if (d.col == 4) return d.tr("比赛中心", "Match center");
     } else if (d.page == HOME && d.mode != 1 && !d.inRail()) {
+      if (d.action == Deck.WATCH) return d.tr("看直播", "Watch live");
       if (d.action == 0) return d.tr("比赛详情", "Game details");
       if (d.action == 2)
         return d.paused ? d.tr("继续轮播", "Resume rotation") : d.tr("暂停轮播", "Pause rotation");
@@ -274,7 +276,9 @@ public final class DeckPainter extends Painter {
     s.box(960 - statusW / 2, 469, statusW, 54, 27, live ? 0xffbe1639 : card);
     centered(statusIcon(m), status, 960, 496, statusW - 34, 27, live ? WHITE : ink);
     float cy = d.auto() ? 644 : 610;
-    float c = d.auto() ? 866 : 915;
+    boolean video = d.watchable(m, now);
+    float slot = video ? (en ? 258 : 216) : 0;
+    float c = (d.auto() ? 866 : 915) - slot / 2;
     boolean hot = !d.navigation && !d.inRail() && d.action == 0;
     float bw = en ? 324 : 262;
     control(c - bw / 2, cy - 37, bw, 74, 37, true);
@@ -294,6 +298,14 @@ public final class DeckPainter extends Painter {
         true,
         hot);
     arrow(c + bw / 2 - 32, cy, 1, .78f, hot ? bg : ink);
+    if (video) {
+      watchButton(
+          c + bw / 2 + slot / 2 + 8,
+          cy,
+          slot - 16,
+          !d.navigation && !d.inRail() && d.action == Deck.WATCH);
+      c += slot;
+    }
     symbol(
         c + bw / 2 + 54,
         cy,

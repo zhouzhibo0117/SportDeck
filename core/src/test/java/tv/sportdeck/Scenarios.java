@@ -515,6 +515,7 @@ public final class Scenarios {
     t.television();
     t.seasonChanges();
     t.layout();
+    t.assertions += new VideoScenarios().run(t.canvas);
     t.assertions += new BrowseScenarios(t.canvas).run();
     t.assertions += new StudioScenarios(t.canvas).run();
     t.assertions += new CenterScenarios(new TestData()).run();

@@ -1,0 +1,294 @@
+package tv.sportdeck;
+
+import static tv.sportdeck.Deck.Key.*;
+
+import java.util.*;
+import org.json.*;
+
+/** Offline, synthetic schedule and channel rows. No provider playback links or match recordings. */
+final class VideoScenarios {
+  private int count;
+  private final long start = Dates.parse("2026-12-19T17:30Z");
+  private final long now = start + 600000;
+  private final String page = "http://" + LiveSources.MATCH_HOST + "/play/steam12345.html";
+
+  private void check(boolean ok, String label) {
+    if (!ok) throw new AssertionError(label);
+    count++;
+  }
+
+  private Match.Team team(String id, String zh) {
+    return new Match.Team(
+        id,
+        zh.equals("利物浦") ? "Liverpool" : "Tottenham Hotspur",
+        zh,
+        "",
+        "FC",
+        "",
+        "",
+        0xff204263,
+        1,
+        -1,
+        Collections.emptyList(),
+        Collections.emptyMap());
+  }
+
+  private Match game(League league, Match.State state, Match.Team home, Match.Team away) {
+    return new Match(
+        league,
+        "synthetic",
+        start,
+        state,
+        "",
+        "10'",
+        1,
+        home,
+        away,
+        "An unusually long stadium name",
+        "体育场",
+        "",
+        "");
+  }
+
+  private JSONArray row(String competition, String home, String away) {
+    return new JSONArray()
+        .put(competition)
+        .put("12-20 01:30")
+        .put(home)
+        .put(away)
+        .put("10'")
+        .put(page);
+  }
+
+  int run(DesktopSurface canvas) throws Exception {
+    Match game = game(League.PREMIER, Match.State.LIVE, team("364", "利物浦"), team("367", "托特纳姆热刺"));
+    JSONArray row = row("英超", "利物浦", "热刺");
+    JSONArray schedule = new JSONArray().put(JSONObject.NULL).put(row);
+    LiveSources.Game listing = LiveSources.find(game, schedule);
+    check(
+        listing != null && listing.page.startsWith("https://") && listing.key.equals(game.key),
+        "UTC to China kickoff and team alias");
+    check(listing.matches("1-英超-12-20 01:30-利物浦-热刺 - 直播"), "Listing title");
+    check(!listing.matches("1-英超-12-20 01:30-热刺-利物浦 - 直播"), "Reversed listing");
+    check(LiveSources.find(game, new JSONArray().put(row).put(row)) == null, "Ambiguous pair");
+    check(
+        LiveSources.find(game, new JSONArray().put(row("英超", "热刺", "利物浦"))) == null,
+        "Home and away matter");
+    check(
+        LiveSources.find(game, new JSONArray().put(row("英联杯", "利物浦", "热刺"))) == null,
+        "Wrong competition");
+    check(
+        LiveSources.find(game, new JSONArray().put(row("英超", "利物浦", "热刺").put(1, "12-20 01:35")))
+            == null,
+        "Wrong kickoff");
+    for (String state : new String[] {"未", "完", "延期", "取消", ""})
+      check(
+          LiveSources.find(game, new JSONArray().put(row("英超", "利物浦", "热刺").put(4, state))) == null,
+          "Inactive row");
+    for (String address :
+        new String[] {
+          page + "?q=1",
+          page + "#anchor",
+          page.replace(".com/", ".com.example/"),
+          "javascript:void(0)",
+          "file:///video"
+        }) {
+      check(
+          LiveSources.find(game, new JSONArray().put(row("英超", "利物浦", "热刺").put(5, address)))
+              == null,
+          "Invalid listing page");
+    }
+    for (Match.State state : Match.State.values())
+      if (state != Match.State.LIVE)
+        check(
+            LiveSources.find(game(League.PREMIER, state, game.home, game.away), schedule) == null,
+            "Non-live score");
+    Match nba = game(League.NBA, Match.State.LIVE, team("7", "丹佛掘金"), team("13", "洛杉矶湖人"));
+    check(
+        LiveSources.find(nba, new JSONArray().put(row("NBA", "掘金", "湖人").put(4, "第二节"))) != null,
+        "NBA short names");
+    check(
+        LiveSources.find(nba, new JSONArray().put(row("NBA", "掘金", "快船"))) == null,
+        "Other LA team");
+    List<String> labels =
+        LiveSources.labels(
+            new JSONArray(
+                Arrays.asList(
+                    "主播解说①",
+                    "高清直播⑨",
+                    "主播中文高清④",
+                    "中文高清 M⑤",
+                    "中文高清⑥",
+                    "中文高清⑦",
+                    "高清直播⑧",
+                    "中文高清⑧ 主播",
+                    "VIP中文高清",
+                    "中文高清 M⑤广告")));
+    check(
+        labels.equals(Arrays.asList("中文高清⑥", "中文高清⑦", "中文高清M⑤", "高清直播⑨", "高清直播⑧")),
+        "Commentary allowlist and preferred order");
+    check(
+        LiveSources.labels(new JSONArray(Arrays.asList("中文高清①", " 中文高清 ①", "主播解说"))).isEmpty(),
+        "Ambiguous labels");
+    check(
+        LiveSources.labels(new JSONArray(Arrays.asList("高清直播1080P①", "中文高清②", "中文高清1080P③")))
+            .get(0)
+            .equals("中文高清1080P③"),
+        "Chinese full HD");
+    check(LiveSources.display("中文高清⑥", true).equals("Chinese HD ⑥"), "Bilingual picker");
+    String media = "https://demo.njscwh.com/example.m3u8";
+    check(LiveSources.playlist(media), "Supported HTTPS playlist");
+    for (String invalid :
+        new String[] {
+          media.replace("https:", "http:"),
+          media + "#test",
+          media.replace(".com/", ".com.example/"),
+          media.replace(".com/", ".com:444/"),
+          media.replace("demo.", "demo@"),
+          media.replace("m3u8", "mpd"),
+          "https://localhost/live.m3u8"
+        }) check(!LiveSources.playlist(invalid), "Reject wrong host, port or protocol");
+    String manifest = "#EXTM3U\n#EXTINF:2,\nexample.ts\n";
+    check(LiveSources.manifest(manifest), "Live playlist");
+    for (String invalid :
+        new String[] {
+          "<html>",
+          manifest + "#EXT-X-ENDLIST",
+          "#EXTM3U",
+          manifest + "#EXT-X-KEY:METHOD=AES-128",
+          manifest + "#EXT-X-SESSION-KEY:"
+        }) check(!LiveSources.manifest(invalid), "No web fallback, VOD or protected playback");
+    LiveTuning one = new LiveTuning(1);
+    check(one.neighbour(0, now) == -1, "Single source never warms itself");
+    LiveTuning tuning = new LiveTuning(labels.size());
+    tuning.remember(0, media, now);
+    check(tuning.neighbour(0, now) == 1, "Only the next feed is considered");
+    int first = tuning.begin(1);
+    check(tuning.active(first) && tuning.loading(1), "OK can adopt a pending lookup");
+    int second = tuning.begin(2);
+    check(
+        !tuning.finish(first) && tuning.active(second),
+        "A late hover cannot switch a newer selection");
+    check(tuning.finish(second) && !tuning.finish(second), "A lookup completes once");
+    tuning.remember(1, media, now);
+    check(tuning.neighbour(0, now) == -1, "Do not fetch a cached neighbour");
+    check(
+        media.equals(tuning.get(0, now + LiveTuning.TTL - 1))
+            && tuning.get(0, now + LiveTuning.TTL) == null,
+        "Expire URLs on the deadline");
+    int closed = tuning.begin(3);
+    tuning.clear();
+    check(
+        !tuning.finish(closed) && tuning.get(1, now) == null,
+        "Closing the player revokes pending work and clears its URLs");
+    check(tuning.neighbour(labels.size() - 1, now) == labels.size() - 2, "Last row looks back one");
+    tuning.remember(2, media, now);
+    tuning.invalidate(2);
+    check(tuning.get(2, now) == null, "Discard an unusable playlist");
+    VideoSelection auto = new VideoSelection(labels);
+    check(auto.quality(0).isEmpty(), "No inferred resolution");
+    auto.measured(0, 1280, 720);
+    check(auto.prepared(0, true) == 1, "Try another Chinese line at 720p");
+    auto.measured(1, 1920, 1080);
+    check(
+        auto.prepared(1, true) == 1 && auto.quality(1).equals("1920 × 1080"),
+        "Stop at measured Full HD");
+    check(auto.better(1, 0) && !auto.better(0, 1), "Upgrade only on a measured improvement");
+    auto.measured(3, 3840, 2160);
+    check(!auto.better(3, 0), "An unspecified feed cannot displace Chinese commentary");
+    check(!auto.better(2, 0), "Unknown dimensions do not trigger a switch");
+    VideoSelection lost = new VideoSelection(labels);
+    lost.measured(0, 1280, 720);
+    lost.prepared(0, true);
+    check(lost.failed(0, true) == 1, "Do not retry the same failed player");
+    check(
+        LiveSources.playlist("https://demo.njyg56.com/example.m3u8"),
+        "Alternate approved media origin");
+    VideoSelection fallback = new VideoSelection(labels);
+    fallback.measured(0, 1280, 720);
+    check(
+        fallback.prepared(0, true) == 1 && fallback.failed(1, false) == 0,
+        "Return to a known good signal");
+    VideoSelection best = new VideoSelection(labels);
+    best.measured(0, 1280, 720);
+    best.measured(1, 854, 480);
+    best.measured(2, 960, 540);
+    check(
+        best.prepared(0, true) == 1 && best.prepared(1, true) == 2 && best.prepared(2, true) == 0,
+        "Prefer best Chinese over unlabelled video");
+    auto.manual();
+    check(
+        auto.prepared(0, true) == 0 && auto.failed(0, true) == -1, "Manual choice stays selected");
+    for (boolean english : new boolean[] {false, true})
+      for (int theme : new int[] {1, 2}) {
+        Boards boards = new Boards();
+        boards.replace(game.league, Collections.singletonList(game), now);
+        Deck d = new Deck(boards);
+        d.english = english;
+        d.appearance = theme;
+        d.reduceMotion = true;
+        d.reconcile(now);
+        d.input(RIGHT, now);
+        check(d.action == 1, "No focus stop before discovery");
+        d.input(LEFT, now);
+        d.videoAvailable(game.key);
+        d.input(RIGHT, now);
+        check(d.action == Deck.WATCH, "Watch focus");
+        String watch = english ? "Watch live" : "看直播";
+        canvas.labels.clear();
+        new DeckPainter(canvas, d, now).draw();
+        check(
+            canvas.labels.contains(watch) && DeckPainter.focusLabel(d).equals(watch),
+            "Watch action + spoken label");
+        d.input(OK, now);
+        check(d.consumeWatch(game.key) && !d.consumeWatch(game.key), "One action per press");
+        d.videoAvailable("");
+        d.videoAvailable(game.key);
+        check(d.action == Deck.WATCH, "Return from playback restores focus");
+        d.input(RIGHT, now);
+        check(d.action == 1, "Follow remains accessible");
+        d.input(LEFT, now);
+        d.input(LEFT, now);
+        d.input(OK, now);
+        d.input(UP, now);
+        d.input(RIGHT, now);
+        d.input(RIGHT, now);
+        check(d.page == Deck.Page.DETAIL && d.tools && d.col == Deck.WATCH_TOOL, "Detail action");
+        canvas.labels.clear();
+        new DeckPainter(canvas, d, now).draw();
+        check(
+            canvas.labels.contains(watch) && DeckPainter.focusLabel(d).equals(watch),
+            "Detail watch label");
+        d.input(OK, now);
+        check(d.consumeWatch(game.key), "Detail playback request");
+        d.videoAvailable("");
+        d.input(LEFT, now);
+        d.videoAvailable(game.key);
+        check(d.col == 1, "Do not steal focus after another key");
+        d.input(RIGHT, now);
+        d.input(RIGHT, now);
+        d.input(RIGHT, now);
+        d.input(RIGHT, now);
+        d.input(RIGHT, now);
+        check(d.col == 0, "Detail toolbar wraps to Back");
+        d.input(LEFT, now);
+        d.input(LEFT, now);
+        d.input(LEFT, now);
+        check(d.col == Deck.WATCH_TOOL, "Reverse order");
+        d.input(OK, now + 50000);
+        check(!d.consumeWatch(game.key) && !d.watchable(game, now + 50000), "Stale board");
+        d.videoAvailable("");
+        check(d.col == 2, "Removal moves focus off a missing tool");
+        d.input(BACK, now);
+        check(d.page == Deck.Page.HOME, "Back returns to score");
+        d.mode = 1;
+        check(d.videoTarget(now) == null, "No background web load for a score wall");
+        d.mode = 2;
+        d.videoAvailable(game.key);
+        d.action = 2;
+        d.input(RIGHT, now);
+        check(d.action != Deck.WATCH, "Director wrap skips phantom action");
+      }
+    return count;
+  }
+}

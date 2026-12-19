@@ -20,6 +20,8 @@ export JSON_JAR="$PWD/.gradle/json-20250107.jar"
 python3 tools/harness.py check
 ```
 
+To test live video alongside the release, run `python3 tools/harness.py check --live-test 7`. This builds **SportDeck Live Test** under `dist/experimental/` with its own application ID, `tv.sportdeck.live.watchtest`. Increment the build number for each update. Set `SPORTDECK_TEST_KEYSTORE` and `SPORTDECK_TEST_PASSWORD_FILE` to external test-only files to keep the same signing identity across installs. With both unset, the harness creates a disposable identity.
+
 The checked local APK appears under `dist/` with a `-local.apk` suffix. Use `python3 tools/harness.py test` for offline tests without the Android SDK.
 
 ## Checks
@@ -64,7 +66,7 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 2. Run the SDK checks with the release signing configuration. Verify the package name, version, signing fingerprint and APK checksum. Record the results in [verification](VERIFICATION.md).
 3. Update both READMEs, the [changelog](../CHANGELOG.md) and [project state](STATE.md). Stage intended changes, then run `git diff --cached --check` and `python3 tools/source_archive.py --check-git --output-dir dist/check`. Build the extracted ZIP in a clean directory.
 4. Commit and create an annotated `v<versionName>` tag. From a clean checkout of the tag, run `python3 tools/source_archive.py --check-git` to generate the release ZIP and checksum in `dist/`. Attach only the signed APK, source ZIP and their two SHA-256 files to the release.
-5. Compare the uploaded digests with the local files. After publishing, download both pairs without signing in and verify the checksums. Record the published source digest on `main` after tagging to avoid a self-referential checksum. Keep the published tag and files intact.
+5. Compare the uploaded digests with the local files. After publishing, download both pairs without signing in and verify the checksums. For a local release, keep both guides linked to the last published assets. After publication, update the published version in `docs/VERIFICATION.md`, both download sections and the published source digest on `main` to avoid a self-referential checksum. Keep the published tag and files intact.
 
 ## Code structure
 
@@ -77,6 +79,8 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 | `Library`, `StudioEngine`, `LiveMoments` | Local preferences, foreground lookups, alert baselines and smart rotation |
 | `Analysis`, `Rotation`, `ParallelDay` | Event alignment, lineup reconciliation and historical replay |
 | `Surface`, painters and `DesktopSurface` | Shared drawing operations and offline previews |
+| `WatchDiscovery`, `ListingPage`, `StreamCheck` | Event matching, channel selection and playlist validation |
+| `WatchActivity`, `LiveTuning`, `VideoProbe` | Native playback, short-lived channel lookups and resolution checks |
 | `MainActivity`, `Pictures` | Android lifecycle, input, preferences and bounded media requests |
 
 The Android chart cache stores geometry for one lead plot and two shot charts. Publish a new detail snapshot when game data changes. Mutating a published shot list would leave the cached drawing stale. Keep text and remote media out of the chart callbacks. For a hardware check, capture the first 24 rapid tab changes and a repeat of 48 changes at 68 ms intervals, then change theme and game and check both courts.

@@ -193,6 +193,11 @@ abstract class Painter {
     caption(icon, label, x, y, width, size, color, CENTER, true, false);
   }
 
+  void watchButton(float x, float y, float width, boolean focused) {
+    control(x - width / 2, y - 37, width, 74, 37, true);
+    pill(x, y, width, 74, Icon.PLAY, d.tr("看直播", "Watch live"), focused, focused);
+  }
+
   void pill(
       float cx,
       float cy,

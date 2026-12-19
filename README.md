@@ -18,7 +18,9 @@ Follow up to six games live. Press OK for lineups, shot charts and player stats.
 
 ## Install
 
-You need Android TV 6.0 or later, a directional remote and internet access. SportDeck shows scores and match events. It does not stream video.
+You need Android TV 6.0 or later, a directional remote and internet access. The GitHub download is 0.5.0, which covers scores, match events and analysis.
+
+**0.6.0** adds [live video](docs/REMOTE.md#live-video). Select **Watch live** beside **Game Details** when a feed is available. Press **Up** to switch feeds. The TV prefers Chinese commentary and checks for 1080p. [Build 0.6.0 from source](docs/DEVELOPMENT.md#sdk-harness).
 
 1. Download the [signed APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) (241 KiB) and its [SHA-256 file](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
 2. Open `SportDeck-0.5.0.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.
@@ -85,7 +87,7 @@ All 24 competitions have score feeds. Standings, player records, injuries and sh
 
 **Why is a photo missing?** Images load on demand. A shirt stands in for a missing or unverified portrait. Clearing **Settings → Image Cache** preserves preferences. [Image sources](docs/MEDIA.md)
 
-**What leaves the TV?** External providers serve scores and images. Text searches go to ESPN. Follows, targets, layouts and recent visits stay local. No account or analytics SDK. [Cache limits](docs/SOURCES.md#local-storage)
+**What leaves the TV?** External providers serve scores and images. In 0.6.0, the TV contacts JRS33 and [feed providers](docs/SOURCES.md#live-video) to check live listings and play video. Text searches go to ESPN. Follows, targets, layouts and recent visits stay local. No account or analytics SDK. [Cache limits](docs/SOURCES.md#local-storage)
 
 Still stuck? [Report an app issue](https://github.com/zhouzhibo0117/SportDeck/issues/new?template=bug_report.yml) or [flag incorrect data](https://github.com/zhouzhibo0117/SportDeck/issues/new?template=data.yml). Include the match and local time for score reports.
 

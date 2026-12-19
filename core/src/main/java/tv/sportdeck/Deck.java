@@ -247,6 +247,54 @@ public final class Deck {
   private Match held;
   private boolean rail;
 
+  static final int WATCH = 10, WATCH_TOOL = 11;
+  private String watchKey = "", watchRequest = "", returnWatch = "";
+  private Page returnPage;
+
+  Match videoTarget(long now) {
+    if (studio.screen != null || directory.current != null || archived()) return null;
+    Match m = page == Page.HOME && mode != 1 ? hero() : page == Page.DETAIL ? current() : null;
+    return m != null && m.live() && boards.match(m.key) != null && !boards.stale(m, now) ? m : null;
+  }
+
+  boolean watchable(Match m, long now) {
+    if (m == null || !m.live() || !m.key.equals(watchKey)) return false;
+    Match target = videoTarget(now);
+    return target != null && target.key.equals(m.key);
+  }
+
+  void videoAvailable(String key) {
+    watchKey = key;
+    if (key.isEmpty()) {
+      if (action == WATCH) action = 0;
+      if (page == Page.DETAIL && tools && col == WATCH_TOOL) col = 2;
+    } else {
+      if (key.equals(returnWatch) && page == returnPage) {
+        if (page == Page.HOME) action = WATCH;
+        if (page == Page.DETAIL && tools) col = WATCH_TOOL;
+      }
+      returnWatch = "";
+    }
+  }
+
+  boolean consumeWatch(String key) {
+    boolean play = !key.isEmpty() && key.equals(watchRequest);
+    watchRequest = "";
+    if (play) {
+      returnWatch = key;
+      returnPage = page;
+    }
+    return play;
+  }
+
+  private int nextControl(int from, int by, boolean detail, long now) {
+    int left = detail ? 2 : 0, watch = detail ? WATCH_TOOL : WATCH;
+    if (from == watch) return by < 0 ? left : left + 1;
+    if ((from == left && by > 0 || from == left + 1 && by < 0) && watchable(current(), now))
+      return watch;
+    return detail ? wrap(from + by, 5) : from + by;
+  }
+
   public Deck(Boards boards) {
     this.boards = boards;
   }
@@ -580,6 +628,7 @@ public final class Deck {
 
   /** False at the root lets Android close the activity. */
   public boolean input(Key key, long now) {
+    returnWatch = "";
     interacted = true;
     if (studio.screen != null) {
       studio.input(key, now);
@@ -634,11 +683,13 @@ public final class Deck {
       if (ok) apply(now);
     } else if (page == Page.DETAIL) {
       if (tools) {
-        if (dx != 0) col = wrap(col + dx, 5);
+        if (dx != 0) col = nextControl(col, dx, true, now);
         if (dy > 0) tools = false;
         if (ok) {
           if (col == 0) return back(now);
-          if (col == 4) studio.root();
+          if (col == WATCH_TOOL) {
+            if (watchable(current(), now)) watchRequest = current().key;
+          } else if (col == 4) studio.root();
           else if (col == 3) favoriteToggle(current(), now);
           else openDirectory(current().league, current().team(col - 1), null);
         }
@@ -758,12 +809,15 @@ public final class Deck {
       }
     } else if (ok) {
       if (action == 0) openMatch(hero());
-      else if (action == 1) favoriteToggle(hero(), now);
+      else if (action == WATCH) {
+        if (watchable(hero(), now)) watchRequest = hero().key;
+      } else if (action == 1) favoriteToggle(hero(), now);
       else pause(now);
     } else if (pg != 0) moveHero(pg, now);
     else if (dx != 0) {
-      int next = action + dx;
-      if (next < 0 || next > (mode == 2 ? 2 : 1)) moveHero(dx, now);
+      int next = nextControl(action, dx, false, now);
+      if (next == WATCH) action = WATCH;
+      else if (next < 0 || next > (mode == 2 ? 2 : 1)) moveHero(dx, now);
       else action = next;
     }
     return true;

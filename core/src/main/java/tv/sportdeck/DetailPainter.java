@@ -31,13 +31,15 @@ final class DetailPainter extends Painter {
     symbol(122, 87, Icon.BACK, d.tools && d.col == 0, false);
     league(m, 205, 87, 45);
     left(m.league.label(en), 244, 87, 480, 28, ink);
+    boolean liveVideo = d.watchable(m, now);
+    if (liveVideo) watchButton(1510, 87, 242, d.tools && d.col == Deck.WATCH_TOOL);
     String where = en ? m.venue : m.venueZh;
     caption(
         where.isEmpty() ? Icon.CALENDAR : Icon.LOCATION,
         Dates.format(m.start, "MM/dd") + (where.isEmpty() ? "" : "   ·   " + where),
-        1636,
+        liveVideo ? 1356 : 1636,
         87,
-        756,
+        liveVideo ? 476 : 756,
         25,
         muted,
         RIGHT,

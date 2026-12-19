@@ -1,6 +1,33 @@
 # Release verification
 
-2026-12-19 · SportDeck 0.5.0 · version code 22
+2026-12-20 · SportDeck 0.6.0 · version code 23
+
+## Live video on TCL
+
+The viewer's TCL Q9L Pro reported `tv.sportdeck.live` version 0.6.0 (23) after the in-place upgrade from 0.5.0 (22) and again after the launch request. The Android signing certificate matches 0.5.0. The signed APK is 266,850 bytes with SHA-256 `52cb2af96e3bc5c62c16f4a62faf51456ebec5f854322c1f6185953cb7b9abbf`.
+
+The release passed 910 offline checks. Its DEX and assets match the uninstrumented player build. It contains no test automation, timing receiver or computer-assisted playback path.
+
+### Playback timings
+
+An instrumented build, 0.6.0-v7, ran on the same TV during Manchester City vs Hull City. The TV retrieved the listings and media directly. The timings below use the device's monotonic clock. The test drove the app's remote key handler for the two manual selections.
+
+| Interval | Elapsed |
+| --- | ---: |
+| Start of schedule request to verified Watch live button | 6.202 s |
+| Live score selected to verified button, including debounce and reader startup | 6.598 s |
+| Watch live confirmed to first 1280 × 720 frame | 0.565 s |
+| Watch live confirmed to automatic 1920 × 1080 frame | 4.831 s |
+| Switch to checked Chinese HD ⑥, OK to first frame | 0.570 s |
+| Return to checked Chinese HD ⑦, OK to first frame | 0.667 s |
+
+The playback position advanced for 24 seconds after the return switch. Both manual switches reused checked playlists. An uncached feed adds provider lookup time. An earlier run on the same fixture took about 11 seconds for discovery and 7 seconds for a first uncached switch. These runs sampled different network and provider conditions. The feed numbered ⑥ changed from 1080p to 720p during the match. The TV did not expose usable dropped-frame counts. NBA video has not been tested on hardware.
+
+## GitHub downloads
+
+GitHub currently serves `0.5.0`.
+
+The remaining sections document the published 0.5.0 package and its original test runs.
 
 ## Release files
 

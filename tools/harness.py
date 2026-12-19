@@ -50,7 +50,7 @@ def suite(work, mode, rounds):
     run("java", "-Djava.awt.headless=true", "-cp", os.pathsep.join([str(out), str(jar)]),
         "tv.sportdeck." + name, *extra)
 
-def build(work):
+def build(work, live_test=None):
     require(ANDROID, STUBS, D8, AAPT, ALIGN, SIGN)
     config = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
     import re
@@ -59,12 +59,23 @@ def build(work):
     version = get("versionName")
     appid = get("applicationId")
     manifest = (APP / "AndroidManifest.xml").read_text(encoding="utf-8")
+    version_code = get("versionCode")
+    output = DIST
+    signing_prefix = "SPORTDECK_"
+    if live_test is not None:
+        # Isolate data and signing from the installed release. The app sources stay identical.
+        appid += ".watchtest"
+        version += f"-v{live_test}"
+        version_code = str(live_test)
+        signing_prefix = "SPORTDECK_TEST_"
+        output = DIST / "experimental"
+        manifest = manifest.replace('android:label="SportDeck"', 'android:label="SportDeck Live Test"', 1)
     manifest = manifest.replace("<manifest ", f'<manifest package="{appid}" ', 1)
     (work / "AndroidManifest.xml").write_text(manifest, encoding="utf-8")
     run(AAPT, "compile", "--dir", APP / "res", "-o", work / "res.zip")
     unsigned = work / "unsigned.apk"
     run(AAPT, "link", "-I", ANDROID, "--manifest", work / "AndroidManifest.xml", "--min-sdk-version",
-        get("minSdk"), "--target-sdk-version", get("targetSdk"), "--version-code", get("versionCode"),
+        get("minSdk"), "--target-sdk-version", get("targetSdk"), "--version-code", version_code,
         "--version-name", version, "-A", APP / "assets", "-o", unsigned, work / "res.zip")
     classes = work / "classes"
     classes.mkdir()
@@ -80,14 +91,14 @@ def build(work):
             apk.write(src, src.name, compress_type=zipfile.ZIP_DEFLATED)
     aligned = work / "aligned.apk"
     run(ALIGN, "-f", "4", unsigned, aligned)
-    signing = os.getenv("SPORTDECK_KEYSTORE")
-    credential = os.getenv("SPORTDECK_PASSWORD_FILE")
+    signing = os.getenv(signing_prefix + "KEYSTORE")
+    credential = os.getenv(signing_prefix + "PASSWORD_FILE")
     if bool(signing) != bool(credential):
-        raise SystemExit("Set both release signing variables or leave both unset")
+        raise SystemExit("Set both signing variables or leave both unset")
     if signing:
         keystore, password = (Path(path).resolve() for path in (signing, credential))
         if any(not p.is_file() or ROOT in p.parents for p in (keystore, password)):
-            raise SystemExit("Release signing requires two files outside the project")
+            raise SystemExit("Signing requires two files outside the project")
         suffix = ""
     else:
         # A local APK is disposable. Its key and password share the build directory lifetime.
@@ -107,7 +118,8 @@ def build(work):
     run("java", "-jar", SIGN, "verify", "--verbose", target)
     run(ALIGN, "-c", "4", target)
     info = run(AAPT, "dump", "badging", target, capture=True)
-    if appid not in info or "leanback-launchable-activity" not in info:
+    identity = f"package: name='{appid}' versionCode='{version_code}' versionName='{version}'"
+    if identity not in info or "leanback-launchable-activity" not in info:
         raise SystemExit("Invalid television manifest")
     with zipfile.ZipFile(target) as apk:
         if apk.testzip() or "classes.dex" not in apk.namelist():
@@ -115,8 +127,8 @@ def build(work):
         assets = [n for n in apk.namelist() if n.startswith("assets/")]
         if assets != ["assets/names.tsv"] or target.stat().st_size > 1024*1024:
             raise SystemExit("Unexpected packaged data or APK size regression")
-    DIST.mkdir(exist_ok=True)
-    release = DIST / f"SportDeck-{version}{suffix}.apk"
+    output.mkdir(parents=True, exist_ok=True)
+    release = output / f"SportDeck-{version}{suffix}.apk"
     shutil.copyfile(target, release)
     sha = hashlib.sha256(release.read_bytes()).hexdigest()
     release.with_suffix(".apk.sha256").write_text(sha+"  "+release.name+"\n", encoding="ascii")
@@ -126,10 +138,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["test", "live", "browse", "archive", "center", "preview", "apk", "check"])
     parser.add_argument("--rounds", type=int, default=1, choices=range(1,11))
+    parser.add_argument("--live-test", type=int, metavar="BUILD",
+                        help="Build SportDeck Live Test alongside the release using a separate app ID")
     args = parser.parse_args()
+    if args.live_test is not None and (args.mode not in ("apk", "check") or not 1 <= args.live_test <= 2100000000):
+        parser.error("--live-test requires apk or check and a positive Android version code")
     with tempfile.TemporaryDirectory(prefix="sportdeck-") as temp:
         folder = Path(temp)
         if args.mode != "apk":
             suite(folder, "test" if args.mode == "check" else args.mode, args.rounds)
         if args.mode in ("check", "apk"):
-            build(folder)
+            build(folder, args.live_test)

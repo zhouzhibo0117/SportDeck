@@ -131,8 +131,17 @@ def main():
         check_git(files)
     for path in sorted(files):
         inspect(path, files)
+    # A local signed build may precede publication. Check both guides against the same
+    # documented GitHub assets, and require them to describe the current source version.
+    verification = (ROOT / "docs/VERIFICATION.md").read_text(encoding="utf-8")
+    published = re.search(r"^GitHub currently serves `(\d+\.\d+\.\d+)`\.$", verification, re.M)
+    if not published or f"{REPO}/releases/tag/v{published[1]}" not in links(verification):
+        raise SystemExit("Missing published release in docs/VERIFICATION.md")
     for name in ("README.md", "README.zh-CN.md"):
-        check_guide(ROOT / name, version)
+        guide = ROOT / name
+        if version not in guide.read_text(encoding="utf-8"):
+            raise SystemExit(f"Missing source version {version} in {name}")
+        check_guide(guide, published[1])
     out.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(files):

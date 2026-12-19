@@ -18,7 +18,9 @@
 
 ## 安装
 
-需要 Android TV 6.0 及以上系统、方向键遥控器和网络连接。SportDeck 提供比分、比赛事件和技术统计，不提供视频直播。
+需要 Android TV 6.0 及以上系统、方向键遥控器和网络连接。GitHub 下载版为 0.5.0，提供比分、比赛事件和技术统计。
+
+**0.6.0** 新增[视频直播](docs/REMOTE.md#live-video)。主赛场和详情页找到可用信号后会显示「看直播」。电视优先选择中文解说并检查 1080p 画质，播放中按 **↑** 切换线路。[从源码构建 0.6.0](docs/DEVELOPMENT.md#sdk-harness)
 
 1. 下载[正式版 APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk)（241 KiB）和 [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
 2. 在电视上打开 U 盘里的 `SportDeck-0.5.0.apk`，按提示确认安装。部分 TCL 机型也支持通过多屏互动发送安装包。
@@ -99,7 +101,7 @@
 
 **为什么头像显示成球衣？** 图片按需加载。缺图或无法确认球员身份时，会显示占位图。「设置 → 图片缓存 → 清理缓存」会保留个人偏好。[图片来源](docs/MEDIA.md)
 
-**哪些信息会联网传输？** 比分和图片来自外部服务，提交的文字搜索会发往 ESPN。关注、目标、布局和最近浏览记录保存在电视上。无需账号，未集成分析 SDK。[本地存储与缓存](docs/SOURCES.md#local-storage)
+**哪些信息会联网传输？** 比分和图片来自外部服务，文字搜索会发往 ESPN。0.6.0 会访问 JRS33 和[信号提供方](docs/SOURCES.md#live-video)，查询直播线路并播放视频。关注、目标、布局和最近浏览记录保存在电视上。无需账号，未集成分析 SDK。[本地存储与缓存](docs/SOURCES.md#local-storage)
 
 还有问题？可以直接[反馈应用故障](https://github.com/zhouzhibo0117/SportDeck/issues/new?template=bug_report.yml)或[纠正比赛数据](https://github.com/zhouzhibo0117/SportDeck/issues/new?template=data.yml)，支持中文。反馈比分时，请附上比赛双方和当地时间。
 

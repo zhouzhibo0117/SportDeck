@@ -1,5 +1,13 @@
 # Release history
 
+## 0.6.0
+
+Android version code 23 · 2026-12-20
+
+- The TV can match a live score to a public JRS33 listing and open eligible feeds in the Android player. Chinese commentary takes priority. The player checks actual resolution and skips streamer-labelled channels.
+- The first working feed starts while the TV checks for a higher resolution. Recent games and nearby channels reuse short-lived playlist checks.
+- **Up** opens the feed picker. **OK** switches feeds, and **Back** closes the picker or returns to the score.
+
 ## [0.5.0](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0)
 
 Android version code 22 · 2026-12-19 · [Download APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) · [Source at v0.5.0](https://github.com/zhouzhibo0117/SportDeck/tree/v0.5.0) · [Checksums and device tests](docs/VERIFICATION.md)

@@ -17,6 +17,15 @@ The directional pad, **OK** and **Back** cover every main task. The highlight sh
 
 **Back** leaves a selection before closing its page. At the root of Home, **Back** exits. **Menu** opens settings on the main pages, closes settings when open and goes back inside Center. Use the gear after leaving a profile or row selection.
 
+## Live video
+
+Available in 0.6.0. On a live game, allow a few seconds for [feed discovery](SOURCES.md#live-video). If no compatible feed is found, the score controls stay unchanged.
+
+- In Spotlight or Auto Director, move **Right** from **Game Details** to **Watch live**. From a score tile, open the game and use the toolbar above the teams.
+- Press **OK** to watch. SportDeck checks Chinese feeds first and looks for 1080p. The overlay reports the decoded frame size. An HD label alone does not establish resolution.
+- During playback, press **Up**, choose a feed and press **OK**. A check marks the playing feed. Manual selection takes precedence over automatic quality selection.
+- **Back** closes the picker or cancels a pending lookup. With the picker closed, **OK** pauses or resumes, and **Back** returns to scores. Leaving the app ends playback.
+
 ## Find a game or player
 
 | Section | Controls |
