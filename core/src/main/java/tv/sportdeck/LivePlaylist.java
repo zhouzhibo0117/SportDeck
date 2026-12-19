@@ -8,6 +8,8 @@ import java.util.regex.*;
 final class LivePlaylist {
   static final int MAX_CHILDREN = 6;
   private static final Pattern URI_ATTRIBUTE = Pattern.compile("(?:^|,)URI=\"([^\"]+)\"(?:,|$)");
+  private static final Pattern BANDWIDTH =
+      Pattern.compile("(?:^|,)BANDWIDTH=[1-9][0-9]{0,19}(?:,|$)");
   private static final Pattern DURATION = Pattern.compile("#EXTINF:[0-9]+(?:\\.[0-9]+)?,.*");
   private final URI base;
   private final Set<String> children = new LinkedHashSet<>();
@@ -42,7 +44,10 @@ final class LivePlaylist {
         if (segment || variant || !DURATION.matcher(line).matches()) return false;
         segment = true;
       } else if (line.startsWith("#EXT-X-STREAM-INF:")) {
-        if (segment || variant || line.contains("URI=")) return false;
+        if (segment
+            || variant
+            || line.contains("URI=")
+            || !BANDWIDTH.matcher(line.substring(line.indexOf(':') + 1)).find()) return false;
         variant = true;
       } else if (line.startsWith("#EXT-X-ENDLIST")
           || line.startsWith("#EXT-X-KEY")

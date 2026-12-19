@@ -23,6 +23,13 @@ final class PlaylistScenarios {
   int run() throws Exception {
     check(StreamCheck.validate(ADDRESS, ignored -> MEDIA) == READY, "Relative segment");
     String master = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=2000000\nvideo/index.m3u8\n";
+    for (String attributes :
+        Arrays.asList("", "BANDWIDTH=oops", "BANDWIDTH=0", "AVERAGE-BANDWIDTH=30", "CODECS=avc1")) {
+      String broken = master.replace("BANDWIDTH=2000000", attributes);
+      check(
+          StreamCheck.validate(ADDRESS, url -> url.equals(ADDRESS) ? broken : MEDIA) == UNAVAILABLE,
+          "Every variant needs a positive bandwidth");
+    }
     List<String> requested = new ArrayList<>();
     check(
         StreamCheck.validate(
