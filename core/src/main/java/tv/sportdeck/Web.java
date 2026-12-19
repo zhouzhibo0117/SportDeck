@@ -10,7 +10,8 @@ import javax.net.ssl.HttpsURLConnection;
  * Fixed network boundary. No cookies, API secrets, cross-origin redirects or user-provided hosts.
  */
 public final class Web {
-  static final String USER_AGENT = "SportDeck (Linux; Android TV)";
+  // The public schedule treats any Android token as a handset, even on Android TV.
+  static final String USER_AGENT = "SportDeck (Linux; Television)";
   static final String COPA_TROPHY =
       "https://www.thesportsdb.com/images/icons/honours/Copa_America-trophy.png";
   private static final Set<String> MEDIA =

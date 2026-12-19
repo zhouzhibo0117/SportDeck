@@ -23,6 +23,10 @@ final class DirectoryRouteScenarios {
   }
 
   int run() {
+    String agent = Web.USER_AGENT.toLowerCase(Locale.ROOT);
+    check(
+        agent.contains("television") && !agent.contains("android"),
+        "Schedule must stay on the TV layout. Android triggers the phone site.");
     String current = group("2026/10/05", "www.jrs39.com", "www.jrs13.com", "www.jrs39.com");
     String old = group("2025/06/05", "www.jrs33.com", "www.jrs04.com");
     String malicious = group("2027/02/01", "www.jrs87.com");
