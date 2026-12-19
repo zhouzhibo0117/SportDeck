@@ -1,7 +1,7 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
-<p align="center"><strong>在 Android TV 上看足球和 NBA 实时比分。</strong><br>
-最多六场同屏。按确认键，查看阵型、投篮图和球员数据。</p>
+<p align="center"><strong>Android TV 上的足球与 NBA 实时比分</strong><br>
+最多六场同屏，按确认键查看单场数据。</p>
 
 <p align="center">
   <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0"><kbd>v0.5.0</kbd></a>

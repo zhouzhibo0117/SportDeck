@@ -11,7 +11,7 @@ Follow up to six games live. Press OK for lineups, shot charts and player stats.
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>Get APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four other scores along the bottom](docs/images/spotlight-en.webp)
