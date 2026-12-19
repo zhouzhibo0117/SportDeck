@@ -86,6 +86,7 @@ public final class MainActivity extends Activity {
     deck.pace = setting("pace", 1);
     deck.english = prefs.getBoolean("english", !Locale.getDefault().getLanguage().equals("zh"));
     deck.favorites.addAll(prefs.getStringSet("stars", Collections.emptySet()));
+    deck.home.restore(prefs.getStringSet("homeCompetitions", null));
     deck.library.restore(prefs.getString("library", ""));
     appearance();
     deck.paused = deck.reduceMotion;
@@ -134,6 +135,7 @@ public final class MainActivity extends Activity {
         .putInt("theme", deck.appearance)
         .putInt("pace", deck.pace)
         .putBoolean("english", deck.english)
+        .putStringSet("homeCompetitions", deck.home.save())
         .putString("library", deck.library.save())
         .putStringSet("stars", new HashSet<>(deck.favorites))
         .apply();
@@ -425,6 +427,7 @@ public final class MainActivity extends Activity {
         next += "/" + deck.hero().key;
       else if (deck.page == Deck.Page.RANKINGS)
         next += "/" + deck.browse.page + "/" + deck.browse.metricIndex;
+      else if (deck.page == Deck.Page.SETTINGS) next += "/" + deck.home.open();
       else if (deck.page == Deck.Page.HISTORY) next += "/" + deck.browse.weeksAgo;
       Directory.Entry entry = deck.directory.current;
       if (entry != null) next = "directory/" + entry.key + "/" + entry.tab + "/" + entry.offset();
@@ -529,16 +532,28 @@ public final class MainActivity extends Activity {
       FocusMotion cursor = stage.surface.cursor;
       long uptime = SystemClock.uptimeMillis();
       boolean moving = cursor.sample(uptime);
-      if (!highlight && !director && !cursor.visible) return;
+      LivePulse pulses = stage.surface.pulses;
+      boolean live = deck.animated() && pulses.count() > 0;
+      if (!highlight && !director && !cursor.visible && !live) return;
       float scale = Math.min(getWidth() / 1920f, getHeight() / 1080f);
       canvas.save();
       canvas.translate((getWidth() - 1920 * scale) / 2, (getHeight() - 1080 * scale) / 2);
       canvas.scale(scale, scale);
       long now = System.currentTimeMillis();
       boolean glow = false;
-      if (cursor.visible) {
+      if (cursor.visible || live) {
         stage.surface.attach(canvas);
         try {
+          if (live) {
+            canvas.save();
+            if (content != null && deck.page != Deck.Page.DETAIL) {
+              canvas.translate(
+                  content.getTranslationX() / scale, content.getTranslationY() / scale);
+              canvas.scale(content.getScaleX(), content.getScaleY(), 960, 540);
+            }
+            pulses.draw(stage.surface, uptime);
+            canvas.restore();
+          }
           glow = cursor.draw(stage.surface, uptime, deck.glass(), deck.animated());
         } finally {
           stage.surface.attach(null);
@@ -565,7 +580,7 @@ public final class MainActivity extends Activity {
           || director && !deck.paused) {
         if (!deck.animated()) postInvalidateDelayed(highlight ? 1150 - age : 1000);
         else postInvalidateOnAnimation();
-      } else if (glow) postInvalidateDelayed(42);
+      } else if (glow || live) postInvalidateDelayed(42);
     }
   }
 }

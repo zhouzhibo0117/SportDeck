@@ -23,6 +23,19 @@ final class DesktopSurface implements Surface {
     prepared.add(chart);
   }
 
+  @Override
+  public void beginFrame() {
+    pulses.begin();
+  }
+
+  final LivePulse pulses = new LivePulse();
+
+  @Override
+  public void live(Icon icon, float x, float y, float size, int tint) {
+    pulses.add(icon, x, y, size, tint);
+    Surface.super.live(icon, x, y, size, tint);
+  }
+
   FocusMotion overlay;
   int vectors;
   boolean checkMatchPanel;

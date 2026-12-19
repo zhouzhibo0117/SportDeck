@@ -82,6 +82,10 @@ public final class Boards {
     pending.remove(league);
   }
 
+  boolean pending(League league) {
+    return pending.contains(league);
+  }
+
   public boolean pending() {
     return !pending.isEmpty();
   }

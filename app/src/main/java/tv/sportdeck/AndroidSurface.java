@@ -15,6 +15,7 @@ final class AndroidSurface implements Surface {
   private SceneView scene;
   private final RectF backdropRect = new RectF();
   private Bitmap backdrop;
+  final LivePulse pulses = new LivePulse();
   final FocusMotion cursor = new FocusMotion();
   private boolean focused, animated;
   private final java.util.LinkedHashMap<String, Float> measures =
@@ -232,6 +233,16 @@ final class AndroidSurface implements Surface {
     canvas.translate(-12, -12);
     canvas.drawPath(cached, p);
     canvas.restore();
+  }
+
+  @Override
+  public void beginFrame() {
+    pulses.begin();
+  }
+
+  @Override
+  public void live(Icon icon, float x, float y, float size, int tint) {
+    pulses.add(icon, x, y, size, tint);
   }
 
   @Override

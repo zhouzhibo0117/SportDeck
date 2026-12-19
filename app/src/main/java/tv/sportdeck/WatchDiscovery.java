@@ -29,7 +29,8 @@ final class WatchDiscovery {
   private final Runnable redraw;
   private final Handler ui = new Handler(Looper.getMainLooper());
   private final LinkedHashMap<String, Offer> recent = new LinkedHashMap<>();
-  private ListingPage directory, reader;
+  private final ScheduleReader directory;
+  private ListingPage reader;
   private JSONArray schedule;
   private long scheduleUntil, retryAt;
   private String key = "";
@@ -39,6 +40,7 @@ final class WatchDiscovery {
 
   WatchDiscovery(Activity activity, Deck deck, Runnable redraw) {
     this.activity = activity;
+    directory = new ScheduleReader(activity);
     this.deck = deck;
     this.redraw = redraw;
   }
@@ -51,7 +53,7 @@ final class WatchDiscovery {
       reset();
       key = target;
       if (game == null) {
-        closeDirectory();
+        directory.close();
         return;
       }
       Offer cached = recent.get(key);
@@ -62,7 +64,7 @@ final class WatchDiscovery {
       offer = null;
       deck.videoAvailable("");
     }
-    if (target.isEmpty() || now < retryAt || reader != null || directory != null) return;
+    if (target.isEmpty() || now < retryAt || reader != null || directory.busy()) return;
     retryAt = now + 45000;
     // Skip transient selections during fast D-pad repeats.
     ui.postDelayed(this::load, 180);
@@ -73,18 +75,13 @@ final class WatchDiscovery {
       match();
       return;
     }
-    directory =
-        new ListingPage(
-            null,
-            null,
-            (rows, unused, none) -> {
-              directory = null;
-              schedule = rows;
-              scheduleUntil = SystemClock.elapsedRealtime() + 120000;
-              if (rows != null) match();
-              else retryAt = SystemClock.elapsedRealtime() + 30000;
-            });
-    directory.start(activity);
+    directory.read(
+        rows -> {
+          schedule = rows;
+          scheduleUntil = SystemClock.elapsedRealtime() + 120000;
+          if (rows != null) match();
+          else retryAt = SystemClock.elapsedRealtime() + 30000;
+        });
   }
 
   private void match() {
@@ -179,14 +176,9 @@ final class WatchDiscovery {
     deck.videoAvailable("");
   }
 
-  private void closeDirectory() {
-    if (directory != null) directory.close();
-    directory = null;
-  }
-
   void stop() {
     reset();
-    closeDirectory();
+    directory.stop();
     if (watching) ui.postDelayed(recent::clear, LiveTuning.TTL);
     else {
       recent.clear();

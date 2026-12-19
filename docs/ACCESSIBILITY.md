@@ -11,7 +11,7 @@ SportDeck supports Android TV 6.0 and later. You can follow a game with the dire
 | Brightness of the interface | **Appearance → Light**, **Dark** or **System** |
 | Automatic game changes | In **Auto Director**, select the pause control or press **Play/Pause**. Choose **Spotlight** to stay on one game. |
 
-Less Motion affects animations. Pause Auto Director separately to stop rotation. If Android's animator duration scale is zero, SportDeck also suppresses animations and pauses automatic rotation on resume.
+In Full mode the live status and Watch live icons pulse together every 2.8 seconds. Scores and clock text stay still. Stale games use a warning mark. Less Motion and Solid keep the icons static. Pause Auto Director separately to stop rotation. If Android's animator duration scale is zero, SportDeck also suppresses animations and pauses automatic rotation on resume.
 
 ## Controls and limits
 

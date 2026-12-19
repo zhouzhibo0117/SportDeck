@@ -1,5 +1,13 @@
 # Release history
 
+## 0.7.0
+
+Android version code 24 · 2026-12-20
+
+- **Settings → Home competitions** filters Spotlight, the score strip, Multiview and Auto Director. All 24 competitions start enabled. Hidden pins and follows are preserved.
+- Live status and Watch live icons share a slow pulse. Less Motion and Solid keep them still.
+- The TV reads the JRS address bulletin and remembers working HTTPS schedules. A missing listing leaves the scoreboard available.
+
 ## 0.6.0
 
 Android version code 23 · 2026-12-20

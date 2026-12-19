@@ -44,6 +44,11 @@ public interface Surface {
       int color,
       float rotation);
 
+  /** Live marks keep the same text layout even when the device animates them separately. */
+  default void live(Icon icon, float x, float y, float size, int tint) {
+    icon.draw(this, x, y, size, tint);
+  }
+
   /** A control may move its glyph into the animation layer while it owns focus. */
   default void movable(Icon icon, float x, float y, float size, int tint) {
     icon.draw(this, x, y, size, tint);
@@ -64,6 +69,8 @@ public interface Surface {
   }
 
   default void endStadium() {}
+
+  default void beginFrame() {}
 
   default void beginContent() {}
 

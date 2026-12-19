@@ -64,6 +64,11 @@ final class VideoScenarios {
     Match game = game(League.PREMIER, Match.State.LIVE, team("364", "利物浦"), team("367", "托特纳姆热刺"));
     JSONArray row = row("英超", "利物浦", "热刺");
     JSONArray schedule = new JSONArray().put(JSONObject.NULL).put(row);
+    check(LiveSources.hasListings(schedule), "Valid schedule structure");
+    check(
+        !LiveSources.hasListings(
+            new JSONArray().put(row("Cup", "A", "B").put(5, "https://www.example.org/"))),
+        "Reject a page with unrelated links");
     LiveSources.Game listing = LiveSources.find(game, schedule);
     check(
         listing != null && listing.page.startsWith("https://") && listing.key.equals(game.key),
@@ -235,6 +240,24 @@ final class VideoScenarios {
         d.input(RIGHT, now);
         check(d.action == Deck.WATCH, "Watch focus");
         String watch = english ? "Watch live" : "看直播";
+        new DeckPainter(canvas, d, now).draw();
+        check(canvas.pulses.count() == 0, "Respect reduced motion");
+        d.reduceMotion = false;
+        new DeckPainter(canvas, d, now).draw();
+        check(canvas.pulses.count() == 2, "Live time and watch marks");
+        canvas.pulses.draw(canvas, LivePulse.PERIOD_MS / 2);
+        check(
+            LivePulse.intensity(0) == 0
+                && LivePulse.intensity(LivePulse.PERIOD_MS / 2) == 1
+                && LivePulse.intensity(LivePulse.PERIOD_MS) == 0,
+            "Consistent breathing period");
+        new DeckPainter(canvas, d, now + 46000).draw();
+        check(canvas.pulses.count() == 0, "Stale live data stays still");
+        d.effects = 2;
+        new DeckPainter(canvas, d, now).draw();
+        check(canvas.pulses.count() == 0, "Solid appearance stays still");
+        d.effects = 0;
+        d.reduceMotion = true;
         canvas.labels.clear();
         new DeckPainter(canvas, d, now).draw();
         check(

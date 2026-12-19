@@ -848,7 +848,7 @@ final class Studio {
             d.changed = true;
             back();
           });
-      for (Match m : d.boards.games()) {
+      for (Match m : d.homeGames()) {
         row(
                     Icon.ARENA,
                     pair(m),

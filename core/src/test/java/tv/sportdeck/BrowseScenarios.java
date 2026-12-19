@@ -252,7 +252,7 @@ final class BrowseScenarios {
         canvas.labels.contains("Nickeil") && canvas.labels.contains("Alexander-Walker")
             || canvas.labels.contains("Nickeil Alexander-Walker"),
         "long English name in full");
-    press(BACK, MENU, DOWN, LEFT, OK, BACK, OK);
+    press(BACK, MENU, DOWN, DOWN, LEFT, OK, BACK, OK);
     check(d.tab == 4, "default technical page persists in navigation");
     press(BACK);
     data.choose("401910133");

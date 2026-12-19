@@ -11,7 +11,6 @@ import org.json.JSONException;
  * A schedule link is usable only when both sides, competition and kickoff identify one live game.
  */
 final class LiveSources {
-  static final String SCHEDULE = "https://www.jrs33.com/";
   static final String MATCH_HOST = "play.sportsteam7777.com";
   private static final Pattern LABEL =
       Pattern.compile(
@@ -71,6 +70,27 @@ final class LiveSources {
     }
   }
 
+  private static final Pattern MATCH_PAGE =
+      Pattern.compile("https?://" + Pattern.quote(MATCH_HOST) + "/play/steam[0-9]{1,20}\\.html");
+
+  static boolean matchPage(String url) {
+    return MATCH_PAGE.matcher(url).matches();
+  }
+
+  static boolean hasListings(JSONArray rows) {
+    for (int i = 0; i < Math.min(400, rows.length()); i++) {
+      JSONArray row = rows.optJSONArray(i);
+      if (row != null
+          && row.length() == 6
+          && !row.optString(0).isEmpty()
+          && !row.optString(1).isEmpty()
+          && !row.optString(2).isEmpty()
+          && !row.optString(3).isEmpty()
+          && matchPage(row.optString(5))) return true;
+    }
+    return false;
+  }
+
   static Game find(Match m, JSONArray schedule) throws JSONException {
     if (m == null || !m.live() || m.start <= 0 || m.home.id.equals(m.away.id)) return null;
     SimpleDateFormat format = new SimpleDateFormat("MM-dd HH:mm", Locale.US);
@@ -91,8 +111,7 @@ final class LiveSources {
           || !name(m.home, m.nba(), home)
           || !name(m.away, m.nba(), away)) continue;
       String page = r.optString(5);
-      if (!page.matches("https?://" + Pattern.quote(MATCH_HOST) + "/play/steam[0-9]{1,20}\\.html"))
-        continue;
+      if (!matchPage(page)) continue;
       if (game != null) return null;
       game =
           new Game(

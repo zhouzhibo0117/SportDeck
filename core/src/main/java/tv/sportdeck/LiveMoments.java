@@ -134,7 +134,8 @@ final class LiveMoments {
         && entries.get(0).zh.equals("比分变化")) entries.remove(0);
     entries.add(0, new Notice(m, now, zh, en));
     if (entries.size() > 50) entries.remove(entries.size() - 1);
-    if (deck.library.muted.contains(m.key)
+    if (deck.page == Deck.Page.HOME && deck.studio.screen == null && !deck.home.includes(m.league)
+        || deck.library.muted.contains(m.key)
         || (!tracked(m) && !deck.hasTarget(m))
         || now - lastToast < 4500
         || deck.toastUntil > now

@@ -180,7 +180,9 @@ abstract class Painter {
     float measured = s.measure(label, size, bold);
     float length = Math.min(room, measured);
     float left = x - (align + 1) * .5f * (length + side + gap);
-    if (movable) s.movable(icon, left + side / 2, y, side, color);
+    if (d.animated() && (icon == Icon.LIVE || icon == Icon.WATCH))
+      s.live(icon, left + side / 2, y, side, color);
+    else if (movable) s.movable(icon, left + side / 2, y, side, color);
     else icon.draw(s, left + side / 2, y, side, color);
     text(label, left + side + gap, y, room, size, bold, LEFT, color);
   }
@@ -195,7 +197,7 @@ abstract class Painter {
 
   void watchButton(float x, float y, float width, boolean focused) {
     control(x - width / 2, y - 37, width, 74, 37, true);
-    pill(x, y, width, 74, Icon.PLAY, d.tr("看直播", "Watch live"), focused, focused);
+    pill(x, y, width, 74, Icon.WATCH, d.tr("看直播", "Watch live"), focused, focused);
   }
 
   void pill(
@@ -331,6 +333,14 @@ abstract class Painter {
     return v == null ? "–" : v;
   }
 
+  boolean updateFailed() {
+    return d.page == Deck.Page.HOME ? d.home.failed(d.boards) : d.boards.failures() > 0;
+  }
+
+  boolean updatePending() {
+    return d.page == Deck.Page.HOME ? d.home.pending(d.boards) : d.boards.pending();
+  }
+
   String sync(Match m) {
     if (d.archived())
       return t("历史赛果  ·  ", "Result  ·  ") + Dates.format(m.start, "yyyy/MM/dd  HH:mm");
@@ -340,13 +350,17 @@ abstract class Painter {
       if (b.failed > 0) return t("更新不完整", "Partial update");
       return b.received > 0 ? t("已更新  ", "Updated  ") + Dates.format(b.received, "HH:mm:ss") : "";
     }
-    long at = m == null ? d.boards.lastSuccess : d.boards.fetched(m.league);
+    if (d.page == Deck.Page.HOME && d.home.count() == 0) return "";
+    long at =
+        m != null
+            ? d.boards.fetched(m.league)
+            : d.page == Deck.Page.HOME ? d.home.latest(d.boards) : d.boards.lastSuccess;
     if (m != null && d.boards.stale(m, now))
       return at <= 0
           ? t("等待更新", "Awaiting update")
           : t("上次更新  ", "Last update  ") + Dates.format(at, "MM/dd HH:mm");
-    if (at == 0) return d.boards.pending() ? t("正在连接", "Connecting") : t("连接失败", "Offline");
-    return (d.boards.failures() > 0 ? t("部分赛事延迟  ", "Partial update  ") : t("已更新  ", "Updated  "))
+    if (at == 0) return updatePending() ? t("正在连接", "Connecting") : t("连接失败", "Offline");
+    return (updateFailed() ? t("部分赛事延迟  ", "Partial update  ") : t("已更新  ", "Updated  "))
         + Dates.format(at, "HH:mm:ss");
   }
 

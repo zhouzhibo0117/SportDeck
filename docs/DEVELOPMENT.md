@@ -79,6 +79,8 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 | `Library`, `StudioEngine`, `LiveMoments` | Local preferences, foreground lookups, alert baselines and smart rotation |
 | `Analysis`, `Rotation`, `ParallelDay` | Event alignment, lineup reconciliation and historical replay |
 | `Surface`, painters and `DesktopSurface` | Shared drawing operations and offline previews |
+| `HomeCompetitions`, `HomePickerPainter`, `LivePulse` | Home selection, remote grid and live icon animation |
+| `JrsDirectory`, `ScheduleReader` | Dated address bulletin, bounded refresh and schedule fallback |
 | `WatchDiscovery`, `ListingPage`, `StreamCheck` | Event matching, channel selection and playlist validation |
 | `WatchActivity`, `LiveTuning`, `VideoProbe` | Native playback, short-lived channel lookups and resolution checks |
 | `MainActivity`, `Pictures` | Android lifecycle, input, preferences and bounded media requests |

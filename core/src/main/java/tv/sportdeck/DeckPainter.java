@@ -19,6 +19,7 @@ public final class DeckPainter extends Painter {
   }
 
   public void draw() {
+    s.beginFrame();
     Match main = d.hero();
     boolean photo =
         d.studio.screen == null
@@ -88,7 +89,11 @@ public final class DeckPainter extends Painter {
         return d.pickTeam || r.athlete == null ? r.team.name(d.english) : r.player;
       }
     }
+    if (d.page == SETTINGS && d.home.open()) return d.home.focus(d);
+    if (d.page == SETTINGS && d.row == 1)
+      return d.tr("首页赛事", "Home competitions") + "  " + d.home.count();
     if (d.navigation) return (d.english ? NAV_EN : NAV_ZH)[d.nav];
+    if (d.filteredEmpty()) return d.tr("调整首页赛事", "Edit home competitions");
     if (d.page == DETAIL) {
       Match.Detail detail = d.boards.details(d.current());
       if (!d.tools && detail != null) {
@@ -153,9 +158,7 @@ public final class DeckPainter extends Painter {
     String state = sync(m);
     boolean browse = d.page == HISTORY || d.page == RANKINGS;
     boolean stale =
-        browse
-            ? d.browse.failed > 0
-            : d.boards.failures() > 0 || m != null && d.boards.stale(m, now);
+        browse ? d.browse.failed > 0 : updateFailed() || m != null && d.boards.stale(m, now);
     // The right cluster keeps the time at a fixed position in either language.
     if (!state.isEmpty()) {
       int syncX = en ? 1632 : 1590;
@@ -446,13 +449,24 @@ public final class DeckPainter extends Painter {
   }
 
   private void noGames(float x, float y) {
-    boolean waiting = d.boards.pending();
+    if (d.filteredEmpty()) {
+      empty(
+          d.home.count() == 0
+              ? t("尚未选择首页赛事", "No competitions selected")
+              : t("所选赛事暂无比赛", "No games in your selection"),
+          t("按确认键调整首页赛事", "Press OK to edit home competitions"),
+          x,
+          y,
+          1200);
+      if (!d.navigation)
+        pill(x, y + 174, 380, 72, Icon.GRID, t("调整首页赛事", "Edit competitions"), true, true);
+      return;
+    }
+    boolean waiting = updatePending();
     empty(
         waiting
             ? t("正在读取赛程", "Loading games")
-            : d.boards.failures() > 0
-                ? t("暂时无法更新", "Update unavailable")
-                : t("暂无比赛", "No games available"),
+            : updateFailed() ? t("暂时无法更新", "Update unavailable") : t("暂无比赛", "No games available"),
         waiting
             ? t("正在连接赛事数据源", "Connecting to the score provider")
             : t("按确认键重试", "Press OK to retry"),
@@ -634,6 +648,10 @@ public final class DeckPainter extends Painter {
   };
 
   private void settings() {
+    if (d.home.open()) {
+      new HomePickerPainter(s, d, now).draw();
+      return;
+    }
     heading(Icon.SCREEN, t("首页模式", "Home Layout"), 88, 196, 900, 46, ink);
     for (int i = 0; i < 3; i++) {
       float x = 88 + i * 591;
@@ -685,10 +703,23 @@ public final class DeckPainter extends Painter {
       {t("完整", "Full"), t("减少动态", "Less Motion"), t("简洁高对比", "Solid")},
       {t("清理缓存", "Clear Cache")}
     };
-    panelBox(88, 498, 1744, 458, 30);
+    panelBox(88, 498, 1744, 462, 30);
+    heading(Icon.GRID, t("首页赛事", "Home competitions"), 120, 532, 475, 29, ink);
+    text(
+        d.home.all()
+            ? t("全部赛事", "All competitions")
+            : d.home.count() + " / " + League.ALL.size() + t(" 项已选", " selected"),
+        1511,
+        532,
+        720,
+        25,
+        false,
+        RIGHT,
+        muted);
+    pill(1690, 532, 204, 50, Icon.RIGHT, t("选择", "Choose"), false, d.row == 1);
     for (int i = 0; i < 6; i++) {
-      float y = 537 + i * 76;
-      if (i != 0) s.line(119, y - 38, 1800, y - 38, 1.5f, soft);
+      float y = 598 + i * 66;
+      s.line(119, y - 33, 1800, y - 33, 1.5f, soft);
       heading(SETTING[i], captions[i], 120, y, 475, 29, ink);
       if (i == 5)
         text(
@@ -702,7 +733,7 @@ public final class DeckPainter extends Painter {
             muted);
       for (int j = 0; j < items[i].length; j++) {
         float cx = 1690 - (items[i].length - 1 - j) * 226;
-        boolean selected = i != 5 && d.choice(i + 1) == j, hot = d.row == i + 1 && d.col == j;
+        boolean selected = i != 5 && d.choice(i + 2) == j, hot = d.row == i + 2 && d.col == j;
         if (selected || hot) s.box(cx - 102, y - 26, 204, 52, 26, soft);
         if (hot) ring(cx - 102, y - 26, 204, 52, 26);
         if (selected) Icon.CHECK.draw(s, cx - 73, y, 26, ink);

@@ -266,7 +266,13 @@ public final class Preview {
     p.d.english = false;
     p.d.appearance = 2;
     p.show("10-settings", BACK, MENU);
-    p.show("11-multiview", RIGHT, OK, BACK);
+    p.show("10a-home-competitions", DOWN, OK, UP, RIGHT, OK, DOWN);
+    p.d.english = true;
+    p.d.appearance = 1;
+    p.show("10b-home-competitions-en", DOWN, RIGHT);
+    p.d.english = false;
+    p.d.appearance = 2;
+    p.show("11-multiview", UP, UP, LEFT, LEFT, OK, BACK, UP, RIGHT, OK, BACK);
     p.show("12-director", MENU, RIGHT, OK, BACK);
     new Preview().additions();
     new Preview().directory();

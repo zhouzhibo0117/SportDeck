@@ -187,7 +187,7 @@ public final class Scenarios {
     check(d.page == FOLLOWING && d.list().size() == 1, "following");
     press(OK, UP, RIGHT, RIGHT, OK, BACK);
     check(d.list().isEmpty(), "unfollow last item");
-    press(OK, MENU, RIGHT, OK, DOWN, RIGHT, OK, DOWN, RIGHT, OK, BACK);
+    press(OK, MENU, RIGHT, OK, DOWN, DOWN, RIGHT, OK, DOWN, RIGHT, OK, BACK);
     check(d.mode == 1 && d.english && d.defaultTab == 1, "independent settings");
     press(OK);
     check(d.page == DETAIL && d.tab == 1, "default detail tab");
@@ -200,7 +200,7 @@ public final class Scenarios {
     String stopped = d.hero().key;
     d.tick(now + 120000);
     check(d.hero().key.equals(stopped), "pause persists");
-    press(MENU, DOWN, DOWN, DOWN, DOWN, DOWN, DOWN, OK);
+    press(MENU, DOWN, DOWN, DOWN, DOWN, DOWN, DOWN, DOWN, OK);
     check(d.clearImages, "cache control");
     press(BACK);
     check(!d.input(BACK, now), "root back exits");
@@ -515,6 +515,8 @@ public final class Scenarios {
     t.television();
     t.seasonChanges();
     t.layout();
+    t.assertions += new HomeScenarios().run(t.canvas);
+    t.assertions += new DirectoryRouteScenarios().run();
     t.assertions += new VideoScenarios().run(t.canvas);
     t.assertions += new BrowseScenarios(t.canvas).run();
     t.assertions += new StudioScenarios(t.canvas).run();

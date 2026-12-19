@@ -1,8 +1,18 @@
 # Release verification
 
-2026-12-20 · SportDeck 0.6.0 · version code 23
+2026-12-20 · SportDeck 0.7.0 · version code 24
 
-## Live video on TCL
+## Home and live listings
+
+The TCL Q9L Pro reported `tv.sportdeck.live` version 0.7.0 (24) after the in-place upgrade from 0.6.0 (23) and again after the launch request. The signing certificate matches 0.6.0. The APK is 275,042 bytes with SHA-256 `41ccef076901fe4fe20fdea3c62bd174d131acd34f08c4b51b0fa7294a513b67`. Its DEX matches the uninstrumented test build. The release contains no diagnostic receiver or scripted keys.
+
+The offline suite passed 1,037 checks and the preview run rendered 64 frames at 1920 × 1080. It covers saved and empty selections, pending and failed feeds, hidden pins, both rotation modes, reduced motion, address validation and bulletin ordering.
+
+The separate 0.7.0-v8 test app on a TCL Q9L Pro drove its remote handler through Settings. The saved count changed from 24 to eight, zero, one and back to 24. With NBA selected, Spotlight, Multiview and Auto Director each had 16 games.
+
+On the same TV, the bulletin returned two candidates. The reader loaded 74 entries from JRS39 and identified five feeds for a Serie A match. The viewer confirmed the icons and entered playback with the remote. The native player reported a 1920 × 1080 first frame 1.43 seconds after OK. The timing covers a single start. The test did not measure frame rate.
+
+## 0.6.0 · Live video on TCL
 
 The viewer's TCL Q9L Pro reported `tv.sportdeck.live` version 0.6.0 (23) after the in-place upgrade from 0.5.0 (22) and again after the launch request. The Android signing certificate matches 0.5.0. The signed APK is 266,850 bytes with SHA-256 `52cb2af96e3bc5c62c16f4a62faf51456ebec5f854322c1f6185953cb7b9abbf`.
 

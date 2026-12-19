@@ -37,6 +37,7 @@ public final class Deck {
   boolean profiles;
   int playerSide;
   final Directory directory = new Directory();
+  final HomeCompetitions home = new HomeCompetitions();
   final Library library = new Library();
   final LiveMoments moments = new LiveMoments(this);
   final Studio studio = new Studio(this);
@@ -324,7 +325,7 @@ public final class Deck {
   }
 
   public List<Match> list() {
-    if (page == Page.HOME && mode == 1) return library.wall(boards.games());
+    if (page == Page.HOME) return homeList();
     if (page == Page.HISTORY) return browse.results;
     if (page == Page.RANKINGS) return Collections.emptyList();
     if (page != Page.FOLLOWING && (page != Page.SCHEDULE || filter == 0)) return boards.games();
@@ -336,8 +337,25 @@ public final class Deck {
     return out;
   }
 
+  List<Match> homeGames() {
+    return home.games(boards.games());
+  }
+
+  private List<Match> homeList() {
+    List<Match> games = homeGames();
+    return mode == 1 ? library.wall(games) : games;
+  }
+
+  boolean filteredEmpty() {
+    return page == Page.HOME
+        && !home.all()
+        && homeGames().isEmpty()
+        && !home.pending(boards)
+        && !home.failed(boards);
+  }
+
   public Match hero() {
-    return at(mode == 1 ? library.wall(boards.games()) : boards.games(), heroKey);
+    return at(homeList(), heroKey);
   }
 
   public Match current() {
@@ -350,7 +368,7 @@ public final class Deck {
   }
 
   public List<Match> others() {
-    List<Match> all = boards.games();
+    List<Match> all = homeGames();
     if (all == railSource && heroKey.equals(railHero)) return railGames;
     List<Match> out = new ArrayList<>();
     int start = index(all, heroKey);
@@ -389,12 +407,21 @@ public final class Deck {
   }
 
   public void reconcile(long now) {
-    List<Match> all = boards.games();
-    if (!all.isEmpty()
-        && (boards.match(heroKey) == null || !interacted && page == Page.HOME && mode != 2))
-      heroKey = (mode == 1 ? library.wall(all) : all).get(0).key;
+    List<Match> all = homeGames();
+    Match main = boards.match(heroKey);
+    if (main == null
+        || !home.includes(main.league)
+        || !interacted && page == Page.HOME && mode != 2) {
+      String next = all.isEmpty() ? "" : homeList().get(0).key;
+      if (!next.equals(heroKey)) action = 0;
+      heroKey = next;
+    }
     if (all.size() < 2) rail = false;
-    if (rail && boards.match(railKey) == null) railKey = others().get(0).key;
+    if (rail) {
+      Match other = boards.match(railKey);
+      if (other == null || !home.includes(other.league) || heroKey.equals(railKey))
+        railKey = others().get(0).key;
+    }
     if (page == Page.SCHEDULE || page == Page.FOLLOWING) {
       Match selected = at(list(), rowKey);
       rowKey = selected == null ? "" : selected.key;
@@ -433,7 +460,7 @@ public final class Deck {
   }
 
   private void moveHero(int by, long now) {
-    List<Match> all = boards.games();
+    List<Match> all = homeGames();
     if (all.isEmpty()) return;
     heroKey = all.get(wrap(index(all, heroKey) + by, all.size())).key;
     action = 0;
@@ -461,15 +488,15 @@ public final class Deck {
     switch (r) {
       case 0:
         return mode;
-      case 1:
-        return defaultTab;
       case 2:
-        return english ? 1 : 0;
+        return defaultTab;
       case 3:
-        return appearance;
+        return english ? 1 : 0;
       case 4:
-        return pace;
+        return appearance;
       case 5:
+        return pace;
+      case 6:
         return effects;
       default:
         return 0;
@@ -486,22 +513,25 @@ public final class Deck {
         resetTime(now);
         break;
       case 1:
+        home.cursor = HomeCompetitions.COLUMNS;
+        return;
+      case 2:
         defaultTab = col;
         break;
-      case 2:
+      case 3:
         english = col == 1;
         break;
-      case 3:
+      case 4:
         appearance = col;
         break;
-      case 4:
+      case 5:
         pace = col;
         resetTime(now);
         break;
-      case 5:
+      case 6:
         effects = col;
         break;
-      case 6:
+      case 7:
         clearImages = true;
         return;
       default:
@@ -596,6 +626,10 @@ public final class Deck {
 
   private boolean back(long now) {
     if (page == Page.SETTINGS) {
+      if (home.open()) {
+        home.cursor = -1;
+        return true;
+      }
       page = settingsOrigin;
       navigation = false;
       resetTime(now);
@@ -675,11 +709,22 @@ public final class Deck {
     boolean ok = key == Key.OK;
     int pg = key == Key.NEXT ? 1 : key == Key.PREV ? -1 : 0;
     if (page == Page.SETTINGS) {
+      if (home.open()) {
+        if (!ok) home.move(dx, dy);
+        else if (home.cursor == HomeCompetitions.DONE) return back(now);
+        else {
+          home.toggle();
+          changed = true;
+          reconcile(now);
+        }
+        return true;
+      }
       if (dy != 0) {
-        row = clamp(row + dy, 7);
+        row = clamp(row + dy, 8);
         col = choice(row);
       }
-      if (dx != 0) col = wrap(col + dx, row == 1 ? DETAIL_TABS : row == 2 ? 2 : row == 6 ? 1 : 3);
+      if (dx != 0)
+        col = wrap(col + dx, row == 2 ? DETAIL_TABS : row == 3 ? 2 : row == 1 || row == 7 ? 1 : 3);
       if (ok) apply(now);
     } else if (page == Page.DETAIL) {
       if (tools) {
@@ -764,7 +809,12 @@ public final class Deck {
       if (dy < 0) top(now);
       else if (ok) {
         if (page == Page.FOLLOWING) go(0, now);
-        else retry = true;
+        else if (filteredEmpty()) {
+          openSettings();
+          row = 1;
+          col = 0;
+          apply(now);
+        } else retry = true;
       }
       if (dx < 0 && page == Page.SCHEDULE) filterFocus = true;
     } else if (page == Page.SCHEDULE || page == Page.FOLLOWING || mode == 1) {
@@ -803,7 +853,7 @@ public final class Deck {
     } else if (dy < 0) top(now);
     else if (dy > 0) {
       if (mode == 2) action = 2;
-      else if (boards.games().size() > 1) {
+      else if (homeGames().size() > 1) {
         rail = true;
         railKey = at(others(), railKey).key;
       }

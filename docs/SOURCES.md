@@ -2,7 +2,9 @@
 
 ## Live video
 
-SportDeck 0.6.0 uses [JRS33](https://www.jrs33.com/) as a third-party directory. A live score must match one schedule row by competition, Beijing kickoff time and both teams in home and away order. SportDeck rechecks the match title and selected channel. Unknown and streamer-labelled channels are excluded.
+SportDeck refreshes the [JRS address bulletin](https://www.jrs0.com/) during live discovery, at most twice a day under normal conditions. It reads the newest dated list of numbered JRS domains, upgrades the roots to HTTPS and checks the schedule structure. The last working site and [JRS33](https://www.jrs33.com/) are fallbacks. A failed lookup can trigger an earlier refresh after a ten-minute cooldown. A refusal or rate limit stops that attempt.
+
+A schedule change cannot authorize new match or media hosts. A live score must match one schedule row by competition, Beijing kickoff time and both teams in home and away order. SportDeck rechecks the match title and selected channel. Unknown and streamer-labelled channels are excluded.
 
 The TV uses Android System WebView to read the public schedule and select a channel. Media requests in the reader are blocked. A compatible anonymous HTTPS HLS playlist is checked before the watch button appears. Android MediaPlayer connects directly to the provider. The app keeps temporary playback URLs in memory and does not relay the stream through another device.
 
@@ -95,4 +97,4 @@ The app uses system fonts. Test fixtures are compact response extracts. Source l
 
 ## Local storage
 
-The app requests internet access. Private preferences hold language, theme, layouts, follows, pinned matches, recent subjects and targets. Search text is sent to ESPN on submission. The app stores no account, analytics identifier or advertising profile. Scoreboard files expire within 24 hours. Image caching respects response directives, with a seven-day ceiling and an in-memory bound of 24 MiB or one sixth of the heap, whichever is smaller. Clearing the image cache keeps preferences.
+The app requests internet access. Private preferences hold language, theme, layouts, Home competition keys, follows, pinned matches, recent subjects and targets. The TV also keeps a short list of schedule roots, the last working root and bulletin timestamps. Search text is sent to ESPN on submission. The app stores no account, analytics identifier or advertising profile. Scoreboard files expire within 24 hours. Image caching respects response directives, with a seven-day ceiling and an in-memory bound of 24 MiB or one sixth of the heap, whichever is smaller. Clearing the image cache keeps preferences.

@@ -11,15 +11,22 @@ The directional pad, **OK** and **Back** cover every main task. The highlight sh
 | Open the current game | Select **Game Details** and press **OK**. |
 | Change games | Press **Down** for the score strip, then **Left** or **Right**. From Spotlight, channel buttons move directly between games. |
 | Reach the top bar | Press **Up** from the main score or top row. From the strip, press **Up** once to return to the main score, then again for navigation. |
+| Filter Home | In **Settings**, press **Down** once, then **OK** on **Home competitions**. Use the arrows and **OK** to toggle entries. **Back** returns to Settings. Changes save immediately. |
 | Change layout | Open the gear on the top bar. Pick **Spotlight**, **Multiview** or **Auto Director** and press **OK**. |
 | Pin games | Open **Center → Customize multiview**. Choose a layout, assign games to slots and select **Show multiview**. Leave a slot on **Auto** to fill it from the schedule. |
 | Pause rotation | In **Auto Director**, select the pause button or use **Play/Pause**. Choose 8, 15 or 30 seconds in **Settings → Rotation Interval**. **Center → Smart rotation** can hold a close finish. |
+
+Home starts with all 24 competitions. **Top eight** selects the Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, Champions League, World Cup and NBA. **Clear selection** lets you start with an empty list. If the selection has no games, press **OK** on Home to edit it.
+
+The filter applies to Spotlight, the score strip, Multiview and Auto Director. Hidden pins return when you reselect their competitions. Schedule, Results, Rankings and Following keep their full lists.
+
+The board lists live games by kickoff time, then upcoming games, then the latest finishes. Other statuses come last. Spotlight keeps the game you picked through score updates. Smart rotation can hold a close game and favors live games you track.
 
 **Back** leaves a selection before closing its page. At the root of Home, **Back** exits. **Menu** opens settings on the main pages, closes settings when open and goes back inside Center. Use the gear after leaving a profile or row selection.
 
 ## Live video
 
-Available in 0.6.0. On a live game, allow a few seconds for [feed discovery](SOURCES.md#live-video). If no compatible feed is found, the score controls stay unchanged.
+On a live game, allow a few seconds for [feed discovery](SOURCES.md#live-video). If no compatible feed is found, the score controls stay unchanged.
 
 - In Spotlight or Auto Director, move **Right** from **Game Details** to **Watch live**. From a score tile, open the game and use the toolbar above the teams.
 - Press **OK** to watch. SportDeck checks Chinese feeds first and looks for 1080p. The overlay reports the decoded frame size. An HD label alone does not establish resolution.

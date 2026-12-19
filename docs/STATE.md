@@ -1,14 +1,18 @@
 # Project state
 
-Updated 2026-12-20 · SportDeck 0.6.0 · version code 23 · `tv.sportdeck.live`
+Updated 2026-12-20 · SportDeck 0.7.0 · version code 24 · `tv.sportdeck.live`
 
-The signed 0.6.0 APK updated 0.5.0 in place on the TCL Q9L Pro. The TV reported version code 23 after installation and after a launch request. [Playback timings](VERIFICATION.md#playback-timings) cover the separate instrumented build. GitHub download links still point to the published 0.5.0 files.
+The signed 0.7.0 APK updated 0.6.0 in place on the TCL Q9L Pro. The TV reported version code 24 after installation and after a launch request. The [Home and playback tests](VERIFICATION.md#home-and-live-listings) ran in a separate installation. GitHub download links still point to the published 0.5.0 files.
+
+## Home
+
+[Home competitions](REMOTE.md#home) defaults to the full catalog. Selection is stored by competition key. Reuse the filtered board for the score strip, pinned wall and both rotation modes. Schedule, history, rankings and follows keep the original board.
 
 ## Live video
 
-The TV handles [listing discovery and playback](REMOTE.md#live-video) without a companion device. Start the first working feed, then check the native dimensions of another Chinese feed if needed. A remote selection takes priority. Keep temporary addresses out of persistent storage, logs, intents and release files.
+The TV reads the [JRS address bulletin](SOURCES.md#live-video) and handles [listing discovery and playback](REMOTE.md#live-video) without a companion device. Start the first working feed, then check the native dimensions of another Chinese feed if needed. A remote selection takes priority. Keep temporary addresses out of persistent storage, logs, intents and release files.
 
-The viewer verified Chinese sound and picture, opened the player from the scoreboard and switched feeds with the physical remote in the 0.5.0-v5 trial. In the later 0.6.0-v7 run, feed ⑦ carried 1080p and feed ⑥ carried 720p. Never infer resolution from a channel number. The measurements cover one football fixture. NBA video still needs a live hardware check.
+The viewer verified Chinese sound and picture, opened the player from the scoreboard and switched feeds with the physical remote in the 0.5.0-v5 trial. In the later 0.6.0-v7 run, feed ⑦ carried 1080p and feed ⑥ carried 720p. Never infer resolution from a channel number. The 0.7.0-v8 trial matched a Serie A game through JRS39 and reached a 1080p first frame. NBA video still needs a live hardware check.
 
 ## Product decisions
 

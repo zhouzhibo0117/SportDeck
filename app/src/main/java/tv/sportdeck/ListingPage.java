@@ -19,6 +19,10 @@ final class ListingPage extends WebViewClient {
     void complete(JSONArray rows, List<String> labels, String address);
   }
 
+  interface ScheduleResult {
+    void complete(JSONArray rows, boolean denied);
+  }
+
   private static final String ROWS =
       "(function(){return Array.from(document.querySelectorAll('#loc-data-list"
           + " ul.item')).slice(0,400).map(function(r){var value=function(css){var"
@@ -50,7 +54,9 @@ final class ListingPage extends WebViewClient {
   private final Handler ui = new Handler(Looper.getMainLooper());
   private final LiveSources.Game game;
   private final Result callback;
-  private final String requested;
+  private final String requested, page;
+  private final ScheduleResult scheduleResult;
+  private boolean denied;
   private volatile String chosen;
   private volatile boolean closed;
   private boolean checking, loaded;
@@ -58,6 +64,22 @@ final class ListingPage extends WebViewClient {
   private List<String> labels = Collections.emptyList();
 
   ListingPage(LiveSources.Game game, String requested, Result callback) {
+    this(game, requested, callback, game.page, null);
+  }
+
+  static ListingPage schedule(String address, ScheduleResult result) {
+    if (!JrsDirectory.allowed(address)) throw new IllegalArgumentException("Invalid schedule");
+    return new ListingPage(null, null, null, address, result);
+  }
+
+  private ListingPage(
+      LiveSources.Game game,
+      String requested,
+      Result callback,
+      String page,
+      ScheduleResult scheduleResult) {
+    this.page = page;
+    this.scheduleResult = scheduleResult;
     this.game = game;
     this.requested = requested;
     this.callback = callback;
@@ -80,7 +102,7 @@ final class ListingPage extends WebViewClient {
       settings.setJavaScriptCanOpenWindowsAutomatically(false);
       settings.setJavaScriptEnabled(true);
       // Identify the TV on the schedule instead of being redirected to the phone-only mirrors.
-      if (game == null) settings.setUserAgentString("SportDeck/0.6 (Linux; Television)");
+      if (game == null) settings.setUserAgentString(JrsDirectory.USER_AGENT);
       CookieManager.getInstance().setAcceptCookie(false);
       CookieManager.getInstance().setAcceptThirdPartyCookies(view, false);
       view.setWebChromeClient(
@@ -107,20 +129,24 @@ final class ListingPage extends WebViewClient {
       view.setDownloadListener((u, agent, disposition, type, size) -> {});
       view.setWebViewClient(this);
       view.layout(0, 0, 1280, 720);
-      ui.postDelayed(timeout, 15000);
-      view.loadUrl(page(), Collections.singletonMap("Cache-Control", "no-cache"));
+      ui.postDelayed(timeout, game == null ? 8000 : 15000);
+      view.loadUrl(page, Collections.singletonMap("Cache-Control", "no-cache"));
     } catch (RuntimeException unavailable) {
       ui.post(this::fail);
     }
   }
 
-  private String page() {
-    return game == null ? LiveSources.SCHEDULE : game.page;
+  @Override
+  public boolean shouldOverrideUrlLoading(WebView v, String url) {
+    // API 23 does not identify the frame. Never follow a different destination.
+    return !page.equals(url);
   }
 
   @Override
   public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-    return r.isForMainFrame() && !page().equals(r.getUrl().toString());
+    if (!r.isForMainFrame() || page.equals(r.getUrl().toString())) return false;
+    ui.post(this::fail);
+    return true;
   }
 
   @Override
@@ -140,7 +166,7 @@ final class ListingPage extends WebViewClient {
           || uri.getRawUserInfo() != null
           || uri.getRawFragment() != null
           || address.indexOf('\\') >= 0) return false;
-      if (request.isForMainFrame()) return page().equals(address);
+      if (request.isForMainFrame()) return page.equals(address);
       for (String key : request.getRequestHeaders().keySet())
         if ("Cookie".equalsIgnoreCase(key) || "Authorization".equalsIgnoreCase(key)) return false;
       if (path.endsWith(".m3u8")) {
@@ -161,17 +187,9 @@ final class ListingPage extends WebViewClient {
 
   @Override
   public void onPageFinished(WebView v, String url) {
-    if (closed || loaded || !page().equals(url)) return;
+    if (closed || loaded || !page.equals(url)) return;
     loaded = true;
     read();
-  }
-
-  private static boolean hasListings(JSONArray rows) {
-    for (int i = 0; i < rows.length(); i++) {
-      JSONArray row = rows.optJSONArray(i);
-      if (row != null && !row.optString(5).isEmpty()) return true;
-    }
-    return false;
   }
 
   private void read() {
@@ -181,13 +199,13 @@ final class ListingPage extends WebViewClient {
         raw -> {
           if (closed) return;
           try {
-            if (raw == null || raw.length() > 196608) {
+            if (!page.equals(view.getUrl()) || raw == null || raw.length() > 196608) {
               fail();
               return;
             }
             JSONArray data = new JSONArray(raw);
             if (game == null) {
-              if (!hasListings(data)) {
+              if (!LiveSources.hasListings(data)) {
                 ui.postDelayed(this::read, 120);
                 return;
               }
@@ -248,7 +266,7 @@ final class ListingPage extends WebViewClient {
             JSONArray active = new JSONArray(raw);
             if (active.length() == 1
                 && chosen.equals(LiveSources.normalize(active.getString(0)))
-                && page().equals(view.getUrl())) {
+                && page.equals(view.getUrl())) {
               finish(null, address);
               return;
             }
@@ -267,7 +285,8 @@ final class ListingPage extends WebViewClient {
   public void onReceivedHttpError(
       WebView v, WebResourceRequest request, WebResourceResponse response) {
     int code = response.getStatusCode();
-    if (request.isForMainFrame() || code == 401 || code == 403 || code == 451) {
+    if (code == 401 || code == 403 || code == 429 || code == 451) denied = true;
+    if (request.isForMainFrame() || denied) {
       labels = Collections.emptyList();
       fail();
     }
@@ -286,7 +305,8 @@ final class ListingPage extends WebViewClient {
   private void finish(JSONArray rows, String address) {
     if (closed) return;
     close();
-    callback.complete(rows, labels, address);
+    if (scheduleResult != null) scheduleResult.complete(rows, denied);
+    else callback.complete(rows, labels, address);
   }
 
   void close() {

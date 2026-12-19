@@ -201,13 +201,17 @@ enum Trophy {
 
   void draw(Surface s, float cx, float cy, float size, boolean dark) {
     if (!s.image(url, cx - size / 2, cy - size / 2, size, size, false, false))
-      s.vector(
-          outline,
-          cx,
-          cy,
-          size * .92f,
-          1.05f,
-          gold ? (dark ? 0xffffd17c : 0xff945206) : (dark ? 0xffcdd9ed : 0xff455873),
-          0);
+      outline(s, cx, cy, size, dark);
+  }
+
+  void outline(Surface s, float cx, float cy, float size, boolean dark) {
+    s.vector(
+        outline,
+        cx,
+        cy,
+        size * .92f,
+        1.05f,
+        gold ? (dark ? 0xffffd17c : 0xff945206) : (dark ? 0xffcdd9ed : 0xff455873),
+        0);
   }
 }
