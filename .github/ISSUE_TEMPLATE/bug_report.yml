@@ -12,7 +12,7 @@ body:
     attributes:
       label: SportDeck version and device
       description: Include the Android version, language and theme if known.
-      placeholder: 0.5.0, TCL Q9L Pro, Android 14, English, dark
+      placeholder: 0.8.0, TCL Q9L Pro, Android 14, English, dark
     validations:
       required: true
   - type: textarea

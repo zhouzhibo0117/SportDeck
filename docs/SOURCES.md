@@ -8,6 +8,8 @@ A schedule change cannot authorize new match or media hosts. A live score must m
 
 The TV uses Android System WebView to read the public schedule and select a channel. Media requests in the reader are blocked. A compatible anonymous HTTPS HLS playlist is checked before the watch button appears. Android MediaPlayer connects directly to the provider. The app keeps temporary playback URLs in memory and does not relay the stream through another device.
 
+The preflight check accepts live media playlists or a master with up to six child playlists. It checks the listed media and initialization URLs, rejects protected and finished playlists and reads no video segments. Discovery can try one alternate when a feed is missing or invalid. An access denial or rate limit stops the attempt. Android handles subsequent playback requests, redirects and playlist refreshes directly. A successful check cannot guarantee continued availability.
+
 The in-memory schedule lasts two minutes. Up to three recent games can reuse a checked playlist for one minute. During playback, the TV can check a nearby feed or a highlighted channel before the viewer presses **OK**. If the first Chinese feed is below 1080p, a muted native player can read another feed's dimensions while the current game continues. The probe never starts playback.
 
 Listings, hosts and feed quality can change. A missing system WebView, access restrictions, protected playlists or an unrecognized page can leave a game without video. The provider controls availability. The MIT license does not grant rights to broadcasts.

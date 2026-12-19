@@ -26,10 +26,18 @@ The checked local APK appears under `dist/` with a `-local.apk` suffix. Use `pyt
 
 ## Checks
 
-Run these commands at the repository root. Only the four network probes contact data providers.
+Run these commands at the repository root. For a small change, lint first and run the nearest suite. Before a release, run the full check. Only the four network probes contact data providers.
+
+```sh
+python3 tools/source_archive.py --lint
+python3 tools/harness.py test --suite video
+```
+
+The offline groups are `scores`, `home`, `visuals`, `logos`, `video`, `browse`, `studio` and `center`. The runner rejects unknown groups. Only `test` accepts `--suite`. Omit it to run all groups.
 
 | Command | Scope |
 | --- | --- |
+| `python3 tools/source_archive.py --lint` | Check release metadata, source budgets, privacy patterns and local links without writing an archive |
 | `python3 tools/harness.py test` | Offline fixtures, calculations, cache behavior, asynchronous transitions and remote navigation |
 | `python3 tools/harness.py check` | Offline suite, APK build, alignment, signature, TV launcher, size and asset checks |
 | `python3 tools/harness.py apk` | APK build and verification only |
@@ -48,7 +56,7 @@ For previews, `SD_MEDIA` may point to a UTF-8 TSV mapping URLs to local files. `
 
 [SportDeck checks](../.github/workflows/check.yml) runs three jobs on pull requests, pushes to `main` and version tags. You can also start it from the Actions tab.
 
-- **Documentation and source ZIP** checks the Git index, validates links and rebuilds the archive from the extracted files. The two ZIPs must match byte for byte.
+- **Documentation and source ZIP** checks the Git index, validates links and rebuilds the archive from the extracted files. The two ZIPs must match byte for byte. On tag builds, the tag, Android version and download links must agree.
 - **Offline tests and TV package** runs the SDK harness with a temporary signing key and verifies the TV launcher, signature, size and assets.
 - **Gradle debug build** validates the wrapper, runs `:core:check` and builds `:app:assembleDebug` using the dependencies declared in Gradle.
 
@@ -64,9 +72,10 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 
 1. Set `versionName` and increment `versionCode` in [the app module](../app/build.gradle.kts). Keep the Android version unchanged for documentation-only commits.
 2. Run the SDK checks with the release signing configuration. Verify the package name, version, signing fingerprint and APK checksum. Record the results in [verification](VERIFICATION.md).
-3. Update both READMEs, the [changelog](../CHANGELOG.md) and [project state](STATE.md). Stage intended changes, then run `git diff --cached --check` and `python3 tools/source_archive.py --check-git --output-dir dist/check`. Build the extracted ZIP in a clean directory.
-4. Commit and create an annotated `v<versionName>` tag. From a clean checkout of the tag, run `python3 tools/source_archive.py --check-git` to generate the release ZIP and checksum in `dist/`. Attach only the signed APK, source ZIP and their two SHA-256 files to the release.
-5. Compare the uploaded digests with the local files. After publishing, download both pairs without signing in and verify the checksums. For a local release, keep both guides linked to the last published assets. After publication, update the published version in `docs/VERIFICATION.md`, both download sections and the published source digest on `main` to avoid a self-referential checksum. Keep the published tag and files intact.
+3. Update both READMEs, the changelog and project state. For a public release, set the release target in `docs/VERIFICATION.md` and point both guides at the new assets **before tagging**. Local builds may still link to the last public version.
+4. Stage the reviewed files. Run `git diff --cached --check` and `python3 tools/source_archive.py --check-git --tag v<versionName> --output-dir dist/check` with the actual tag name. Build the extracted ZIP in a clean directory and compare its APK payload with the signed build.
+5. Commit, create an annotated tag and regenerate the ZIP from a clean checkout of that tag. Push the branch and tag, check CI and upload the signed APK, the named source ZIP and their two SHA-256 files to a draft release.
+6. Compare all four digests before publication. After publishing, verify both pairs without signing in. Keep the ZIP digest in its companion file and release notes. Embedding it in the source archive would change the digest.
 
 ## Code structure
 
@@ -75,10 +84,13 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 | `Feed`, `EspnFeed`, `Explorer` | Provider requests, schema translation and read-only searches |
 | `Boards`, `LiveEngine`, `Refresh` | Competition snapshots, polling, freshness and detail cache |
 | `BrowseEngine`, `DirectoryEngine`, `ProfileEngine` | On-demand history, rankings, profiles, roster and awards |
-| `Deck`, `Studio`, `MatchReports` | D-pad transitions, return state and match analysis screens |
+| `Deck`, `BoardCursor`, `DetailControls`, `VideoFocus` | Page transitions, match selection, row focus and return from playback |
+| `Studio`, `CenterTools`, `DirectoryReports` | Game Center navigation, multiview, search and player history |
+| `MatchReports`, `CompetitionReports` | Match analysis, standings projections and knockout rounds |
 | `Library`, `StudioEngine`, `LiveMoments` | Local preferences, foreground lookups, alert baselines and smart rotation |
 | `Analysis`, `Rotation`, `ParallelDay` | Event alignment, lineup reconciliation and historical replay |
-| `Surface`, painters and `DesktopSurface` | Shared drawing operations and offline previews |
+| `Surface`, `MatchCards`, `DetailPanels`, `DesktopSurface` | Shared layouts and offline previews |
+| `RemoteKeys`, `FocusLabels` | Android key mapping and spoken focus descriptions |
 | `ViewerOptions`, `OptionsPainter` | Home layout and global display preferences |
 | `Geography`, `AtlasPainter`, `MapMotion` | Offline geography, club and venue coordinates, camera interpolation |
 | `FooterNote`, `MotionView` | Timed captions on the independent animation layer |
@@ -86,9 +98,12 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 | `Pictures`, `LogoCache`, `Disk` | Visible image requests, logo validation and disk budgets |
 | `HomeCompetitions`, `HomePickerPainter`, `LivePulse` | Home selection, remote grid and live icon animation |
 | `JrsDirectory`, `ScheduleReader` | Dated address bulletin, bounded refresh and schedule fallback |
-| `WatchDiscovery`, `ListingPage`, `StreamCheck` | Event matching, channel selection and playlist validation |
+| `WatchDiscovery`, `ListingPage` | Event matching and channel selection |
+| `LiveRead`, `LivePlaylist`, `StreamCheck` | Cancellable HTTPS reads, playlist validation and bounded fallback |
 | `WatchActivity`, `LiveTuning`, `VideoProbe` | Native playback, short-lived channel lookups and resolution checks |
 | `MainActivity`, `Pictures` | Android lifecycle, input, preferences and bounded media requests |
+
+The source check limits new Java files to 500 lines. Two existing classes have higher ceilings in `tools/source_archive.py`. Lower those ceilings as responsibilities move out. The generated map data in `Land.java` is excluded.
 
 The Android chart cache stores geometry for one lead plot and two shot charts. Publish a new detail snapshot when game data changes. Mutating a published shot list would leave the cached drawing stale. Keep text and remote media out of the chart callbacks. For a hardware check, capture the first 24 rapid tab changes and a repeat of 48 changes at 68 ms intervals, then change theme and game and check both courts.
 

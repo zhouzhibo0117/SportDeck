@@ -21,6 +21,8 @@ FILES = (
     "docs/images/mark.svg", "docs/images/spotlight-en.webp", "docs/images/spotlight-zh.webp",
     "docs/images/multiview.webp", "docs/images/football.webp", "docs/images/nba.webp",
     "docs/images/player.webp", "docs/images/nba-tabs.webp",
+    "docs/images/filter-en.webp", "docs/images/filter-zh.webp",
+    "docs/images/center-en.webp", "docs/images/center-zh.webp",
     "docs/STATE.md", "docs/DEVELOPMENT.md", "docs/SOURCES.md", "docs/VERIFICATION.md",
     "docs/MEDIA.md", "docs/CHAMPIONS.md", "docs/ACCESSIBILITY.md",
     "README.md", "build.gradle.kts", "settings.gradle.kts", "app/build.gradle.kts",
@@ -153,16 +155,16 @@ def main():
     # A local signed build may precede publication. Check both guides against the same
     # documented GitHub assets, and require them to describe the current source version.
     verification = (ROOT / "docs/VERIFICATION.md").read_text(encoding="utf-8")
-    published = re.search(r"^GitHub currently serves `(\d+\.\d+\.\d+)`\.$", verification, re.M)
-    if not published or f"{REPO}/releases/tag/v{published[1]}" not in links(verification):
-        raise SystemExit("Missing published release in docs/VERIFICATION.md")
+    target = re.search(r"^Release links target `(\d+\.\d+\.\d+)`\.$", verification, re.M)
+    if not target or f"{REPO}/releases/tag/v{target[1]}" not in links(verification):
+        raise SystemExit("Missing release target in docs/VERIFICATION.md")
     for name in ("README.md", "README.zh-CN.md"):
         guide = ROOT / name
         if version not in guide.read_text(encoding="utf-8"):
             raise SystemExit(f"Missing source version {version} in {name}")
-        check_guide(guide, published[1])
-    if args.tag is not None and (args.tag != f"v{version}" or published[1] != version):
-        raise SystemExit("Release tag, app version and published links must match")
+        check_guide(guide, target[1])
+    if args.tag is not None and (args.tag != f"v{version}" or target[1] != version):
+        raise SystemExit("Release tag, app version and download links must match")
     state = (ROOT / "docs/STATE.md").read_text(encoding="utf-8")
     changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     code = re.search(r"^\s*versionCode\s*=\s*(\d+)\s*$", config, re.M).group(1)

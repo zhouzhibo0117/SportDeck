@@ -21,7 +21,7 @@ body:
     id: version
     attributes:
       label: SportDeck version and interface language
-      placeholder: 0.5.0, Simplified Chinese
+      placeholder: 0.8.0, Simplified Chinese
   - type: textarea
     id: evidence
     attributes:

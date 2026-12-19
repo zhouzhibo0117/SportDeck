@@ -1,43 +1,43 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
 <p align="center"><strong>Football &amp; NBA scores on Android TV</strong><br>
-Follow up to six games live. Press OK for lineups, shot charts and player stats.</p>
+Follow six games at once, open a shot chart or watch a live feed when available.</p>
 
 <p align="center">
-  <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0"><kbd>v0.5.0</kbd></a>
+  <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.0"><kbd>v0.8.0</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml"><img src="https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml/badge.svg?branch=main" alt="Build and tests" align="absmiddle"></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>Get APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk"><strong>Get APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four other scores along the bottom](docs/images/spotlight-en.webp)
 
 ## Install
 
-You need Android TV 6.0 or later, a directional remote and internet access. The GitHub download is 0.5.0, which covers scores, match events and analysis.
+You need Android TV 6.0 or later, a directional remote and an internet connection.
 
-**0.7.3** keeps the map centered on the selected club as you move between teams. [Footer tips](docs/REMOTE.md) fade after a second. The key guide stays in view. [Build 0.7.3 from source](docs/DEVELOPMENT.md#sdk-harness).
+**New since 0.5.0** · [Live video](#live-video), a Home competition filter, club maps and a redesigned Game Center. [Release notes](CHANGELOG.md)
 
-1. Download the [signed APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) (241 KiB) and its [SHA-256 file](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Open `SportDeck-0.5.0.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.
+1. Download the [signed APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk) (337 KiB) and its [SHA-256 file](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Open `SportDeck-0.8.0.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.
 3. Open **SportDeck** in the TV's app list. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 <details>
-<summary>Updating from 0.4.0 or installing with ADB</summary>
+<summary>Updating SportDeck or installing with ADB</summary>
 
-The two releases share a signing certificate. Install over 0.4.0 to keep your follows and settings. Uninstalling clears them. A debug APK uses a different key.
+Install over a signed 0.5.0–0.7.3 build to keep your follows, layouts and settings. Uninstalling clears them. Debug builds use a different key.
 
-With an authorized device connected, run `adb install -r SportDeck-0.5.0.apk`.
+With an authorized device connected, run `adb install -r SportDeck-0.8.0.apk`.
 
-[Signing fingerprint](docs/VERIFICATION.md#release-files) · [TCL Q9L Pro test results](docs/VERIFICATION.md#tcl-q9l-pro) · [All releases](https://github.com/zhouzhibo0117/SportDeck/releases)
+[Signing fingerprint](docs/VERIFICATION.md#release-files) · [Previous TCL tests](docs/VERIFICATION.md#maps-and-timed-captions) · [All releases](https://github.com/zhouzhibo0117/SportDeck/releases)
 
 </details>
 
-## Watch a game
+## Follow a game
 
 1. Press **OK** on **Game Details**. For another matchup, move **Down** to the score strip, choose a game and press **OK**.
 2. Use **Left** and **Right** to switch tabs. **Tactics** shows formations or shot charts. **Box Score** covers team and player stats.
@@ -58,13 +58,25 @@ Four TCL Q9L Pro captures, two seconds each. [Screenshot sources](docs/MEDIA.md#
 
 </details>
 
+## Live video
+
+When **Watch live** appears beside **Game Details**, press **Right → OK**. SportDeck plays the feed on the TV, prefers Chinese commentary and checks for 1080p. The player shows the actual decoded resolution.
+
+Press **Up** for other feeds, **OK** to switch and **Back** to close the list. With the list closed, **OK** pauses or resumes and **Back** returns to scores.
+
+Video depends on the match, region, Android System WebView and [third-party feeds](docs/SOURCES.md#live-video). The button stays hidden when no feed passes the check.
+
 ## Matchday tools
 
-- **Home competitions** — From the main score, press **Up → Left → OK** to open the filter. All 24 competitions start enabled. The strip, Multiview and Auto Director share your selection. Schedule keeps every game.
-- **Layout** — Open the layout icon beside the filter. Pin games to a wall, change the rotation interval or enable smart rotation for close finishes.
-- **Player profiles** — Use **Center → Search** to find past seasons and honours. Set a game target in **Player focus**. The star on a matchup saves just that game.
-- **Match analysis** — Choose **Match center** beside the star in the game toolbar. Set your preferred tab with the pin. Review shootouts, scoring runs or five-player lineups. **Insights** adds true shooting and estimated points per 100 possessions for NBA games.
-- **Score replay** — Add two to four completed games to **Parallel matchday**. Replay scoring events on a shared clock. A temporary table ranks just the selected football games.
+| Home · Choose your competitions | Game Center · Six shortcuts |
+| --- | --- |
+| ![Competition picker in light mode](docs/images/filter-en.webp) | ![Game Center with the current score and quick actions](docs/images/center-en.webp) |
+
+- **Home competitions** · From the main score, press **Up → Left → OK** to open the filter. All 24 competitions start enabled. The strip, Multiview and Auto Director share your selection. Schedule keeps every game.
+- **Layout** · Open the layout icon beside the filter. Pin games to a wall, change the rotation interval or enable smart rotation for close finishes.
+- **Player profiles** · Use **Center → Search** to find past seasons and honours. Set a game target in **Player focus**. The star on a matchup saves just that game.
+- **Match analysis** · Choose **Match center** beside the star in the game toolbar. Set your preferred tab with the pin. Review shootouts, scoring runs or five-player lineups. **Insights** adds true shooting and estimated points per 100 possessions for NBA games.
+- **Score replay** · Add two to four completed games to **Parallel matchday**. Replay scoring events on a shared clock. A temporary table ranks just the selected football games.
 
 ## Competitions
 
@@ -96,7 +108,7 @@ Still stuck? [Report an app issue](https://github.com/zhouzhibo0117/SportDeck/is
 
 ## Build
 
-[0.5.0 source ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip) · [SHA-256 checksum](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip.sha256)
+[0.8.0 source ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip) · [SHA-256 checksum](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 

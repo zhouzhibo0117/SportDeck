@@ -1,8 +1,8 @@
 # Project state
 
-Updated 2026-12-20 · SportDeck 0.7.3 · version code 27 · `tv.sportdeck.live`
+Updated 2026-12-20 · SportDeck 0.8.0 · version code 28 · `tv.sportdeck.live`
 
-The TCL Q9L Pro reported 0.7.3 (27) after the signed update from 0.7.2 and on the launch check. See the [device checks](VERIFICATION.md#maps-and-timed-captions). GitHub download links still point to the published 0.5.0 files.
+The [0.8.0 release checks](VERIFICATION.md#release-files) cover the signed APK, live data, offline scenarios and the desktop renderer. The last [TCL device check](VERIFICATION.md#maps-and-timed-captions) used 0.7.3. On the next TV run, verify audio interruption while changing feeds, resuming playback and the return to scores.
 
 ## Home
 
@@ -30,11 +30,11 @@ The viewer verified Chinese sound and picture, opened the player from the scoreb
 
 ## Repository
 
-[GitHub](https://github.com/zhouzhibo0117/SportDeck) · [0.5.0 assets](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0) · [Builds](https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml)
+[GitHub](https://github.com/zhouzhibo0117/SportDeck) · [0.8.0 assets](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.0) · [Builds](https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml)
 
 - Keep the Android version in [app/build.gradle.kts](../app/build.gradle.kts). Use `v<versionName>` for a release tag. Update the [changelog](../CHANGELOG.md) and both READMEs with each release.
 - Keep one copy of shared contributor guidance in [AGENTS.md](../AGENTS.md). The Claude and Gemini entry files point there.
 - Publish reviewed screenshots in `docs/images`. Keep release binaries, device recordings and private research outside Git. Only the signed APK, reviewed source ZIP and their checksums belong in the public release assets.
-- Use the [CI checks](DEVELOPMENT.md#continuous-integration) for changes on `main`. Write trial archives to `dist/check/` so they cannot replace a released ZIP. The [published checksums](VERIFICATION.md#release-files) refer to the tagged source.
+- Use the [CI checks](DEVELOPMENT.md#continuous-integration) for changes on `main`. Write trial archives to `dist/check/` so they cannot replace a released ZIP. Use the [verification guide](VERIFICATION.md#release-files) for signed files and the named source ZIP.
 
 [Build and tests](DEVELOPMENT.md) · [Verification](VERIFICATION.md) · [Data definitions](SOURCES.md)

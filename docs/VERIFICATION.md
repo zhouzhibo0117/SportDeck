@@ -1,5 +1,35 @@
 # Release verification
 
+2026-12-20 · SportDeck 0.8.0 · version code 28 · `tv.sportdeck.live`
+
+## Release files
+
+Release links target `0.8.0`.
+
+Download the [0.8.0 release](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.0) and the matching checksum for each file. The named source ZIP contains the reviewed tree, including the Gradle wrapper. GitHub’s automatic source archives use different filenames and checksums.
+
+| File | Verification |
+| --- | --- |
+| [SportDeck-0.8.0.apk](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk) · 344,674 bytes | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk.sha256) · `87f6211619485194be27117ef0c92bdb673ef611de308eb49cce92136c46ad4f` |
+| [SportDeck-0.8.0-source.zip](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip) | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip.sha256) · generated from the tag |
+
+```sh
+sha256sum -c SportDeck-0.8.0.apk.sha256
+sha256sum -c SportDeck-0.8.0-source.zip.sha256
+apksigner verify --print-certs SportDeck-0.8.0.apk
+```
+
+In PowerShell, use `Get-FileHash .\SportDeck-0.8.0.apk -Algorithm SHA256`. The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. It declares a TV launcher and requests only internet access.
+
+### 0.8.0 checks
+
+- The offline suite passed 1,843 assertions and remote transitions across eight groups. It covers interrupted reads, refused playlists, malformed variants and stale callbacks.
+- All 77 desktop previews and their visible image request counts matched 0.7.3 with the same fixtures, fonts and media.
+- The network probe read all 24 competition boards, football and NBA details, and nine image responses. The JRS address bulletin returned two accepted schedule hosts. These checks do not establish live video availability.
+- This build has no new TV measurements. Physical remote interaction, mid-switch audio focus loss and playback on the device remain to be checked. Earlier device results are identified by version below.
+
+## 0.7.3
+
 2026-12-20 · SportDeck 0.7.3 · version code 27
 
 ## Maps and timed captions
@@ -75,11 +105,9 @@ The playback position advanced for 24 seconds after the return switch. Both manu
 
 ## GitHub downloads
 
-GitHub currently serves `0.5.0`.
-
 The remaining sections document the published 0.5.0 package and its original test runs.
 
-## Release files
+### 0.5.0 release files
 
 The signed Android package is `tv.sportdeck.live`, version 0.5.0 (22). The values below identify the production build.
 

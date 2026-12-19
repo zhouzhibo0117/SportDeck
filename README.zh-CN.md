@@ -1,39 +1,39 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
 <p align="center"><strong>Android TV 上的足球与 NBA 实时比分</strong><br>
-最多六场同屏，按确认键查看单场数据。</p>
+六场比分同屏。按确认看阵型和投篮图，有可用信号时可直接看直播。</p>
 
 <p align="center">
-  <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0"><kbd>v0.5.0</kbd></a>
+  <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.0"><kbd>v0.8.0</kbd></a>
   <a href="#安装"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml"><img src="https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml/badge.svg?branch=main" alt="持续集成" align="absmiddle"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
+  <a href="README.md">English</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
 </p>
 
 ![主赛场显示拜仁慕尼黑对云达不来梅的比分，下方列出另外四场比赛](docs/images/spotlight-zh.webp)
 
 ## 安装
 
-需要 Android TV 6.0 及以上系统、方向键遥控器和网络连接。GitHub 下载版为 0.5.0，提供比分、比赛事件和技术统计。
+需要 Android TV 6.0 及以上系统、方向键遥控器和网络连接。
 
-**0.7.3** 在切换球队时平移地图，所选城市自然居中。右下角提示在一秒后淡出，左下角的[按键说明](docs/REMOTE.md)始终可见。[从源码构建 0.7.3](docs/DEVELOPMENT.md#sdk-harness)
+**0.8.0 新增**　[视频直播](#视频直播)、首页赛事筛选和球队城市地图。新版观赛中心可以一键进入比赛分析。[更新记录](CHANGELOG.md)
 
-1. 下载[正式版 APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk)（241 KiB）和 [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
-2. 在电视上打开 U 盘里的 `SportDeck-0.5.0.apk`，按提示确认安装。部分 TCL 机型也支持通过多屏互动发送安装包。
+1. 下载[正式版 APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk)（337 KiB）和 [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
+2. 在电视上打开 U 盘里的 `SportDeck-0.8.0.apk`，按提示确认安装。部分 TCL 机型也支持通过多屏互动发送安装包。
 3. 在电视应用列表打开 SportDeck。通过顶部齿轮进入「设置」，可以切换语言和亮暗主题。「视觉效果」可选「减少动态」或「简洁高对比」。[无障碍说明（英文）](docs/ACCESSIBILITY.md)
 
 <details>
-<summary>从 0.4.0 升级或使用 ADB 安装</summary>
+<summary>覆盖升级与 ADB 安装</summary>
 
-两个正式版使用相同签名。直接覆盖安装可以保留关注和偏好，卸载会清除这些记录。调试包签名不同，无法覆盖正式版。
+0.8.0 沿用 0.5.0 至 0.7.3 正式版的签名，覆盖安装即可保留关注、布局和设置。卸载会清除这些记录。调试包签名不同，无法覆盖正式版。
 
-已连接电视并完成 ADB 授权时，可执行 `adb install -r SportDeck-0.5.0.apk`。
+已连接电视并完成 ADB 授权时，可执行 `adb install -r SportDeck-0.8.0.apk`。
 
-[签名指纹](docs/VERIFICATION.md#release-files) · [TCL Q9L Pro 真机测试](docs/VERIFICATION.md#tcl-q9l-pro) · [全部版本](https://github.com/zhouzhibo0117/SportDeck/releases)
+[签名指纹](docs/VERIFICATION.md#release-files) · [此前的 TCL 真机测试](docs/VERIFICATION.md#maps-and-timed-captions) · [全部版本](https://github.com/zhouzhibo0117/SportDeck/releases)
 
 </details>
 
@@ -58,7 +58,19 @@
 
 </details>
 
+## 视频直播
+
+「比赛详情」旁出现「看直播」时，按**右 → 确认**即可在电视上播放。默认选择中文解说，并优先尝试 1080p 线路。清晰度以播放器显示的实际分辨率为准。
+
+播放时按**上**打开线路列表，选好后按**确认**切换。按**返回**收起列表。列表关闭时，**确认**暂停或继续，**返回**回到比分页。
+
+直播取决于场次、地区、电视上的 Android System WebView 和[第三方信号](docs/SOURCES.md#live-video)。没有通过检查的线路时，入口会自动隐藏。
+
 ## 比赛日
+
+| 首页 · 选择关注的赛事 | 观赛中心 · 六个常用入口 |
+| --- | --- |
+| ![浅色模式下的首页赛事筛选器](docs/images/filter-zh.webp) | ![观赛中心的比分和六个快捷入口](docs/images/center-zh.webp) |
 
 - **首页赛事**　从主比分按 **↑、←、确认** 打开漏斗。默认全选 24 项，逐项勾选后自动保存。主赛场、更多赛事、同屏和自动导播共用这份选择。完整赛程不受影响。
 - **首页布局**　选漏斗左侧的布局图标，切换主赛场、同屏或自动导播。这里也可以固定比赛、调整轮播间隔、开启智能导播。
@@ -83,6 +95,7 @@
 | 想做什么 | 操作 |
 | --- | --- |
 | 进入顶部导航 | 从主比分区按上。焦点在底部列表时，先按上回到主比分区。 |
+| 切换直播线路 | 播放时按上打开列表，选好线路后按确认。 |
 | 看历史赛果 | 「历史」选赛事，向右到周选择器，左右换周，向下选比赛。 |
 | 看排行榜 | 「排行」选赛事，向右切换类别，向下浏览，按确认选行。 |
 | 进入比赛中心 | 详情页回到第一页，按上进入工具栏，选星标旁的比赛中心。 |
@@ -112,7 +125,7 @@
 
 ## 构建
 
-[0.5.0 源码 ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip) · [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0-source.zip.sha256)
+[0.8.0 源码 ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip) · [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip.sha256)
 
 安装 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0，设置 `ANDROID_HOME`，在仓库根目录运行 Gradle Wrapper。
 
