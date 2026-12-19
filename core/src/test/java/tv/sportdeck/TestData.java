@@ -12,6 +12,7 @@ final class TestData {
   final long now = Dates.parse("2026-12-18T20:12Z");
 
   TestData() throws Exception {
+    deck.catalog = names;
     for (League l : League.values())
       boards.replace(
           l,

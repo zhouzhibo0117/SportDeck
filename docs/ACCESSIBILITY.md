@@ -13,7 +13,7 @@ SportDeck supports Android TV 6.0 and later. You can follow a game with the dire
 
 In Full mode the live status and Watch live icons pulse together every 2.8 seconds. Scores and clock text stay still. Stale games use a warning mark. Less Motion and Solid keep the icons static. Pause Auto Director separately to stop rotation. If Android's animator duration scale is zero, SportDeck also suppresses animations and pauses automatic rotation on resume.
 
-Solid mode keeps score rows opaque. The city appears as text as well as a marker between rows.
+The Home filter uses a funnel icon. Its fill changes with the filter state. The picker lists the selected competitions. A fixed ring marks a known city at the center of the map, beneath the content. Less Motion, Solid and a zero Android animation scale skip map movement. Solid keeps cards opaque.
 
 ## Controls and limits
 

@@ -28,6 +28,8 @@ final class StudioScenarios {
     motion();
     animatedHeader();
     centerLayout();
+    centerDashboard();
+    centerRefresh();
     shotPreparation();
     competitions();
     analytics();
@@ -67,8 +69,8 @@ final class StudioScenarios {
         int before = canvas.vectors;
         focus.draw(canvas, 30, true, true);
         check(
-            deck.navigation && deck.nav == i && canvas.vectors - before == Deck.SECTIONS.size() + 1,
-            "all section icons and settings on the animated navigation bar");
+            deck.navigation && deck.nav == i && canvas.vectors - before == Deck.SECTIONS.size() + 3,
+            "navigation includes sections, settings, layout and funnel");
         deck.input(RIGHT, data.now);
       }
       focus.begin();
@@ -77,6 +79,62 @@ final class StudioScenarios {
       check(canvas.vectors == before, "no icons retained after a frame reset");
     } finally {
       canvas.overlay = null;
+    }
+  }
+
+  private void centerRefresh() {
+    Boards b = new Boards();
+    Deck d = new Deck(b);
+    Match first = data.boards.games(League.BUNDESLIGA).get(0);
+    Match next = data.boards.games(League.NBA).get(0);
+    b.replace(first.league, Collections.singletonList(first), data.now);
+    d.reconcile(data.now);
+    d.studio.root();
+    d.input(UP, data.now);
+    check(d.studio.screen.cursor == Studio.TOOLS, "Match action selected");
+    b.replace(first.league, Collections.emptyList(), data.now + 1);
+    d.reconcile(data.now + 1);
+    check(
+        d.studio.screen.game == null && d.studio.screen.cursor == 0,
+        "Removed game releases the action");
+    b.replace(next.league, Collections.singletonList(next), data.now + 2);
+    d.reconcile(data.now + 2);
+    check(
+        d.studio.screen.game == next && d.studio.screen.league == next.league,
+        "Center follows the replacement match");
+  }
+
+  private void centerDashboard() {
+    for (Boards boards : Arrays.asList(data.boards, new Boards())) {
+      Deck deck = new Deck(boards);
+      deck.reconcile(data.now);
+      deck.studio.root();
+      for (boolean english : new boolean[] {false, true}) {
+        deck.english = english;
+        deck.studio.rebuild();
+        for (int theme : new int[] {1, 2}) {
+          deck.appearance = theme;
+          canvas.labels.clear();
+          new DeckPainter(canvas, deck, data.now).draw();
+          check(
+              canvas.labels.contains(english ? "Search" : "搜索")
+                  && canvas.labels.contains(english ? "Center" : "中心"),
+              "Localized center with top bar");
+          check(
+              canvas.labels.contains(english ? "Match center" : "比赛分析")
+                  == !boards.games().isEmpty(),
+              "Context only for an actual game");
+          check(!canvas.labels.contains(english ? "Filter" : "筛选"), "No Home-only actions");
+        }
+      }
+      deck.input(UP, data.now);
+      if (!boards.games().isEmpty()) deck.input(UP, data.now);
+      check(
+          deck.navigation && deck.nav == Deck.SECTIONS.indexOf(Deck.Page.STUDIO),
+          "Center reaches its own tab");
+      deck.input(BACK, data.now);
+      deck.input(BACK, data.now);
+      check(deck.studio.screen == null && !deck.navigation, "Back restores the prior page");
     }
   }
 

@@ -64,8 +64,22 @@ final class DirectoryPainter extends Painter {
 
   private void header() {
     int color = blend(bg, e.team.color, dark ? .32f : .20f);
-    s.gradient(0, 0, 1920, 430, true, new int[] {color, bg}, new float[] {0, 1});
-    s.gradient(0, 0, 1920, 430, false, new int[] {alpha(bg, 0), bg}, new float[] {0, 1});
+    s.gradient(
+        0,
+        0,
+        1920,
+        1080,
+        true,
+        new int[] {color, alpha(bg, 0), alpha(bg, 0)},
+        new float[] {0, .7f, 1});
+    s.gradient(
+        0,
+        0,
+        1920,
+        1080,
+        false,
+        new int[] {alpha(bg, 0), alpha(bg, 0), alpha(bg, 158), bg},
+        new float[] {0, .16f, .43f, 1});
     String sub = "";
     if (e.person()) {
       disc(187, 150, 99, blend(soft, e.team.color, .13f));

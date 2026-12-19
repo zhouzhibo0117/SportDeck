@@ -54,7 +54,15 @@ public final class Web {
     public final byte[] bytes;
     public final long cacheSeconds;
 
+    final String tag, modified;
+
     Response(byte[] bytes, long ttl) {
+      this(bytes, ttl, "", "");
+    }
+
+    Response(byte[] bytes, long ttl, String tag, String modified) {
+      this.tag = LogoCache.header(tag);
+      this.modified = LogoCache.header(modified);
       this.bytes = bytes;
       this.cacheSeconds = ttl;
     }
@@ -87,6 +95,16 @@ public final class Web {
   private Web() {}
 
   public static Response get(String address, boolean media) throws IOException {
+    return fetch(address, media, null);
+  }
+
+  public static Response logo(String address, LogoCache.Saved saved) throws IOException {
+    if (!LogoCache.accepts(address)) throw new IOException("Not a supported logo");
+    return fetch(address, true, saved != null && address.equals(saved.url) ? saved : null);
+  }
+
+  private static Response fetch(String address, boolean media, LogoCache.Saved prior)
+      throws IOException {
     for (int i = 0; i < 3; i++) {
       if (!allowed(address, media)) throw new IOException("Source not allowed");
       HttpsURLConnection c = (HttpsURLConnection) new URL(address).openConnection();
@@ -100,8 +118,20 @@ public final class Web {
         c.setRequestProperty(
             "Accept", media ? "image/png,image/jpeg,image/webp" : "application/json");
         if (!media) c.setRequestProperty("Cache-Control", "no-cache");
+        if (prior != null) {
+          if (!prior.response.tag.isEmpty())
+            c.setRequestProperty("If-None-Match", prior.response.tag);
+          else if (!prior.response.modified.isEmpty())
+            c.setRequestProperty("If-Modified-Since", prior.response.modified);
+        }
         int code = c.getResponseCode();
+        if (code == 304 && prior != null && prior.canValidate())
+          return prior.confirm(
+              c.getHeaderField("Cache-Control"),
+              c.getHeaderField("ETag"),
+              c.getHeaderField("Last-Modified"));
         if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {
+          prior = null;
           address = new URL(c.getURL(), c.getHeaderField("Location")).toString();
           continue;
         }
@@ -116,7 +146,9 @@ public final class Web {
                 "gzip".equalsIgnoreCase(c.getContentEncoding()) ? new GZIPInputStream(raw) : raw) {
           return new Response(
               read(stream, media ? 5 * 1024 * 1024 : 6 * 1024 * 1024),
-              ttl(c.getHeaderField("Cache-Control")));
+              ttl(c.getHeaderField("Cache-Control")),
+              i == 0 ? c.getHeaderField("ETag") : null,
+              i == 0 ? c.getHeaderField("Last-Modified") : null);
         }
       } finally {
         c.disconnect();
@@ -130,7 +162,10 @@ public final class Web {
     if (control == null) return max;
     for (String part : control.toLowerCase(Locale.US).split(",")) {
       String v = part.trim();
-      if (v.startsWith("no-cache") || v.equals("no-store") || v.equals("private")) return 0;
+      if (v.startsWith("no-cache")
+          || v.equals("no-store")
+          || v.equals("private")
+          || v.startsWith("private=")) return 0;
       if (v.startsWith("max-age=")) {
         try {
           max = Math.max(0, Math.min(max, Long.parseLong(v.substring(8))));

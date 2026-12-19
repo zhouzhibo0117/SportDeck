@@ -20,7 +20,7 @@
 
 需要 Android TV 6.0 及以上系统、方向键遥控器和网络连接。GitHub 下载版为 0.5.0，提供比分、比赛事件和技术统计。
 
-**0.7.1** 把赛事筛选和布局放回首页。赛程、历史和排行配有离线地图。找到可播放的信号后，选「看直播」进入[原生播放器](docs/REMOTE.md#live-video)，播放中按 **↑** 换源。[从源码构建 0.7.1](docs/DEVELOPMENT.md#sdk-harness)
+**0.7.2** 的[观赛中心](docs/REMOTE.md#game-center)把当前比分和六个常用入口放在同一屏。选中球队或球员，离线地图会移向球队所在城市。[从源码构建 0.7.2](docs/DEVELOPMENT.md#sdk-harness)
 
 1. 下载[正式版 APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk)（241 KiB）和 [SHA-256 校验文件](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
 2. 在电视上打开 U 盘里的 `SportDeck-0.5.0.apk`，按提示确认安装。部分 TCL 机型也支持通过多屏互动发送安装包。
@@ -103,6 +103,8 @@
 **排行榜为什么是空的？** 部分赛季尚未发布榜单，可切换类别。「数据暂时不可用」表示请求失败。
 
 **为什么头像显示成球衣？** 图片按需加载。缺图或无法确认球员身份时，会显示占位图。「设置 → 图片缓存 → 清理缓存」会保留个人偏好。[图片来源](docs/MEDIA.md)
+
+**图片会占多少空间？** 队徽、国旗和赛事标志共用 32 MiB，其他图片另用 32 MiB。重启后仍可读取有效的徽标，过期后联网核实是否有更新。[缓存规则](docs/SOURCES.md#local-storage)
 
 **哪些信息会联网传输？** 比分和图片来自外部服务，文字搜索会发往 ESPN。电视会访问 JRS 地址发布页、公开赛程和[信号提供方](docs/SOURCES.md#live-video)，查询直播线路并播放视频。关注、目标、布局和最近浏览记录保存在电视上。无需账号，未集成分析 SDK。[本地存储与缓存](docs/SOURCES.md#local-storage)
 

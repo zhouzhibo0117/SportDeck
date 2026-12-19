@@ -16,18 +16,33 @@ final class DetailPainter extends Painter {
   }
 
   void draw(Match m) {
+    draw(m, null);
+  }
+
+  void draw(Match m, AtlasPainter map) {
     if (m == null) return;
     game = m;
     detail = d.boards.details(m);
-    s.gradient(
-        0,
-        0,
-        1920,
-        512,
-        true,
-        new int[] {blend(bg, m.home.color, .16f), bg, blend(bg, m.away.color, .16f)},
-        new float[] {0, .5f, 1});
-    s.gradient(0, 0, 1920, 512, false, new int[] {alpha(bg, 0), bg}, new float[] {0, 1});
+    if (map == null)
+      s.gradient(
+          0,
+          0,
+          1920,
+          512,
+          true,
+          new int[] {blend(bg, m.home.color, .16f), bg, blend(bg, m.away.color, .16f)},
+          new float[] {0, .5f, 1});
+    if (map == null)
+      s.gradient(0, 0, 1920, 512, false, new int[] {alpha(bg, 0), bg}, new float[] {0, 1});
+    else
+      s.gradient(
+          0,
+          0,
+          1920,
+          1080,
+          false,
+          new int[] {alpha(bg, 0), alpha(bg, 60), bg},
+          new float[] {0, .38f, 1});
     symbol(122, 87, Icon.BACK, d.tools && d.col == 0, false);
     league(m, 205, 87, 45);
     left(m.league.label(en), 244, 87, 480, 28, ink);

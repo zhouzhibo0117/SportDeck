@@ -140,7 +140,7 @@ enum ViewerOptions {
       case EFFECTS:
         return d.tr("控制焦点动效、直播呼吸灯和透明度", "Adjust focus animation, live icons and transparency");
       case CACHE:
-        return d.tr("按需加载 · 磁盘上限 48 MB", "On demand · 48 MB disk limit");
+        return d.tr("徽标 32 MiB · 其他图片 32 MiB", "Logos 32 MiB · Other images 32 MiB");
       default:
         return "";
     }

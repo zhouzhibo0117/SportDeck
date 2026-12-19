@@ -35,7 +35,9 @@ On a live game, allow a few seconds for [feed discovery](SOURCES.md#live-video).
 
 ## Find a game or player
 
-The NBA comes first, followed by football leagues, international club competitions, domestic cups and national teams. Results and Rankings open on the competition you were viewing. A game with a known venue can show its host city. Otherwise the map shows the competition region.
+The NBA comes first, followed by football leagues, international club competitions, domestic cups and national teams. Results and Rankings open on the competition you were viewing.
+
+On the map, the center ring marks the venue city for a selected game. Select a team or player in rankings, a lineup or a box score to zoom in on the team’s city. The same location follows you into the profile. When the team or venue cannot be identified, the map stays at the competition scale.
 
 | Section | Controls |
 | --- | --- |
@@ -46,6 +48,10 @@ The NBA comes first, followed by football leagues, international club competitio
 | Profiles | Use **Left** and **Right** for **Overview**, **Seasons**, **Honours** and, for a team, **Squad**. On **Overview**, press **OK** for **Follow** and other actions. The yellow button toggles a follow directly from the profile. |
 
 From the first row of **Following**, press **Up** for **Following** and **Game alerts**. Center also offers these tools. Player names keep their original spelling and accents in both languages.
+
+## Game Center
+
+**Center** opens on **Search**. Use the arrows to move across the six shortcuts. Press **Up** from the top row for **Match center** when a game is available. Press **Up** again for the top bar. **Back** returns to the previous screen. With no game selected, **Up** goes straight to the top bar.
 
 ## Inside a game
 

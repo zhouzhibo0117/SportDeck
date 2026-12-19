@@ -46,18 +46,6 @@ final class AtlasScenarios {
     check(
         Geography.City.lookup(data.names, "venue.nba.1935") == null,
         "No cross-sport venue matches");
-    for (boolean schedule : new boolean[] {true, false}) {
-      for (int y = 0; y <= 1080; y++) {
-        float marker = AtlasPainter.markerLine(y, schedule);
-        float top = schedule ? 269 : 276;
-        for (int i = 0; i < 6; i++) {
-          if (marker + 5 >= top && marker - 5 <= top + (schedule ? 103 : 102))
-            throw new AssertionError("Marker hidden by game " + i);
-          top += schedule ? 116 : 115;
-        }
-      }
-      check(AtlasPainter.markerLine(620, schedule) > 580, "Map stays on the nearest gap");
-    }
     Match football = d.hero();
     check(
         football.context.city.region == Geography.GER && football.context.city.en.equals("Munich"),
@@ -84,17 +72,17 @@ final class AtlasScenarios {
     d.input(UP, data.now);
     d.input(RIGHT, data.now);
     d.input(OK, data.now);
-    check(new AtlasPainter(canvas, d, data.now).label().equals("全球"), "All games show world");
+    check(new AtlasPainter(canvas, d, data.now).regionLabel().equals("全球"), "All games show world");
     d.input(RIGHT, data.now);
     check(
-        new AtlasPainter(canvas, d, data.now).label().equals("慕尼黑"),
+        new AtlasPainter(canvas, d, data.now).city.zh.equals("慕尼黑"),
         "Schedule follows selected game");
     d.input(LEFT, data.now);
     d.english = true;
     for (League l : League.ALL) {
       d.input(DOWN, data.now);
       AtlasPainter map = new AtlasPainter(canvas, d, data.now);
-      check(map.label().equals(Geography.of(l).en), "Filter region " + l);
+      check(map.regionLabel().equals(Geography.of(l).en), "Filter region " + l);
       canvas.requested.clear();
       map.draw();
       check(canvas.requested.isEmpty(), "No map network requests");
@@ -104,16 +92,136 @@ final class AtlasScenarios {
     d.browse.publish(Collections.singletonList(football), data.now);
     d.browse.focus = Browse.Focus.RESULTS;
     check(
-        new AtlasPainter(canvas, d, data.now).label().equals("Munich"),
+        new AtlasPainter(canvas, d, data.now).city.en.equals("Munich"),
         "Results use venue, not competition");
     d.page = Deck.Page.RANKINGS;
     check(
-        new AtlasPainter(canvas, d, data.now).label().equals("Europe"),
+        new AtlasPainter(canvas, d, data.now).regionLabel().equals("Europe"),
         "Rankings never inherit a venue");
     d.browse.enter(League.NBA, data.now, false);
     check(
-        new AtlasPainter(canvas, d, data.now).label().equals("North America"),
+        new AtlasPainter(canvas, d, data.now).regionLabel().equals("North America"),
         "NBA includes Canada");
+    clubs(data, canvas, football);
+    movement();
     return checks;
+  }
+
+  private void clubs(TestData data, DesktopSurface canvas, Match game) throws Exception {
+    Deck d = data.deck;
+    Set<String> ids = new HashSet<>();
+    for (String row : Files.readAllLines(Paths.get("app/src/main/assets/names.tsv"))) {
+      if (!row.startsWith("base.")) continue;
+      String[] parts = row.split("\t");
+      check(ids.add(parts[0]) && parts.length == 8, "Unique club base " + parts[0]);
+    }
+    check(ids.size() == 156, "NBA, MLS and five European league rosters");
+    Geography.City munich = data.names.base(League.CHAMPIONS, game.home);
+    check(
+        munich != null && munich.en.equals("Munich"),
+        "Club ID works across domestic and European games");
+    check(
+        data.names.base(League.WORLD, game.home) == null
+            && data.names.base(League.NBA, game.home) == null,
+        "No country or cross-sport guesses");
+    d.browse.enter(League.PREMIER, data.now, false);
+    d.browse.ranking =
+        new RankingParser(data.names)
+            .parse(League.PREMIER, Rankings.Metric.TABLE, TestData.bytes("standings-eng"));
+    d.browse.focus = Browse.Focus.RESULTS;
+    d.input(OK, data.now);
+    AtlasPainter club = AtlasPainter.forScreen(canvas, d, data.now);
+    check(
+        club.city != null && club.city.en.equals("London") && club.camera.zoom > club.area.zoom,
+        "Club focus zoom");
+    check(
+        club.regionLabel().isEmpty()
+            && club.camera.x(club.city.longitude) == 960
+            && club.camera.y(club.city.northing) == 540,
+        "No extra city label and an exact center pin");
+    for (int contrast : new int[] {0, 2}) {
+      d.effects = contrast;
+      canvas.labels.clear();
+      new DeckPainter(canvas, d, data.now).draw();
+      check(!canvas.labels.contains("London"), "No duplicate location in Rankings");
+    }
+    d.effects = 0;
+    d.input(DOWN, data.now);
+    AtlasPainter next = AtlasPainter.forScreen(canvas, d, data.now);
+    check(
+        next.city.en.equals("Manchester") && !next.camera.same(club.camera),
+        "Rankings change city with row");
+    d.input(BACK, data.now);
+    check(
+        AtlasPainter.forScreen(canvas, d, data.now).city == null, "Back returns to league extent");
+    d.browse.enter(League.NBA, data.now, false);
+    d.browse.ranking =
+        new RankingParser(data.names)
+            .parse(League.NBA, Rankings.Metric.PTS, TestData.bytes("leaders-nba"));
+    d.browse.focus = Browse.Focus.RESULTS;
+    d.input(OK, data.now);
+    AtlasPainter player = AtlasPainter.forScreen(canvas, d, data.now);
+    check(
+        player.city.en.equals("Los Angeles"),
+        "Player follows the team attached to the leaderboard row");
+    d.input(RIGHT, data.now);
+    check(
+        AtlasPainter.forScreen(canvas, d, data.now).camera.same(player.camera),
+        "Player and associated team share coordinates");
+    d.input(LEFT, data.now);
+    d.input(OK, data.now);
+    check(
+        d.directory.current.person()
+            && AtlasPainter.forScreen(canvas, d, data.now).city == player.city,
+        "Player profile keeps club location");
+    d.input(BACK, data.now);
+    d.input(BACK, data.now);
+    d.page = Deck.Page.HOME;
+    check(AtlasPainter.forScreen(canvas, d, data.now) == null, "Home remains a stadium");
+    d.input(OK, data.now);
+    d.input(UP, data.now);
+    check(
+        AtlasPainter.forScreen(canvas, d, data.now).city == munich,
+        "Team button uses its own city");
+    d.input(RIGHT, data.now);
+    check(
+        AtlasPainter.forScreen(canvas, d, data.now).city.en.equals("Bremen"),
+        "Away button ignores the host venue");
+    d.input(OK, data.now);
+    check(
+        AtlasPainter.forScreen(canvas, d, data.now).city.en.equals("Bremen"),
+        "Team profile opens in its own city");
+    d.directory.open(League.WORLD, game.home, null);
+    AtlasPainter national = AtlasPainter.forScreen(canvas, d, data.now);
+    check(
+        national.city == null && national.area == Geography.WORLD,
+        "National sides keep the tournament extent");
+  }
+
+  private void movement() {
+    MapMotion camera = new MapMotion();
+    MapMotion.Pose start = new MapMotion.Pose(0, 30, 10), end = new MapMotion.Pose(11, 54, 150);
+    MapMotion.Pose far = new MapMotion.Pose(-106, 40, 150);
+    check(
+        Math.abs(far.x(-106) - 960) < .01f && Math.abs(far.y(40) - 540) < .01f,
+        "Projected marker remains on the city");
+    check(camera.move(start, 120, true) && !camera.moving(120), "First frame is stable");
+    camera.move(end, 200, true);
+    MapMotion.Pose middle = camera.sample(325);
+    check(
+        middle.longitude > 0 && middle.longitude < 11 && middle.zoom > 10 && middle.zoom < 150,
+        "Pan and zoom together");
+    check(!camera.move(end, 325, true), "Data refresh cannot restart a pan");
+    camera.move(far, 325, true);
+    check(middle.same(camera.sample(325)), "Retarget from the visible camera");
+    check(
+        camera.sample(480).longitude < 0 && camera.sample(480).zoom < middle.zoom,
+        "Long trip pulls back");
+    check(
+        !camera.moving(645) && camera.sample(645).same(far), "Settle on destination within 320 ms");
+    camera.move(start, 700, true);
+    check(
+        camera.move(start, 724, false) && camera.sample(724).same(start) && !camera.moving(724),
+        "Reduced motion cancels an in-flight trip");
   }
 }

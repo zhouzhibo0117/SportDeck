@@ -199,5 +199,6 @@ final class BrowseEngine {
         (a, b) -> a.start == b.start ? a.key.compareTo(b.key) : Long.compare(b.start, a.start));
     if (browse.focus != Browse.Focus.RESULTS) browse.selected = "";
     browse.publish(sorted, at);
+    if (deck.studio.atRoot()) deck.studio.rebuild();
   }
 }

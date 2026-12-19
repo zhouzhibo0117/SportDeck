@@ -11,6 +11,7 @@ import java.util.concurrent.*;
 final class Pictures {
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Disk files;
+  private final LogoCache logos;
   private final LruCache<String, Bitmap> memory;
   // A tiny prefiltered stadium texture gives controls local colour without blurring entire frames.
   private final Map<Bitmap, Bitmap> frosted = new WeakHashMap<>();
@@ -54,8 +55,10 @@ final class Pictures {
   private ExecutorService pool;
   private volatile int generation;
 
-  Pictures(File cache, Runnable invalidate) {
-    files = new Disk(new File(cache, "art-v1"), 48L * 1024 * 1024);
+  Pictures(File cache, File privateFiles, Runnable invalidate) {
+    files = new Disk(new File(cache, "art-v1"), 32L * 1024 * 1024);
+    logos = new LogoCache(new File(privateFiles, "logos-v1"));
+    diskWorker.execute(files::trim);
     this.invalidate = invalidate;
     int budget = (int) Math.min(24L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 6);
     memory =
@@ -107,6 +110,7 @@ final class Pictures {
     diskWorker.execute(
         () -> {
           files.clear();
+          logos.clear();
           main.post(
               () -> {
                 if (token == generation) {
@@ -179,6 +183,8 @@ final class Pictures {
    */
   private final class Load {
     final String key, url, compact;
+    final boolean emblem;
+    LogoCache.Saved saved;
     final int target, token = generation;
     long retryAfter = 60000;
     final Runnable startNetwork = this::downloadIfVisible;
@@ -187,6 +193,7 @@ final class Pictures {
     Load(String key, String url, int target) {
       this.key = key;
       this.url = url;
+      emblem = LogoCache.accepts(url);
       compact = Web.compactPortrait(url);
       this.target = target;
     }
@@ -205,12 +212,36 @@ final class Pictures {
 
     void readCache() {
       if (token != generation) return;
+      if (emblem) {
+        long now = System.currentTimeMillis();
+        saved = logos.get(url, now);
+        if (saved != null && saved.fresh(now)) {
+          try {
+            Bitmap image = decode(saved.response.bytes, target);
+            if (image != null) {
+              complete(image, saved.expires - now);
+              return;
+            }
+          } catch (RuntimeException ignored) {
+            // A damaged image must not validate itself again.
+          }
+          logos.remove(url);
+          saved = null;
+        }
+        if (saved != null) {
+          if (token == generation && !Thread.currentThread().isInterrupted())
+            main.post(startNetwork);
+          return;
+        }
+      }
       Disk.Entry entry = files.get(compact, System.currentTimeMillis());
       if (entry == null && !compact.equals(url)) entry = files.get(url, System.currentTimeMillis());
       if (entry != null) {
         try {
           Bitmap bmp = decode(entry.data, target);
           if (bmp != null) {
+            if (emblem && token == generation && !Thread.currentThread().isInterrupted())
+              logos.migrate(url, entry);
             complete(bmp, entry.expires - System.currentTimeMillis());
             return;
           }
@@ -232,20 +263,23 @@ final class Pictures {
                 String source = compact;
                 while (true) {
                   try {
-                    Web.Response response = Web.get(source, true);
+                    Web.Response response =
+                        emblem ? Web.logo(source, saved) : Web.get(source, true);
                     bmp = decode(response.bytes, target);
                     ttl = response.cacheSeconds * 1000;
                     synchronized (files) {
-                      if (bmp != null
-                          && token == generation
-                          && !Thread.currentThread().isInterrupted())
-                        files.put(
-                            source,
-                            response.bytes,
-                            System.currentTimeMillis(),
-                            response.cacheSeconds);
+                      if (token == generation && !Thread.currentThread().isInterrupted()) {
+                        long now = System.currentTimeMillis();
+                        if (emblem) {
+                          if (bmp == null) logos.remove(url);
+                          else logos.put(url, response, now);
+                        } else if (bmp != null)
+                          files.put(source, response.bytes, now, response.cacheSeconds);
+                      }
                     }
                   } catch (Web.MissingImage missing) {
+                    // A missing resize must never evict a newer record published by a
+                    // different size or by a subsequent visit. Stale entries require validation.
                     if (source.equals(url)) retryAfter = 6 * 60 * 60000L;
                   } catch (IOException | RuntimeException ignored) {
                     // A size-specific CDN transformation can be missing even if the original

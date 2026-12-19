@@ -10,7 +10,8 @@ import android.view.animation.DecelerateInterpolator;
 /** On Android 10+ the incoming content can move on the render thread while chrome stays still. */
 @TargetApi(29)
 final class SceneView extends View {
-  // The stadium and map share one cached layer. Row focus and city markers draw separately.
+  // One reusable static stadium layer, clipped above the rail. A changed image, tint or
+  // theme invalidates this recording. Moving the cursor does not repaint the gradients.
   private final RenderNode stadium = new RenderNode("SportDeck stadium");
   private String stadiumKey = "";
   private Bitmap stadiumImage;
@@ -18,26 +19,20 @@ final class SceneView extends View {
   private int leftColor, rightColor;
 
   Canvas beginStadium(Canvas output, Match m, boolean dark, Bitmap image) {
-    return beginBackground(output, m.key, dark, image, m.home.color, m.away.color, 816);
-  }
-
-  Canvas beginBackground(
-      Canvas output, String key, boolean dark, Bitmap image, int left, int right, int height) {
     if (stadium.hasDisplayList()
-        && key.equals(stadiumKey)
+        && m.key.equals(stadiumKey)
         && image == stadiumImage
         && dark == stadiumDark
-        && leftColor == left
-        && rightColor == right) {
+        && leftColor == m.home.color
+        && rightColor == m.away.color) {
       output.drawRenderNode(stadium);
       return null;
     }
-    stadiumKey = key;
+    stadiumKey = m.key;
     stadiumDark = dark;
     stadiumImage = image;
-    leftColor = left;
-    rightColor = right;
-    stadium.setPosition(0, 0, 1920, height);
+    leftColor = m.home.color;
+    rightColor = m.away.color;
     return stadium.beginRecording();
   }
 
@@ -58,6 +53,7 @@ final class SceneView extends View {
   SceneView(Context context) {
     super(context);
     setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    stadium.setPosition(0, 0, 1920, 816);
     stadium.setClipToBounds(true);
     stadium.setUseCompositingLayer(true, null);
     content.setPosition(0, 0, 1920, 1080);

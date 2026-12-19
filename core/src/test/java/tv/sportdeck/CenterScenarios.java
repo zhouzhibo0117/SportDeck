@@ -265,6 +265,20 @@ final class CenterScenarios {
   private void navigation() throws Exception {
     keys(UP, RIGHT, RIGHT, RIGHT, RIGHT, RIGHT, OK);
     check(center.screen != null && center.screen.view == ROOT, "open from navigation");
+    keys(RIGHT, RIGHT, DOWN);
+    check(center.screen.cursor == 5, "Bottom-right replay card");
+    keys(LEFT, OK);
+    check(!deck.library.smart, "Director card toggles rotation");
+    keys(OK, UP, UP);
+    check(center.screen.cursor == Studio.TOOLS && deck.library.smart, "Match action above cards");
+    keys(UP, RIGHT, OK);
+    check(deck.page == Deck.Page.SETTINGS && center.screen == null, "Center opens global settings");
+    keys(BACK, DOWN);
+    check(center.atRoot() && center.screen.cursor == 1, "Return to same column");
+    keys(LEFT, UP, UP, LEFT, OK);
+    check(deck.page == Deck.Page.FOLLOWING && center.screen == null, "Top bar leaves the center");
+    keys(BACK, UP, RIGHT, RIGHT, RIGHT, RIGHT, RIGHT, OK);
+    check(center.atRoot() && center.screen.cursor == 0, "Search selected on entry");
     keys(OK, OK);
     check(center.wantsKeyboard, "keyboard request");
     deck.search("20260230");

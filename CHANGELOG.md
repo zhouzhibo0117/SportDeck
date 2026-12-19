@@ -1,5 +1,14 @@
 # Release history
 
+## 0.7.2
+
+Android version code 26 · 2026-12-20
+
+- Game Center shares Home’s scoreboard and top bar. Six shortcuts fit on one screen. The Home funnel now stands alone.
+- Offline maps pan between regions and zoom in on 156 club locations. A small ring marks the city at screen center. Less Motion and Solid skip the transition.
+- Crests, competition logos and flags have a dedicated 32 MiB store. Expired entries with validators can refresh without downloading the image again. Other images have a separate 32 MiB budget.
+- Game Center follows late results and releases the match action when the game leaves the board.
+
 ## 0.7.1
 
 Android version code 25 · 2026-12-20

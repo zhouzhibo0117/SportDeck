@@ -153,7 +153,7 @@ public final class Deck {
   int pick = -1;
   boolean pickTeam;
 
-  private List<Rankings.Row> rankingRows() {
+  List<Rankings.Row> rankingRows() {
     return browse.page >= browse.pages()
         ? Collections.emptyList()
         : browse.ranking.pages.get(browse.page).rows;
@@ -233,6 +233,7 @@ public final class Deck {
   }
 
   final Browse browse = new Browse();
+  Catalog catalog;
 
   public static final int[] SPEEDS = {8, 15, 30};
   public final Boards boards;
@@ -246,6 +247,7 @@ public final class Deck {
   public boolean navigation, filterFocus = true, tools;
   public int nav, action, filter, tab, extra, row, col;
   private Page origin = Page.HOME, settingsOrigin = Page.HOME;
+  private Studio.Screen settingsCenter;
   private String heroKey = "", rowKey = "", railKey = "";
   private Match held;
   private boolean rail;
@@ -611,6 +613,11 @@ public final class Deck {
     if (ViewerOptions.active(page) || page == Page.HOME_FILTER) {
       page = settingsOrigin;
       navigation = false;
+      if (settingsCenter != null) {
+        studio.screen = settingsCenter;
+        settingsCenter = null;
+        studio.rebuild();
+      }
       resetTime(now);
     } else if (page == Page.DETAIL && profiles) {
       profiles = false;
@@ -645,6 +652,21 @@ public final class Deck {
   public boolean input(Key key, long now) {
     returnWatch = "";
     interacted = true;
+    if (studio.atRoot() && navigation) {
+      if (key == Key.LEFT || key == Key.RIGHT)
+        nav = wrap(nav + (key == Key.RIGHT ? 1 : -1), SECTIONS.size() + 1);
+      if (key == Key.BACK || key == Key.DOWN) navigation = false;
+      if (key == Key.OK || key == Key.MENU) {
+        int target = key == Key.MENU ? SECTIONS.size() : nav;
+        navigation = false;
+        if (target != SECTIONS.indexOf(Page.STUDIO)) {
+          if (target == SECTIONS.size()) settingsCenter = studio.screen;
+          studio.close();
+          go(target, now);
+        }
+      }
+      return true;
+    }
     if (studio.screen != null) {
       studio.input(key, now);
       return true;

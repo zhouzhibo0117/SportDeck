@@ -522,6 +522,7 @@ public final class Scenarios {
     t.layout();
     t.assertions += new HomeScenarios().run(t.canvas);
     t.assertions += new AtlasScenarios().run(t.canvas);
+    t.assertions += new LogoScenarios().run();
     t.assertions += new DirectoryRouteScenarios().run();
     t.assertions += new VideoScenarios().run(t.canvas);
     t.assertions += new BrowseScenarios(t.canvas).run();

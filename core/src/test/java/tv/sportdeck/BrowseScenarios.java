@@ -304,8 +304,14 @@ final class BrowseScenarios {
       b.enter(League.PREMIER, now, true);
       engine.check(now);
       check(b.pending == b.week.days.size(), "requests for visible week only");
+      d.studio.root();
+      check(d.studio.screen.game == null, "Center opens while the archive is loading");
       while (b.pending > 0) ui.poll(4, TimeUnit.SECONDS).run();
       check(b.failed == 1 && b.results.size() == 6, "partial failure with deduplication");
+      check(
+          d.studio.screen.game == d.current() && d.current() != null,
+          "Center updates on archive delivery");
+      press(BACK);
       check(b.results.get(0).start > b.results.get(5).start, "newest first");
       check(d.boards.games().size() == 17, "archived records never enter live list");
       int before = requests.get();

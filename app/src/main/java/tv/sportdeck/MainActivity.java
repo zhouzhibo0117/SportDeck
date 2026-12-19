@@ -21,6 +21,7 @@ public final class MainActivity extends Activity {
   private WatchDiscovery video;
   private Pictures pictures;
   private BoardView stage;
+  private AtlasView atlas;
   private SharedPreferences prefs;
   private boolean foreground;
   private long lastPoll;
@@ -96,11 +97,15 @@ public final class MainActivity extends Activity {
     } catch (IOException e) {
       throw new IllegalStateException("Missing localization resources", e);
     }
-    pictures = new Pictures(getCacheDir(), () -> stage.invalidate());
+    deck.catalog = names;
+    pictures = new Pictures(getCacheDir(), getFilesDir(), () -> stage.invalidate());
     deck.directory.images = pictures::failed;
     stage = new BoardView(this, pictures);
     motion = new MotionView(this);
     FrameLayout screen = new FrameLayout(this);
+    screen.setBackgroundColor(Color.BLACK);
+    atlas = new AtlasView(this);
+    screen.addView(atlas);
     screen.addView(stage);
     if (Build.VERSION.SDK_INT >= 29) {
       content = new SceneView(this);
@@ -167,6 +172,7 @@ public final class MainActivity extends Activity {
       content.reset();
       content.clearStadium();
     }
+    atlas.clear();
     stage.releaseCharts();
     stage.surface.cursor.hide();
     stage.animate().cancel();
@@ -324,7 +330,7 @@ public final class MainActivity extends Activity {
     vertical = k == Key.UP ? -1 : k == Key.DOWN ? 1 : 0;
     if (k == Key.OK && deck.animated()) stage.surface.cursor.press(SystemClock.uptimeMillis());
     boolean navOnly =
-        deck.studio.screen == null
+        (deck.studio.screen == null || deck.studio.atRoot())
             && deck.directory.current == null
             && horizontal != 0
             && deck.navigation
@@ -373,6 +379,55 @@ public final class MainActivity extends Activity {
     horizontal = vertical = 0;
   }
 
+  /** Camera animation never invalidates the board, image queue or focus ring. */
+  private final class AtlasView extends View {
+    private final MapMotion motion = new MapMotion();
+    private AtlasPainter plan;
+
+    AtlasView(Context context) {
+      super(context);
+      setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    void clear() {
+      if (plan != null) {
+        plan = null;
+        invalidate();
+      }
+    }
+
+    void update(AtlasPainter next, boolean animate) {
+      if (next == null) {
+        clear();
+        return;
+      }
+      boolean moving =
+          motion.move(next.camera, SystemClock.uptimeMillis(), animate && plan != null);
+      if (!moving && next.same(plan)) return;
+      plan = next;
+      invalidate();
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+      if (!foreground || plan == null) return;
+      long now = SystemClock.uptimeMillis();
+      float scale = Math.min(getWidth() / 1920f, getHeight() / 1080f);
+      canvas.save();
+      canvas.translate((getWidth() - 1920 * scale) / 2, (getHeight() - 1080 * scale) / 2);
+      canvas.scale(scale, scale);
+      canvas.clipRect(0, 0, 1920, 1080);
+      stage.surface.attach(canvas);
+      try {
+        plan.draw(motion.sample(now));
+      } finally {
+        stage.surface.attach(null);
+        canvas.restore();
+      }
+      if (motion.moving(now)) postInvalidateOnAnimation();
+    }
+  }
+
   private final class BoardView extends View {
     private final AndroidSurface surface;
     private String frame = "", score = "", lastGame = "";
@@ -382,7 +437,6 @@ public final class MainActivity extends Activity {
       surface = new AndroidSurface(images);
       setFocusable(true);
       setFocusableInTouchMode(true);
-      setBackgroundColor(Color.BLACK);
     }
 
     private final Runnable prepareCharts = this::prepareShots;
@@ -409,7 +463,11 @@ public final class MainActivity extends Activity {
     }
 
     void update() {
-      if (foreground) video.update();
+      if (foreground) {
+        video.update();
+        atlas.update(
+            AtlasPainter.forScreen(surface, deck, System.currentTimeMillis()), deck.animated());
+      }
       Match m = deck.current();
       // Wait for the entry transition and cancel on a new selection, pause or memory pressure.
       main.removeCallbacks(prepareCharts);

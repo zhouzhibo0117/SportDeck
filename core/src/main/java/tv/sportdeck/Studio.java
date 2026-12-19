@@ -140,6 +140,12 @@ final class Studio {
     rebuild();
   }
 
+  static final int TOOLS = 6, COLUMNS = 3;
+
+  boolean atRoot() {
+    return screen != null && screen.view == View.ROOT;
+  }
+
   void root() {
     if (d.directory.current != null) {
       Directory.Entry e = d.directory.current;
@@ -271,6 +277,7 @@ final class Studio {
       back();
       return;
     }
+    if (atRoot() && moveOnHome(key)) return;
     if (replaying()) {
       if (key == LEFT || key == RIGHT) replay.step(key == LEFT ? -1 : 1);
       if (key == OK || key == PAUSE) replay.play(now);
@@ -296,6 +303,29 @@ final class Studio {
     if (key == OK && r != null && r.select != null) r.select.run();
   }
 
+  private boolean moveOnHome(Deck.Key key) {
+    int i = screen.cursor;
+    if (key == UP) {
+      if (i == TOOLS || i < COLUMNS && screen.game == null) {
+        d.nav = Deck.SECTIONS.indexOf(Deck.Page.STUDIO);
+        d.navigation = true;
+      } else if (i < COLUMNS) {
+        screen.option = i;
+        screen.cursor = TOOLS;
+      } else screen.cursor = i - COLUMNS;
+    } else if (key == DOWN) {
+      if (i == TOOLS) screen.cursor = screen.option;
+      else if (i < COLUMNS) screen.cursor = i + COLUMNS;
+    } else if (key == LEFT || key == RIGHT) {
+      int step = key == RIGHT ? 1 : -1;
+      if (i < TOOLS && i % COLUMNS + step >= 0 && i % COLUMNS + step < COLUMNS)
+        screen.cursor += step;
+    } else if (key == NEXT || key == PREV) {
+      screen.cursor = key == NEXT ? TOOLS - 1 : 0;
+    } else return false;
+    return true;
+  }
+
   void rebuild() {
     Screen s = screen;
     if (s == null) return;
@@ -303,7 +333,11 @@ final class Studio {
     rows.clear();
     tip = "";
     caption = "SportDeck";
-    if (s.game != null) {
+    if (s.view == View.ROOT) {
+      s.game = d.current();
+      if (s.game != null) s.league = s.game.league;
+      if (s.game == null && s.cursor == TOOLS) s.cursor = s.option;
+    } else if (s.game != null) {
       Match live = d.boards.match(s.game.key);
       if (live != null && s.game.state != Match.State.FINAL) s.game = live;
     }
@@ -463,12 +497,12 @@ final class Studio {
     action(
         Icon.SEARCH,
         t("搜索", "Search"),
-        t("球队、球员、赛事和历史比赛", "Teams, players, competitions and results"),
+        t("球队、球员、赛事和历史比赛", "Teams, players, leagues and results"),
         () -> open(View.FIND));
     row(
         Icon.STAR,
         t("管理关注", "Following"),
-        t("跨赛事跟队，追踪喜欢的球员", "Follow teams across competitions and track players"),
+        t("跨赛事跟队，追踪喜欢的球员", "Manage teams and players"),
         "" + d.library.following.size(),
         () -> open(View.FOLLOW));
     action(
@@ -479,13 +513,13 @@ final class Studio {
     row(
         Icon.PULSE,
         t("赛场动态", "Game alerts"),
-        t("反超、决胜时刻、红牌与比分变化", "Lead changes, close finishes, red cards and scores"),
+        t("反超、决胜时刻、红牌与比分变化", "Scores, lead changes and red cards"),
         "" + d.moments.entries.size(),
         () -> open(View.UPDATES));
     row(
         Icon.DIRECTOR,
         t("智能导播", "Smart rotation"),
-        t("自动导播模式下优先直播，决胜时停留", "Prioritize live games and hold close finishes in Director"),
+        t("自动导播模式下优先直播，决胜时停留", "Stay with close finishes"),
         on(d.library.smart),
         () -> {
           d.library.smart = !d.library.smart;
@@ -495,7 +529,7 @@ final class Studio {
     action(
         Icon.HISTORY,
         t("平行比赛日", "Parallel matchday"),
-        t("按比赛分钟同步回看 2–4 场", "Replay 2–4 results on a shared game clock"),
+        t("按比赛分钟同步回看 2–4 场", "Replay 2–4 games in sync"),
         () -> open(View.REPLAY));
     if (screen.game != null) {
       Match m = screen.game;

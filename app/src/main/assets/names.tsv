@@ -3465,3 +3465,159 @@ venue.soccer.9656	斯图加特 MHP 竞技场	https://www.stadiumguide.com/wp-con
 venue.soccer.9658	布伦特福德社区球场	https://www.stadiumguide.com/wp-content/uploads/brentfordnew_top.jpg	GBR	伦敦	London	-0.12	51.50
 venue.soccer.9659	梅斯塔利亚球场	https://www.stadiumguide.com/wp-content/uploads/mestalla_top.jpg	ESP	瓦伦西亚	Valencia	-0.40	39.49
 venue.nba.985	-	-	NORTH	新奥尔良	New Orleans	-90.04	30.00
+base.soccer.349	-	-	GBR	伯恩茅斯	Bournemouth	-1.90	50.73
+base.soccer.359	-	-	GBR	伦敦	London	-0.12	51.50
+base.soccer.362	-	-	GBR	伯明翰	Birmingham	-1.92	52.48
+base.soccer.337	-	-	GBR	伦敦	London	-0.12	51.50
+base.soccer.331	-	-	GBR	布莱顿	Brighton	-0.17	50.83
+base.soccer.363	-	-	GBR	伦敦	London	-0.12	51.50
+base.soccer.388	-	-	GBR	考文垂	Coventry	-1.50	52.42
+base.soccer.384	-	-	GBR	伦敦	London	-0.12	51.50
+base.soccer.368	-	-	GBR	利物浦	Liverpool	-2.92	53.42
+base.soccer.370	-	-	GBR	伦敦	London	-0.12	51.50
+base.soccer.306	-	-	GBR	赫尔	Hull	-0.34	53.74
+base.soccer.373	-	-	GBR	伊普斯维奇	Ipswich	1.17	52.07
+base.soccer.357	-	-	GBR	利兹	Leeds	-1.58	53.83
+base.soccer.364	-	-	GBR	利物浦	Liverpool	-2.92	53.42
+base.soccer.382	-	-	GBR	曼彻斯特	Manchester	-2.25	53.50
+base.soccer.360	-	-	GBR	曼彻斯特	Manchester	-2.25	53.50
+base.soccer.361	-	-	GBR	纽卡斯尔	Newcastle	-1.60	55.00
+base.soccer.393	-	-	GBR	诺丁汉	Nottingham	-1.17	52.97
+base.soccer.366	-	-	GBR	桑德兰	Sunderland	-1.38	54.92
+base.soccer.367	-	-	GBR	伦敦	London	-0.12	51.50
+base.soccer.96	-	-	ESP	维多利亚	Vitoria	-2.67	42.85
+base.soccer.93	-	-	ESP	毕尔巴鄂	Bilbao	-2.93	43.25
+base.soccer.1068	-	-	ESP	马德里	Madrid	-3.69	40.40
+base.soccer.83	-	-	ESP	巴塞罗那	Barcelona	2.18	41.39
+base.soccer.85	-	-	ESP	维戈	Vigo	-8.73	42.22
+base.soccer.90	-	-	ESP	拉科鲁尼亚	La Coruña	-8.42	43.33
+base.soccer.3751	-	-	ESP	埃尔切	Elche	-0.70	38.26
+base.soccer.88	-	-	ESP	巴塞罗那	Barcelona	2.18	41.39
+base.soccer.2922	-	-	ESP	赫塔费	Getafe	-3.73	40.31
+base.soccer.1538	-	-	ESP	瓦伦西亚	Valencia	-0.40	39.49
+base.soccer.99	-	-	ESP	马拉加	Malaga	-4.42	36.72
+base.soccer.97	-	-	ESP	潘普洛纳	Pamplona	-1.65	42.82
+base.soccer.87	-	-	ESP	桑坦德	Santander	-3.80	43.38
+base.soccer.101	-	-	ESP	马德里	Madrid	-3.69	40.40
+base.soccer.244	-	-	ESP	塞维利亚	Seville	-5.98	37.41
+base.soccer.86	-	-	ESP	马德里	Madrid	-3.69	40.40
+base.soccer.89	-	-	ESP	圣塞瓦斯蒂安	San Sebastian	-1.98	43.32
+base.soccer.243	-	-	ESP	塞维利亚	Seville	-5.98	37.41
+base.soccer.94	-	-	ESP	瓦伦西亚	Valencia	-0.40	39.49
+base.soccer.102	-	-	ESP	比利亚雷亚尔	Villarreal	-0.10	39.94
+base.soccer.172	-	-	FRA	欧塞尔	Auxerre	3.57	47.80
+base.soccer.174	-	-	EUROPE	摩纳哥	Monaco	7.42	43.74
+base.soccer.7868	-	-	FRA	昂热	Angers	-0.53	47.48
+base.soccer.6997	-	-	FRA	布雷斯特	Brest	-4.50	48.39
+base.soccer.3236	-	-	FRA	勒阿弗尔	Le Havre	0.10	49.50
+base.soccer.2697	-	-	FRA	勒芒	Le Mans	0.10	48.00
+base.soccer.175	-	-	FRA	朗斯	Lens	2.83	50.43
+base.soccer.166	-	-	FRA	里尔	Lille	3.08	50.65
+base.soccer.273	-	-	FRA	洛里昂	Lorient	-3.37	47.75
+base.soccer.167	-	-	FRA	里昂	Lyon	4.83	45.77
+base.soccer.176	-	-	FRA	马赛	Marseille	5.37	43.29
+base.soccer.2502	-	-	FRA	尼斯	Nice	7.26	43.72
+base.soccer.6851	-	-	FRA	巴黎	Paris	2.33	48.87
+base.soccer.160	-	-	FRA	巴黎	Paris	2.33	48.87
+base.soccer.169	-	-	FRA	雷恩	Rennes	-1.67	48.10
+base.soccer.180	-	-	FRA	斯特拉斯堡	Strasbourg	7.75	48.58
+base.soccer.179	-	-	FRA	图卢兹	Toulouse	1.45	43.62
+base.soccer.170	-	-	FRA	特鲁瓦	Troyes	4.08	48.34
+base.soccer.598	-	-	GER	柏林	Berlin	13.40	52.52
+base.soccer.131	-	-	GER	勒沃库森	Leverkusen	6.98	51.03
+base.soccer.132	-	-	GER	慕尼黑	Munich	11.57	48.13
+base.soccer.124	-	-	GER	多特蒙德	Dortmund	7.45	51.53
+base.soccer.268	-	-	GER	门兴格拉德巴赫	Mönchengladbach	6.44	51.19
+base.soccer.125	-	-	GER	法兰克福	Frankfurt	8.68	50.10
+base.soccer.3841	-	-	GER	奥格斯堡	Augsburg	10.90	48.35
+base.soccer.122	-	-	GER	科隆	Cologne	6.95	50.93
+base.soccer.127	-	-	GER	汉堡	Hamburg	10.00	53.55
+base.soccer.2950	-	-	GER	美因茨	Mainz	8.27	49.98
+base.soccer.11420	-	-	GER	莱比锡	Leipzig	12.41	51.34
+base.soccer.126	-	-	GER	弗赖堡	Freiburg	7.87	48.00
+base.soccer.3307	-	-	GER	帕德博恩	Paderborn	8.75	51.72
+base.soccer.10388	-	-	GER	施皮森-埃尔弗斯贝格	Spiesen-Elversberg	7.14	49.32
+base.soccer.133	-	-	GER	盖尔森基兴	Gelsenkirchen	7.10	51.51
+base.soccer.7911	-	-	GER	辛斯海姆	Sinsheim	8.88	49.25
+base.soccer.134	-	-	GER	斯图加特	Stuttgart	9.20	48.78
+base.soccer.137	-	-	GER	不来梅	Bremen	8.80	53.08
+base.soccer.103	-	-	ITA	米兰	Milan	9.20	45.47
+base.soccer.104	-	-	ITA	罗马	Rome	12.48	41.90
+base.soccer.105	-	-	ITA	贝加莫	Bergamo	9.67	45.70
+base.soccer.107	-	-	ITA	博洛尼亚	Bologna	11.34	44.50
+base.soccer.2925	-	-	ITA	卡利亚里	Cagliari	9.10	39.22
+base.soccer.2572	-	-	ITA	科莫	Como	9.08	45.81
+base.soccer.109	-	-	ITA	佛罗伦萨	Florence	11.25	43.78
+base.soccer.4057	-	-	ITA	弗罗西诺内	Frosinone	13.34	41.64
+base.soccer.3263	-	-	ITA	热那亚	Genoa	8.93	44.41
+base.soccer.110	-	-	ITA	米兰	Milan	9.20	45.47
+base.soccer.111	-	-	ITA	都灵	Turin	7.67	45.07
+base.soccer.112	-	-	ITA	罗马	Rome	12.48	41.90
+base.soccer.113	-	-	ITA	莱切	Lecce	18.15	40.36
+base.soccer.4007	-	-	ITA	蒙扎	Monza	9.27	45.58
+base.soccer.114	-	-	ITA	那不勒斯	Naples	14.24	40.84
+base.soccer.115	-	-	ITA	帕尔马	Parma	10.32	44.81
+base.soccer.3997	-	-	ITA	雷焦艾米利亚	Reggio Emilia	10.63	44.70
+base.soccer.239	-	-	ITA	都灵	Turin	7.67	45.07
+base.soccer.118	-	-	ITA	乌迪内	Udine	13.24	46.07
+base.soccer.17530	-	-	ITA	威尼斯	Venice	12.33	45.44
+base.nba.1	-	-	NORTH	亚特兰大	Atlanta	-84.40	33.83
+base.nba.2	-	-	NORTH	波士顿	Boston	-71.07	42.33
+base.nba.17	-	-	NORTH	纽约	New York	-73.98	40.75
+base.nba.30	-	-	NORTH	夏洛特	Charlotte	-80.83	35.21
+base.nba.4	-	-	NORTH	芝加哥	Chicago	-87.75	41.83
+base.nba.5	-	-	NORTH	克利夫兰	Cleveland	-81.70	41.47
+base.nba.6	-	-	NORTH	达拉斯	Dallas	-96.84	32.82
+base.nba.7	-	-	NORTH	丹佛	Denver	-104.99	39.74
+base.nba.8	-	-	NORTH	底特律	Detroit	-83.08	42.33
+base.nba.9	-	-	NORTH	旧金山	San Francisco	-122.42	37.77
+base.nba.10	-	-	NORTH	休斯敦	Houston	-95.34	29.82
+base.nba.11	-	-	NORTH	印第安纳波利斯	Indianapolis	-86.17	39.75
+base.nba.12	-	-	NORTH	英格尔伍德	Inglewood	-118.35	33.96
+base.nba.13	-	-	NORTH	洛杉矶	Los Angeles	-118.18	33.99
+base.nba.29	-	-	NORTH	孟菲斯	Memphis	-90.00	35.12
+base.nba.14	-	-	NORTH	迈阿密	Miami	-80.23	25.79
+base.nba.15	-	-	NORTH	密尔沃基	Milwaukee	-87.92	43.05
+base.nba.16	-	-	NORTH	明尼阿波利斯	Minneapolis	-93.25	44.98
+base.nba.3	-	-	NORTH	新奥尔良	New Orleans	-90.04	30.00
+base.nba.18	-	-	NORTH	纽约	New York	-73.98	40.75
+base.nba.25	-	-	NORTH	俄克拉荷马城	Oklahoma City	-97.52	35.47
+base.nba.19	-	-	NORTH	奥兰多	Orlando	-81.38	28.51
+base.nba.20	-	-	NORTH	费城	Philadelphia	-75.17	40.00
+base.nba.21	-	-	NORTH	菲尼克斯	Phoenix	-112.07	33.54
+base.nba.22	-	-	NORTH	波特兰	Portland	-122.68	45.52
+base.nba.23	-	-	NORTH	萨克拉门托	Sacramento	-121.47	38.58
+base.nba.24	-	-	NORTH	圣安东尼奥	San Antonio	-98.51	29.49
+base.nba.28	-	-	NORTH	多伦多	Toronto	-79.42	43.70
+base.nba.26	-	-	NORTH	盐湖城	Salt Lake City	-111.93	40.78
+base.nba.27	-	-	NORTH	华盛顿	Washington DC	-77.01	38.90
+base.soccer.18418	-	-	NORTH	亚特兰大	Atlanta	-84.40	33.83
+base.soccer.20906	-	-	NORTH	奥斯汀	Austin	-97.74	30.27
+base.soccer.9720	-	-	NORTH	蒙特利尔	Montreal	-73.59	45.50
+base.soccer.21300	-	-	NORTH	夏洛特	Charlotte	-80.83	35.21
+base.soccer.182	-	-	NORTH	芝加哥	Chicago	-87.75	41.83
+base.soccer.184	-	-	NORTH	科默斯城	Commerce City	-104.93	39.81
+base.soccer.183	-	-	NORTH	哥伦布	Columbus	-82.99	39.98
+base.soccer.193	-	-	NORTH	华盛顿	Washington DC	-77.01	38.90
+base.soccer.18267	-	-	NORTH	辛辛那提	Cincinnati	-84.46	39.16
+base.soccer.185	-	-	NORTH	弗里斯科	Frisco	-96.82	33.15
+base.soccer.6077	-	-	NORTH	休斯敦	Houston	-95.34	29.82
+base.soccer.20232	-	-	NORTH	迈阿密	Miami	-80.23	25.79
+base.soccer.187	-	-	NORTH	卡森	Carson	-118.28	33.83
+base.soccer.18966	-	-	NORTH	洛杉矶	Los Angeles	-118.18	33.99
+base.soccer.17362	-	-	NORTH	圣保罗	Saint Paul	-93.09	44.94
+base.soccer.18986	-	-	NORTH	纳什维尔	Nashville	-86.78	36.17
+base.soccer.189	-	-	NORTH	福克斯堡	Foxborough	-71.25	42.06
+base.soccer.17606	-	-	NORTH	纽约	New York	-73.98	40.75
+base.soccer.12011	-	-	NORTH	奥兰多	Orlando	-81.38	28.51
+base.soccer.10739	-	-	NORTH	切斯特	Chester	-75.36	39.85
+base.soccer.9723	-	-	NORTH	波特兰	Portland	-122.68	45.52
+base.soccer.4771	-	-	NORTH	桑迪	Sandy	-111.88	40.59
+base.soccer.190	-	-	NORTH	哈里森	Harrison	-74.16	40.75
+base.soccer.22529	-	-	NORTH	圣迭戈	San Diego	-117.18	32.82
+base.soccer.191	-	-	NORTH	圣何塞	San Jose	-121.85	37.30
+base.soccer.9726	-	-	NORTH	西雅图	Seattle	-122.34	47.57
+base.soccer.186	-	-	NORTH	堪萨斯城	Kansas City	-94.61	39.11
+base.soccer.21812	-	-	NORTH	圣路易斯	St. Louis	-90.24	38.64
+base.soccer.7318	-	-	NORTH	多伦多	Toronto	-79.42	43.70
+base.soccer.9727	-	-	NORTH	温哥华	Vancouver	-123.12	49.28

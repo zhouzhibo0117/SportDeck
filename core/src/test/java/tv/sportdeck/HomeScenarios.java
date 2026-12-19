@@ -34,6 +34,11 @@ final class HomeScenarios {
     check(
         d.nav == Deck.FILTER && DeckPainter.focusLabel(d).contains("筛选"),
         "Funnel immediately left of Home");
+    canvas.labels.clear();
+    new DeckPainter(canvas, d, data.now).draw();
+    check(
+        !canvas.labels.contains("筛选") && !canvas.labels.contains("Filter"),
+        "Funnel has no adjacent label");
     press(OK);
     check(
         d.page == Deck.Page.HOME_FILTER && d.home.cursor == HomeCompetitions.FIRST,

@@ -1,5 +1,19 @@
 # Release verification
 
+2026-12-20 · SportDeck 0.7.2 · version code 26
+
+## Club maps and Game Center
+
+The TCL Q9L Pro reported SportDeck 0.7.2 (26) after an in-place update from 0.7.1 (25) and on the launch check. The APK is 336,482 bytes with SHA-256 `6454b35afa4142e4b8ea90ca05e6729f9797db81acd1585ab672d86f3d725ec8`. Its certificate matches 0.7.1. The DEX and content assets match the build without diagnostics. The only requested permission is internet access.
+
+The separate v11 build opened the Home filter, reached the bottom-right shortcut in Game Center, moved to the top bar and returned to Home. Its competition selection stayed at 24. A run of ten direction changes, 155 ms apart within each direction, returned to the Premier League. The app recorded 89 map draws and 11 board draws during this interval. Peak map drawing CPU time for that run was 1.312 ms. The first map draw took 12.52 ms. These figures exclude GPU time and panel refresh. The Premier League table, next team and profile all reported a city pin at the club zoom level.
+
+After eviction of the decoded image cache, the test app recorded two successful local logo decodes within 1.5 seconds and seven by the end of the run. A separate five-image HTTP check returned 304 on all conditional requests. A local sample of 51 encoded logos and variants totaled 2,959,623 bytes. The sample does not establish the size of the full catalog.
+
+The desktop suite passed 1,704 checks and rendered 74 previews. It covered venue and team identity, selection in both sports, centered projection, interrupted camera moves, reduced motion, delayed history data, cache expiry and conditional reuse. The device check used scripted remote events and app counters. The desktop images are not TV captures.
+
+## Previous version
+
 2026-12-20 · SportDeck 0.7.1 · version code 25
 
 ## Home controls and maps

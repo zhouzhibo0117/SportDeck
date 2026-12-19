@@ -20,37 +20,50 @@ public final class DeckPainter extends Painter {
 
   public void draw() {
     s.beginFrame();
-    Match main = d.hero();
+    boolean center = d.studio.atRoot();
+    Match main = center ? d.studio.screen.game : d.hero();
     boolean photo =
-        d.studio.screen == null
-            && d.directory.current == null
-            && d.page == HOME
-            && d.mode != 1
-            && main != null;
-    AtlasPainter map =
-        d.studio.screen == null
-                && d.directory.current == null
-                && (d.page == SCHEDULE || d.page == HISTORY || d.page == RANKINGS)
-            ? new AtlasPainter(s, d, now)
-            : null;
+        main != null
+            && (center
+                || (d.studio.screen == null
+                    && d.directory.current == null
+                    && d.page == HOME
+                    && d.mode != 1));
+    AtlasPainter map = AtlasPainter.forScreen(s, d, now);
     if (photo) {
       if (s.beginStadium(main, dark)) {
         stadium(main);
         s.endStadium();
       }
       s.box(0, 816, 1920, 264, 0, bg);
-    } else if (map != null) map.draw();
-    else s.box(0, 0, 1920, 1080, 0, bg);
-    if (d.studio.screen != null) new StudioPainter(s, d, now).draw();
+    } else if (map != null) {
+      if (!s.separateAtlas()) map.draw();
+    } else s.box(0, 0, 1920, 1080, 0, bg);
+    if (center) {
+      if (photo) {
+        s.gradient(
+            0,
+            0,
+            1920,
+            622,
+            false,
+            new int[] {alpha(bg, 0), alpha(bg, dark ? 40 : 68), bg},
+            new float[] {0, .53f, 1});
+        s.box(0, 622, 1920, 194, 0, bg);
+      }
+      header(photo);
+      s.beginContent();
+      new CenterPainter(s, d, now).draw(main);
+    } else if (d.studio.screen != null) new StudioPainter(s, d, now).draw(map);
     else if (d.directory.current != null) new DirectoryPainter(s, d, now).draw();
-    else if (d.page == DETAIL) new DetailPainter(s, d, now).draw(d.current());
+    else if (d.page == DETAIL) new DetailPainter(s, d, now).draw(d.current(), map);
     else {
       header(photo);
       s.beginContent();
-      if (d.page == HISTORY || d.page == RANKINGS) new BrowsePainter(s, d, now).draw(map.label());
+      if (d.page == HISTORY || d.page == RANKINGS) new BrowsePainter(s, d, now).draw(map);
       else if (d.page == HOME_FILTER) new HomePickerPainter(s, d, now).draw();
       else if (ViewerOptions.active(d.page)) new OptionsPainter(s, d, now).draw();
-      else if (d.page == SCHEDULE) schedule(map.label());
+      else if (d.page == SCHEDULE) schedule(map.regionLabel());
       else if (d.page == FOLLOWING || d.mode == 1) wall();
       else if (main != null) hero(main);
       else noGames(960, 515);
@@ -76,7 +89,7 @@ public final class DeckPainter extends Painter {
       }
       s.polygon(a, a == dash ? 0xffff375e : ink);
     }
-    if (d.page != HOME) left("SportDeck", 161, 88, 255, 43, ink);
+    if (d.page != HOME || d.studio.atRoot()) left("SportDeck", 161, 88, 255, 43, ink);
   }
 
   private static final String[] NAV_ZH = {"赛场", "赛程", "历史", "排行", "关注", "中心", "设置"};
@@ -88,7 +101,7 @@ public final class DeckPainter extends Painter {
   };
 
   static String focusLabel(Deck d) {
-    if (d.studio.screen != null) return d.studio.focus();
+    if (d.studio.screen != null && !(d.studio.atRoot() && d.navigation)) return d.studio.focus();
     if (d.directory.current != null) return d.directory.current.focus(d);
     if (d.pick >= 0 && d.page == RANKINGS && d.browse.page < d.browse.pages()) {
       List<Rankings.Row> rows = d.browse.ranking.pages.get(d.browse.page).rows;
@@ -156,26 +169,21 @@ public final class DeckPainter extends Painter {
 
   private void header(boolean over) {
     brand();
-    if (d.page == HOME) {
+    boolean center = d.studio.atRoot();
+    if (d.page == HOME && !center) {
       symbol(209, 89, Icon.LAYOUT, false, over);
-      control(259, 55, 144, 68, 34, over);
+      control(259, 55, 68, 68, 34, over);
       boolean filtered = !d.home.all();
-      if (filtered) s.box(259, 55, 144, 68, 34, ink);
-      centered(
-          Icon.FILTER,
-          filtered ? d.home.count() + " / " + League.ALL.size() : t("筛选", "Filter"),
-          331,
-          89,
-          126,
-          24,
-          filtered ? bg : ink);
+      if (filtered) disc(293, 89, 34, ink);
+      if (d.navigation) s.movable(Icon.FILTER, 293, 89, 35, filtered ? bg : ink);
+      else Icon.FILTER.draw(s, 293, 89, 35, filtered ? bg : ink);
     }
     float width = navWidth(), step = (width - 12) / Deck.SECTIONS.size();
     control(960 - width / 2, 50, width, 78, 39, over);
     String[] names = en ? NAV_EN : NAV_ZH;
     for (int i = 0; i < NAV.length; i++) {
       float x = 960 + (i - (NAV.length - 1) / 2f) * step;
-      boolean chosen = d.page == Deck.SECTIONS.get(i);
+      boolean chosen = (center ? STUDIO : d.page) == Deck.SECTIONS.get(i);
       if (chosen) s.box(x - step / 2, 56, step, 66, 33, ink);
       caption(
           chosen && i == 4 ? Icon.STARRED : NAV[i],
@@ -189,7 +197,7 @@ public final class DeckPainter extends Painter {
           true,
           d.navigation);
     }
-    Match m = over ? d.hero() : null;
+    Match m = center ? d.studio.screen.game : over ? d.hero() : null;
     String state = sync(m);
     boolean browse = d.page == HISTORY || d.page == RANKINGS;
     boolean stale =
@@ -222,7 +230,7 @@ public final class DeckPainter extends Painter {
   }
 
   void moveNavigationFocus() {
-    if (d.nav == Deck.FILTER) ring(259, 55, 144, 68, 34);
+    if (d.nav == Deck.FILTER) ring(259, 55, 68, 68, 34);
     else if (d.nav == Deck.LAYOUT) ring(175, 55, 68, 68, 34);
     else if (d.nav == Deck.MANAGE_FOLLOWS) ring(1050, 176, 306, 66, 33);
     else if (d.nav == Deck.ALERTS) ring(1376, 176, 260, 66, 33);
@@ -640,7 +648,7 @@ public final class DeckPainter extends Painter {
     List<Match> list = d.list();
     int sel = d.selected(list), start = sel / 6 * 6;
     heading(Icon.CALENDAR, t("赛事日程", "Schedule"), 88, 208, 1080, 47, ink);
-    heading(Icon.LOCATION, area, 504, 208, 890, 28, muted);
+    if (!area.isEmpty()) heading(Icon.LOCATION, area, 504, 208, 890, 28, muted);
     if (!list.isEmpty())
       right((start / 6 + 1) + "   /   " + ((list.size() + 5) / 6), 1828, 208, 260, 27, muted);
     int begin = leagueWindow(d.filter, League.ALL.size() + 1, 9, 268, 9 * 77);

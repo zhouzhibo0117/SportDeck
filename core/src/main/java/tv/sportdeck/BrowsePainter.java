@@ -18,7 +18,7 @@ final class BrowsePainter extends Painter {
     active = !d.navigation;
   }
 
-  void draw(String area) {
+  void draw(AtlasPainter map) {
     heading(
         history ? Icon.HISTORY : Icon.PODIUM,
         history ? t("历史赛果", "Results") : t("排行榜", "Rankings"),
@@ -42,8 +42,8 @@ final class BrowsePainter extends Painter {
             .draw(s, 128, y + 36, 34, selected ? blue : muted);
       left(l.label(en), 167, y + 36, 251, 28, selected ? ink : muted);
     }
-    if (history) history(area);
-    else rankings(area);
+    if (history) history(map.regionLabel());
+    else rankings(map.regionLabel());
     if (!b.hasRows(history)) {
       String title =
           b.pending > 0
@@ -131,7 +131,7 @@ final class BrowsePainter extends Painter {
     arrow(533, 207, -1, .86f, hot ? bg : ink);
     centered(Icon.CALENDAR, b.week.label(), 780, 207, 449, 29, hot ? bg : ink);
     if (b.weeksAgo > 0) arrow(1030, 207, 1, .86f, hot ? bg : ink);
-    if (b.focus == RESULTS && !b.results.isEmpty())
+    if (!area.isEmpty() && b.focus == RESULTS && !b.results.isEmpty())
       heading(Icon.LOCATION, area, 1104, 207, 325, 27, muted);
     else
       left(
@@ -191,7 +191,7 @@ final class BrowsePainter extends Painter {
           selected,
           active && b.focus == OPTIONS && selected);
     }
-    if (!b.league.basketball())
+    if (!area.isEmpty() && !b.league.basketball())
       caption(Icon.LOCATION, area, 1824, 207, 544, 27, muted, RIGHT, false, false);
     if (b.pages() == 0) return;
     Rankings r = b.ranking;
@@ -253,6 +253,7 @@ final class BrowsePainter extends Painter {
         float x = table ? 512 : d.pickTeam ? teamX - 10 : 584;
         float end = table ? 1812 : d.pickTeam ? first - 10 : teamX - 22;
         s.box(x, y - 29, end - x, 58, 15, blend(card, blue, .14f));
+        insetMarker(x, y - 29, end - x, 58);
         ring(x, y - 28, end - x, 56, 15);
       }
       s.line(518, y - 34, 1802, y - 34, 1.35f, alpha(muted, dark ? 42 : 56));

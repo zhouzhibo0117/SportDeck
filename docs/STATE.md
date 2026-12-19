@@ -1,14 +1,16 @@
 # Project state
 
-Updated 2026-12-20 · SportDeck 0.7.1 · version code 25 · `tv.sportdeck.live`
+Updated 2026-12-20 · SportDeck 0.7.2 · version code 26 · `tv.sportdeck.live`
 
-The TCL Q9L Pro reported 0.7.1 (25) after the signed update from 0.7.0 and again on launch. See the [device checks](VERIFICATION.md#home-controls-and-maps). GitHub download links still point to the published 0.5.0 files.
+The TCL Q9L Pro reported 0.7.2 (26) after the signed update from 0.7.1 and on the launch check. See the [device checks](VERIFICATION.md#club-maps-and-game-center). GitHub download links still point to the published 0.5.0 files.
 
 ## Home
 
 [Home competitions](REMOTE.md#home) defaults to the full catalog. Selection is stored by competition key. Reuse the filtered board for the score strip, pinned wall and both rotation modes. Schedule, history, rankings and follows keep the original board.
 
-The Home funnel and layout controls are separate from global Settings. The competition order is defined in `League.ALL`, independent of enum order and saved provider keys. The same map layer is reused across Schedule, Results and Rankings.
+The Home funnel and layout controls are separate from global Settings. The competition order is defined in `League.ALL`, independent of enum order and saved provider keys. Game Center opens on Search, with a match action above the shortcuts when a game is available.
+
+The map layer follows the selected venue or club. It draws independently of the scoreboard and uses the same offline coordinates across the ranking table, lineup, box score and profile. The center ring has no city caption. Preserve both geographical identity scopes when updating `names.tsv`. Keep the two [image stores](SOURCES.md#local-storage) separate.
 
 ## Live video
 

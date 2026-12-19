@@ -37,12 +37,17 @@ public final class Disk {
   }
 
   public synchronized Entry get(String key, long now) {
+    return read(key, now, false);
+  }
+
+  // Callers must validate expired responses with their origin before displaying them.
+  synchronized Entry read(String key, long now, boolean forValidation) {
     File f = file(key);
     if (!f.isFile()) return null;
     try (DataInputStream in =
         new DataInputStream(new BufferedInputStream(new FileInputStream(f)))) {
       long saved = in.readLong(), expires = in.readLong();
-      if (now >= expires || saved > now + 60000) {
+      if ((!forValidation && now >= expires) || saved > now + 60000) {
         f.delete();
         return null;
       }
@@ -66,21 +71,29 @@ public final class Disk {
         out.write(bytes);
       }
       if (!tmp.renameTo(f)) return;
-      File[] all = dir.listFiles();
-      if (all == null) return;
-      long sum = 0;
-      for (File item : all) sum += item.length();
-      if (sum <= budget) return;
-      Arrays.sort(all, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
-      for (File item : all) {
-        if (sum <= budget) break;
-        long size = item.length();
-        if (item.delete()) sum -= size;
-      }
+      trim();
     } catch (IOException ignored) {
       /* The response can still be shown without disk space. */
     } finally {
       if (tmp.exists()) tmp.delete();
+    }
+  }
+
+  synchronized void remove(String key) {
+    file(key).delete();
+  }
+
+  public synchronized void trim() {
+    File[] all = dir.listFiles();
+    if (all == null) return;
+    long sum = 0;
+    for (File item : all) sum += item.length();
+    if (sum <= budget) return;
+    Arrays.sort(all, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+    for (File item : all) {
+      if (sum <= budget) break;
+      long size = item.length();
+      if (item.delete()) sum -= size;
     }
   }
 

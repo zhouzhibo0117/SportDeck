@@ -16,15 +16,16 @@ final class StudioPainter extends Painter {
     screen = ui.screen;
   }
 
-  void draw() {
-    s.gradient(
-        0,
-        0,
-        1920,
-        720,
-        false,
-        new int[] {blend(bg, blue, dark ? .09f : .08f), bg},
-        new float[] {0, 1});
+  void draw(AtlasPainter map) {
+    if (map == null)
+      s.gradient(
+          0,
+          0,
+          1920,
+          720,
+          false,
+          new int[] {blend(bg, blue, dark ? .09f : .08f), bg},
+          new float[] {0, 1});
     heading(Icon.CENTER_HUB, t("观赛中心", "Game Center"), 88, 84, 520, 30, blue);
     right(Dates.format(now, "HH:mm"), 1832, 84, 165, 36, ink);
     s.beginContent();
@@ -50,10 +51,12 @@ final class StudioPainter extends Painter {
       boolean active = i == screen.cursor;
       if (active) {
         control(x, y, w, 99, 26, false);
+        insetMarker(x, y, w, 99);
         ring(x, y, w, 99, 26);
         s.movable(r.icon, x + 53, y + 50, 41, blue);
       } else {
         s.box(x, y, w, 99, 26, card);
+        insetMarker(x, y, w, 99);
         r.icon.draw(s, x + 53, y + 50, 38, muted);
       }
       float valueW = r.value.isEmpty() ? 0 : Math.min(294, s.measure(r.value, 31, true) + 10);
@@ -115,7 +118,6 @@ final class StudioPainter extends Painter {
                 ? null
                 : screen.game;
     if (m != null
-        && screen.view != View.ROOT
         && screen.view != View.FIND
         && screen.view != View.FOLLOW
         && screen.view != View.LEAGUES) {

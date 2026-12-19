@@ -20,7 +20,7 @@ Follow up to six games live. Press OK for lineups, shot charts and player stats.
 
 You need Android TV 6.0 or later, a directional remote and internet access. The GitHub download is 0.5.0, which covers scores, match events and analysis.
 
-**0.7.1** brings competition filters and layouts to [Home](docs/REMOTE.md#home). Schedule, Results and Rankings show offline maps. Select **Watch live** when a [feed](docs/REMOTE.md#live-video) is available. Press **Up** during playback to switch feeds. [Build 0.7.1 from source](docs/DEVELOPMENT.md#sdk-harness).
+**0.7.2** puts the current score and six shortcuts in [Game Center](docs/REMOTE.md#game-center). Select a team or player to zoom the offline map to the club’s city. [Build 0.7.2 from source](docs/DEVELOPMENT.md#sdk-harness).
 
 1. Download the [signed APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk) (241 KiB) and its [SHA-256 file](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.5.0/SportDeck-0.5.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
 2. Open `SportDeck-0.5.0.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.
@@ -87,6 +87,8 @@ All 24 competitions have score feeds. Standings, player records, injuries and sh
 **Why is a ranking empty?** Some seasons have no published leaders. Try another category. **Data unavailable** indicates a failed request.
 
 **Why is a photo missing?** Images load on demand. A shirt stands in for a missing or unverified portrait. Clearing **Settings → Image Cache** preserves preferences. [Image sources](docs/MEDIA.md)
+
+**How much storage do images use?** Crests, flags and competition logos have a 32 MiB disk budget. Other images share another 32 MiB. The TV reuses fresh logos across restarts and checks for changes when they expire. [Cache policy](docs/SOURCES.md#local-storage)
 
 **What leaves the TV?** External providers serve scores and images. The TV contacts the JRS address bulletin, public schedules and [feed providers](docs/SOURCES.md#live-video) to check live listings and play video. Text searches go to ESPN. Follows, targets, layouts and recent visits stay local. No account or analytics SDK. [Cache limits](docs/SOURCES.md#local-storage)
 

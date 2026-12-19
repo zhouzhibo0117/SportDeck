@@ -152,9 +152,17 @@ abstract class Painter {
       s.line(x + r, y + 1.5f, x + w - r, y + 1.5f, 1.5f, alpha(WHITE, dark ? 84 : 240));
   }
 
+  /** A solid card may cover the map center. Stamp the same ring beneath its labels. */
+  void insetMarker(float x, float y, float w, float h) {
+    if (x > 960 || x + w < 960 || y > 540 || y + h < 540) return;
+    AtlasPainter map = AtlasPainter.forScreen(s, d, now);
+    if (map != null && map.city != null) AtlasPainter.marker(this, 94);
+  }
+
   void mapRow(float x, float y, float w, float h, float r, boolean selected) {
     int fill = selected ? soft : card;
-    s.box(x, y, w, h, r, d.glass() ? alpha(fill, selected ? 228 : dark ? 182 : 193) : fill);
+    s.box(x, y, w, h, r, d.glass() ? alpha(fill, selected ? 212 : dark ? 182 : 193) : fill);
+    if (!d.glass() || selected) insetMarker(x, y, w, h);
     if (d.glass())
       s.border(x + .7f, y + .7f, w - 1.4f, h - 1.4f, r, 1.4f, alpha(ink, dark ? 22 : 14));
   }
@@ -162,6 +170,7 @@ abstract class Painter {
   void panelBox(float x, float y, float w, float h, float r) {
     if (d.glass()) s.box(x + 2, y + 6, w - 4, h - 1, r, alpha(BLACK, dark ? 97 : 14));
     s.box(x, y, w, h, r, card);
+    insetMarker(x, y, w, h);
     if (d.glass())
       s.border(x + .7f, y + .7f, w - 1.4f, h - 1.4f, r, 1.4f, alpha(ink, dark ? 19 : 12));
   }
@@ -250,7 +259,8 @@ abstract class Painter {
     control(x - 34, y - 34, 68, 68, 34, over);
     if (key) ring(x - 34, y - 34, 68, 68, 34);
     int tint = icon == Icon.STARRED ? orange : ink;
-    if (key || icon == Icon.GEAR && d.navigation) s.movable(icon, x, y, 35, tint);
+    if (key || (icon == Icon.GEAR || icon == Icon.LAYOUT) && d.navigation)
+      s.movable(icon, x, y, 35, tint);
     else icon.draw(s, x, y, 35, tint);
   }
 

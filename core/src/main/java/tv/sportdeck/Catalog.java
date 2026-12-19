@@ -6,6 +6,13 @@ import java.util.*;
 /** Small locale and source index. Unknown names stay in the provider's original spelling. */
 public final class Catalog {
   private final Map<String, String[]> rows = new HashMap<>();
+  private final Map<String, Geography.City> bases = new HashMap<>();
+
+  Geography.City base(League league, Match.Team team) {
+    return team == null || league == null || (league.groups() && league != League.CLUB_WORLD)
+        ? null
+        : bases.get(league.sport() + "." + team.id);
+  }
 
   public Catalog(InputStream source) throws IOException {
     try (BufferedReader r = new BufferedReader(new InputStreamReader(source, "UTF-8"))) {
@@ -13,6 +20,11 @@ public final class Catalog {
       while ((line = r.readLine()) != null) {
         String[] fields = line.split("\\t", -1);
         if (fields.length > 1) rows.put(fields[0], fields);
+        if (fields[0].startsWith("base.")) {
+          Geography.City city = Geography.City.lookup(this, fields[0]);
+          if (city != null) bases.put(fields[0].substring(5), city);
+          rows.remove(fields[0]);
+        }
       }
     }
   }

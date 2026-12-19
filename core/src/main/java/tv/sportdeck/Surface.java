@@ -70,8 +70,8 @@ public interface Surface {
 
   default void endStadium() {}
 
-  default void atlas(String region, boolean dark, Runnable draw) {
-    draw.run();
+  default boolean separateAtlas() {
+    return false;
   }
 
   default void beginFrame() {}
