@@ -16,21 +16,25 @@ final class LiveRead<T> {
     void complete(T value);
   }
 
-  private static final ThreadPoolExecutor WORKERS =
-      new ThreadPoolExecutor(
-          2,
-          2,
-          15,
-          TimeUnit.SECONDS,
-          new ArrayBlockingQueue<>(4),
-          job -> {
-            Thread thread = new Thread(job, "live-metadata");
-            thread.setDaemon(true);
-            return thread;
-          });
+  private static final ThreadPoolExecutor WORKERS = pool(2, "live-metadata");
+  // The read pool can be fully occupied by sockets that only disconnect() can release.
+  private static final ThreadPoolExecutor CLOSER = pool(1, "live-disconnect");
 
-  static {
-    WORKERS.allowCoreThreadTimeOut(true);
+  private static ThreadPoolExecutor pool(int count, String name) {
+    ThreadPoolExecutor pool =
+        new ThreadPoolExecutor(
+            count,
+            count,
+            15,
+            TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(4),
+            job -> {
+              Thread thread = new Thread(job, name);
+              thread.setDaemon(true);
+              return thread;
+            });
+    pool.allowCoreThreadTimeOut(true);
+    return pool;
   }
 
   static final class Request {
@@ -39,7 +43,12 @@ final class LiveRead<T> {
 
     HttpsURLConnection open(String address) throws IOException {
       check();
-      HttpsURLConnection connection = (HttpsURLConnection) new URL(address).openConnection();
+      return open(new URL(address));
+    }
+
+    HttpsURLConnection open(URL url) throws IOException {
+      check();
+      HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
       this.connection.set(connection);
       check();
       connection.setUseCaches(false);
@@ -113,7 +122,7 @@ final class LiveRead<T> {
     if (previous.connection.get() == null) return;
     try {
       // Never block a remote key event waiting for a TLS read to finish.
-      WORKERS.execute(previous::disconnect);
+      CLOSER.execute(previous::disconnect);
     } catch (RejectedExecutionException busy) {
       // The read also checks cancellation between chunks and disconnects in finally.
     }

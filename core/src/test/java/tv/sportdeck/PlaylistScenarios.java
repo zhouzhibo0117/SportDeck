@@ -2,8 +2,11 @@ package tv.sportdeck;
 
 import static tv.sportdeck.StreamCheck.Status.*;
 
+import java.net.*;
+import java.security.cert.Certificate;
 import java.util.*;
 import java.util.concurrent.*;
+import javax.net.ssl.HttpsURLConnection;
 
 /** In-memory manifests and controlled executor handoffs. Nothing connects to a media host. */
 final class PlaylistScenarios {
@@ -74,6 +77,7 @@ final class PlaylistScenarios {
     for (int code : new int[] {401, 403, 407, 429, 451})
       check(LivePlaylist.denied(code), "Respect refusal " + code);
     cancellation();
+    blockedReads();
     return count;
   }
 
@@ -112,5 +116,81 @@ final class PlaylistScenarios {
     read.cancel();
     late.run();
     check(delivered.size() == 1, "Stop suppresses queued callbacks");
+  }
+
+  /** Simulate two sockets that ignore interrupts until disconnect() runs. */
+  private void blockedReads() throws Exception {
+    CountDownLatch busy = new CountDownLatch(2);
+    CountDownLatch release = new CountDownLatch(1);
+    CountDownLatch closed = new CountDownLatch(2);
+    URL address =
+        new URL(
+            null,
+            "https://in-memory.invalid/",
+            new URLStreamHandler() {
+              @Override
+              protected URLConnection openConnection(URL url) {
+                return new HttpsURLConnection(url) {
+                  @Override
+                  public String getCipherSuite() {
+                    return "";
+                  }
+
+                  @Override
+                  public Certificate[] getLocalCertificates() {
+                    return null;
+                  }
+
+                  @Override
+                  public Certificate[] getServerCertificates() {
+                    return null;
+                  }
+
+                  @Override
+                  public boolean usingProxy() {
+                    return false;
+                  }
+
+                  @Override
+                  public void connect() {}
+
+                  @Override
+                  public void disconnect() {
+                    closed.countDown();
+                  }
+
+                  @Override
+                  public int getResponseCode() {
+                    busy.countDown();
+                    while (release.getCount() > 0 && closed.getCount() > 0) {
+                      try {
+                        closed.await(20, TimeUnit.MILLISECONDS);
+                      } catch (InterruptedException ignored) {
+                        /* Only a disconnect releases this read. */
+                      }
+                    }
+                    return 200;
+                  }
+                };
+              }
+            });
+    BlockingQueue<Runnable> ui = new LinkedBlockingQueue<>();
+    LiveRead<Integer> first = new LiveRead<>(ui::add);
+    LiveRead<Integer> second = new LiveRead<>(ui::add);
+    LiveRead.Task<Integer> block = req -> req.open(address).getResponseCode();
+    try {
+      first.start(block, n -> {});
+      second.start(block, n -> {});
+      check(busy.await(3, TimeUnit.SECONDS), "Both network workers are busy");
+      first.cancel();
+      second.start(req -> 200, n -> {});
+      check(closed.await(2, TimeUnit.SECONDS), "Disconnect must not wait for a free read worker");
+      check(
+          ui.poll(3, TimeUnit.SECONDS) != null, "Replacement completes while sockets were blocked");
+    } finally {
+      release.countDown();
+      first.cancel();
+      second.cancel();
+    }
   }
 }
