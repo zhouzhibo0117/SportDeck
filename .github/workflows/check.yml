@@ -24,7 +24,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Check guides, release links and tracked files
-        run: python3 tools/source_archive.py --check-git --output-dir dist/check
+        run: |
+          args=()
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then args+=(--tag "$GITHUB_REF_NAME"); fi
+          python3 tools/source_archive.py --check-git --output-dir dist/check "${args[@]}"
       - name: Rebuild the ZIP from its own contents
         run: |
           cd dist/check
