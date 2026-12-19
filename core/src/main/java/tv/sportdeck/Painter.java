@@ -34,6 +34,11 @@ abstract class Painter {
     return en ? eng : cn;
   }
 
+  final String phaseLabel(Match m) {
+    if (m.state == Match.State.PRE) return m.status(en);
+    return phase(m, false);
+  }
+
   static int alpha(int value, int a) {
     return (value & 0xffffff) | (a << 24);
   }
