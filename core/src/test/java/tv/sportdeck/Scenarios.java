@@ -7,6 +7,7 @@ import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.BooleanSupplier;
 import org.json.*;
 
 /**
@@ -241,6 +242,19 @@ public final class Scenarios {
     }
   }
 
+  private void checkAfterUpdates(BlockingQueue<Runnable> ui, BooleanSupplier ready, String message)
+      throws InterruptedException {
+    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+    while (!ready.getAsBoolean()) {
+      long remaining = deadline - System.nanoTime();
+      if (remaining <= 0) break;
+      Runnable update = ui.poll(remaining, TimeUnit.NANOSECONDS);
+      if (update == null) break;
+      update.run();
+    }
+    check(ready.getAsBoolean(), message);
+  }
+
   private void lifecycle() throws Exception {
     BlockingQueue<Runnable> ui = new LinkedBlockingQueue<>();
     Deck state = new Deck(new Boards());
@@ -269,15 +283,20 @@ public final class Scenarios {
     LiveEngine engine = new LiveEngine(controlled, state, ui::add, () -> {});
     try {
       engine.resume();
-      for (int i = 0; i < League.values().length + 1; i++) ui.poll(3, TimeUnit.SECONDS).run();
-      check(state.hero().home.score == 1, "initial poll");
+      checkAfterUpdates(
+          ui,
+          () -> !state.boards.pending() && state.hero() != null && state.hero().home.score == 1,
+          "initial poll");
       state.input(OK, System.currentTimeMillis());
       engine.checkDetail(System.currentTimeMillis());
-      ui.poll(3, TimeUnit.SECONDS).run();
-      check(state.boards.details(state.current()) != null, "detail arrives independently");
+      checkAfterUpdates(
+          ui, () -> state.boards.details(state.current()) != null, "detail arrives independently");
+      // The live board and match detail refresh on separate executors. Either can finish first.
       engine.tick(System.currentTimeMillis() + 16000);
-      ui.poll(3, TimeUnit.SECONDS).run();
-      check(state.current().home.score == 2, "selected game score auto-updates");
+      checkAfterUpdates(
+          ui,
+          () -> state.current().key.equals(one.key) && state.current().home.score == 2,
+          "selected game score auto-updates");
       engine.retry();
       engine.stop();
       Runnable stale = ui.poll(200, TimeUnit.MILLISECONDS);
