@@ -7,6 +7,7 @@ Android version code 28 · 2026-12-20 · [Download APK](https://github.com/zhouz
 First public release since 0.5.0. It includes the live player, Home filters, club maps and Game Center changes listed below.
 
 - Live video checks the playlist and its media references before showing the play button. If the first feed is unavailable, SportDeck can check one alternative. A refusal or rate limit ends that attempt.
+- The schedule reader identifies the television correctly on sites that redirect Android clients to a phone page.
 - Losing audio focus pauses playback and cancels a pending switch. Press OK to resume. Leaving the game cancels outstanding playlist reads.
 - Multiview reuses the current pin order without building a string on every lookup. Remote input, match cards, game analysis and animation layers now have separate owners.
 - Contributors can [run one of eight offline suites](docs/DEVELOPMENT.md#checks). Release checks still run all eight. CI checks tag and download consistency.

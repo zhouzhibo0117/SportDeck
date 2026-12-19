@@ -10,7 +10,7 @@ Download the [0.8.0 release](https://github.com/zhouzhibo0117/SportDeck/releases
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.8.0.apk](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk) · 344,674 bytes | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk.sha256) · `87f6211619485194be27117ef0c92bdb673ef611de308eb49cce92136c46ad4f` |
+| [SportDeck-0.8.0.apk](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk) · 344,674 bytes | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk.sha256) · `67235e9a687419e2e2f4094af53cec512cb17c4c6c675cd906669010ece3fba8` |
 | [SportDeck-0.8.0-source.zip](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip) | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip.sha256) · generated from the tag |
 
 ```sh
@@ -23,9 +23,9 @@ In PowerShell, use `Get-FileHash .\SportDeck-0.8.0.apk -Algorithm SHA256`. The s
 
 ### 0.8.0 checks
 
-- The offline suite passed 1,843 assertions and remote transitions across eight groups. It covers interrupted reads, refused playlists, malformed variants and stale callbacks.
+- The offline suite passed 1,844 assertions and remote transitions across eight groups. It covers interrupted reads, refused playlists, malformed variants and stale callbacks.
 - All 77 desktop previews and their visible image request counts matched 0.7.3 with the same fixtures, fonts and media.
-- The network probe read all 24 competition boards, football and NBA details, and nine image responses. The JRS address bulletin returned two accepted schedule hosts. These checks do not establish live video availability.
+- The network probe read all 24 competition boards, football and NBA details, and nine image responses. The JRS address bulletin returned two accepted schedule hosts. A desktop browser using the TV schedule policy read 73 rows. The same page redirected an Android-labelled client to a phone layout with no matching rows. These checks do not establish live video availability.
 - This build has no new TV measurements. Physical remote interaction, mid-switch audio focus loss and playback on the device remain to be checked. Earlier device results are identified by version below.
 
 ## 0.7.3
