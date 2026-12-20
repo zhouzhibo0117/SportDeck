@@ -18,7 +18,7 @@
 
 ## 安装
 
-**0.13.2** · Android TV 6.0 及以上 · 881 KiB · [版本记录](CHANGELOG.md) · [测试记录](docs/VERIFICATION.md#0132-checks)
+**0.13.2** · Android TV 6.0 及以上 · 902,343 字节 · [版本记录](CHANGELOG.md) · [测试记录](docs/VERIFICATION.md#0132-checks)
 
 **适用设备** · 支持安装 APK 的 Android TV 和 Google TV 电视、电视盒子及电视棒。日常操作只需方向键、确认键和返回键。直播还需要可用的系统 WebView 和相应的音视频解码能力。
 

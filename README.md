@@ -18,7 +18,7 @@ Follow six games at once, explore shot charts and watch live video.</p>
 
 ## Install
 
-**0.13.2** · Android TV 6.0+ · 881 KiB · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0132-checks)
+**0.13.2** · Android TV 6.0+ · 902,343 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0132-checks)
 
 **Compatible devices** · Android TV and Google TV sets, boxes and streaming sticks that allow APK installation. Use the directional pad, OK and Back. Live video also requires a working system WebView and support for the stream’s audio and video codecs.
 

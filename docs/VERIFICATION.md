@@ -30,8 +30,14 @@ Android TV 16 emulator, API 36. The last physical TV check used [0.13.0](#0130-c
 ### Release build
 
 - Installed the signed 0.13.1 APK on a dedicated Android TV emulator and selected Simplified Chinese and Light. An in-place ADB install of 0.13.2 retained both preferences. The installed APK matched the release file by SHA-256.
-- Checked Home, Overview, What’s new, Updates & feedback and Back in Chinese Light and English Dark. The crash buffer was empty. This run covered installation and navigation. Public channel checks run [after publication](APP_UPDATES.md#channel-checks).
+- Checked Home, Overview, What’s new, Updates & feedback and Back in Chinese Light and English Dark. The crash buffer was empty.
 - Rebuilt the application from the source ZIP. The contents of all 17 APK entries matched the tested release. The two APK containers have different hashes. Use the published checksum for the download.
+
+### Public update channel
+
+- The [update checks](../../../actions/workflows/updates.yml) passed on GitHub Actions and the release workstation. Both verified the signed 0.13.2 manifest on GitHub, jsDelivr and GitHub Raw. Both APK downloads matched the release digest. All four release assets passed a separate anonymous download check.
+- jsDelivr accepted two refresh requests. The legacy Fastly URL still served the signed 0.13.0 manifest on both networks. [Only 0.13.0 and 0.13.1 use that fallback](APP_UPDATES.md#channel-checks).
+- Direct checks failed on the emulator. With the host proxy, 0.13.1 offered **Download & install** for 0.13.2. After an in-place ADB install of the public APK, 0.13.2 reported **Up to date**. The Android installer prompt was outside this run.
 
 ### Typography and navigation
 
