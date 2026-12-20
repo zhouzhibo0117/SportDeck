@@ -1,0 +1,20 @@
+sportdeck-v1 1 1797724800 1829174400
+label 中文高清 3
+label 中文高清Q 4
+label 中文高清M 6
+label 中文超高清 2
+label 中文全高清 2
+label 国语超高清 2
+label 中文蓝光 3
+label 普通话高清 3
+label 普通话直播 4
+label 中文高清直播 3
+label 中文HD 3
+label 中文UHD 2
+label 国语高清直播 3
+label 高清直播Q 4
+label 超高清 3
+label 超高清直播 3
+alias soccer/367 托特纳姆
+alias soccer/132 拜仁慕尼黑队
+alias nba/13 洛杉矶湖人队
