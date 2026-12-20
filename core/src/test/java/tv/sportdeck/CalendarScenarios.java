@@ -103,14 +103,46 @@ final class CalendarScenarios {
         }
       }
     }
+    schedule(canvas, sample.boards.games(League.NBA).get(0));
+  }
+
+  private void schedule(DesktopSurface canvas, Match ref) {
+    Boards boards = new Boards();
+    Deck deck = new Deck(boards);
     deck.page = SCHEDULE;
-    deck.filter = League.NBA.position() + 1;
-    for (boolean en : new boolean[] {false, true}) {
-      deck.english = en;
-      long time = deck.list().get(0).start;
-      long previous = time - 86400000;
-      new DeckPainter(canvas, deck, previous).draw();
-      check(canvas.textBounds.text.contains(Dates.relative(time, previous, en)), "weekday fits");
+    deck.navigation = false;
+    Calendar date = Calendar.getInstance();
+    date.setTimeInMillis(ref.start);
+    for (int day = 0; day < 7; day++) {
+      long time = date.getTimeInMillis();
+      date.add(Calendar.DATE, 1);
+      long kickoff = date.getTimeInMillis();
+      Match game =
+          new Match(
+              ref.league,
+              "88",
+              kickoff,
+              Match.State.PRE,
+              "",
+              "",
+              0,
+              ref.home,
+              ref.away,
+              "",
+              "",
+              "");
+      boards.replace(ref.league, Collections.singletonList(game), time);
+      deck.reconcile(time);
+      for (boolean en : new boolean[] {false, true}) {
+        deck.english = en;
+        for (int filter : new int[] {0, ref.league.position() + 1}) {
+          deck.filter = filter;
+          new DeckPainter(canvas, deck, time).draw();
+          canvas.textBounds.check(269, 968);
+          String expected = Dates.relative(kickoff, time, en);
+          check(canvas.textBounds.text.contains(expected), "clipped weekday: " + expected);
+        }
+      }
     }
   }
 }

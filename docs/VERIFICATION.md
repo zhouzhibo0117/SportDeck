@@ -10,7 +10,7 @@ Release links target `0.13.1`.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.13.1.apk](../../../releases/download/v0.13.1/SportDeck-0.13.1.apk) · 492,130 bytes | [SHA-256](../../../releases/download/v0.13.1/SportDeck-0.13.1.apk.sha256) · `86dc5ec719c727bc9e81815284fb136aae42b0a3be4e9eb71d0b1e373473010d` |
+| [SportDeck-0.13.1.apk](../../../releases/download/v0.13.1/SportDeck-0.13.1.apk) · 492,130 bytes | [SHA-256](../../../releases/download/v0.13.1/SportDeck-0.13.1.apk.sha256) · `f6f9de1916b2aece7ad41fcf54772a1486f37e826f9fcb6aa83b081cb718cedf` |
 | [SportDeck-0.13.1-source.zip](../../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip) | [SHA-256](../../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip.sha256) · generated from the tag |
 
 ```sh
@@ -29,7 +29,7 @@ Android TV 16 emulator, API 36, 1920 × 1080. The last physical TCL check used [
 
 | Area | Coverage |
 | --- | --- |
-| Desktop | 5,277 checks, including day changes, leap dates, daylight saving transitions, time zone changes, civil birthdays, spoken dates, cross-year headers and pagination. |
+| Desktop | 5,303 checks, including day changes, leap dates, daylight saving transitions, time zone changes, civil birthdays, spoken dates, cross-year headers and pagination. Checked all seven weekday labels in both schedule layouts with the gallery fonts and the default Java fonts. |
 | Schedule and Results | English and Chinese, light and dark themes, reduced motion, NBA and football. Selected December 1 in the grid, checked the November–December range and browsed a previous year. Opened a game on page two and returned to the selected row. |
 | Live data | Service status showed 24 of 24 competitions synced. Checked local timestamps for scores and live rules. |
 | Home and About | The favourite control stays next to Game Details while feeds load. The installed and public versions omit the Android build code. |

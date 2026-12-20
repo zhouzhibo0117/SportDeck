@@ -339,18 +339,20 @@ final class MatchCards extends Painter {
       mapRow(495, y, 1337, 103, 23, false);
       if (i == sel && !d.filterFocus && !d.navigation) ring(495, y, 1337, 103, 23);
       boolean all = d.filter == 0;
+      float teamWidth = 325;
       if (all) left(m.league.compact(en), 521, y + 34, 175, 23, muted);
       if (i == start
           || !Dates.format(m.start, "yyyyMMdd")
               .equals(Dates.format(list.get(i - 1).start, "yyyyMMdd"))) {
         String date = Dates.relative(m.start, now, en);
-        if (all) left(date, 521, y + 69, 180, 22, blue);
-        else {
-          if (en && s.measure(date, 20, true) > 154) date = date.replace("  ", " ");
-          heading(Icon.CALENDAR, date, 510, y + 52, 190, 23, blue);
-        }
+        float x = all ? 521 : 510;
+        float minimum = s.measure(date, 20, true) + (all ? 2 : 34);
+        float width = Math.min(224, Math.max(all ? 180 : 190, minimum));
+        if (all) left(date, x, y + 69, width, 22, blue);
+        else heading(Icon.CALENDAR, date, x, y + 52, width, 23, blue);
+        teamWidth = Math.min(teamWidth, 1032 - x - width - 10);
       } else s.line(546, y + (all ? 60 : 30), 546, y + (all ? 78 : 74), 2, soft);
-      right(m.teamAt(0).name(en), 1032, y + 52, 325, 29, ink);
+      right(m.teamAt(0).name(en), 1032, y + 52, teamWidth, 29, ink);
       badge(m.teamAt(0), 1080, y + 52, 72, 60);
       mid(
           m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore(),
