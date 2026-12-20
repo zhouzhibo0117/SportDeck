@@ -5,6 +5,7 @@ import static tv.sportdeck.Deck.*;
 /** Offer, one-shot play request and focus restoration for the selected match. */
 final class VideoFocus {
   private final Deck d;
+  final LiveSettings service = new LiveSettings();
 
   VideoFocus(Deck d) {
     this.d = d;
@@ -12,6 +13,19 @@ final class VideoFocus {
 
   private String watchKey = "", watchRequest = "", returnWatch = "";
   private Page returnPage;
+  private boolean lost;
+
+  boolean lost() {
+    return lost;
+  }
+
+  boolean guard(Key k, long now) {
+    if (!lost) return false;
+    lost = false;
+    if (k != Key.OK) return false;
+    d.message(d.tr("直播入口已关闭", "Live feed no longer available"), now);
+    return true;
+  }
 
   Match target(long now) {
     if (d.studio.screen != null || d.directory.current != null || d.archived()) return null;
@@ -31,6 +45,12 @@ final class VideoFocus {
   void available(String key) {
     watchKey = key;
     if (key.isEmpty()) {
+      if (returnWatch.isEmpty()
+          && (d.page == Page.HOME && d.action == WATCH
+              || d.page == Page.DETAIL && d.tools && d.col == WATCH_TOOL)) {
+        lost = true;
+        d.message(d.tr("直播入口已关闭", "Live feed no longer available"), System.currentTimeMillis());
+      }
       if (d.action == WATCH) d.action = 0;
       if (d.page == Page.DETAIL && d.tools && d.col == WATCH_TOOL) d.col = 2;
     } else {

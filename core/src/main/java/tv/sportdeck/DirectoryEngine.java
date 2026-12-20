@@ -93,6 +93,8 @@ final class DirectoryEngine {
     League l = e.league;
     String id = e.athlete.id;
     if (!id.matches("[0-9]{1,16}")) return;
+    if (e.loaded.add("playerIndex"))
+      PlayerHonours.merge(e, PlayerHonours.read(deck.catalog, l, id));
     Profile profile = deck.profileCache.get(e.key);
     if (profile == null)
       request(
@@ -106,7 +108,7 @@ final class DirectoryEngine {
         () -> archive.biography(l, id),
         b -> {
           e.bio = b;
-          e.awards.addAll(b.awards);
+          PlayerHonours.merge(e, b.awards);
         });
     if (e.tab == 1)
       request("season", () -> archive.seasons(l, id, e.team.id), rows -> e.history.addAll(rows));
@@ -121,44 +123,14 @@ final class DirectoryEngine {
           candidate -> deck.directory.identities.put(e.key, candidate));
     }
     if (e.tab == 2 && who != null) {
-      request(
-          "honours",
-          () -> archive.honours(l, who),
-          items -> {
-            for (Archive.Award item : items) {
-              boolean exists = false;
-              for (Archive.Award a : e.awards)
-                if (a.title.equalsIgnoreCase(item.title) && a.years.equals(item.years))
-                  exists = true;
-              if (!exists) e.awards.add(item);
-            }
-          });
+      request("honours", () -> archive.honours(l, who), items -> PlayerHonours.merge(e, items));
     }
-  }
-
-  private static int[] editions(Calendar c, int... years) {
-    int from = years[0] > c.get(Calendar.YEAR) ? 1 : 0;
-    return Arrays.copyOfRange(years, from, Math.min(years.length, from + 5));
   }
 
   static int[] seasons(League l, Calendar c) {
-    int end = c.get(Calendar.YEAR);
-    if (c.get(Calendar.MONTH) < Calendar.JULY) end--;
-    if (l.basketball()) end++;
-    if (l == League.MLS) end = c.get(Calendar.YEAR);
-    if (l == League.ASIAN) return editions(c, 2027, 2023, 2019, 2015, 2011, 2007);
-    if (l == League.CLUB_WORLD) return editions(c, 2025, 2023, 2022, 2021, 2020);
-    if (l == League.AMERICAS) return editions(c, 2024, 2021, 2019, 2016, 2015);
-    int step = 1;
-    if (l == League.WORLD || l == League.EURO) {
-      step = 4;
-      end -= (end - (l == League.EURO ? 2000 : 2002)) % 4;
-    } else if (l == League.NATIONS) {
-      step = 2;
-      end -= end % 2;
-    }
-    int[] years = new int[5];
-    for (int i = 0; i < years.length; i++) years[i] = end - i * step;
+    List<Integer> available = SeasonIndex.years(l, c);
+    int[] years = new int[Math.min(available.size(), SeasonIndex.BATCH)];
+    for (int i = 0; i < years.length; i++) years[i] = available.get(i);
     return years;
   }
 
@@ -170,14 +142,16 @@ final class DirectoryEngine {
     if (e.tab == 0) request("club", () -> archive.club(l, e.team), club -> e.club = club);
     request("roster", () -> archive.roster(l, team), roster -> e.roster = roster);
     if (e.tab != 1) return;
-    for (int year : seasons(l, Calendar.getInstance())) {
+    if (e.requestedYears.isEmpty()) {
+      for (int year : seasons(l, Calendar.getInstance())) e.requestedYears.add(year);
+    }
+    for (int year : e.requestedYears) {
       request(
           "season" + year,
           () -> archive.record(l, team, year),
           record -> {
-            if (record != null) {
-              e.history.add(record);
-              Collections.sort(e.history, (a, b) -> Integer.compare(b.year, a.year));
+            if (record != null && record.year == year && l.key.equals(record.competition)) {
+              e.addSeason(record);
             }
           });
     }

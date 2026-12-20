@@ -2,7 +2,7 @@
 
 Each link identifies the title holder by edition or season end year. ESPN team IDs are scoped to the sport. The two qualifying competitions have no title. MLS entries refer to the MLS Cup. The 2023 Asian Cup final took place in February 2024.
 
-The [catalog](../app/src/main/assets/names.tsv) stores these results by team. Keep each competition and year unique. Check the winner after penalties when a final ends level.
+The [catalog](../app/src/main/assets/names.tsv) stores these results by team. Keep each competition and edition unique. Check the winner after penalties when a final ends level.
 
 ## Bundesliga
 
@@ -290,3 +290,47 @@ The [catalog](../app/src/main/assets/names.tsv) stores these results by team. Ke
 | 2019 | [Seattle Sounders FC](https://www.mlssoccer.com/news/mls-cup-winners) | 9726 |
 | 2018 | [Atlanta United FC](https://www.mlssoccer.com/news/mls-cup-winners) | 18418 |
 | 2017 | [Toronto FC](https://www.mlssoccer.com/news/mls-cup-winners) | 7318 |
+
+## Historical coverage
+
+The tables above document recent editions. The local index also includes earlier winners with a verified team ID. It counts seasons by the year of the final. Historical names follow the same club or franchise, including the English First Division before 1992 and the European Cup before 1992. The NBA list follows the franchise record. West Germany is included in Germany’s record. Defunct teams without a verified match, disputed successors and withdrawn titles are omitted. Two separate editions of the Copa América in 1959 went to Argentina and Uruguay. The Spanish cup series starts in 1914 to avoid parallel early competitions.
+
+| Competition key | First indexed year | Last indexed year | Titles | Historical register |
+| --- | ---: | ---: | ---: | --- |
+| afc.asian.cup | 1956 | 2023 | 18 | [AFC Asian Cup](https://en.wikipedia.org/wiki/AFC_Asian_Cup) |
+| conmebol.america | 1916 | 2024 | 48 | [Copa América](https://en.wikipedia.org/wiki/Copa_América) |
+| eng.1 | 1889 | 2026 | 127 | [List of English football champions](https://en.wikipedia.org/wiki/List_of_English_football_champions) |
+| eng.fa | 1884 | 2026 | 130 | [List of FA Cup finals](https://en.wikipedia.org/wiki/List_of_FA_Cup_finals) |
+| eng.league_cup | 1961 | 2026 | 66 | [List of EFL Cup finals](https://en.wikipedia.org/wiki/List_of_EFL_Cup_finals) |
+| esp.1 | 1929 | 2026 | 95 | [List of Spanish football champions](https://en.wikipedia.org/wiki/List_of_Spanish_football_champions) |
+| esp.copa_del_rey | 1914 | 2026 | 107 | [List of Copa del Rey finals](https://en.wikipedia.org/wiki/List_of_Copa_del_Rey_finals) |
+| fifa.cwc | 2000 | 2025 | 21 | [List of FIFA Club World Cup finals](https://en.wikipedia.org/wiki/List_of_FIFA_Club_World_Cup_finals) |
+| fifa.world | 1930 | 2026 | 23 | [List of FIFA World Cup finals](https://en.wikipedia.org/wiki/List_of_FIFA_World_Cup_finals) |
+| fra.1 | 1935 | 2026 | 83 | [List of French football champions](https://en.wikipedia.org/wiki/List_of_French_football_champions) |
+| fra.coupe_de_france | 1921 | 2026 | 95 | [List of Coupe de France finals](https://en.wikipedia.org/wiki/List_of_Coupe_de_France_finals) |
+| ger.1 | 1964 | 2026 | 63 | [List of German football champions](https://en.wikipedia.org/wiki/List_of_German_football_champions) |
+| ger.dfb_pokal | 1935 | 2026 | 76 | [List of DFB-Pokal finals](https://en.wikipedia.org/wiki/List_of_DFB-Pokal_finals) |
+| ita.1 | 1930 | 2026 | 94 | [List of Italian football champions](https://en.wikipedia.org/wiki/List_of_Italian_football_champions) |
+| ita.coppa_italia | 1936 | 2026 | 77 | [List of Coppa Italia finals](https://en.wikipedia.org/wiki/List_of_Coppa_Italia_finals) |
+| nba | 1947 | 2026 | 79 | [List of NBA champions](https://en.wikipedia.org/wiki/List_of_NBA_champions) |
+| uefa.champions | 1956 | 2026 | 70 | [List of European Cup and UEFA Champions League finals](https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals) |
+| uefa.euro | 1964 | 2024 | 15 | [List of UEFA European Championship finals](https://en.wikipedia.org/wiki/List_of_UEFA_European_Championship_finals) |
+| uefa.europa | 1972 | 2026 | 55 | [List of UEFA Cup and Europa League finals](https://en.wikipedia.org/wiki/List_of_UEFA_Cup_and_Europa_League_finals) |
+| usa.1 | 1996 | 2026 | 31 | [List of MLS Cup finals](https://en.wikipedia.org/wiki/List_of_MLS_Cup_finals) |
+
+The [NBA register](https://www.nba.com/news/history-nba-champions), [UEFA list](https://www.uefa.com/uefachampionsleague/history/winners/) and [Liverpool FC honours](https://www.liverpoolfc.com/history/honours) provide additional checks. A date range describes the earliest and latest indexed wins. It can contain gaps. The Conference League and Nations League use the edition links above. Player honours always require a personal record.
+
+## Player honours
+
+The player index in [names.tsv](../app/src/main/assets/names.tsv) is separate from the team archive. Each key identifies a sport and an ESPN athlete. Each entry records the year the award was presented or the season ended, an award or competition key and, for team titles, a team ID. A roster entry alone cannot establish a title.
+
+The first record, `medals.soccer.231828`, covers [Rodri](https://site.api.espn.com/apis/common/v3/sports/soccer/athletes/231828). It includes seven individual honours and 18 senior team titles through December 20, 2026. Youth titles, shortlists and team-of-the-year selections fall outside this record.
+
+| Record | Sources |
+| --- | --- |
+| 2023 Champions League season and final awards, Nations League finals award | [UEFA Champions League](https://www.uefa.com/uefachampionsleague/news/0282-183b473eaf28-b2fde4465718-1000--player-of-the-season-rodri/) · [UEFA Nations League](https://www.uefa.com/uefanationsleague/news/0282-1849de0ccdfe-e28eb8d71909-1000--player-of-the-finals-rodri/) |
+| 2023 Club World Cup Golden Ball | [Manchester City](https://live.mancity.com/news/mens/kyle-walker-rodrigo-fifa-club-world-cup-awards-63838875) |
+| 2024 Ballon d’Or and EURO Player of the Tournament | [Ballon d’Or](https://www.uefa.com/ballondor/news/0292-1c33aa864c69-d47a84004f4d-1000--rodri-wins-/) · [UEFA EURO](https://www.uefa.com/uefaeuro/history/news/028f-1b5e5d20015d-63e00bbe0723-1000--rodri-named-euro-2024-player-of-the-tournament/) |
+| 2026 World Cup Golden Ball | [FIFA awards](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/award-winners) |
+| Atlético Madrid and Spain · one UEFA Super Cup and three senior international titles | [FC Barcelona player honours](https://www.fcbarcelona.com/en/football/primer-equipo/jugadores/16286/---------------rodri) · [Spain in the Nations League](https://www.uefa.com/uefanationsleague/news/027f-177c18dc744b-a28e40d3522a-1000--meet-the-2022-23-uefa-nations-league-winners-spain/) |
+| Manchester City · four league titles, two FA Cups, three League Cups, two Community Shields and three international titles | [City career record](https://beta.mancity.com/news/mens/rodri-leaves-manchester-city-to-join-barcelona-63922660) · [Premier League title years](https://www.premierleague.com/en/news/4019801) · [Community Shield wins](https://www.mancity.com/news/mens/manchester-city-community-shield-past-victories-63922217) |

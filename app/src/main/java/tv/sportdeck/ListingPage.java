@@ -23,25 +23,6 @@ final class ListingPage extends WebViewClient {
     void complete(JSONArray rows, boolean denied);
   }
 
-  private static final String ROWS =
-      "(function(){return Array.from(document.querySelectorAll('#loc-data-list"
-          + " ul.item')).slice(0,400).map(function(r){var value=function(css){var"
-          + " n=r.querySelector(css);return n?n.textContent.trim().slice(0,64):''};var"
-          + " a=Array.from(r.querySelectorAll('.lab_channel a[href]')).find(function(a){return"
-          + " a.hostname==='"
-          + LiveSources.MATCH_HOST
-          + "'});"
-          + "return [value('.lab_events'),value('.lab_time'),value('.lab_team_home .name'),"
-          + "value('.lab_team_away .name'),value('.lab_vs'),a?a.href.slice(0,160):'']})})()";
-  private static final String LINKS =
-      "Array.from(document.querySelectorAll('.sub_channel a')).filter(function(a){return"
-          + " a.getClientRects().length&&a.target==='myplayer'&&a.href===location.href})";
-  private static final String MENU =
-      "[document.title," + LINKS + ".map(function(a){return a.textContent.trim().slice(0,40)})]";
-  private static final String ACTIVE =
-      LINKS
-          + ".filter(function(a){return a.classList.contains('play')}).map(function(a){return"
-          + " a.textContent.trim()})";
   private static final Set<String> STATIC =
       new HashSet<>(
           Arrays.asList(
@@ -52,6 +33,7 @@ final class ListingPage extends WebViewClient {
               "cloud.yumixiu768.com",
               "unpkg.byted-static.com"));
   private final Handler ui = new Handler(Looper.getMainLooper());
+  private final LiveRules rules;
   private final LiveSources.Game game;
   private final Result callback;
   private final String requested, page;
@@ -64,12 +46,12 @@ final class ListingPage extends WebViewClient {
   private List<String> labels = Collections.emptyList();
 
   ListingPage(LiveSources.Game game, String requested, Result callback) {
-    this(game, requested, callback, game.page, null);
+    this(game, requested, callback, game.page, null, game.rules);
   }
 
-  static ListingPage schedule(String address, ScheduleResult result) {
+  static ListingPage schedule(String address, LiveRules rules, ScheduleResult result) {
     if (!JrsDirectory.allowed(address)) throw new IllegalArgumentException("Invalid schedule");
-    return new ListingPage(null, null, null, address, result);
+    return new ListingPage(null, null, null, address, result, rules);
   }
 
   private ListingPage(
@@ -77,7 +59,9 @@ final class ListingPage extends WebViewClient {
       String requested,
       Result callback,
       String page,
-      ScheduleResult scheduleResult) {
+      ScheduleResult scheduleResult,
+      LiveRules rules) {
+    this.rules = rules;
     this.page = page;
     this.scheduleResult = scheduleResult;
     this.game = game;
@@ -95,7 +79,7 @@ final class ListingPage extends WebViewClient {
       settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
       settings.setMediaPlaybackRequiresUserGesture(true);
       settings.setBlockNetworkImage(true);
-      // Let the system reuse cacheable scripts. Always revalidate the listing itself.
+      // Revalidate the schedule and reuse cacheable scripts.
       settings.setCacheMode(WebSettings.LOAD_DEFAULT);
       settings.setGeolocationEnabled(false);
       settings.setSupportMultipleWindows(true);
@@ -138,7 +122,7 @@ final class ListingPage extends WebViewClient {
 
   @Override
   public boolean shouldOverrideUrlLoading(WebView v, String url) {
-    // API 23 does not identify the frame. Never follow a different destination.
+    // API 23 lacks frame IDs. Restrict navigation to the original destination.
     return !page.equals(url);
   }
 
@@ -171,7 +155,7 @@ final class ListingPage extends WebViewClient {
         if ("Cookie".equalsIgnoreCase(key) || "Authorization".equalsIgnoreCase(key)) return false;
       if (path.endsWith(".m3u8")) {
         if (chosen != null) {
-          if (LiveSources.playlist(address)) ui.post(() -> verify(address));
+          if (LiveSources.playlist(address, false, rules)) ui.post(() -> verify(address));
           else ui.post(this::fail);
         }
         return false;
@@ -195,7 +179,7 @@ final class ListingPage extends WebViewClient {
   private void read() {
     if (closed) return;
     view.evaluateJavascript(
-        game == null ? ROWS : MENU,
+        game == null ? ListingScripts.rows(rules) : ListingScripts.menu(rules),
         raw -> {
           if (closed) return;
           try {
@@ -221,7 +205,7 @@ final class ListingPage extends WebViewClient {
               ui.postDelayed(this::read, 120);
               return;
             }
-            labels = LiveSources.labels(items);
+            labels = LiveSources.labels(items, rules);
             if (labels.isEmpty()) {
               fail();
               return;
@@ -243,11 +227,13 @@ final class ListingPage extends WebViewClient {
     chosen = requested == null ? labels.get(0) : requested;
     String script =
         "(function(){var a="
-            + LINKS
+            + ListingScripts.links(rules)
             + ".filter(function(a){return a.textContent.replace(/[\\s　]+/g,'')==="
             + JSONObject.quote(chosen)
             + "});if(a.length!==1)return false;a[0].click();return"
-            + " a[0].classList.contains('play')})()";
+            + " a[0]."
+            + ListingScripts.selected(rules)
+            + "})()";
     view.evaluateJavascript(
         script,
         result -> {
@@ -259,7 +245,7 @@ final class ListingPage extends WebViewClient {
     if (closed || checking) return;
     checking = true;
     view.evaluateJavascript(
-        ACTIVE,
+        ListingScripts.active(rules),
         raw -> {
           if (closed) return;
           try {

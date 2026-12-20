@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 
-/** Provider boundary. Never block the UI thread with these methods. */
+/** Blocking provider calls. Use a worker thread. */
 public interface Feed extends RankingFeed {
   /** Saved results are published in one pass to keep the first visible match list stable. */
   final class Saved {

@@ -11,7 +11,33 @@ import javax.imageio.ImageIO;
 /** Headless counterpart of AndroidSurface. Uses the same layout, focus and image-request calls. */
 final class DesktopSurface implements Surface {
   final BufferedImage frame = new BufferedImage(1920, 1080, BufferedImage.TYPE_INT_RGB);
-  final Graphics2D g = frame.createGraphics();
+  Graphics2D g = frame.createGraphics();
+  final ListBounds textBounds = new ListBounds();
+  int focusCount;
+
+  /** Check foreground text in a single, unobscured band of the current frame. */
+  static final class ListBounds {
+    final java.util.List<Rectangle2D.Float> boxes = new ArrayList<>();
+    final java.util.List<String> text = new ArrayList<>();
+
+    void clear() {
+      boxes.clear();
+      text.clear();
+    }
+
+    void check(float top, float bottom) {
+      for (int i = 0; i < boxes.size(); i++) {
+        Rectangle2D a = boxes.get(i);
+        if (a.getCenterY() < top || a.getCenterY() > bottom) continue;
+        for (int j = 0; j < i; j++) {
+          Rectangle2D b = boxes.get(j);
+          if (b.getCenterY() >= top && b.getCenterY() <= bottom && a.intersects(b))
+            throw new AssertionError("Text overlap: " + text.get(j) + " / " + text.get(i));
+        }
+      }
+    }
+  }
+
   final Set<String> labels = new HashSet<>();
   final Set<String> unavailable = new HashSet<>();
 
@@ -23,8 +49,13 @@ final class DesktopSurface implements Surface {
     prepared.add(chart);
   }
 
+  private boolean menuOpen;
+
   @Override
-  public void beginFrame() {
+  public void beginFrame(boolean menuOpen) {
+    this.menuOpen = menuOpen;
+    textBounds.clear();
+    focusCount = 0;
     pulses.begin();
     note = null;
     noteGlyphAlpha = noteTextAlpha = centerMarks = 0;
@@ -33,6 +64,13 @@ final class DesktopSurface implements Surface {
   final LivePulse pulses = new LivePulse();
   FooterNote note;
   int noteAlpha = 255;
+  boolean compact;
+
+  @Override
+  public boolean compactDisplay() {
+    return compact;
+  }
+
   int noteGlyphAlpha, noteTextAlpha, centerMarks;
   boolean renderingNote;
 
@@ -49,7 +87,7 @@ final class DesktopSurface implements Surface {
 
   @Override
   public void live(Icon icon, float x, float y, float size, int tint) {
-    pulses.add(icon, x, y, size, tint);
+    if (!menuOpen) pulses.add(icon, x, y, size, tint);
     Surface.super.live(icon, x, y, size, tint);
   }
 
@@ -60,7 +98,7 @@ final class DesktopSurface implements Surface {
 
   @Override
   public void movable(Icon icon, float x, float y, float size, int tint) {
-    if (overlay == null) Surface.super.movable(icon, x, y, size, tint);
+    if (overlay == null || menuOpen) Surface.super.movable(icon, x, y, size, tint);
     else overlay.addIcon(icon, x, y, size, tint);
   }
 
@@ -70,6 +108,20 @@ final class DesktopSurface implements Surface {
 
   final Set<String> requested = new HashSet<>();
   private final Map<String, String> media = new HashMap<>();
+  private float light;
+
+  @Override
+  public float stadiumLight() {
+    return light;
+  }
+
+  @Override
+  public boolean beginStadium(Match game, boolean dark) {
+    light = .5f;
+    return true;
+  }
+
+  private final Map<String, Artwork> measurements = new HashMap<>();
   private final Map<String, BufferedImage> decoded = new HashMap<>();
   private final Font normal, bold;
 
@@ -99,6 +151,12 @@ final class DesktopSurface implements Surface {
   private void paint(int col, float size) {
     g.setColor(new Color(col, true));
     if (size > 0) g.setStroke(new BasicStroke(size, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+  }
+
+  @Override
+  public void focus(float x, float y, float w, float h, float r, int color) {
+    focusCount++;
+    Surface.super.focus(x, y, w, h, r, color);
   }
 
   @Override
@@ -181,6 +239,23 @@ final class DesktopSurface implements Surface {
     g.fill(path);
   }
 
+  private BufferedImage header;
+  private int left, baseColor, right;
+
+  @Override
+  public void matchBackdrop(int home, int base, int away) {
+    if (header == null || left != home || baseColor != base || right != away) {
+      left = home;
+      baseColor = base;
+      right = away;
+      Surface.super.matchBackdrop(home, base, away);
+      if (header == null) header = new BufferedImage(1920, 512, BufferedImage.TYPE_INT_RGB);
+      Graphics2D copy = header.createGraphics();
+      copy.drawImage(frame, 0, 0, null);
+      copy.dispose();
+    } else g.drawImage(header, 0, 0, null);
+  }
+
   @Override
   public void gradient(
       float x, float y, float w, float h, boolean horizontal, int[] colors, float[] stops) {
@@ -216,25 +291,36 @@ final class DesktopSurface implements Surface {
     }
     if (renderingNote) noteTextAlpha = c >>> 24;
     labels.add(text);
+    if (recording != null) recording.add(text);
     paint(c, 0);
     g.setFont(font(size, strong));
     FontMetrics fm = g.getFontMetrics();
     float pos = x - measure(text, size, strong) * (align + 1) * .5f;
     if (pos < -.1 || pos + measure(text, size, strong) > 1920.1 || y < 0 || y > 1080)
       throw new AssertionError("Out of frame: " + text);
+    if (!text.trim().isEmpty() && (c >>> 24) > 70) {
+      textBounds.boxes.add(
+          new Rectangle2D.Float(pos, y - .38f * size, measure(text, size, strong), .76f * size));
+      textBounds.text.add(text);
+    }
     g.drawString(text, pos, y + (fm.getAscent() - fm.getDescent()) / 2f);
   }
 
+  void supply(String url, BufferedImage image) {
+    decoded.put(url, image);
+    measurements.remove(url);
+  }
+
   @Override
-  public boolean image(
-      String url, float x, float y, float w, float h, boolean cover, boolean round) {
+  public boolean image(String url, float x, float y, float w, float h, ImageFit fit) {
+    boolean round = fit == ImageFit.PORTRAIT, cover = round || fit == ImageFit.BACKDROP;
     if (url.isEmpty()) return false;
     requested.add(url);
     if (failed(url)) return false;
-    String path = media.get(url);
-    if (path == null) return false;
     BufferedImage image = decoded.get(url);
     if (image == null) {
+      String path = media.get(url);
+      if (path == null) return false;
       try {
         image = ImageIO.read(new File(path));
       } catch (IOException ex) {
@@ -246,6 +332,28 @@ final class DesktopSurface implements Surface {
     float sx = w / image.getWidth(),
         sy = h / image.getHeight(),
         scale = cover ? Math.max(sx, sy) : Math.min(sx, sy);
+    Artwork sample = null;
+    if (fit == ImageFit.CREST || fit == ImageFit.BACKDROP) {
+      BufferedImage src = image;
+      sample =
+          measurements.computeIfAbsent(
+              url,
+              ignored ->
+                  fit == ImageFit.CREST
+                      ? Artwork.crest(
+                          src.getWidth(),
+                          src.getHeight(),
+                          (yy, row) -> src.getRGB(0, yy, row.length, 1, row, 0, row.length))
+                      : Artwork.backdrop(src.getWidth(), src.getHeight(), src::getRGB));
+    }
+    if (sample != null) {
+      if (fit == ImageFit.BACKDROP) light = sample.light;
+      if (fit == ImageFit.CREST) {
+        scale = sample.scale(w, h);
+        x += sample.offsetX * scale;
+        y += sample.offsetY * scale;
+      }
+    }
     float dw = image.getWidth() * scale, dh = image.getHeight() * scale;
     Shape old = g.getClip();
     if (round) g.clip(new Ellipse2D.Float(x, y, w, h));
@@ -259,5 +367,63 @@ final class DesktopSurface implements Surface {
         null);
     g.setClip(old);
     return true;
+  }
+
+  private static final class Tile {
+    PanelStamp stamp;
+    BufferedImage pixels;
+    final Set<String> labels = new HashSet<>();
+  }
+
+  private Set<String> recording;
+  private final EnumMap<PanelStamp.Slot, Tile> tiles = new EnumMap<>(PanelStamp.Slot.class);
+
+  public void panel(PanelStamp stamp, Runnable draw) {
+    Tile tile = tiles.computeIfAbsent(stamp.slot, k -> new Tile());
+    int x = stamp.slot == PanelStamp.Slot.PERIODS ? 960 : 72;
+    int w =
+        stamp.slot == PanelStamp.Slot.PERIODS || stamp.slot == PanelStamp.Slot.LEAD ? 888 : 1776;
+    if (!stamp.same(tile.stamp)) {
+      Graphics2D prior = g;
+      tile.labels.clear();
+      recording = tile.labels;
+      if (tile.pixels == null)
+        tile.pixels = new BufferedImage(w, 544, BufferedImage.TYPE_INT_ARGB_PRE);
+      g = tile.pixels.createGraphics();
+      try {
+        g.setComposite(AlphaComposite.Clear);
+        g.fillRect(0, 0, w, 544);
+        g.setComposite(AlphaComposite.SrcOver);
+        g.setRenderingHints(prior.getRenderingHints());
+        g.translate(-x, -432);
+        draw.run();
+        tile.stamp = stamp;
+      } finally {
+        g.dispose();
+        g = prior;
+        recording = null;
+      }
+    } else labels.addAll(tile.labels);
+    g.drawImage(tile.pixels, x, 432, null);
+  }
+
+  private AtlasPainter previousMap;
+  private BufferedImage map;
+
+  public void map(AtlasPainter atlas) {
+    if (!atlas.same(previousMap)) {
+      if (map == null) map = new BufferedImage(1920, 1080, BufferedImage.TYPE_INT_RGB);
+      Graphics2D prior = g;
+      g = map.createGraphics();
+      try {
+        g.setRenderingHints(prior.getRenderingHints());
+        atlas.draw();
+        previousMap = atlas;
+      } finally {
+        g.dispose();
+        g = prior;
+      }
+    }
+    g.drawImage(map, 0, 0, null);
   }
 }

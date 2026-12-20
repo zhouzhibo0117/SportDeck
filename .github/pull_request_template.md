@@ -1,8 +1,7 @@
 ## Change
 
-<!-- What does this fix or make possible? Link the issue or sample game when relevant. -->
+<!-- Scope, issue or example game. -->
 
 ## Verification
 
-<!-- List the checks you ran and their results. For TV changes, include the remote sequence.
-     Label desktop previews and TV captures separately. Remove private details before uploading. -->
+<!-- Checks, results and remote key sequence. Label desktop and TV captures separately. -->

@@ -274,6 +274,7 @@ soccer.6851	巴黎FC	Paris FC
 soccer.6997	布雷斯特	Brest
 soccer.7868	昂热	Angers
 soccer.7911	霍芬海姆	TSG Hoffenheim
+soccer.817	利雅得胜利	Al Nassr
 soccer.83	巴塞罗那	Barcelona
 soccer.85	塞尔塔	Celta Vigo
 soccer.86	皇家马德里	Real Madrid
@@ -287,71 +288,71 @@ soccer.94	瓦伦西亚	Valencia
 soccer.96	阿拉维斯	Alavés
 soccer.97	奥萨苏纳	Osasuna
 soccer.99	马拉加	Málaga
-honors.nba.13	nba=2020
-honors.nba.15	nba=2021
-honors.nba.18	nba=2026
-honors.nba.2	nba=2024
-honors.nba.25	nba=2025
+honors.nba.13	nba=2020,2010,2009,2002,2001,2000,1988,1987,1985,1982,1980,1972,1954,1953,1952,1950,1949
+honors.nba.15	nba=2021,1971
+honors.nba.18	nba=2026,1973,1970
+honors.nba.2	nba=2024,2008,1986,1984,1981,1976,1974,1969,1968,1966,1965,1964,1963,1962,1961,1960,1959,1957
+honors.nba.25	nba=2025,1979
 honors.nba.28	nba=2019
 honors.nba.7	nba=2023
-honors.nba.9	nba=2022,2018,2017
+honors.nba.9	nba=2022,2018,2017,2015,1975,1956,1947
 honors.soccer.102	uefa.europa=2021
-honors.soccer.103	ita.1=2022
-honors.soccer.104	uefa.europa.conf=2022
-honors.soccer.105	uefa.europa=2024
-honors.soccer.1068	esp.1=2021|uefa.europa=2018
-honors.soccer.107	ita.coppa_italia=2025
-honors.soccer.110	ita.1=2026,2024,2021|ita.coppa_italia=2026,2023,2022
-honors.soccer.111	ita.1=2020,2019,2018,2017|ita.coppa_italia=2024,2021,2018,2017
-honors.soccer.112	ita.coppa_italia=2019
-honors.soccer.114	ita.1=2025,2023|ita.coppa_italia=2020
+honors.soccer.103	ita.1=2022,2011,2004,1999,1996,1994,1993,1992,1988,1979,1968,1962,1959,1957,1955,1951|ita.coppa_italia=2003,1977,1973,1972,1967|uefa.champions=2007,2003,1994,1990,1989,1969,1963|fifa.cwc=2007
+honors.soccer.104	ita.1=2001,1983,1942|uefa.europa.conf=2022|ita.coppa_italia=2008,2007,1991,1986,1984,1981,1980,1969,1964
+honors.soccer.105	uefa.europa=2024|ita.coppa_italia=1963
+honors.soccer.1068	uefa.europa=2018,2012,2010|esp.1=2021,2014,1996,1977,1973,1970,1966,1951,1950,1941,1940|esp.copa_del_rey=2013,1996,1992,1991,1985,1976,1972,1965,1961,1960
+honors.soccer.107	ita.1=1964,1941,1939,1937,1936|ita.coppa_italia=2025,1974,1970
+honors.soccer.110	uefa.europa=1998,1994,1991|ita.1=2026,2024,2021,2010,2009,2008,2007,2006,1989,1980,1971,1966,1965,1963,1954,1953,1940,1938,1930|ita.coppa_italia=2026,2023,2022,2011,2010,2006,2005,1982,1978,1939|uefa.champions=2010,1965,1964|fifa.cwc=2010
+honors.soccer.111	uefa.europa=1993,1990,1977|ita.1=2020,2019,2018,2017,2016,2015,2014,2013,2012,2003,2002,1998,1997,1995,1986,1984,1982,1981,1978,1977,1975,1973,1972,1967,1961,1960,1958,1952,1950,1935,1934,1933,1932,1931|ita.coppa_italia=2024,2021,2018,2017,2016,2015,1995,1990,1983,1979,1965,1960,1959,1942,1938|uefa.champions=1996,1985
+honors.soccer.112	ita.1=2000,1974|ita.coppa_italia=2019,2013,2009,2004,2000,1998,1958
+honors.soccer.114	uefa.europa=1989|ita.1=2025,2023,1990,1987|ita.coppa_italia=2020,2014,2012,1987,1976,1962
 honors.soccer.11420	ger.dfb_pokal=2023,2022
-honors.soccer.124	ger.dfb_pokal=2021,2017
-honors.soccer.125	uefa.europa=2022|ger.dfb_pokal=2018
-honors.soccer.131	ger.1=2024|ger.dfb_pokal=2024
-honors.soccer.132	ger.1=2026,2025,2023,2022,2021,2020,2019,2018,2017|uefa.champions=2020|ger.dfb_pokal=2026,2020,2019|fifa.cwc=2020
-honors.soccer.134	ger.dfb_pokal=2025
-honors.soccer.160	fra.1=2026,2025,2024,2023,2022,2020,2019,2018|uefa.champions=2026,2025|fra.coupe_de_france=2025,2024,2021,2020,2018,2017
-honors.soccer.162	uefa.euro=2020
-honors.soccer.164	fifa.world=2026|uefa.euro=2024|uefa.nations=2023
-honors.soccer.165	fra.coupe_de_france=2022
-honors.soccer.166	fra.1=2021
-honors.soccer.169	fra.coupe_de_france=2019
-honors.soccer.174	fra.1=2017
-honors.soccer.175	fra.coupe_de_france=2026
+honors.soccer.124	ger.dfb_pokal=2021,2017,2012,1989,1965|ger.1=2012,2011,2002,1996,1995|uefa.champions=1997
+honors.soccer.125	uefa.europa=2022,1980|ger.dfb_pokal=2018,1988,1981,1975,1974
+honors.soccer.131	uefa.europa=1988|ger.dfb_pokal=2024,1993|ger.1=2024
+honors.soccer.132	uefa.europa=1996|ger.dfb_pokal=2026,2020,2019,2016,2014,2013,2010,2008,2006,2005,2003,2000,1998,1986,1984,1982,1971,1969,1967,1966,1957|ger.1=2026,2025,2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2010,2008,2006,2005,2003,2001,2000,1999,1997,1994,1990,1989,1987,1986,1985,1981,1980,1974,1973,1972,1969|uefa.champions=2020,2013,2001,1976,1975,1974|fifa.cwc=2020,2013
+honors.soccer.134	ger.dfb_pokal=2025,1997,1958,1954|ger.1=2007,1992,1984
+honors.soccer.160	uefa.champions=2026,2025|fra.1=2026,2025,2024,2023,2022,2020,2019,2018,2016,2015,2014,2013,1994,1986|fra.coupe_de_france=2025,2024,2021,2020,2018,2017,2016,2015,2010,2006,2004,1998,1995,1993,1983,1982
+honors.soccer.162	uefa.euro=2020,1968|fifa.world=2006,1982,1938,1934
+honors.soccer.164	uefa.euro=2024,2012,2008,1964|fifa.world=2026,2010|uefa.nations=2023
+honors.soccer.165	fra.1=2001,1995,1983,1980,1977,1973,1966,1965|fra.coupe_de_france=2022,2000,1999,1979
+honors.soccer.166	fra.1=2021,2011,1954,1946|fra.coupe_de_france=2011,1955,1953,1948,1947,1946
+honors.soccer.169	fra.coupe_de_france=2019,1971,1965
+honors.soccer.174	fra.1=2017,2000,1997,1988,1982,1978,1963,1961|fra.coupe_de_france=1991,1985,1980,1963,1960
+honors.soccer.175	fra.1=1998|fra.coupe_de_france=2026
 honors.soccer.17606	usa.1=2021
-honors.soccer.179	fra.coupe_de_france=2023
-honors.soccer.183	usa.1=2023,2020
+honors.soccer.179	fra.coupe_de_france=2023,1957
+honors.soccer.183	usa.1=2023,2020,2008
 honors.soccer.18418	usa.1=2018
-honors.soccer.187	usa.1=2024
+honors.soccer.187	usa.1=2024,2014,2012,2011,2005,2002
 honors.soccer.18966	usa.1=2022
-honors.soccer.202	fifa.world=2022|conmebol.america=2024,2021
+honors.soccer.202	fifa.world=2022,1986,1978|conmebol.america=2024,2021,1993,1991,1959,1957,1955,1947,1946,1945,1941,1937,1929,1927,1925,1921
 honors.soccer.20232	usa.1=2025
-honors.soccer.205	conmebol.america=2019
-honors.soccer.243	uefa.europa=2023,2020
-honors.soccer.244	esp.copa_del_rey=2022
-honors.soccer.359	eng.1=2026|eng.fa=2020,2017
-honors.soccer.360	uefa.europa=2017|eng.fa=2024|eng.league_cup=2023,2017
-honors.soccer.361	eng.league_cup=2025
-honors.soccer.362	uefa.europa=2026
-honors.soccer.363	eng.1=2017|uefa.champions=2021|uefa.europa=2019|uefa.europa.conf=2025|eng.fa=2018|fifa.cwc=2025,2021
-honors.soccer.364	eng.1=2025,2020|uefa.champions=2019|eng.fa=2022|eng.league_cup=2024,2022|fifa.cwc=2019
-honors.soccer.367	uefa.europa=2025
-honors.soccer.371	uefa.europa.conf=2023
-honors.soccer.375	eng.fa=2021
-honors.soccer.382	eng.1=2024,2023,2022,2021,2019,2018|uefa.champions=2023|eng.fa=2026,2023,2019|eng.league_cup=2026,2021,2020,2019,2018|fifa.cwc=2023
+honors.soccer.205	fifa.world=2002,1994,1970,1962,1958|conmebol.america=2019,2007,2004,1999,1997,1989,1949,1922,1919
+honors.soccer.243	uefa.europa=2023,2020,2016,2015,2014,2007,2006|esp.1=1946|esp.copa_del_rey=2010,2007,1948,1939,1935
+honors.soccer.244	esp.1=1935|esp.copa_del_rey=2022,2005,1977
+honors.soccer.359	eng.1=2026,2004,2002,1998,1991,1989,1971,1953,1948,1938,1935,1934,1933,1931|eng.fa=2020,2017,2015,2014,2005,2003,2002,1998,1993,1979,1971,1950,1936,1930|eng.league_cup=1993,1987
+honors.soccer.360	uefa.europa=2017|uefa.champions=2008,1999,1968|fifa.cwc=2008|eng.1=2013,2011,2009,2008,2007,2003,2001,2000,1999,1997,1996,1994,1993,1967,1965,1957,1956,1952,1911,1908|eng.fa=2024,2016,2004,1999,1996,1994,1990,1985,1983,1977,1963,1948,1909|eng.league_cup=2023,2017,2010,2009,2006,1992
+honors.soccer.361	eng.1=1927,1909,1907,1905|eng.fa=1955,1952,1951,1932,1924,1910|eng.league_cup=2025
+honors.soccer.362	uefa.europa=2026|uefa.champions=1982|eng.1=1981,1910,1900,1899,1897,1896,1894|eng.fa=1957,1920,1913,1905,1897,1895,1887|eng.league_cup=1996,1994,1977,1975,1961
+honors.soccer.363	uefa.europa=2019,2013|uefa.europa.conf=2025|uefa.champions=2021,2012|fifa.cwc=2025,2021|eng.1=2017,2015,2010,2006,2005,1955|eng.fa=2018,2012,2010,2009,2007,2000,1997,1970|eng.league_cup=2015,2007,2005,1998,1965
+honors.soccer.364	uefa.europa=2001,1976,1973|uefa.champions=2019,2005,1984,1981,1978,1977|fifa.cwc=2019|eng.1=2025,2020,1990,1988,1986,1984,1983,1982,1980,1979,1977,1976,1973,1966,1964,1947,1923,1922,1906,1901|eng.fa=2022,2006,2001,1992,1989,1986,1974,1965|eng.league_cup=2024,2022,2012,2003,2001,1995,1984,1983,1982,1981
+honors.soccer.367	uefa.europa=2025,1984,1972|eng.1=1961,1951|eng.fa=1991,1982,1981,1967,1962,1961,1921,1901|eng.league_cup=2008,1999,1973,1971
+honors.soccer.371	uefa.europa.conf=2023|eng.fa=1980,1975,1964
+honors.soccer.375	eng.1=2016|eng.fa=2021|eng.league_cup=2000,1997,1964
+honors.soccer.382	uefa.champions=2023|fifa.cwc=2023|eng.1=2024,2023,2022,2021,2019,2018,2014,2012,1968,1937|eng.fa=2026,2023,2019,2011,1969,1956,1934,1904|eng.league_cup=2026,2021,2020,2019,2018,2016,2014,1976,1970
 honors.soccer.384	uefa.europa.conf=2026|eng.fa=2025
 honors.soccer.435	uefa.europa.conf=2024
 honors.soccer.4398	afc.asian.cup=2023,2019
-honors.soccer.478	fifa.world=2018|uefa.nations=2021
-honors.soccer.482	uefa.nations=2025,2019
+honors.soccer.478	uefa.euro=2000,1984|fifa.world=2018,1998|uefa.nations=2021
+honors.soccer.482	uefa.euro=2016|uefa.nations=2025,2019
 honors.soccer.7318	usa.1=2017
-honors.soccer.83	esp.1=2026,2025,2023,2019,2018|esp.copa_del_rey=2025,2021,2018,2017
-honors.soccer.86	esp.1=2024,2022,2020,2017|uefa.champions=2024,2022,2018,2017|esp.copa_del_rey=2023|fifa.cwc=2022,2018,2017
-honors.soccer.89	esp.copa_del_rey=2026,2020
-honors.soccer.93	esp.copa_del_rey=2024
-honors.soccer.94	esp.copa_del_rey=2019
-honors.soccer.9726	usa.1=2019
+honors.soccer.83	esp.1=2026,2025,2023,2019,2018,2016,2015,2013,2011,2010,2009,2006,2005,1999,1998,1994,1993,1992,1991,1985,1974,1960,1959,1953,1952,1949,1948,1945,1929|uefa.champions=2015,2011,2009,2006,1992|fifa.cwc=2015,2011,2009|esp.copa_del_rey=2025,2021,2018,2017,2016,2015,2012,2009,1998,1997,1990,1988,1983,1981,1978,1971,1968,1963,1959,1957,1953,1952,1951,1942,1928,1926,1925,1922,1920
+honors.soccer.86	uefa.europa=1986,1985|esp.1=2024,2022,2020,2017,2012,2008,2007,2003,2001,1997,1995,1990,1989,1988,1987,1986,1980,1979,1978,1976,1975,1972,1969,1968,1967,1965,1964,1963,1962,1961,1958,1957,1955,1954,1933,1932|uefa.champions=2024,2022,2018,2017,2016,2014,2002,2000,1998,1966,1960,1959,1958,1957,1956|fifa.cwc=2022,2018,2017,2016,2014|esp.copa_del_rey=2023,2014,2011,1993,1989,1982,1980,1975,1974,1970,1962,1947,1946,1936,1934,1917
+honors.soccer.89	esp.1=1982,1981|esp.copa_del_rey=2026,2020,1987
+honors.soccer.93	esp.1=1984,1983,1956,1943,1936,1934,1931,1930|esp.copa_del_rey=2024,1984,1973,1969,1958,1956,1955,1950,1945,1944,1943,1933,1932,1931,1930,1923,1921,1916,1915,1914
+honors.soccer.94	uefa.europa=2004|esp.1=2004,2002,1971,1947,1944,1942|esp.copa_del_rey=2019,2008,1999,1979,1967,1954,1949,1941
+honors.soccer.9726	usa.1=2019,2016
 honors.soccer.9727	usa.1=2026
 soccer.1010	克里特	OFI Crete
 soccer.10675	凡尔赛	Versailles 78
@@ -3621,3 +3622,867 @@ base.soccer.186	-	-	NORTH	堪萨斯城	Kansas City	-94.61	39.11
 base.soccer.21812	-	-	NORTH	圣路易斯	St. Louis	-90.24	38.64
 base.soccer.7318	-	-	NORTH	多伦多	Toronto	-79.42	43.70
 base.soccer.9727	-	-	NORTH	温哥华	Vancouver	-123.12	49.28
+badge.soccer.10689	191091
+badge.soccer.12957	238967
+badge.soccer.131218	1073473
+badge.soccer.131786	860781
+badge.soccer.131787	1175594
+badge.soccer.132144	1114695
+badge.soccer.132948	674304
+badge.soccer.133370	282358
+badge.soccer.134085	292031
+badge.soccer.134087	1103615
+badge.soccer.134089	1827872
+badge.soccer.134092	1198323
+badge.soccer.134101	1656
+badge.soccer.134106	293333
+badge.soccer.134120	801217
+badge.soccer.134129	292125
+badge.soccer.134135	2390685
+badge.soccer.134148	238901
+badge.soccer.14439	291993
+badge.soccer.16925	293303
+badge.soccer.17492	276267
+badge.soccer.17565	4031
+badge.soccer.17570	8356
+badge.soccer.17621	2513
+badge.soccer.17623	591794
+badge.soccer.18064	7785
+badge.soccer.18400	238687
+badge.soccer.18747	145630
+badge.soccer.19233	343377
+badge.soccer.19386	6253
+badge.soccer.19388	402309
+badge.soccer.20735	339999
+badge.soccer.20821	189807
+badge.soccer.21290	189639
+badge.soccer.21303	238957
+badge.soccer.21306	7826
+badge.soccer.21508	555501
+badge.soccer.21717	1394299
+badge.soccer.21769	297586
+badge.soccer.21772	238930
+badge.soccer.21957	208110
+badge.soccer.22080	474525
+badge.soccer.22139	402290
+badge.soccer.22272	1072445
+badge.soccer.22430	1686598
+badge.soccer.319	10284
+badge.soccer.5401	7799
+badge.soccer.5424	8229
+badge.soccer.5464	4701
+badge.soccer.6318	7761
+badge.soccer.6325	7783
+badge.soccer.6610	9743
+badge.soccer.6631	94941
+badge.soccer.6856	8228
+badge.soccer.7277	2393
+badge.soccer.7729	47205
+badge.soccer.7733	4089
+badge.soccer.7891	7774
+badge.soccer.9009	8582
+badge.soccer.9010	6378
+badge.soccer.9449	161849
+badge.soccer.9705	8296
+country.AFG	阿富汗
+country.AIA	安圭拉
+country.ANG	安哥拉
+country.ARU	阿鲁巴
+country.ASA	美属萨摩亚
+country.ATG	安提瓜和巴布达
+country.BAH	巴哈马
+country.BAN	孟加拉国
+country.BDI	布隆迪
+country.BEN	贝宁
+country.BER	百慕大
+country.BHR	巴林
+country.BHU	不丹
+country.BKA	布基纳法索
+country.BLZ	伯利兹
+country.BOE	博内尔
+country.BOL	玻利维亚
+country.BOT	博茨瓦纳
+country.BRB	巴巴多斯
+country.BRU	文莱
+country.BVI	英属维尔京群岛
+country.CAM	柬埔寨
+country.CAY	开曼群岛
+country.CGO	刚果共和国
+country.CHA	乍得
+country.CHI	智利
+country.CHN	中国
+country.CMR	喀麦隆
+country.COK	库克群岛
+country.COM	科摩罗
+country.CRC	哥斯达黎加
+country.CTA	中非
+country.CUB	古巴
+country.DJI	吉布提
+country.DMA	多米尼克
+country.DOM	多米尼加
+country.EQG	赤道几内亚
+country.ERI	厄立特里亚
+country.ETH	埃塞俄比亚
+country.FIJ	斐济
+country.GAB	加蓬
+country.GAM	冈比亚
+country.GNB	几内亚比绍
+country.GRN	格林纳达
+country.GUA	关岛
+country.GUI	几内亚
+country.GUY	圭亚那
+country.HKG	中国香港
+country.HON	洪都拉斯
+country.IDN	印度尼西亚
+country.IND	印度
+country.JAM	牙买加
+country.KEN	肯尼亚
+country.KGZ	吉尔吉斯斯坦
+country.KUW	科威特
+country.LAO	老挝
+country.LBR	利比里亚
+country.LBY	利比亚
+country.LCA	圣卢西亚
+country.LES	莱索托
+country.LIB	黎巴嫩
+country.MAC	中国澳门
+country.MAD	马达加斯加
+country.MAS	马来西亚
+country.MDV	马尔代夫
+country.MGL	蒙古
+country.MLI	马里
+country.MOZ	莫桑比克
+country.MRI	毛里求斯
+country.MSR	蒙特塞拉特
+country.MTN	毛里塔尼亚
+country.MTQ	马提尼克
+country.MWI	马拉维
+country.MYA	缅甸
+country.NAM	纳米比亚
+country.NCA	尼加拉瓜
+country.NCD	新喀里多尼亚
+country.NEP	尼泊尔
+country.NGA	尼日利亚
+country.NIG	尼日尔
+country.OMA	阿曼
+country.PAK	巴基斯坦
+country.PER	秘鲁
+country.PHI	菲律宾
+country.PLE	巴勒斯坦
+country.PNG	巴布亚新几内亚
+country.PRK	朝鲜
+country.PUR	波多黎各
+country.RUS	俄罗斯
+country.RWA	卢旺达
+country.SAM	萨摩亚
+country.SEY	塞舌尔
+country.SIN	新加坡
+country.SKN	圣基茨和尼维斯
+country.SLE	塞拉利昂
+country.SLV	萨尔瓦多
+country.SMA	荷属圣马丁
+country.SMN	法属圣马丁
+country.SOL	所罗门群岛
+country.SOM	索马里
+country.SRI	斯里兰卡
+country.SSD	南苏丹
+country.STP	圣多美和普林西比
+country.SUD	苏丹
+country.SUR	苏里南
+country.SWZ	斯威士兰
+country.SYR	叙利亚
+country.TAH	塔希提
+country.TAN	坦桑尼亚
+country.TCA	特克斯和凯科斯群岛
+country.TGA	汤加
+country.THA	泰国
+country.TJK	塔吉克斯坦
+country.TKM	土库曼斯坦
+country.TLS	东帝汶
+country.TOG	多哥
+country.TPE	中国台北
+country.TRI	特立尼达和多巴哥
+country.UAE	阿联酋
+country.UGA	乌干达
+country.USVI	美属维尔京群岛
+country.VAN	瓦努阿图
+country.VEN	委内瑞拉
+country.VIE	越南
+country.VIN	圣文森特和格林纳丁斯
+country.YEM	也门
+country.ZAM	赞比亚
+country.ZIM	津巴布韦
+national.soccer.1038	JAM
+national.soccer.10525	BRU
+national.soccer.10528	CTA
+national.soccer.10529	GUA
+national.soccer.10596	SMN
+national.soccer.11678	CUW
+national.soccer.11766	PUR
+national.soccer.11808	STP
+national.soccer.13582	DMA
+national.soccer.13584	VIN
+national.soccer.14075	SSD
+national.soccer.14561	TPE
+national.soccer.162	ITA
+national.soccer.164	ESP
+national.soccer.16721	GIB
+national.soccer.18243	SMA
+national.soccer.18272	KOS
+national.soccer.1928	HKG
+national.soccer.19314	BOE
+national.soccer.202	ARG
+national.soccer.203	MEX
+national.soccer.204	BOL
+national.soccer.205	BRA
+national.soccer.206	CAN
+national.soccer.207	CHI
+national.soccer.208	COL
+national.soccer.209	ECU
+national.soccer.210	PAR
+national.soccer.211	PER
+national.soccer.212	URU
+national.soccer.213	VEN
+national.soccer.214	CRC
+national.soccer.215	HON
+national.soccer.2405	MAS
+national.soccer.2570	UZB
+national.soccer.2597	CPV
+national.soccer.2619	KAZ
+national.soccer.2620	EGY
+national.soccer.2621	LBY
+national.soccer.2627	TRI
+national.soccer.2637	BRB
+national.soccer.2638	ATG
+national.soccer.2640	BAH
+national.soccer.2641	BLZ
+national.soccer.2642	ARU
+national.soccer.2643	BER
+national.soccer.2644	BVI
+national.soccer.2645	USVI
+national.soccer.2646	CAY
+national.soccer.2647	CUB
+national.soccer.2649	DOM
+national.soccer.2650	SLV
+national.soccer.2651	GRN
+national.soccer.2652	GUA
+national.soccer.2653	GUY
+national.soccer.2654	HAI
+national.soccer.2655	MSR
+national.soccer.2658	NCA
+national.soccer.2659	PAN
+national.soccer.2661	LCA
+national.soccer.2662	SKN
+national.soccer.2664	SUR
+national.soccer.2665	TCA
+national.soccer.2666	NZL
+national.soccer.2728	MTQ
+national.soccer.2841	OMA
+national.soccer.2844	BEN
+national.soccer.2845	BKA
+national.soccer.2847	GUI
+national.soccer.2848	KEN
+national.soccer.2849	MLI
+national.soccer.2850	COD
+national.soccer.2851	RWA
+national.soccer.2869	MAR
+national.soccer.2917	JOR
+national.soccer.4205	LBR
+national.soccer.4211	UGA
+national.soccer.4214	ZIM
+national.soccer.4231	GAB
+national.soccer.4245	BOT
+national.soccer.4276	CGO
+national.soccer.4277	ZAM
+national.soccer.4319	SUD
+national.soccer.4325	MWI
+national.soccer.4356	TOG
+national.soccer.4375	IRQ
+national.soccer.4380	SYR
+national.soccer.4381	BHR
+national.soccer.4384	SIN
+national.soccer.4385	IND
+national.soccer.4388	LIB
+national.soccer.4390	MDV
+national.soccer.4396	THA
+national.soccer.4397	UAE
+national.soccer.4398	QAT
+national.soccer.444	EST
+national.soccer.445	CYP
+national.soccer.4469	GHA
+national.soccer.447	FRO
+national.soccer.448	ENG
+national.soccer.449	NED
+national.soccer.450	CZE
+national.soccer.451	KOR
+national.soccer.452	BIH
+national.soccer.453	MLT
+national.soccer.454	RUS
+national.soccer.455	GRE
+national.soccer.456	LVA
+national.soccer.457	UKR
+national.soccer.458	FIN
+national.soccer.459	BEL
+national.soccer.460	LTU
+national.soccer.461	ISR
+national.soccer.462	BUL
+national.soccer.463	MKD
+national.soccer.464	NOR
+national.soccer.465	TUR
+national.soccer.466	SWE
+national.soccer.467	RSA
+national.soccer.468	SVK
+national.soccer.469	IRN
+national.soccer.470	ISL
+national.soccer.471	POL
+national.soccer.472	SVN
+national.soccer.473	ROU
+national.soccer.474	AUT
+national.soccer.475	SUI
+national.soccer.476	IRL
+national.soccer.477	CRO
+national.soccer.478	FRA
+national.soccer.4789	CIV
+national.soccer.479	DEN
+national.soccer.480	HUN
+national.soccer.481	GER
+national.soccer.482	POR
+national.soccer.483	MDA
+national.soccer.4860	PRK
+national.soccer.4861	SOL
+national.soccer.4862	FIJ
+national.soccer.4863	TAH
+national.soccer.4864	VAN
+national.soccer.4883	TGA
+national.soccer.4884	COK
+national.soccer.4885	PNG
+national.soccer.4886	ASA
+national.soccer.4887	SAM
+national.soccer.4888	NCD
+national.soccer.4895	IDN
+national.soccer.5518	CAM
+national.soccer.5533	MAD
+national.soccer.5534	MRI
+national.soccer.5774	ERI
+national.soccer.5775	DJI
+national.soccer.5776	SOM
+national.soccer.5777	ETH
+national.soccer.5778	TAN
+national.soccer.5779	BDI
+national.soccer.578	WAL
+national.soccer.5780	AFG
+national.soccer.5781	PAK
+national.soccer.5782	SRI
+national.soccer.5783	BAN
+national.soccer.5784	BHU
+national.soccer.5785	NEP
+national.soccer.579	ARM
+national.soccer.580	SCO
+national.soccer.581	AZE
+national.soccer.582	LUX
+national.soccer.583	BLR
+national.soccer.584	GEO
+national.soccer.585	ALB
+national.soccer.586	NIR
+national.soccer.587	AND
+national.soccer.588	SMR
+national.soccer.589	LIE
+national.soccer.6014	YEM
+national.soccer.6167	PLE
+national.soccer.624	ALG
+national.soccer.627	JPN
+national.soccer.628	AUS
+national.soccer.653	ANG
+national.soccer.654	SEN
+national.soccer.655	KSA
+national.soccer.656	CMR
+national.soccer.657	NGA
+national.soccer.658	CHN
+national.soccer.659	TUN
+national.soccer.660	USA
+national.soccer.6640	LES
+national.soccer.6686	SWZ
+national.soccer.6722	MAC
+national.soccer.6723	TJK
+national.soccer.6724	KGZ
+national.soccer.6725	NAM
+national.soccer.6726	SEY
+national.soccer.6757	SRB
+national.soccer.6770	MYA
+national.soccer.6775	MNE
+national.soccer.7347	PHI
+national.soccer.7348	LAO
+national.soccer.7349	VIE
+national.soccer.7368	GAM
+national.soccer.7507	TKM
+national.soccer.841	KUW
+national.soccer.8600	SLE
+national.soccer.8601	COM
+national.soccer.8602	GNB
+national.soccer.8663	MGL
+national.soccer.8664	TLS
+national.soccer.8937	NIG
+national.soccer.8938	EQG
+national.soccer.8939	MOZ
+national.soccer.8940	MTN
+national.soccer.8941	CHA
+national.soccer.8942	AIA
+soccer.100	努曼西亚	Numancia
+soccer.10382	马格德堡	1. FC Magdeburg
+soccer.10525	文莱	Brunei Darussalam
+soccer.10528	中非	Central African Republic
+soccer.10529	关岛	Guam
+soccer.10596	法属圣马丁	St. Martin
+soccer.10629	莱昂内萨	Cultural Leonesa
+soccer.10689	圣旺洛莫讷	St-Ouen L'Aumone
+soccer.11137	恩特拉	Virtus Entella
+soccer.11139	南蒂罗尔	Sudtirol
+soccer.11487	萨瓦德尔	CD Sabadell
+soccer.11766	波多黎各	Puerto Rico
+soccer.11808	圣多美和普林西比	Sao Tome and Principe
+soccer.11880	尚布利	FC Chambly
+soccer.11895	布尔格佩罗纳	Bourg-Peronnas
+soccer.119	维罗纳	Hellas Verona
+soccer.123	科特布斯	Energie Cottbus
+soccer.12587	阿莫雷维耶塔	Amorebieta
+soccer.12597	布尔戈斯	Burgos
+soccer.128	罗斯托克	Hansa Rostock
+soccer.129	柏林赫塔	Hertha Berlin
+soccer.12957	萨布莱	Sablé FC
+soccer.131218	黑梅林根	Hemelingen
+soccer.131470	雷乌斯雷迪斯	Reus FC Reddis
+soccer.131786	克里肖	VFB Krieschow
+soccer.131787	圣特尼斯	SC St. Tönis
+soccer.132144	索尔兹伯里	Salisbury FC
+soccer.132948	普利茅斯公园大道	Plymouth Parkway
+soccer.133370	温伯恩镇	Wimborne Town
+soccer.134085	莱叙利斯	Les Ulis
+soccer.134087	圣皮埃尔米利扎克	Saint-Pierre Milizac
+soccer.134089	圣保罗昂雅雷	St Paul en Jarez
+soccer.134092	科讷联	Union Cosnoise
+soccer.134101	圣奥梅尔	Pays de Saint-Omer
+soccer.134106	卡斯塔内	Castanet
+soccer.134129	赖佩茨维莱	Reipertswiller
+soccer.134135	里维埃拉	Riviera
+soccer.135	慕尼黑1860	TSV 1860 Munich
+soccer.13582	多米尼克	Dominica
+soccer.13584	圣文森特和格林纳丁斯	St. Vincent and the Grenadines
+soccer.138	沃尔夫斯堡	VfL Wolfsburg
+soccer.13884	菲尔德	AFC Fylde
+soccer.14075	南苏丹	South Sudan
+soccer.14561	中国台北	Chinese Taipei
+soccer.16925	布雷叙尔	Bressuire
+soccer.17483	奥尔良	Orléans
+soccer.17491	维尔茨堡踢球者	Würzburger Kickers
+soccer.17492	科隆胜利	Viktoria Köln
+soccer.17534	莱加内斯	Leganés
+soccer.17565	萨莫拉	Zamora CF
+soccer.17570	托雷拉韦加体操	Gimnástica Torrelavega
+soccer.17621	昂格莱热内	Anglet Genets
+soccer.17623	马赛恩多姆	US Marseille Endoume
+soccer.18064	贝桑松竞技	Racing Besancon
+soccer.18066	昂纳西	Annecy
+soccer.18243	荷属圣马丁	Sint Maarten
+soccer.18400	弗勒里91	FC Fleury 91
+soccer.18741	萨尔布吕肯	Saarbrücken
+soccer.18747	吕讷堡汉萨	Lüneburger SK Hansa
+soccer.19233	耶德洛二队	SSV Jeddeloh II
+soccer.1928	中国香港	Hong Kong
+soccer.19314	博内尔	Bonaire
+soccer.19386	圣普里韦圣伊莱尔	Saint-Pryvé Saint Hilaire
+soccer.19388	利莫内	FC Limonest
+soccer.20735	阿尔特格利尼克	VSG Altglienicke
+soccer.20821	科里亚	Coria
+soccer.21290	欧罗巴	CE Europa
+soccer.21303	塔昂	ES Thaon
+soccer.215	洪都拉斯	Honduras
+soccer.21508	肖特美因茨	Schott
+soccer.21717	帕索竞技	Atlético Paso
+soccer.21769	塔蓬奈斯	La Tamponnaise
+soccer.21772	拉尼翁	Lannion
+soccer.21957	里内恩威斯特法伦	Westfalia Rhynern
+soccer.22080	阿罗萨	Arosa
+soccer.22139	法兰西竞技	Racing Club de France
+soccer.22272	吕贝克凤凰	1. FC Phönix Lübeck
+soccer.22430	埃斯特雷马杜拉	CD Extremadura
+soccer.2405	马来西亚	Malaysia
+soccer.2428	汉诺威96	Hannover 96
+soccer.2506	比勒费尔德	Arminia Bielefeld
+soccer.2567	伯顿	Burton Albion
+soccer.2573	摩德纳	Modena
+soccer.2574	恩波利	Empoli
+soccer.2621	利比亚	Libya
+soccer.2627	特立尼达和多巴哥	Trinidad and Tobago
+soccer.2637	巴巴多斯	Barbados
+soccer.2638	安提瓜和巴布达	Antigua and Barbuda
+soccer.2640	巴哈马	Bahamas
+soccer.2641	伯利兹	Belize
+soccer.2642	阿鲁巴	Aruba
+soccer.2643	百慕大	Bermuda
+soccer.2644	英属维尔京群岛	British Virgin Islands
+soccer.2645	美属维尔京群岛	US Virgin Islands
+soccer.2646	开曼群岛	Cayman Islands
+soccer.2647	古巴	Cuba
+soccer.2649	多米尼加	Dominican Republic
+soccer.2650	萨尔瓦多	El Salvador
+soccer.2651	格林纳达	Grenada
+soccer.2652	危地马拉	Guatemala
+soccer.2653	圭亚那	Guyana
+soccer.2655	蒙特塞拉特	Montserrat
+soccer.2658	尼加拉瓜	Nicaragua
+soccer.2661	圣卢西亚	St. Lucia
+soccer.2662	圣基茨和尼维斯	St. Kitts and Nevis
+soccer.2664	苏里南	Suriname
+soccer.2665	特克斯和凯科斯群岛	Turks and Caicos Islands
+soccer.269	纽伦堡	1. FC Nürnberg
+soccer.270	圣保利	St. Pauli
+soccer.272	索肖	Sochaux
+soccer.2728	马提尼克	Martinique
+soccer.2734	桑普多利亚	Sampdoria
+soccer.2737	阿尔巴塞特	Albacete
+soccer.274	蒙彼利埃	Montpellier
+soccer.280	巴尼特	Barnet
+soccer.2844	贝宁	Benin
+soccer.2845	布基纳法索	Burkina Faso
+soccer.2847	几内亚	Guinea
+soccer.2848	肯尼亚	Kenya
+soccer.2849	马里	Mali
+soccer.285	斯蒂夫尼奇	Stevenage
+soccer.2851	卢旺达	Rwanda
+soccer.2923	巴勒莫	Palermo
+soccer.293	多佛竞技	Dover Athletic
+soccer.301	卢顿	Luton Town
+soccer.302	什鲁斯伯里	Shrewsbury Town
+soccer.303	罗奇代尔	Rochdale
+soccer.304	曼斯菲尔德	Mansfield Town
+soccer.3067	布伦瑞克	TSV Eintracht Braunschweig
+soccer.307	普利茅斯	Plymouth Argyle
+soccer.3070	菲尔特	SpVgg Greuther Fürth
+soccer.308	布里斯托尔流浪者	Bristol Rovers
+soccer.309	莱顿东方	Leyton Orient
+soccer.314	林肯城	Lincoln City
+soccer.315	约克城	York City
+soccer.318	斯旺西	Swansea City
+soccer.319	基德明斯特	Kidderminster Harriers
+soccer.320	切尔滕汉姆	Cheltenham Town
+soccer.322	卡莱尔联	Carlisle United
+soccer.324	埃克塞特城	Exeter City
+soccer.3257	卡坦扎罗	Catanzaro
+soccer.3258	卡塔尼亚	Catania
+soccer.3267	南锡	AS Nancy Lorraine
+soccer.3308	杜伊斯堡	MSV Duisburg
+soccer.332	奥尔德姆	Oldham Athletic
+soccer.333	布里斯托尔城	Bristol City
+soccer.3337	切塞纳	Cesena
+soccer.334	女王公园巡游者	Queens Park Rangers
+soccer.3345	阿雷佐	Arezzo
+soccer.3346	阿斯科利	Ascoli
+soccer.336	斯托克城	Stoke City
+soccer.338	雷丁	Reading
+soccer.339	科尔切斯特联	Colchester United
+soccer.342	彼得堡联	Peterborough United
+soccer.343	切斯特菲尔德	Chesterfield
+soccer.344	韦康比流浪者	Wycombe Wanderers
+soccer.346	布莱克浦	Blackpool
+soccer.347	卡迪夫城	Cardiff City
+soccer.348	维尔港	Port Vale
+soccer.350	维冈竞技	Wigan Athletic
+soccer.352	雷克瑟姆	Wrexham
+soccer.358	博尔顿	Bolton Wanderers
+soccer.369	米德尔斯堡	Middlesbrough
+soccer.372	查尔顿	Charlton Athletic
+soccer.374	德比郡	Derby County
+soccer.3752	埃瓦尔	Eibar
+soccer.376	南安普顿	Southampton
+soccer.3769	韦恩威斯巴登	SV Wehen Wiesbaden
+soccer.379	伯恩利	Burnley
+soccer.380	狼队	Wolverhampton Wanderers
+soccer.381	诺维奇	Norwich City
+soccer.3812	达姆施塔特	SV Darmstadt 98
+soccer.383	西布朗	West Bromwich Albion
+soccer.3849	奥厄	FC Erzgebirge Aue
+soccer.385	朴茨茅斯	Portsmouth
+soccer.386	格林斯比	Grimsby Town
+soccer.387	布拉德福德城	Bradford City
+soccer.390	米尔顿凯恩斯	Milton Keynes Dons
+soccer.391	米尔沃尔	Millwall
+soccer.392	伯明翰城	Birmingham City
+soccer.394	普雷斯顿	Preston North End
+soccer.395	沃特福德	Watford
+soccer.3952	帕多瓦	Padova
+soccer.3956	比萨	Pisa
+soccer.396	克鲁	Crewe Alexandra
+soccer.397	巴恩斯利	Barnsley
+soccer.3975	尤韦斯塔比亚	Juve Stabia
+soccer.398	谢菲尔德联	Sheffield United
+soccer.3988	凯勒雷斯	Carrarese
+soccer.3991	曼托瓦	Mantova
+soccer.400	斯托克港	Stockport County
+soccer.402	罗瑟汉姆	Rotherham United
+soccer.4050	克雷莫内塞	Cremonese
+soccer.4055	阿韦利诺	US Avellino
+soccer.4059	贝内文托	Benevento
+soccer.4205	利比里亚	Liberia
+soccer.4211	乌干达	Uganda
+soccer.4214	津巴布韦	Zimbabwe
+soccer.4231	加蓬	Gabon
+soccer.4245	博茨瓦纳	Botswana
+soccer.4276	刚果共和国	Congo
+soccer.4277	赞比亚	Zambia
+soccer.4319	苏丹	Sudan
+soccer.4325	马拉维	Malawi
+soccer.4356	多哥	Togo
+soccer.4385	印度	India
+soccer.4388	黎巴嫩	Lebanon
+soccer.4390	马尔代夫	Maldives
+soccer.4438	卡斯特利翁	Castellón
+soccer.4471	卡尔斯鲁厄	Karlsruher SC
+soccer.4515	米兰德斯	Mirandés
+soccer.454	俄罗斯	Russia
+soccer.4861	所罗门群岛	Solomon Islands
+soccer.4862	斐济	Fiji
+soccer.4863	塔希提	Tahiti
+soccer.4864	瓦努阿图	Vanuatu
+soccer.4883	汤加	Tonga
+soccer.4884	库克群岛	Cook Islands
+soccer.4885	巴布亚新几内亚	Papua New Guinea
+soccer.4886	美属萨摩亚	American Samoa
+soccer.4887	萨摩亚	Samoa
+soccer.4888	新喀里多尼亚	New Caledonia
+soccer.5401	皇家哈恩	Real Jaen CF
+soccer.5404	休达	Ceuta
+soccer.5413	韦斯卡	Huesca
+soccer.5419	卡塔赫纳	FC Cartagena
+soccer.5424	圣安德鲁	Sant Andreu
+soccer.5463	蓬费拉迪纳	Ponferradina
+soccer.5464	波图加莱特	Portugalete
+soccer.5518	柬埔寨	Cambodia
+soccer.5533	马达加斯加	Madagascar
+soccer.5534	毛里求斯	Mauritius
+soccer.5774	厄立特里亚	Eritrea
+soccer.5775	吉布提	Djibouti
+soccer.5776	索马里	Somalia
+soccer.5777	埃塞俄比亚	Ethiopia
+soccer.5778	坦桑尼亚	Tanzania
+soccer.5779	布隆迪	Burundi
+soccer.5780	阿富汗	Afghanistan
+soccer.5781	巴基斯坦	Pakistan
+soccer.5782	斯里兰卡	Sri Lanka
+soccer.5783	孟加拉国	Bangladesh
+soccer.5784	不丹	Bhutan
+soccer.5785	尼泊尔	Nepal
+soccer.6318	哈雷	Hallescher FC
+soccer.6325	费尔	SC Verl 1924
+soccer.635	纽波特郡	Newport County
+soccer.6418	海登海姆	1. FC Heidenheim 1846
+soccer.642	巴罗	Barrow
+soccer.653	安哥拉	Angola
+soccer.656	喀麦隆	Cameroon
+soccer.657	尼日利亚	Nigeria
+soccer.6610	曼海姆	SV Waldhof Mannheim
+soccer.6631	格罗萨斯帕赫	SG Sonnenhof Großaspch
+soccer.6640	莱索托	Lesotho
+soccer.6686	斯威士兰	Eswatini
+soccer.6722	中国澳门	Macau
+soccer.6725	纳米比亚	Namibia
+soccer.6726	塞舌尔	Seychelles
+soccer.6732	瓦朗谢讷	Valenciennes
+soccer.6770	缅甸	Myanmar
+soccer.6832	阿尔梅里亚	Almería
+soccer.6856	塞斯陶河	Sestao
+soccer.7017	德累斯顿迪纳摩	Dynamo Dresden
+soccer.7277	巴林格	Bahlinger SC 1929
+soccer.7320	埃登斯	Eldense
+soccer.7347	菲律宾	Philippines
+soccer.7348	老挝	Laos
+soccer.7368	冈比亚	Gambia
+soccer.7507	土库曼斯坦	Turkmenistan
+soccer.7718	孔卡诺	Concarneau
+soccer.7721	奎维利鲁昂	US Quevilly
+soccer.7729	沙托布里扬	Chateaubriant
+soccer.7884	荷尔斯泰因基尔	Holstein Kiel
+soccer.7891	特里尔	Eintracht Trier
+soccer.84	马略卡	Mallorca
+soccer.8600	塞拉利昂	Sierra Leone
+soccer.8601	科摩罗	Comoros
+soccer.8602	几内亚比绍	Guinea-Bissau
+soccer.8663	蒙古	Mongolia
+soccer.8664	东帝汶	Timor-Leste
+soccer.8937	尼日尔	Niger
+soccer.8938	赤道几内亚	Equatorial Guinea
+soccer.8939	莫桑比克	Mozambique
+soccer.8940	毛里塔尼亚	Mauritania
+soccer.8941	乍得	Chad
+soccer.8942	安圭拉	Anguilla
+soccer.9010	埃皮纳勒	Epinal
+soccer.9028	马哈达翁达	Rayo Majadahonda
+soccer.91	萨拉戈萨	Real Zaragoza
+soccer.9449	安特克拉	Antequera CF
+soccer.95	巴拉多利德	Real Valladolid
+soccer.9705	埃森红白	Rot-Weiss Essen
+soccer.9707	杜塞尔多夫	Fortuna Düsseldorf
+soccer.98	拉斯帕尔马斯	Las Palmas
+soccer.9812	赫罗纳	Girona
+soccer.9865	卡尔蔡司耶拿	FC Carl Zeiss Jena
+soccer.9867	普鲁士明斯特	Preußen Münster
+soccer.519	维也纳快速	Rapid Vienna
+soccer.874	科林蒂安	Corinthians
+soccer.1936	巴西国际	Internacional
+soccer.2026	圣保罗	São Paulo
+soccer.365	布莱克本	Blackburn Rovers
+soccer.311	牛津联	Oxford United
+soccer.399	谢菲尔德星期三	Sheffield Wednesday
+soccer.335	哈德斯菲尔德	Huddersfield Town
+soccer.341	斯文登	Swindon Town
+soccer.159	波尔多	Bordeaux
+soccer.173	巴斯蒂亚	Bastia
+soccer.171	甘冈	Guingamp
+soccer.120	维琴察	Vicenza
+soccer.1963	莫斯科中央陆军	CSKA Moscow
+soccer.2533	圣彼得堡泽尼特	Zenit St Petersburg
+soccer.2556	哥德堡	IFK Göteborg
+honors.nba.5	nba=2016
+honors.nba.24	nba=2014,2007,2005,2003,1999
+honors.nba.14	nba=2013,2012,2006
+honors.nba.6	nba=2011
+honors.nba.8	nba=2004,1990,1989
+honors.nba.4	nba=1998,1997,1996,1993,1992,1991
+honors.nba.10	nba=1995,1994
+honors.nba.20	nba=1983,1967,1955
+honors.nba.27	nba=1978
+honors.nba.22	nba=1977
+honors.nba.1	nba=1958
+honors.nba.23	nba=1951
+honors.soccer.437	uefa.europa=2011,2003|uefa.champions=2004,1987
+honors.soccer.493	uefa.europa=2009
+honors.soccer.2533	uefa.europa=2008
+honors.soccer.1963	uefa.europa=2005
+honors.soccer.142	uefa.europa=2002,1974|uefa.champions=1970
+honors.soccer.432	uefa.europa=2000
+honors.soccer.115	uefa.europa=1999,1995|ita.coppa_italia=2002,1999,1992
+honors.soccer.133	uefa.europa=1997|ger.dfb_pokal=2011,2002,2001,1972,1937
+honors.soccer.139	uefa.europa=1992|uefa.champions=1995,1973,1972,1971
+honors.soccer.2556	uefa.europa=1987,1982
+honors.soccer.441	uefa.europa=1983
+honors.soccer.373	uefa.europa=1981|eng.1=1962|eng.fa=1978
+honors.soccer.268	uefa.europa=1979,1975|ger.dfb_pokal=1995,1973,1960|ger.1=1977,1976,1975,1971,1970
+honors.soccer.148	uefa.europa=1978|uefa.champions=1988
+honors.soccer.2734	ita.1=1991|ita.coppa_italia=1994,1989,1988,1985
+honors.soccer.119	ita.1=1985
+honors.soccer.239	ita.1=1976,1949,1948,1947,1946,1943|ita.coppa_italia=1993,1971,1968,1943,1936
+honors.soccer.2925	ita.1=1970
+honors.soccer.109	ita.1=1969,1956|ita.coppa_italia=2001,1996,1975,1966,1961,1940
+honors.soccer.90	esp.1=2000|esp.copa_del_rey=2002,1995
+honors.soccer.120	ita.coppa_italia=1997
+honors.soccer.17530	ita.coppa_italia=1941
+honors.soccer.3263	ita.coppa_italia=1937
+honors.soccer.138	ger.dfb_pokal=2015|ger.1=2009
+honors.soccer.137	ger.dfb_pokal=2009,2004,1999,1994,1991,1961|ger.1=2004,1993,1988,1965
+honors.soccer.269	ger.dfb_pokal=2007,1962,1939,1935|ger.1=1968
+honors.soccer.130	ger.dfb_pokal=1996,1990|ger.1=1998,1991
+honors.soccer.2428	ger.dfb_pokal=1992
+honors.soccer.127	ger.dfb_pokal=1987,1976,1963|ger.1=1983,1982,1979|uefa.champions=1983
+honors.soccer.122	ger.dfb_pokal=1983,1978,1977,1968|ger.1=1978,1964
+honors.soccer.9707	ger.dfb_pokal=1980,1979
+honors.soccer.135	ger.dfb_pokal=1964,1942|ger.1=1966
+honors.soccer.4471	ger.dfb_pokal=1956,1955
+honors.soccer.9705	ger.dfb_pokal=1953
+honors.soccer.519	ger.dfb_pokal=1938
+honors.soccer.3067	ger.1=1967
+honors.soccer.176	uefa.champions=1993|fra.1=2010,1992,1991,1990,1989,1972,1971,1948,1937|fra.coupe_de_france=1989,1976,1972,1969,1943,1938,1935,1927,1926,1924
+honors.soccer.2290	uefa.champions=1991
+honors.soccer.393	uefa.champions=1980,1979|eng.1=1978|eng.fa=1959,1898|eng.league_cup=1990,1989,1979,1978
+honors.soccer.256	uefa.champions=1967
+honors.soccer.1929	uefa.champions=1962,1961
+honors.soccer.874	fifa.cwc=2012,2000
+honors.soccer.1936	fifa.cwc=2006
+honors.soccer.2026	fifa.cwc=2005
+honors.soccer.274	fra.1=2012|fra.coupe_de_france=1990,1929
+honors.soccer.159	fra.1=2009,1999,1987,1985,1984,1950|fra.coupe_de_france=2013,1987,1986,1941
+honors.soccer.167	fra.1=2008,2007,2006,2005,2004,2003,2002|fra.coupe_de_france=2012,2008,1973,1967,1964
+honors.soccer.172	fra.1=1996|fra.coupe_de_france=2005,2003,1996,1994
+honors.soccer.178	fra.1=1981,1976,1975,1974,1970,1969,1968,1967,1964,1957|fra.coupe_de_france=1977,1975,1974,1970,1968,1962
+honors.soccer.180	fra.1=1979|fra.coupe_de_france=2001,1966,1951
+honors.soccer.3243	fra.1=1962,1960,1958,1955,1953,1949|fra.coupe_de_france=1958,1950
+honors.soccer.2502	fra.1=1959,1956,1952,1951|fra.coupe_de_france=1997,1954,1952
+honors.soccer.272	fra.1=1938,1935|fra.coupe_de_france=2007,1937
+honors.soccer.22139	fra.1=1936|fra.coupe_de_france=1949,1945,1940,1939,1936
+honors.soccer.171	fra.coupe_de_france=2014,2009
+honors.soccer.273	fra.coupe_de_france=2002
+honors.soccer.173	fra.coupe_de_france=1981
+honors.soccer.3267	fra.coupe_de_france=1978
+honors.soccer.3236	fra.coupe_de_france=1959
+honors.soccer.11884	fra.coupe_de_france=1942,1928,1923,1922,1921
+honors.soccer.21306	fra.coupe_de_france=1932
+honors.soccer.455	uefa.euro=2004
+honors.soccer.481	uefa.euro=1996,1980,1972|fifa.world=2014,1990,1974,1954
+honors.soccer.479	uefa.euro=1992
+honors.soccer.449	uefa.euro=1988
+honors.soccer.448	fifa.world=1966
+honors.soccer.212	fifa.world=1950,1930|conmebol.america=2011,1995,1987,1983,1967,1959,1956,1942,1935,1926,1924,1923,1920,1917,1916
+honors.soccer.9723	usa.1=2015
+honors.soccer.186	usa.1=2013,2000
+honors.soccer.184	usa.1=2010
+honors.soccer.4771	usa.1=2009
+honors.soccer.6077	usa.1=2007,2006
+honors.soccer.193	usa.1=2004,1999,1997,1996
+honors.soccer.191	usa.1=2003,2001
+honors.soccer.182	usa.1=1998
+honors.soccer.207	conmebol.america=2016,2015
+honors.soccer.208	conmebol.america=2001
+honors.soccer.210	conmebol.america=1979,1953
+honors.soccer.211	conmebol.america=1975,1939
+honors.soccer.204	conmebol.america=1963
+honors.soccer.88	esp.copa_del_rey=2006,2000,1940,1929
+honors.soccer.91	esp.copa_del_rey=2004,2001,1994,1986,1966,1964
+honors.soccer.84	esp.copa_del_rey=2003
+honors.soccer.365	eng.1=1995,1914,1912|eng.fa=1928,1891,1890,1886,1885,1884|eng.league_cup=2002
+honors.soccer.357	eng.1=1992,1974,1969|eng.fa=1972|eng.league_cup=1968
+honors.soccer.368	eng.1=1987,1985,1970,1963,1939,1932,1928,1915,1891|eng.fa=1995,1984,1966,1933,1906
+honors.soccer.374	eng.1=1975,1972|eng.fa=1946
+honors.soccer.379	eng.1=1960,1921|eng.fa=1914
+honors.soccer.380	eng.1=1959,1958,1954|eng.fa=1960,1949,1908,1893|eng.league_cup=1980,1974
+honors.soccer.385	eng.1=1950,1949|eng.fa=2008,1939
+honors.soccer.366	eng.1=1936,1913,1902,1895,1893,1892|eng.fa=1973,1937
+honors.soccer.399	eng.1=1930,1929,1904,1903|eng.fa=1935,1907,1896|eng.league_cup=1991
+honors.soccer.335	eng.1=1926,1925,1924|eng.fa=1922
+honors.soccer.383	eng.1=1920|eng.fa=1968,1954,1931,1892,1888|eng.league_cup=1966
+honors.soccer.398	eng.1=1898|eng.fa=1925,1915,1902,1899
+honors.soccer.394	eng.1=1890,1889|eng.fa=1938,1889
+honors.soccer.350	eng.fa=2013
+honors.soccer.388	eng.fa=1987
+honors.soccer.376	eng.fa=1976
+honors.soccer.358	eng.fa=1958,1929,1926,1923
+honors.soccer.346	eng.fa=1953
+honors.soccer.372	eng.fa=1947
+honors.soccer.347	eng.fa=1927
+honors.soccer.397	eng.fa=1912
+honors.soccer.387	eng.fa=1911
+honors.soccer.340	eng.fa=1894
+honors.soccer.318	eng.league_cup=2013
+honors.soccer.392	eng.league_cup=2011,1963
+honors.soccer.369	eng.league_cup=2004
+honors.soccer.301	eng.league_cup=1988
+honors.soccer.311	eng.league_cup=1986
+honors.soccer.381	eng.league_cup=1985,1962
+honors.soccer.336	eng.league_cup=1972
+honors.soccer.341	eng.league_cup=1969
+honors.soccer.334	eng.league_cup=1967
+honors.soccer.628	afc.asian.cup=2015
+honors.soccer.627	afc.asian.cup=2011,2004,2000,1992
+honors.soccer.4375	afc.asian.cup=2007
+honors.soccer.655	afc.asian.cup=1996,1988,1984
+honors.soccer.841	afc.asian.cup=1980
+honors.soccer.469	afc.asian.cup=1976,1972,1968
+honors.soccer.461	afc.asian.cup=1964
+honors.soccer.451	afc.asian.cup=1960,1956
+award.ballon	金球奖	Ballon d'Or
+award.euro.mvp	欧洲杯最佳球员	EURO Player of the Tournament
+award.ucl.mvp	欧冠赛季最佳球员	Champions League Player of the Season
+award.ucl.final	欧冠决赛最佳球员	Champions League Final Player of the Match
+award.nations.mvp	欧国联决赛阶段最佳球员	Nations League Player of the Finals
+award.cwc.mvp	世俱杯金球奖	Club World Cup Golden Ball
+award.world.mvp	世界杯金球奖	World Cup Golden Ball
+award.uefa.super	欧洲超级杯	UEFA Super Cup
+award.eng.shield	英格兰社区盾	FA Community Shield
+medals.soccer.231828	2026:world.mvp:|2026:fifa.world:164|2026:eng.fa:382|2026:eng.league_cup:382|2024:ballon:|2024:euro.mvp:|2024:uefa.euro:164|2024:eng.1:382|2024:eng.shield:382|2023:ucl.mvp:|2023:ucl.final:|2023:nations.mvp:|2023:cwc.mvp:|2023:uefa.nations:164|2023:uefa.champions:382|2023:eng.1:382|2023:eng.fa:382|2023:fifa.cwc:382|2023:uefa.super:382|2022:eng.1:382|2021:eng.1:382|2021:eng.league_cup:382|2020:eng.league_cup:382|2019:eng.shield:382|2018:uefa.super:1068

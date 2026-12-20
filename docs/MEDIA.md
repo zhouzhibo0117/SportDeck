@@ -6,9 +6,21 @@ The [mark](images/mark.svg) uses the paths from the [Android icon](../app/src/ma
 
 Screen captures illustrate the app. The MIT license applies to SportDeck's own work. Club marks, photos, data and other third-party material retain their original rights. See [sources and credits](SOURCES.md#images-and-fixtures).
 
+## Competition logos
+
+The scoreboard can provide several images for one competition. SportDeck reads the `default` and `dark` tags in `leagues[].logos[].rel` and requests only the visible variant. Order does not matter. The dark theme uses the default if a dark variant is absent or fails. A ball icon follows the text colour while no image is available.
+
+Competition logos and team crests have separate rendering paths. Neither adds a tile, recolours white pixels or removes details from the original artwork. The Coppa Italia image includes its own white shape. Source artwork can change during a season.
+
+## Team crests
+
+The [image sources](SOURCES.md#images-and-fixtures) describe the football crest fallback. The original ESPN logo, a usable entry from its logo list and a verified alternate can supply a team image. In dark mode, Juventus, Liverpool and Tottenham can use the provider’s dark-theme artwork. A failed request falls back to the standard crest. Compare the [black Juventus mark](https://a.espncdn.com/i/teamlogos/soccer/500/111.png) with the [white one](https://a.espncdn.com/i/teamlogos/soccer/500-dark/111.png).
+
+All team views retain transparency and the original aspect ratio. SportDeck computes the visible bounds and alpha-weighted area during decoding, then fits the crest within its slot. It never adds a background to a loaded team image. The [PSG crest](https://a.espncdn.com/i/teamlogos/soccer/500/160.png) has a white ring inside its blue edge. Initials stand in while a crest is unavailable.
+
 ## Trophies
 
-SportDeck requests the visible trophy from TheSportsDB and draws a vector outline when offline. The [current Ligue 1 trophy](https://ligue1.com/en/articles/l1_article_1043-) is drawn locally for titles from 2025. Club World Cup titles before 2025 use a separate outline. Copa América uses the trophy image on the honours page.
+A visible award can request artwork from TheSportsDB. Eligible images share the 32 MiB crest cache and follow HTTP caching rules. The APK includes no downloaded trophy images. Missing images use a local outline or a category medallion. A [modern Ligue 1 trophy](https://ligue1.com/en/articles/l1_article_1043-) is drawn locally from the 2025 title onward. Earlier English top-flight titles use a neutral marker through 1992. The Club World Cup switches designs in 2025.
 
 | Source | ID | Image |
 | --- | ---: | --- |
@@ -34,6 +46,17 @@ SportDeck requests the visible trophy from TheSportsDB and draws a vector outlin
 | [FIFA Club World Cup](https://www.thesportsdb.com/league/4503) | 4503 | [200 px](https://r2.thesportsdb.com/images/media/league/trophy/j4j1kb1750014290.png/small) |
 | [MLS Cup](https://www.thesportsdb.com/league/4346) | 4346 | [200 px](https://r2.thesportsdb.com/images/media/league/trophy/k50lm81684415987.png/small) |
 | [Copa América](https://www.thesportsdb.com/honour/607-copa-america) | 607 | [256 px](https://www.thesportsdb.com/images/icons/honours/Copa_America-trophy.png) |
+
+### Additional award artwork
+
+| Award | TheSportsDB image |
+| --- | --- |
+| Ballon d’Or | [Ballon d’Or](https://www.thesportsdb.com/images/icons/honours/FIFA_Ballon_d_Or-trophy.png) |
+| Champions League Player of the Season | [Player award](https://r2.thesportsdb.com/images/media/honour/trophy/nfhhj61660745943.png/small) |
+| EURO 2024 Player of the Tournament | [Player award](https://r2.thesportsdb.com/images/media/honour/trophy/daghme1721053720.png/small) |
+| UEFA Super Cup | [Super Cup](https://www.thesportsdb.com/images/icons/honours/UEFA_Super_Cup-trophy.png) |
+| [FA Community Shield](https://www.thesportsdb.com/honour/609-english-fa-community-shield) | [Shield](https://r2.thesportsdb.com/images/media/honour/trophy/b8dncd1650834238.png/small) |
+| FIFA Club World Cup through 2024 | [Original trophy](https://www.thesportsdb.com/images/icons/honours/FIFA_Club_World_Cup-trophy.png) |
 
 ## Player identity
 

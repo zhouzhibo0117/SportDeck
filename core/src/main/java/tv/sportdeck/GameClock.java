@@ -50,4 +50,11 @@ final class GameClock {
         || m.period == 5
         || (m.period >= 2 && minute(m.clock) >= 80 && Math.abs(m.home.score - m.away.score) <= 1);
   }
+
+  static boolean late(Match m) {
+    if (!close(m) || m.phase.contains("END") || m.phase.contains("BREAK")) return false;
+    return m.nba()
+        ? remaining(m.clock, m.period) <= 120000
+        : m.period != 5 && m.clock.contains("+") && minute(m.clock) >= 90;
+  }
 }

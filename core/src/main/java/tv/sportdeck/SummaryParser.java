@@ -42,12 +42,16 @@ public final class SummaryParser {
   }
 
   public Detail parse(Match m, byte[] data) throws IOException {
+    return parse(m, data, System.currentTimeMillis());
+  }
+
+  Detail parse(Match m, byte[] data, long fetched) throws IOException {
     try {
       JSONObject root = new JSONObject(new String(data, "UTF-8"));
       JSONObject header = obj(root, "header"), box = obj(root, "boxscore");
       if (!m.id.equals(header.optString("id", first(header, "competitions").optString("id"))))
         throw new IOException("Mismatched event");
-      Detail result = new Detail(m.key, System.currentTimeMillis());
+      Detail result = new Detail(m.key, fetched);
       for (int i = 0; i < 2; i++) {
         String id = m.team(i).id;
         Side s = result.sides[i];
@@ -60,10 +64,22 @@ public final class SummaryParser {
             if (row.optBoolean("starter"))
               s.starters.add(player(m, row, values(stats(row, "stats"), m.nba() ? NBA : FOOT)));
         } else if (m.nba()) basketballPlayers(find(box, "players", id), m, s);
-        else lineup(find(root, "rosters", id), m, s);
+        else {
+          lineup(find(root, "rosters", id), m, s);
+          if (s.starters.size() == 11) s.lineup = new Formation.Layout(s);
+        }
       }
       if (m.nba()) plays(root, m, result);
-      else events(root, m, result);
+      else {
+        events(root, m, result);
+        if (m.live())
+          for (int i = 0; i < 2; i++)
+            FieldList.read(
+                find(root, "rosters", m.team(i).id),
+                list(root, "keyEvents"),
+                m.team(i).id,
+                result.sides[i]);
+      }
       result.analysis.parse(root, m, result);
       return result;
     } catch (JSONException e) {
@@ -195,19 +211,33 @@ public final class SummaryParser {
     Collections.sort(rows, (a, b) -> Long.compare(clockOrder(b), clockOrder(a)));
     for (JSONObject row : rows) {
       String kind = obj(row, "type").optString("text");
-      if (row.optBoolean("shootout")) continue;
+      if (row.optBoolean("shootout") || obj(row, "period").optInt("number") == 5) continue;
       int side = side(m, row);
       if (side < 0) continue;
-      if (!row.optBoolean("scoringPlay")
+      boolean goal =
+          row.has("scoringPlay")
+              ? row.optBoolean("scoringPlay")
+              : kind.equals("Goal")
+                  || kind.startsWith("Goal - ")
+                  || kind.equals("Own Goal")
+                  || kind.equals("Penalty - Scored");
+      if (!goal
           && !kind.contains("Card")
           && !kind.startsWith("Penalty")
           && !kind.equals("Substitution")
-          && !kind.equals("Goal")
           && !kind.startsWith("Shot ")) continue;
       JSONObject athlete = obj(first(row, "participants"), "athlete");
       String name = PlayerNames.full(athlete);
       String time = obj(row, "clock").optString("displayValue").replace("'", "′");
-      d.events.add(new Moment(ADDED_TIME.matcher(time).replaceFirst("$1+$2′"), side, kind, name));
+      d.events.add(
+          new Moment(
+              ADDED_TIME.matcher(time).replaceFirst("$1+$2′"),
+              side,
+              kind,
+              name,
+              row.optString("id"),
+              goal,
+              clockOrder(row)));
     }
   }
 
@@ -234,8 +264,34 @@ public final class SummaryParser {
           || "Heave Jump Shot".equals(obj(p, "type").optString("text"))) continue;
       JSONObject xy = obj(p, "coordinate");
       double x = xy.optDouble("x", Double.NaN), y = xy.optDouble("y", Double.NaN);
-      if (x >= 0 && x <= 50 && y >= -6 && y <= 90) d.sides[side].shots.add(new Shot(x, y, made));
+      if (x >= 0 && x <= 50 && y >= -6 && y <= 90)
+        d.sides[side].shots.add(
+            new Shot(x, y, made, obj(first(p, "participants"), "athlete").optString("id"), period));
     }
+    for (Side team : d.sides) verifyShots(team);
     Collections.sort(d.lead, (a, b) -> Integer.compare(a[0], b[0]));
+  }
+
+  // Keep every located attempt on the team chart. A player breakdown needs corroboration.
+  static void verifyShots(Side team) {
+    Map<String, int[]> room = new HashMap<>();
+    for (Player player : team.players) {
+      if (player.id.isEmpty() || player.stats.length <= 3) continue;
+      String fg = player.stats[3];
+      if (fg == null || !fg.matches("[0-9]{1,3}[-–/][0-9]{1,3}")) continue;
+      String[] pair = fg.split("[-–/]");
+      int made = Integer.parseInt(pair[0]), total = Integer.parseInt(pair[1]);
+      if (total >= made) room.put(player.id, new int[] {total - made, made});
+    }
+    for (Shot shot : team.shots) {
+      int[] fg = room.get(shot.player);
+      if (fg != null && shot.period > 0) fg[shot.made ? 1 : 0]--;
+    }
+    for (int i = 0; i < team.shots.size(); i++) {
+      Shot shot = team.shots.get(i);
+      int[] fg = room.get(shot.player);
+      if (fg == null || shot.period <= 0 || fg[0] < 0 || fg[1] < 0)
+        team.shots.set(i, new Shot(shot.x, shot.y, shot.made, "", shot.period));
+    }
   }
 }

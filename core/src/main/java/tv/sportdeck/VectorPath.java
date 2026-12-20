@@ -1,6 +1,6 @@
 package tv.sportdeck;
 
-/** Absolute SVG commands in a 24-unit square. Parsed once per platform path, never per frame. */
+/** Absolute SVG commands on a 24-unit grid. Each platform caches its parsed paths. */
 final class VectorPath {
   interface Sink {
     void move(float x, float y);

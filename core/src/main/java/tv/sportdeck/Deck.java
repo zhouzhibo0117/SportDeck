@@ -36,57 +36,27 @@ public final class Deck {
           Arrays.asList(
               Page.HOME, Page.SCHEDULE, Page.HISTORY, Page.RANKINGS, Page.FOLLOWING, Page.STUDIO));
   static final int DETAIL_TABS = 5;
-  boolean profiles;
+  boolean profiles, shooting;
+  int leadPeriod;
   int playerSide;
   final Directory directory = new Directory();
   final HomeCompetitions home = new HomeCompetitions();
   final Library library = new Library();
   final LiveMoments moments = new LiveMoments(this);
+  final BrowseActions shortcuts;
+  final TabNavigation tabs = new TabNavigation(this);
+  final About about = new About();
+  final StoragePanel cache = new StoragePanel();
+  final QuickMenu menu = new QuickMenu();
   final Studio studio = new Studio(this);
   final Deque<Visit> visits = new ArrayDeque<>();
 
-  private final class Visit {
-    final Studio.Screen screen = studio.screen;
-    final Directory.Entry entry = directory.current, parent = directory.parent;
-    final Match game = held;
-    final Page base = page, from = origin;
-    final boolean bar = tools, profile = profiles, navActive = navigation;
-    final int savedTab = tab,
-        savedExtra = extra,
-        savedCol = col,
-        side = playerSide,
-        selected = pick;
-    final boolean person;
-
-    Visit(boolean person) {
-      this.person = person;
-    }
-
-    void restore() {
-      held = game;
-      page = base;
-      origin = from;
-      tab = savedTab;
-      extra = savedExtra;
-      col = savedCol;
-      playerSide = side;
-      pick = selected;
-      directory.parent = parent;
-      directory.current = entry;
-      tools = bar;
-      profiles = profile;
-      navigation = navActive;
-      studio.screen = screen;
-      studio.rebuild();
-    }
-  }
-
   private boolean leaveStudio(boolean person) {
     if (visits.size() >= 8) {
-      message(tr("请先返回上一级", "Go back one level first"), System.currentTimeMillis());
+      message(tr("先返回上一级", "Go back one level"), System.currentTimeMillis());
       return false;
     }
-    visits.push(new Visit(person));
+    visits.push(new Visit(this, person));
     studio.close();
     directory.current = null;
     directory.parent = null;
@@ -101,7 +71,7 @@ public final class Deck {
     openMatch(current == null ? m : current);
   }
 
-  private void rememberEntry() {
+  void rememberEntry() {
     Directory.Entry entry = directory.current;
     library.remember(new Subject(entry.league, entry.team, entry.athlete));
     changed = true;
@@ -117,8 +87,8 @@ public final class Deck {
     openDirectory(item.league, item.team, item.player);
   }
 
-  private void restoreVisit(long now) {
-    visits.pop().restore();
+  void restoreVisit(long now) {
+    visits.pop().restore(this);
     reconcile(now);
   }
 
@@ -131,6 +101,12 @@ public final class Deck {
     return false;
   }
 
+  int previousMode = -1;
+
+  int homeMode() {
+    return previousMode < 0 ? mode : previousMode;
+  }
+
   void showWall() {
     visits.clear();
     directory.current = null;
@@ -139,8 +115,8 @@ public final class Deck {
     profiles = false;
     tools = false;
     pick = -1;
+    previousMode = homeMode();
     mode = 1;
-    changed = true;
     go(0, System.currentTimeMillis());
     if (!list().isEmpty()) cursor.selectHero(list().get(0).key);
   }
@@ -183,25 +159,29 @@ public final class Deck {
   public static final int[] SPEEDS = {8, 15, 30};
   public final Boards boards;
   public final Set<String> favorites = new LinkedHashSet<>();
+  int previewMode;
   public int mode, defaultTab, appearance, pace = 1;
   public boolean english, systemDark, reduceMotion;
   public boolean paused, interacted, retry, clearImages, changed;
+  long railReveal;
   public long rotatedAt, frozenElapsed, toastUntil;
   public String toast = "";
   public Page page = Page.HOME;
   public boolean navigation, filterFocus = true, tools;
   public int nav, action, filter, tab, extra, row, col;
-  private Page origin = Page.HOME, settingsOrigin = Page.HOME;
+  Page origin = Page.HOME, settingsOrigin = Page.HOME;
   private Studio.Screen settingsCenter;
-  private Match held;
+  Match held;
   static final int WATCH = 10, WATCH_TOOL = 11, DEFAULT_TOOL = 5;
   static final int LAYOUT = -2, FILTER = -1, MANAGE_FOLLOWS = -4, ALERTS = -3;
+  final MatchChoices choices = new MatchChoices(this);
   final VideoFocus video = new VideoFocus(this);
-  private final DetailControls detailControls = new DetailControls(this);
+  final DetailControls detailControls = new DetailControls(this);
   private final BoardCursor cursor = new BoardCursor(this);
 
   public Deck(Boards boards) {
     this.boards = boards;
+    shortcuts = new BrowseActions(this);
   }
 
   public boolean dark() {
@@ -286,22 +266,29 @@ public final class Deck {
 
   public void reconcile(long now) {
     cursor.reconcile();
+    detailControls.restorePlayer();
     if (held != null && origin != Page.HISTORY && boards.match(held.key) != null)
       held = boards.match(held.key);
     if (rotatedAt == 0) rotatedAt = now;
     if (studio.screen != null) studio.rebuild();
   }
 
+  long rotationElapsed(long now) {
+    return Math.max(
+        0,
+        Math.min(
+            seconds() * 1000L,
+            paused || navigation || auto() && action != 0 ? frozenElapsed : now - rotatedAt));
+  }
+
   public double progress(long now) {
-    return Math.min(
-        1,
-        Math.max(
-            0, (paused || navigation ? frozenElapsed : now - rotatedAt) / (seconds() * 1000.0)));
+    return rotationElapsed(now) / (seconds() * 1000.0);
   }
 
   public void tick(long now) {
+    if (page == Page.HOME_FILTER) home.expire(now);
     if (studio.replaying() && studio.replay.tick(now)) rotatedAt = now;
-    if (auto() && !paused && !navigation && progress(now) >= 1) {
+    if (auto() && !paused && !navigation && !menu.active() && action == 0 && progress(now) >= 1) {
       Match next = moments.next(now);
       if (next != null) cursor.selectHero(next.key);
       action = 0;
@@ -317,6 +304,8 @@ public final class Deck {
   }
 
   void setLayout(int value, long now) {
+    previousMode = -1;
+    cursor.swaps.clear();
     if (mode == value) return;
     mode = value;
     action = 0;
@@ -346,38 +335,26 @@ public final class Deck {
     toastUntil = now + 1700;
   }
 
+  void restoreRow(String key, long now) {
+    cursor.row(key);
+    reconcile(now);
+  }
+
+  void suspendCenter() {
+    settingsCenter = studio.screen;
+    studio.close();
+  }
+
   void options(Page destination) {
+    tabs.optionsOpened();
     settingsOrigin = page;
     page = destination;
     navigation = false;
     row = 0;
     if (page == Page.HOME_FILTER) home.start();
+    else if (page == Page.HOME_LAYOUT) col = previewMode = homeMode();
     else col = ViewerOptions.at(this).choice(this);
     tools = false;
-  }
-
-  private void navigation(int dx, int dy, boolean ok, long now) {
-    if (page == Page.FOLLOWING && nav < 0) {
-      if (dx != 0) nav = dx > 0 ? ALERTS : MANAGE_FOLLOWS;
-      if (dy < 0) nav = SECTIONS.indexOf(page);
-      if (dy > 0) navigation = false;
-      if (ok) studio.open(nav == ALERTS ? Studio.View.UPDATES : Studio.View.FOLLOW);
-      return;
-    }
-    int first = page == Page.HOME ? LAYOUT : 0;
-    if (dx != 0) nav = first + wrap(nav - first + dx, SECTIONS.size() + 1 - first);
-    if (ok) {
-      if (nav == FILTER) options(Page.HOME_FILTER);
-      else if (nav == LAYOUT) options(Page.HOME_LAYOUT);
-      else go(nav, now);
-    }
-    if (dy > 0) {
-      if (page == Page.FOLLOWING) nav = MANAGE_FOLLOWS;
-      else {
-        navigation = false;
-        resetTime(now);
-      }
-    }
   }
 
   void go(int n, long now) {
@@ -389,6 +366,7 @@ public final class Deck {
     if (destination == Page.STUDIO) {
       navigation = false;
       studio.root();
+      studio.screen.fromTab = true;
       return;
     }
     if ((destination == Page.HISTORY || destination == Page.RANKINGS) && destination != page) {
@@ -401,6 +379,11 @@ public final class Deck {
       browse.enter(from, now, destination == Page.HISTORY);
       if (destination == Page.HISTORY) browse.suggestWeek(boards.games(), now);
     }
+    if (destination != Page.HOME && previousMode >= 0) {
+      mode = previousMode;
+      previousMode = -1;
+    }
+    if (destination != Page.HOME) cursor.swaps.clear();
     page = destination;
     nav = n;
     navigation = false;
@@ -423,6 +406,11 @@ public final class Deck {
     page = Page.DETAIL;
     tools = false;
     profiles = false;
+    shooting = false;
+    detailControls.periods = false;
+    leadPeriod = 0;
+    choices.reset(m);
+    detailControls.focusEvents = false;
     tab = defaultTab;
     extra = 0;
     navigation = false;
@@ -439,15 +427,20 @@ public final class Deck {
   }
 
   void top(long now) {
-    if (auto() && !paused) frozenElapsed = Math.max(0, now - rotatedAt);
-    nav = page == Page.FOLLOWING ? MANAGE_FOLLOWS : SECTIONS.indexOf(page);
-    navigation = true;
+    tabs.top(now);
+    if (page == Page.FOLLOWING && !studio.atRoot()) nav = MANAGE_FOLLOWS;
   }
 
   boolean back(long now) {
+    if (page == Page.DETAIL && detailControls.focusEvents && !tools) {
+      detailControls.exitEvents();
+      return true;
+    }
+    if (about.isOpen()) return about.input(Key.BACK);
+    if (video.service.back(this)) return true;
     if (ViewerOptions.active(page) || page == Page.HOME_FILTER) {
       page = settingsOrigin;
-      navigation = false;
+      tabs.optionsClosed();
       if (settingsCenter != null) {
         studio.screen = settingsCenter;
         settingsCenter = null;
@@ -471,10 +464,10 @@ public final class Deck {
         && browse.focus != Browse.Focus.LEAGUE) {
       browse.focus =
           browse.focus == Browse.Focus.RESULTS ? Browse.Focus.OPTIONS : Browse.Focus.LEAGUE;
-    } else if (page == Page.FOLLOWING && navigation) navigation = false;
-    else if (page != Page.HOME) go(0, now);
+    } else if (page == Page.SCHEDULE && !filterFocus) filterFocus = true;
+    else if (page != Page.HOME) tabs.top(now);
     else if (cursor.railActive() || action != 0 || navigation) {
-      if (navigation) resetTime(now);
+      if (navigation || auto()) resetTime(now);
       cursor.leaveRail();
       action = 0;
       navigation = false;
@@ -485,21 +478,20 @@ public final class Deck {
 
   /** False at the root lets Android close the activity. */
   public boolean input(Key key, long now) {
+    if (menu.active()) {
+      menu.input(key);
+      return true;
+    }
+    if (about.isOpen()) return about.input(key);
+    if (video.guard(key, now)) return true;
     video.onInput();
     interacted = true;
-    if (studio.atRoot() && navigation) {
-      if (key == Key.LEFT || key == Key.RIGHT)
-        nav = wrap(nav + (key == Key.RIGHT ? 1 : -1), SECTIONS.size() + 1);
-      if (key == Key.BACK || key == Key.DOWN) navigation = false;
-      if (key == Key.OK || key == Key.MENU) {
-        int target = key == Key.MENU ? SECTIONS.size() : nav;
-        navigation = false;
-        if (target != SECTIONS.indexOf(Page.STUDIO)) {
-          if (target == SECTIONS.size()) settingsCenter = studio.screen;
-          studio.close();
-          go(target, now);
-        }
-      }
+    if (navigation && (studio.screen == null || studio.atRoot()) && directory.current == null) {
+      tabs.input(key, now);
+      return true;
+    }
+    if (studio.atRoot() && studio.screen.fromTab && key == Key.BACK) {
+      tabs.top(now);
       return true;
     }
     if (studio.screen != null) {
@@ -507,26 +499,15 @@ public final class Deck {
       return true;
     }
     if (directory.current != null) {
-      Directory.Entry e = directory.current;
-      if (key == Key.STAR) {
-        Subject subject = new Subject(e.league, e.team, e.athlete);
-        studio.toggle(subject);
-        message(library.has(subject) ? tr("已关注", "Following") : tr("已取消关注", "Unfollowed"), now);
-        return true;
-      }
-      if (key == Key.OK && e.tab == 0) {
-        studio.root();
-        return true;
-      }
-      directory.input(key);
-      if (directory.current != null && directory.current != e) rememberEntry();
-      if (directory.current == null && !visits.isEmpty() && visits.peek().person) restoreVisit(now);
-      return true;
+      return new ArchiveTools(this, directory.current).input(key, now);
     }
+    if (shortcuts.input(key, now)) return true;
     if (pick >= 0) {
-      detailControls.selectRow(key);
+      detailControls.selectRow(key, now);
+      detailControls.savePlayer();
       return true;
     }
+    if (page == Page.DETAIL && detailControls.periods && detailControls.period(key)) return true;
     if (key == Key.BACK) return back(now);
     if (key == Key.MENU) {
       if (ViewerOptions.active(page) || page == Page.HOME_FILTER) return back(now);
@@ -550,7 +531,7 @@ public final class Deck {
       if (!ok) home.move(dx, dy);
       else if (home.cursor == HomeCompetitions.DONE) return back(now);
       else {
-        home.toggle();
+        home.toggle(now);
         if (home.cursor == HomeCompetitions.ALL) {
           cursor.selectHero("");
           cursor.leaveRail();
@@ -561,23 +542,42 @@ public final class Deck {
     } else if (ViewerOptions.active(page)) {
       ViewerOptions.input(this, dx, dy, ok, now);
     } else if (page == Page.DETAIL) {
-      return detailControls.input(dx, dy, pg, ok, now);
-    } else if (navigation) {
-      navigation(dx, dy, ok, now);
+      boolean handled = detailControls.input(dx, dy, pg, ok, now);
+      detailControls.savePlayer();
+      return handled;
     } else if (page == Page.HISTORY || page == Page.RANKINGS) {
-      League previous = browse.league;
-      if (page == Page.HISTORY && browse.focus == Browse.Focus.RESULTS && ok && current() != null)
-        openMatch(current());
-      else if (page == Page.RANKINGS
-          && browse.focus == Browse.Focus.RESULTS
-          && ok
-          && !rankingRows().isEmpty()) {
-        pick = 0;
-        pickTeam = false;
-      } else if (browse.move(page == Page.HISTORY, dx, dy, pg, ok, now)) top(now);
-      if (page == Page.HISTORY && previous != browse.league)
-        browse.suggestWeek(boards.games(), now);
-    } else cursor.input(dx, dy, pg, ok, now);
+      shortcuts.move(dx, dy, pg, ok, now);
+    } else {
+      int before = action;
+      if (auto() && before == 0 && !paused) frozenElapsed = rotationElapsed(now);
+      cursor.input(dx, dy, pg, ok, now);
+      if (auto() && action == 0 && before != 0 && !paused)
+        rotatedAt = now - Math.min(frozenElapsed, seconds() * 1000L - 1200);
+    }
     return true;
+  }
+
+  public void largeRankings(boolean value) {
+    shortcuts.largeRankings(value);
+  }
+
+  public boolean largeRankings() {
+    return browse.large;
+  }
+
+  void focusHero(int n) {
+    navigation = false;
+    cursor.leaveRail();
+    action = n;
+  }
+
+  void focusGame(Match m) {
+    navigation = false;
+    filterFocus = false;
+    if (page == Page.HISTORY) {
+      browse.focus = Browse.Focus.RESULTS;
+      browse.selected = m.key;
+    } else if (page == Page.HOME) cursor.selectHero(m.key);
+    else cursor.row(m.key);
   }
 }

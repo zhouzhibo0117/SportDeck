@@ -115,6 +115,10 @@ final class Library {
   }
 
   void restore(String raw) {
+    restore(raw, null);
+  }
+
+  void restore(String raw, Catalog names) {
     if (raw == null || raw.isEmpty() || raw.length() > 400000) return;
     try {
       JSONArray root = new JSONArray(raw);
@@ -122,7 +126,7 @@ final class Library {
         JSONArray rows = root.optJSONArray(i);
         if (rows == null) continue;
         for (int j = 0; j < Math.min(rows.length(), i == 0 ? 128 : 32); j++) {
-          Subject s = Subject.decode(rows.optJSONArray(j));
+          Subject s = Subject.decode(rows.optJSONArray(j), names);
           if (s != null) (i == 0 ? following : recent).put(s.key, s);
         }
       }

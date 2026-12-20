@@ -8,7 +8,7 @@ import java.util.*;
 import java.util.regex.*;
 import org.json.*;
 
-/** Read-only lookups. The live scoreboard never accepts a page of search results. */
+/** Search results use a separate read-only collection. */
 final class Explorer {
   static final class Data {
     final List<Subject> people = new ArrayList<>();
@@ -128,7 +128,7 @@ final class Explorer {
                     name,
                     names.get(l.sport() + "." + id, 1, name),
                     name,
-                    obj(r, "image").optString("default"));
+                    names.badge(l, id, obj(r, "image").optString("default")));
         data.people.add(new Subject(l, team, p));
       }
     }

@@ -67,7 +67,7 @@ final class CompetitionReports {
       ui.info(
           Icon.INFO,
           ui.t("前六直接晋级，第 7–10 名参加附加赛", "Top six qualify · 7–10 enter the Play-In"),
-          ui.t("按当前排名展示，非锁定席位", "Current position, no clinch implied"),
+          ui.t("当前排名", "Current standings"),
           "");
     } else {
       int base = points(chosen);
@@ -201,8 +201,7 @@ final class CompetitionReports {
     ui.caption = s.league.label(d.english) + "   ·   " + s.year;
     ui.tip = ui.t("左右换年份", "Left / right · Year");
     if (s.data == null) return;
-    if (s.data.partial)
-      ui.info(Icon.WARNING, ui.t("仅显示已返回的场次", "Some results are missing"), "ESPN", "");
+    if (s.data.partial) ui.info(Icon.WARNING, ui.t("部分赛果缺失", "Some results missing"), "ESPN", "");
     for (Match m : ties(s.data.games)) {
       String label = m.context.seriesLabel(m, d.english);
       ui.row(
@@ -213,10 +212,28 @@ final class CompetitionReports {
                       + Dates.format(m.start, "MM/dd")
                       + "   "
                       + m.status(d.english),
-                  label.isEmpty() ? m.score() : label,
+                  label.isEmpty() ? m.displayScore() : label,
                   () -> d.visit(m))
               .game =
           m;
     }
+  }
+
+  static Match next(Match g, List<Match> games) {
+    if (!g.context.confirmed(g)) return null;
+    String[] order = {
+      "round-of-64", "round-of-32", "round-of-16", "quarterfinals", "semifinals", "final"
+    };
+    int index = Arrays.asList(order).indexOf(g.context.stage);
+    if (index < 0 || index + 1 >= order.length) return null;
+    Match first = null;
+    for (Match n : games)
+      if (n.start > g.start
+          && g.league == n.league
+          && g.context.year == n.context.year
+          && order[index + 1].equals(n.context.stage)
+          && (n.home.id.equals(g.context.advancing) || n.away.id.equals(g.context.advancing))
+          && (first == null || first.start > n.start)) first = n;
+    return first;
   }
 }

@@ -42,6 +42,10 @@ final class NavigationScenarios {
     deck.input(BACK, now);
     check(deck.page == SCHEDULE && deck.current() == board.get(6), "Return to the same row");
     deck.input(BACK, now);
+    check(deck.page == SCHEDULE && deck.filterFocus, "Return to competition");
+    deck.input(BACK, now);
+    check(deck.navigation && deck.nav == 1, "Return to schedule tab");
+    deck.input(BACK, now);
     check(deck.page == HOME && deck.hero() == first, "Return to the original game");
 
     Library library = deck.library;

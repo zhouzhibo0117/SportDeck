@@ -1,8 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Report a security vulnerability privately
-    url: https://github.com/zhouzhibo0117/SportDeck/security/advisories/new
-    about: Send sensitive details directly to the maintainers.
-  - name: Installation and remote controls
-    url: https://github.com/zhouzhibo0117/SportDeck#install
-    about: Check TV requirements, updates and the remote guide.
+  - name: Private security reports
+    url: https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: Use Security → Report a vulnerability in the repository.

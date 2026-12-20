@@ -1,27 +1,211 @@
 # Release verification
 
-2026-12-20 · SportDeck 0.8.1 · version code 29 · `tv.sportdeck.live`
+2026-12-20 · SportDeck 0.12.1 · version code 38 · `tv.sportdeck.live`
 
 ## Release files
 
-Release links target `0.8.1`.
+Release links target `0.12.1`.
 
-Download the [0.8.1 release](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.1) and the matching checksum for each file. Use the named source ZIP below for checksum verification. It includes the Gradle wrapper. GitHub generates separate source archives with different checksums.
+[0.12.1 release](../../../releases/tag/v0.12.1) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.8.1.apk](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1.apk) · 344,674 bytes | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1.apk.sha256) · `5c5e3d7f897273e108a9f7a24056ac78e2bfb4d2bc681426a399636b385d2e0a` |
-| [SportDeck-0.8.1-source.zip](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1-source.zip) | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1-source.zip.sha256) · generated from the tag |
+| [SportDeck-0.12.1.apk](../../../releases/download/v0.12.1/SportDeck-0.12.1.apk) · 475,746 bytes | [SHA-256](../../../releases/download/v0.12.1/SportDeck-0.12.1.apk.sha256) · `e996264642f1a62910ff964d6b29ca832048116de0e844bdd022bd146e70ae03` |
+| [SportDeck-0.12.1-source.zip](../../../releases/download/v0.12.1/SportDeck-0.12.1-source.zip) | [SHA-256](../../../releases/download/v0.12.1/SportDeck-0.12.1-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-0.8.1.apk.sha256
-sha256sum -c SportDeck-0.8.1-source.zip.sha256
-apksigner verify --print-certs SportDeck-0.8.1.apk
+sha256sum -c SportDeck-0.12.1.apk.sha256
+sha256sum -c SportDeck-0.12.1-source.zip.sha256
+apksigner verify --print-certs SportDeck-0.12.1.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-0.8.1.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-0.12.1.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. It declares a TV launcher and requests only internet access.
+
+## 0.12.1 checks
+
+| Test | Result |
+| --- | --- |
+| Signed APK | 475,746 bytes · version code 38 · v1, v2, v3 · same signing certificate as 0.12.0 |
+| SHA-256 | `e996264642f1a62910ff964d6b29ca832048116de0e844bdd022bd146e70ae03` |
+| TCL Q9L Pro | In-place update from 0.12.0. Three package reads agreed. The viewer confirmed startup and the project label without an account name. |
+| Independent trial v37 | 16 About pages, 26 checkpoints, 81 key presses, zero focus errors. Two final Back presses returned to Home. |
+| Rapid navigation | 40 presses at 95 ms intervals. 253 frames at 60 Hz. Median 8.0 ms, p95 11.5 ms, maximum 13.6 ms. |
+| Project QR | Both desktop and both TV captures decoded to the same GitHub query. One matching repository at test time. Search results may change. |
+| Live rules | GitHub and both jsDelivr hosts returned identical verified v1 bytes. The TV reported v1 current after a manual check. |
+| Desktop | 4,463 scenarios, assertions and remote transitions. Both languages, two themes and all effect modes. |
+
+Frame timings cover the warm About view in the trial package. The release has no capture or input hooks. Hardware TalkBack, playback and self-installation were outside this run.
+
+## 0.12.0 checks
+
+The TCL Q9L Pro reported 0.12.0 (37) after updating from 0.11.4, on a second package query and before launch. The viewer opened About and confirmed the installed version and the removal of the description below the logo. The signed release is 479,842 bytes. SHA-256 is `382609434a93382785de8ba56e9046b3839a9e20747d853f7a30f224e0880f17`. The signing certificate matches 0.11.4. The TV launcher, v1–v3 signatures, alignment and absence of trial hooks were checked. The app requests only internet access.
+
+- The independent v36 trial on Android 14 (60 Hz) reached all 17 About pages. All 25 checkpoints and 40 rapid focus changes matched expectations across 76 scripted key presses. Two further Back presses returned to Home. The trial covered Chinese in dark mode and selected English pages in light mode with reduced motion. The release and issue links decoded correctly from TV captures.
+- The rapid test moved between topics every 95 ms. Across 253 Android frame samples the median was 8.1 ms, p95 was 11.7 ms and the maximum was 14.4 ms. These measurements cover the trial's warm About screen only. They do not measure playback or end-to-end remote latency.
+- The desktop harness passed 4,543 checks. Coverage includes both languages, both themes, all three effect modes, long version names, empty responses, cached scores, failures, focus, Back and accessible text. The offline licence matches LICENSE. Four desktop QR images decoded to the two public URLs.
+- The public Releases page still lists 0.8.1. App self-installation and TalkBack on hardware were not tested. Signed live rule updates remain separate from application releases.
+
+## 0.11.4 checks
+
+The TCL Q9L Pro reported SportDeck 0.11.4 (36) after an in-place update from 0.11.3, on a separate package query and at launch. Startup and logo rendering passed visual review. The signed APK is 467,554 bytes. SHA-256 is `fd18fc1267a47951218bcc959998cbdf9917e7a0927f7aaa3dd8af6ea6eb677e`. The signing certificate, v1–v3 signatures, alignment, launcher and package were checked. The release contains no scripted input, receiver or trial fixtures.
+
+### Competition logos on TCL
+
+The independent app replayed scoreboard extracts with on-demand image requests. Both trials used the same public Club World Cup final (event 735958). Screen setup was scripted. Android key events moved focus across all 24 choices and back at 88 ms intervals.
+
+| Trial | Direction keys | Frame samples | Median | p95 | Maximum | Over 33.33 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| v34 | 46 / 46 | 268 | 8.7 ms | 12.0 ms | 12.8 ms | 0 |
+| v35 | 46 / 46 | 269 | 8.7 ms | 11.9 ms | 13.7 ms | 0 |
+
+- Both trials loaded all 24 competition logos in each theme. Back returned to Home. Frame times cover the warm filter navigation sequence and exclude startup, network waits and other pages.
+- v34 covered Schedule, the competition menu, Results, Home, match details and Center. PSG’s blue outer edge and the gold competition mark sat directly on the page. The English update label was truncated.
+- v35 showed the complete English label in both themes, eight visible competition marks in Rankings and the PSG row in Schedule. The trial verified artwork, not the availability of current standings, full match reports or public video streams.
+
+### Desktop and network
+
+The desktop harness passed 2,867 checks. Regression tests cover reordered or missing images, a failed dark download, transparent corners in the PSG schedule row, fallback symbols, cache URL restrictions and the English status label. The network probe returned scoreboards for all 24 competitions. Of the 24 captured logo lists, 23 supplied a dark URL. Coppa Italia supplied only a default. Twelve pairs had identical files and eleven differed. No source images are bundled with the release.
+
+## 0.11.3 checks
+
+The TCL Q9L Pro updated from 0.11.2 (34) to 0.11.3 (35). The package query, installer and launch check agreed. Startup and crest rendering passed visual review. The signed release is 467,554 bytes. Its SHA-256 is `e85ed5e92cd2674be135175a458f6168373e47b1223c4308400c4e8ef2d6c337`. Checks covered the existing signing certificate, v1–v3 signatures, package identity, ZIP alignment and the absence of test hooks.
+
+- The independent v33 trial used sample pairings with live image requests. All targets were ready across ten captures covering Home, Schedule, details, multiview and Juventus in both themes. The test selected the correct game on 36 of 36 channel-key presses, 92 ms apart. Across 175 Android frame samples the median was 8.3 ms, p95 was 28.8 ms and the longest took 35.2 ms.
+- The desktop harness passed 2,834 checks. All 30 NBA marks and both Juventus variants fit seven slot sizes. The 500 × 500 Lakers and Nuggets files contained 460 × 282 and 460 × 460 visible shapes. The Bulls’ reds had previously triggered a luminance-only background rule.
+- Replayed [Club World Cup event 735958](https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.cwc/scoreboard?dates=20250713) through the desktop renderer. The 0.11.2 Schedule drew a pale rounded rectangle behind PSG. The 0.11.3 renderer preserved the transparent corners with the same bytes. Both PSG image variants matched, with 70,531 fully transparent pixels each. The competition icon still had a separate background in this build.
+
+## 0.11.2 checks
+
+### Installed release
+
+On December 20, 2026 the TCL Q9L Pro updated SportDeck 0.11.1 (33) to 0.11.2 (34) in place. The installer, a separate package query and the launch check all returned version 34. The test receiver was closed before the release install. The viewer confirmed that the installed app opened, tabs switched correctly and NBA matchups showed the visitor first.
+
+The local APK is 467,554 bytes. SHA-256 is `fdd893bbd3cb770b2e0d1cce8c7d25e6ec084633e2a3accf7460f770dc030bd3`. APK signatures v1, v2 and v3, signer continuity, ZIP alignment, package, launcher and the absence of trial instrumentation and sample streams were checked. GitHub downloads still refer to 0.8.1.
+
+### Independent TV trials
+
+Recorded data supplied repeatable starting points. The trial sent Android key events through the activity on the TV. Some steps selected a starting screen programmatically. The trial app used separate storage for favourites, settings and cache deletion.
+
+| Trial | Key presses | Passed / checked | Scope |
+| --- | ---: | ---: | --- |
+| v29 | 551 | 333 / 333 | Tab selection and Back, fixtures, rankings, profiles, goals, playback controls |
+| v30 | 845 | 519 / 520 | Expanded navigation. A previous goal was still enabled, so OK removed it. |
+| v31 | 875 | 540 / 540 | Cleared trial goals before the run. Tested all six NBA and five football options, switching and removal. |
+| v32 | 909 | 564 / 564 | New pickers, venue labels, both team links, NBA display order, light and dark layouts, 16 checks of stored goals |
+
+- v32 visited all 24 Home filters, competition lists in Schedule, Results and Rankings, and 69 ranking metric choices. It exercised calendar, team history, seasons, awards, lineups, box scores, shot filters, replay, multiview, search, following, reminders, settings, reduced motion and return paths. The search dialog opened. The trial did not exercise every keyboard or data combination.
+- The Hawks appeared on the left and above the Nuggets in the period table. Both links opened the intended team. Football stayed home first. Ball Arena kept its spelling in both languages. Some cold images briefly showed initials. Both NBA crests appeared by the shot chart.
+- The TV returned 58 captures. The Rodri year picker showed the Ballon d’Or, EURO player award, European Championship, Premier League and Community Shield. The cache probe ran after clearing the trial cache and found no retained awards. Image coverage is based on visible captures, not this probe.
+- Direct network checks loaded Rodri’s profile and biography, with 25 indexed awards and team titles, and opened Juventus from Cristiano Ronaldo’s history. Juventus returned 54 catalogued titles and 38 roster entries. Back restored the same club. The TV reported current signed rules v1.
+- A local HLS test paused before first frame, resumed at 1920 × 1080, switched to 1280 × 720 and retained that feed on a failed third choice. No public live match or provider failover was verified in this round.
+
+### Rapid navigation on the TCL
+
+The trial checked the selected tab after each press on a 60 Hz display. These Android frame durations include rendering work. They do not measure input-to-photon latency or a sustained frame rate.
+
+| v32 key interval | Destinations | Frame samples | Median | p95 | Max | Over 33.33 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 104 ms | 40 / 40 | 271 | 19.1 ms | 29.0 ms | 39.1 ms | 1 |
+| 65 ms | 40 / 40 | 180 | 9.0 ms | 19.8 ms | 32.5 ms | 0 |
+
+### Desktop checks
+
+The harness passed 2,830 checks. The last remote script also passed a desktop rehearsal. A separate text bounds scan across 120 views in both languages and both themes found no intersections under its thresholds. It excludes obscured backgrounds and cannot rule out collisions with every live value. The archive includes working-tree sources, including files absent from the Git index. Check the index before publishing a tag.
+
+## 0.11.1 checks
+
+### Installed release
+
+On December 20, 2026 the TCL Q9L Pro upgraded from 0.11.0 (32) to 0.11.1 (33). The installer, a separate package query and the launcher check all reported version code 33. The viewer confirmed that the app opened and the Results date bar was clear. Both test receivers had stopped. The installed package matches the previous signer, passes signature schemes v1 through v3, alignment and TV launcher checks, and contains no trial receiver or media samples. Size is 451,170 bytes. SHA-256 is `23f6cfa61767d5df059858fc19406cff64f6cda727f9c5fcbd9f4f4955cf2899`.
+
+### Independent TV trials
+
+- v27 exercised recorded scores, profiles and a season response. The player overview showed Athletic Club and Spain separately. The remote switched between one international row and seven club rows, then left the profile. An animated tab icon still appeared above a menu. A fast page change left some crests pending.
+- v28 kept the background icons below the menu. The TV loaded visible crests for a captured 11-game French Cup slate. All 12 crests on page one and all 10 on page two were present in the captures. The second pass reused some cached files. This is a coverage check with a partly warm cache.
+- v28 opened Liverpool from a saved match and fetched five seasons directly on the TV, from 2007–08 to 2011–12. Each returned 38 games. The cabinet showed 48 titles across six competitions in the local index. Selecting the earliest league title opened 1901. A fresh Premier League Results page showed the selected week, the latest-week label and eight games.
+- Each run sent 48 NBA tab changes at 68 ms intervals with no wrong destination. Android reported 219 frame samples in each run. In v28 the median was 9.5 ms, p95 was 13.7 ms and the maximum was 30.6 ms. No samples exceeded 33 ms. Both trials used a recorded game. Sustained frame rate and public video playback were outside this patch test.
+
+### Desktop and network
+
+The date label overlap, simultaneous period and tab focus, missing French Cup localization and a national team in the club list each failed a regression test on the earlier code. After the fixes 2,348 offline checks passed. A layout sweep checked 112 screen states in four language and display combinations. It found the date conflict and a second aggregate label on the bracket. No text intersections remained in the measured foreground bands after the fixes. The sweep ignores obscured text beneath a modal and cannot verify every runtime overlay or provider string.
+
+The scoreboard probe reached 24 competitions. The rankings and results probe saw 65 populated categories, four empty ones and two historical games with player and team statistics. The archive probe covered an NBA player, a club footballer and a national team player. A separate sample of 416 football team IDs had 416 Chinese labels, 353 primary crest references and 62 mapped fallbacks. Reus FC Reddis remained unmatched. Older queries can still be empty. Liverpool returned no season record for the 1992 or 2000 opening years. See [historical coverage](CHAMPIONS.md#historical-coverage).
+
+## 0.11.0 checks
+
+On December 20, 2026, a TCL Q9L Pro reported 0.11.0 (32) after an in-place upgrade from 0.9.0 (30) and again on the launch check. The local release APK is 434,786 bytes with SHA-256 `3ada081dffc74ee5fad3675f178f09984ec3974050ea7c74d7c10e125f51748a`. It matches the previous signing certificate, verifies under APK signature schemes v1, v2 and v3, and passes the alignment, TV launcher and asset checks. The receiver was closed before installing the release. The viewer confirmed launch and smooth remote navigation across Schedule, Results and Rankings on the installed build.
+
+- The final SDK harness passed 2,247 checks, including 342 video checks. The checks include a deterministic 50,000-key navigation sequence, a late Watch action, selection after reordered lineups, large tables, leap dates, a rejected detail snapshot and missing shot identities.
+- Replay covered two free throws at 33.1 seconds in the fourth quarter, a stoppage-time goal after minute 90 and two games ending with a score at the same time. The selected play and final score remain separate.
+- The live, browse, archive and center probes exercised scoreboards, images, two historical games, 65 populated ranking tables, four empty categories and player searches. Three NBA games returned 528 located shots with matching shooter IDs, periods and compatible field-goal counts. Four of five football samples returned no located shots. MLS supplied 31. The shipped offline NBA fixture omits shooter IDs. Its chart can filter by period only. A separate synthetic attempt tests the player filter.
+- The offline preview suite produced 112 frames covering English and Chinese, light and dark themes, compact layouts and missing media. Four additional desktop captures used the Denver–Atlanta feed to inspect shooter filters and team availability. Reports dated after tip-off are excluded from pregame information.
+
+### Desktop navigation
+
+Both versions ran on one host with the same fonts, image cache, fixtures and 1920 × 1080 Java2D surface. For each simulated interval, two warm-ups preceded five measured passes. Both builds reached the expected tab on all 480 NBA inputs. Each pair below gives the 0.10.0 value followed by the 0.11.0 value, in milliseconds. The last column counts samples over 16.67 ms.
+
+| Action | Interval | Samples | p95 | p99 | Over budget |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NBA tabs | 100 | 240 | 14.000 → 12.551 | 16.865 → 15.775 | 3 → 1 |
+| NBA tabs | 68 | 240 | 13.365 → 11.527 | 16.438 → 15.723 | 2 → 1 |
+| Football lineup | 100 | 80 | 50.681 → 19.240 | 52.871 → 21.700 | 80 → 23 |
+| Football lineup | 68 | 80 | 47.244 → 22.509 | 55.825 → 30.216 | 80 → 29 |
+| Settings focus | 100 | 80 | 0.085 → 0.160 | 0.215 → 0.318 | 0 → 0 |
+| Settings focus | 68 | 80 | 0.084 → 0.086 | 0.230 → 0.193 | 0 → 0 |
+
+These timings include input dispatch and CPU drawing. They depend on the host and cannot establish the TV frame rate. The slowest NBA input at the 100 ms interval was 38.666 ms. The settings sample adds a small amount of work. Lineup navigation still exceeds the desktop frame budget on some keys.
+
+### TCL measurements for 0.11.0
+
+Independent builds 22–26 used the Android remote handler, a 1920 × 1080 app surface and a 60 Hz display on Android 14. Timings use Android FrameMetrics total duration, in milliseconds. They include animation frames. The input intervals are scheduled times. These samples do not measure panel FPS or physical remote latency.
+
+| Screen entry | Initial median / p95 | Final median / p95 | Frames over 33.3 ms, initial → final |
+| --- | ---: | ---: | ---: |
+| Schedule | 59.9 / 69.6 | 20.0 / 31.9 | 20 of 24 → 1 of 32 |
+| Results | 49.0 / 54.6 | 7.8 / 9.2 | 24 of 28 → 1 of 28 |
+| Rankings | 40.2 / 40.9 | 8.3 / 12.7 | 23 of 30 → 0 of 29 |
+
+Each row compares a short entry sample in builds 23 and 25. Build 24 isolated the map change with the same temporary competition. Its medians were 20.0, 8.0 and 8.4 ms. Live data, cache warmth and device load varied. A 960 × 540 backing layer now holds the map on API 29+ and the first world path compiles off the UI thread. Schedule entry can still exceed one refresh interval.
+
+- **NBA.** Five 48-key passes at each speed reached all 480 expected tabs. At 100 ms, per-pass p95 ranged from 12.1 to 20.5 ms. One of 1,538 frames exceeded 33.3 ms. At 68 ms, p95 was 12.7–13.0 ms and all 1,088 frames stayed under 33.3 ms. The last build also passed 96 tab changes in English with a light theme and reduced motion.
+- **Navigation.** Build 25 cleared and restored all 24 Home competitions. Two 48-key passes through the Schedule rail at 100 and 68 ms had zero position errors. None of 524 frames exceeded 33.3 ms. Build 26 repeated the 68 ms pass and returned to All. Five 16-key Settings runs returned to the initial row. The first Settings entry still had a 209 ms outlier. These were repeated visits in one session, not five cold starts.
+- **Views.** The TV drew 112 offline samples on an Android canvas with media disabled. Separate foreground checks covered Home modes, filters, Schedule, Results, Rankings, Following, Center and Settings. Player selection returned to the same position on the pitch. Team overview, squad, period selection and box-score focus were exercised with recorded games. A sample drawing does not establish the timing or availability of remote data.
+- **Public live feeds.** No supported game was live during the initial 24-competition check. A test-only A-League mapping matched Adelaide United and Newcastle Jets. The sole eligible playlist was missing. Two KBL games selected from the public listings each decoded at 1280 × 720 on the TV. The other eligible feed in each game returned HTTP 404 or 410. The viewer confirmed picture and sound. After the fix, confirming a known outage kept the current picture, retry countdown and list visible. Switching between two working public feeds remains unverified for this build.
+- **Controlled playback.** Two locally generated HLS signals on the TV exercised the native player. From the remote OK event to the first frame, 1080p → 720p took 409 ms and the reverse took 406 ms. The viewer also moved the picker and paused and resumed video. The final test repeated the switch in 404 ms, paused before the first frame, resumed and checked a sample score strip at 279 ms and 3,259 ms. It was visible on the first check and hidden on the second. These intervals exclude public feed discovery and CDN delay.
+- **Limits.** The shipped 24 competitions did not change. Test-only signals, mappings, diagnostics and sample video are absent from the signed app. A live scoreboard synchronized with real video, a seven-plus-feed list, extended playback, screen-reader focus and repeated process cold starts still need device coverage.
+
+## 0.10.0 checks
+
+Local preview only. The offline harness passed 2,165 checks, including remote transitions, and rendered 97 examples. The app build passed alignment, launcher, signing and asset checks. The independent test package uses a separate application ID and key.
+
+The standard client passed both network probes. It read boards for all 24 competitions and decoded NBA, Bundesliga and EURO portraits. A separate run through the workstation proxy returned HTTP 403 for the Bundesliga portrait samples. Image availability varies by network.
+
+The desktop comparison used the same fixture set, fonts and 1920 × 1080 Java2D surface. Each run used two warm-ups and five measured passes. Each value includes input handling and drawing. Focus movement in 0.10.0 reuses the settings cards. The two desktop renderers do not simulate Android composition, display refresh, network latency or decoder startup.
+
+| Action | Samples per build | 0.9.0 p95 | 0.10.0 p95 |
+| --- | ---: | ---: | ---: |
+| Menu, four steps down, OK | 30 | 14.56 ms | 10.57 ms |
+| Settings focus | 80 | 14.11 ms | 0.10 ms |
+| NBA detail tabs | 240 | 30.88 ms | 22.30 ms |
+
+The TCL reported 0.9.0 (30) for the main package. The installation request for the separate test app stopped before download. No 0.10.0 performance, playback or remote input results are available from the TV. Repeat the cold and warm settings sequence five times, capture frame durations and dropped reports, then test NBA tabs at 100 ms and 68 ms per key. Check the last focus, city and selected feed after each burst.
+
+## 0.9.0 checks
+
+**Desktop.** The full harness passed 1,951 assertions, scenarios and remote transitions. The video suite covered 334. Tests include unknown signatures, expired or conflicting revisions, damaged cache values, name conflicts, fixed selectors, scoped hosts, cancellation, cooldowns and bilingual settings. The preview run produced 79 frames.
+
+The signed APK is 361,058 bytes with SHA-256 `6b9e0039435f5a25d0e1efa5d1067a53b5b7340dd81371b39e69ff57390f0cca`. Its signing certificate matches 0.8.1. The public download above remains on 0.8.1.
+
+The [live-rules branch](../../../tree/live-rules) published revision 1. The 1,263-byte signed file has SHA-256 `09e279ea5f4c5e3af50d9ad6a90872d6112a583194e10cf2bafa5731b88bed32`. The JRS bulletin returned two eligible hosts. Direct desktop requests sometimes timed out. The desktop probe verified byte-for-byte matches from GitHub and both mirrors through the workstation proxy.
+
+**TCL Q9L Pro.** The separate test app checked automatic updates, disable, reset cancellation, confirmed reset, manual refresh, Back and playback. The trial surfaced whitespace changes when saving multiline text. The final format writes exact bytes as hex. A failed download in the reset state left the built-in rules usable.
+
+- The v18 trial downloaded and verified revision 1 directly on the TV in 702 ms in one manual check. A separate process loaded and verified that saved copy. Playback reached a 1280 × 720 first frame 624 ms after the Watch action. Four labels passed the menu filter. The second Chinese feed passed preflight.
+- During earlier trials, the two Chinese feeds rendered at 720p. The other two HD playlists returned HTTP 404. The v17 trial retained the playing feed and displayed both missing-feed states. No additional media domain was authorized.
+- Opening Settings and Live TV in v18 yielded 89 frames. Median frame time was 19.5 ms and p95 was 55.0 ms. Ten frames exceeded 33.3 ms. Six key handlers had a median time of 0.7 ms. This short cold navigation sample includes background work. It does not establish sustained frame rate.
+- After the diagnostic receiver stopped, the TV reported the signed app at version 0.9.0 (30). The viewer confirmed revision 1 and normal Chinese live playback in the installed release. Feed availability, other TVs and future provider changes remain unverified.
 
 ## 0.8.1 checks
 
@@ -147,7 +331,7 @@ The signed Android package is `tv.sportdeck.live`, version 0.5.0 (22). The value
 | `SportDeck-0.5.0-source.zip` | `5be1d849e39dcf0dfc9d221c4decb4750e94bf5e67fb37f885e7d361f89ae0f3` |
 | Signing certificate | `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871` |
 
-Download a file and its matching `.sha256` from [the 0.5.0 release](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.5.0). The source digest covers the named ZIP built from [the release commit](https://github.com/zhouzhibo0117/SportDeck/tree/95298b6484a44772079814bf032953b633ad0568). GitHub also generates two archives labelled **Source code** with different checksums.
+Download a file and its matching `.sha256` from [the 0.5.0 release](../../../releases/tag/v0.5.0). The source digest covers the named ZIP built from [the release commit](../../../tree/95298b6484a44772079814bf032953b633ad0568). GitHub also generates two archives labelled **Source code** with different checksums.
 
 From the download directory, run the command for the file you chose.
 

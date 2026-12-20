@@ -4,7 +4,7 @@ import static tv.sportdeck.Surface.*;
 
 import java.util.*;
 
-/** Shared type, symbols, contrast and image fallbacks. All dimensions are design units. */
+/** Shared drawing primitives in 1920 × 1080 design units. */
 abstract class Painter {
   final Surface s;
   final Deck d;
@@ -28,6 +28,10 @@ abstract class Painter {
     red = dark ? 0xffff91a4 : 0xff9c1634;
     blue = dark ? 0xff80caff : 0xff1466bd;
     orange = dark ? 0xffffb471 : 0xffa74108;
+  }
+
+  void reusable(PanelStamp.Slot slot, Match m, Match.Detail detail, Runnable draw) {
+    s.panel(new PanelStamp(slot, m, detail, d, s), draw);
   }
 
   String t(String cn, String eng) {
@@ -55,8 +59,9 @@ abstract class Painter {
     if (msg == null || msg.isEmpty() || max <= 0) return;
     float width = s.measure(msg, size, bold);
     if (width > max) {
+      float old = size;
       size = Math.max(Math.min(size, 20), size * max / width * .993f);
-      width = s.measure(msg, size, bold);
+      if (size != old) width = s.measure(msg, size, bold);
     }
     if (width > max + 1) {
       int low = 0, high = msg.length();
@@ -71,7 +76,7 @@ abstract class Painter {
     s.label(msg, x, y, size, bold, align, color);
   }
 
-  /** Fit a real name on one or two lines. Prefer a word boundary near the visual midpoint. */
+  /** Balance names across up to two lines at word boundaries. */
   void playerLabel(String name, float x, float y, float width, float size, int align) {
     nameLabel(name, x, y, width, size, align, ink, size);
   }
@@ -138,10 +143,14 @@ abstract class Painter {
   }
 
   void ring(float x, float y, float w, float h, float r) {
+    if (!d.menu.active()) focusRing(x, y, w, h, r);
+  }
+
+  void focusRing(float x, float y, float w, float h, float r) {
     s.focus(x - 6, y - 6, w + 12, h + 12, r + 6, focus);
   }
 
-  /** Only elevated controls sample the stadium. Score and table surfaces stay opaque. */
+  /** Elevated controls sample the stadium. Score and table backgrounds are opaque. */
   void control(float x, float y, float w, float h, float r, boolean over) {
     if (!d.glass()) {
       s.box(x, y, w, h, r, soft);
@@ -208,8 +217,14 @@ abstract class Painter {
   }
 
   void watchButton(float x, float y, float width, boolean focused) {
-    control(x - width / 2, y - 37, width, 74, 37, true);
-    pill(x, y, width, 74, Icon.WATCH, d.tr("看直播", "Watch live"), focused, focused);
+    Match match = d.page == Deck.Page.HOME ? d.hero() : d.current();
+    s.watchControl(
+        match == null ? "" : match.key,
+        focused,
+        () -> {
+          control(x - width / 2, y - 37, width, 74, 37, true);
+          pill(x, y, width, 74, Icon.WATCH, d.tr("看直播", "Watch live"), focused, focused);
+        });
   }
 
   void pill(
@@ -268,20 +283,12 @@ abstract class Painter {
   }
 
   Portrait portrait(League l, Match.Player player, float cx, float cy, float size) {
-    String key = l.sport() + "." + player.id;
-    Profile profile = d.profileCache.get(key);
-    Archive.Identity who = d.directory.identities.get(key);
-    String[] urls = {
-      player.photo,
-      player.alternate,
-      profile == null ? "" : profile.photo,
-      who == null ? "" : who.portrait,
-      who == null ? "" : who.thumb
-    };
+    String[] urls = portraits(d, l, player);
     boolean failed = false;
     for (String url : urls) {
       if (url.isEmpty()) continue;
-      if (s.image(url, cx - size / 2, cy - size / 2, size, size, true, true)) return Portrait.READY;
+      if (s.image(url, cx - size / 2, cy - size / 2, size, size, Surface.ImageFit.PORTRAIT))
+        return Portrait.READY;
       if (!s.failed(url)) return Portrait.LOADING;
       failed = true;
     }
@@ -289,24 +296,52 @@ abstract class Painter {
   }
 
   void badge(Match.Team team, float x, float y, float size) {
+    badge(team, x, y, size, size);
+  }
+
+  void badge(Match.Team team, float x, float y, float widthLimit, float size) {
     boolean reverse =
         dark
             && team.logo.contains("/soccer/500/")
-            && (team.id.equals("364") || team.id.equals("367"));
+            && (team.id.equals("111") || team.id.equals("364") || team.id.equals("367"));
     String url = reverse ? team.logo.replace("/500/", "/500-dark/") : team.logo;
-    if (!s.image(url, x - size / 2, y - size / 2, size, size, false, false)) {
+    if (reverse && s.failed(url)) url = team.logo;
+    if (url.contains("/teamlogos/soccer/") && d.catalog != null && s.failed(url)) {
+      String alternate = d.catalog.footballBadge(team.id);
+      if (!alternate.isEmpty()) url = alternate;
+    }
+    if (url.isEmpty()
+        || !s.image(
+            url, x - widthLimit / 2, y - size / 2, widthLimit, size, Surface.ImageFit.CREST)) {
       disc(x, y, size * .46f, blend(card, team.color, .21f));
       float width = size * .79f, font = size * .31f;
-      float measured = s.measure(team.abbr, font, true);
+      String abbr = team.abbr;
+      if (abbr.isEmpty() || abbr.codePointCount(0, abbr.length()) > 4) {
+        String name = team.en.isEmpty() ? team.name(en) : team.en;
+        abbr =
+            name.substring(
+                    0,
+                    name.offsetByCodePoints(0, Math.min(3, name.codePointCount(0, name.length()))))
+                .toUpperCase(Locale.ROOT);
+      }
+      float measured = s.measure(abbr, font, true);
       if (measured > width) font *= .95f * width / measured;
-      mid(team.abbr, x, y, width, font, ink);
+      mid(abbr, x, y, width, font, ink);
     }
   }
 
   void league(Match m, float x, float y, float size) {
-    if (dark) s.box(x - size / 2, y - size / 2, size, size, 8, 0xfff3f6f9);
-    if (!s.image(m.logo, x - size * .45f, y - size * .45f, size * .9f, size * .9f, false, false))
-      (m.nba() ? Icon.BASKETBALL : Icon.BALL).draw(s, x, y, size * .82f, BLACK);
+    String url = m.competitionLogo(dark);
+    if (dark && !url.isEmpty() && s.failed(url)) url = m.logo;
+    if (url.isEmpty()
+        || !s.image(
+            url,
+            x - size * .45f,
+            y - size * .45f,
+            size * .9f,
+            size * .9f,
+            Surface.ImageFit.CONTAIN))
+      (m.nba() ? Icon.BASKETBALL : Icon.BALL).draw(s, x, y, size * .82f, ink);
   }
 
   String mode(int i) {
@@ -358,8 +393,8 @@ abstract class Painter {
     if (d.page == Deck.Page.HISTORY || d.page == Deck.Page.RANKINGS) {
       Browse b = d.browse;
       if (b.pending > 0) return t("正在更新", "Updating");
-      if (b.failed > 0) return t("更新不完整", "Partial update");
-      return b.received > 0 ? t("已更新  ", "Updated  ") + Dates.format(b.received, "HH:mm:ss") : "";
+      if (b.failed > 0) return t("更新不完整", "Partial data");
+      return b.received > 0 ? freshness(b.received) : "";
     }
     if (d.page == Deck.Page.HOME && d.home.count() == 0) return "";
     long at =
@@ -368,16 +403,17 @@ abstract class Painter {
             : d.page == Deck.Page.HOME ? d.home.latest(d.boards) : d.boards.lastSuccess;
     if (m != null && d.boards.stale(m, now))
       return at <= 0
-          ? t("等待更新", "Awaiting update")
-          : t("上次更新  ", "Last update  ") + Dates.format(at, "MM/dd HH:mm");
+          ? t("等待更新", "Waiting")
+          : t("上次更新  ", "Last sync  ") + Dates.format(at, "MM/dd HH:mm");
     if (at == 0) return updatePending() ? t("正在连接", "Connecting") : t("连接失败", "Offline");
-    return (updateFailed() ? t("部分赛事延迟  ", "Partial update  ") : t("已更新  ", "Updated  "))
-        + Dates.format(at, "HH:mm:ss");
+    return updateFailed()
+        ? t("部分赛事延迟  ", "Partial data  ") + Dates.format(at, "HH:mm:ss")
+        : freshness(at);
   }
 
   int leagueWindow(int selected, int count, int visible, float start, float height) {
     int first = Math.max(0, Math.min(selected - visible / 2, count - visible));
-    right((selected + 1) + " / " + count, 449, 210, 116, 22, muted);
+
     float track = height - 22, thumb = track * visible / count;
     s.box(468, start + 5, 4, track, 2, soft);
     s.box(468, start + 5 + track * first / count, 4, thumb, 2, alpha(muted, 190));
@@ -404,6 +440,11 @@ abstract class Painter {
   }
 
   void footer(Icon icon, String note, Hint... hints) {
+    if (d.navigation
+        && (d.studio.screen == null || d.studio.atRoot())
+        && d.directory.current == null) {
+      hints = NavigationHints.forTab(d);
+    }
     FooterNote caption = note.isEmpty() ? null : new FooterNote(s, d, icon, note, muted);
     float x = 88;
     float limit = 1828 - (caption == null ? 0 : caption.width) - 64;
@@ -428,5 +469,25 @@ abstract class Painter {
     Icon.INFO.draw(s, x, y - 85, 56, muted);
     mid(title, x, y, w, 40, ink);
     text(subtitle, x, y + 65, w, 27, false, CENTER, muted);
+  }
+
+  private String freshness(long at) {
+    long seconds = (now - at) / 1000;
+    return seconds < 0 || seconds > 600
+        ? t("上次更新 ", "Updated  ") + Dates.format(at, "HH:mm")
+        : seconds < 60 ? t("刚刚更新", "Just now") : (seconds / 60) + t(" 分钟前", " min ago");
+  }
+
+  static String[] portraits(Deck d, League l, Match.Player player) {
+    String key = l.sport() + "." + player.id;
+    Profile profile = d.profileCache.get(key);
+    Archive.Identity who = d.directory.identities.get(key);
+    return new String[] {
+      player.photo,
+      player.alternate,
+      profile == null ? "" : profile.photo,
+      who == null ? "" : who.portrait,
+      who == null ? "" : who.thumb
+    };
   }
 }

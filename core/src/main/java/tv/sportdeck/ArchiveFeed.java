@@ -3,7 +3,7 @@ package tv.sportdeck;
 import java.io.IOException;
 import java.util.List;
 
-/** On-demand queries only. These requests never occupy the scoreboard workers. */
+/** On-demand queries use a dedicated pool. */
 interface ArchiveFeed {
   Archive.Club club(League league, Match.Team team) throws IOException;
 

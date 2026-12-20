@@ -32,6 +32,8 @@ final class MatchReports {
     if (m == null) return;
     Match.Detail detail = d.boards.details(m);
     if (detail == null && s.data != null) detail = s.data.detail;
+    if (detail == null && s.view == AVAILABILITY && s.parent != null && s.parent.data != null)
+      detail = s.parent.data.detail;
     ui.caption = ui.pair(m);
     if (s.view == MATCH) {
       ui.title = t("比赛中心", "Match center");
@@ -61,6 +63,9 @@ final class MatchReports {
                     v.detail = cached == null ? f.detail(m) : cached;
                     return v;
                   }));
+      if (s.opening == null) s.opening = m.state;
+      if (s.opening == Match.State.PRE) ui.rows.add(0, ui.rows.remove(ui.rows.size() - 1));
+      int format = ui.rows.size();
       action(
           Icon.CUP,
           t("淘汰赛对阵", "Knockout bracket"),
@@ -68,14 +73,15 @@ final class MatchReports {
           () -> ui.competitions.bracket(m.league, m));
       if (!m.league.knockoutOnly())
         for (int i = 0; i < 2; i++) {
-          Subject club = new Subject(m.league, m.team(i), null);
+          Subject club = new Subject(m.league, m.teamAt(i), null);
           action(
               Icon.PODIUM,
               t("晋级形势  ·  ", "Standings  ·  ") + club.name(d.english),
               t("当前赛季 · 关联场次", "Current season · Related games"),
               () -> ui.competitions.race(club));
         }
-      if (m.state == Match.State.FINAL)
+      int manage = ui.rows.size();
+      if (s.opening == Match.State.FINAL)
         action(
             Icon.HISTORY,
             ui.replay.index(m.key) >= 0
@@ -88,7 +94,7 @@ final class MatchReports {
           t("赛场动态", "Game alerts"),
           t("查看其他场次的变化", "Updates from other games"),
           () -> ui.open(UPDATES));
-      if (m.state != Match.State.FINAL) {
+      if (s.opening != Match.State.FINAL) {
         boolean muted = d.library.muted.contains(m.key);
         action(
             Icon.PULSE,
@@ -105,10 +111,15 @@ final class MatchReports {
           t("编辑同屏", "Edit multiview"),
           t("把这场比赛固定到同屏视图", "Choose games to pin"),
           () -> ui.open(WALL));
-      for (int i = 0; i < 2; i++) ui.entity(new Subject(m.league, m.team(i), null));
+      for (int i = 0; i < 2; i++) ui.entity(new Subject(m.league, m.teamAt(i), null));
       ui.entity(new Subject(m.league, null, null));
-      if (m.state == Match.State.FINAL)
+      if (s.opening == Match.State.FINAL)
         action(Icon.PLAY, t("打开平行比赛日", "Parallel matchday"), "", () -> ui.open(REPLAY));
+      for (int j = 0; j < ui.rows.size(); j++)
+        ui.rows.get(j).section =
+            j < format
+                ? (s.opening == Match.State.FINAL ? t("复盘", "Recap") : t("本场", "Game"))
+                : j < manage ? t("赛制", "Format") : t("管理", "Manage");
       return;
     }
     if (detail == null) {
@@ -119,25 +130,13 @@ final class MatchReports {
     switch (s.view) {
       case PREVIEW:
         ui.title = t("赛前情报", "Match preview");
-        if (s.data != null)
-          for (int i = 0; i < 2; i++) {
-            Match.Team team = m.team(i);
-            Integer rest = s.data.rest.get(team.id);
-            info(
-                Icon.CALENDAR,
-                team.name(d.english),
-                t("同赛事前一场后的完整休息日", "Full days off in this competition"),
-                rest == null
-                    ? "–"
-                    : m.nba() && rest == 0 ? t("背靠背", "Back-to-back") : rest + t(" 天", " days"));
-          }
         for (int i = 0; i < 2; i++) {
-          List<Match.Player> starters = detail.sides[i].starters;
+          List<Match.Player> starters = detail.sides[m.sideAt(i)].starters;
           if (starters.size() != (m.nba() ? 5 : 11)) continue;
-          int side = i;
+          int side = m.sideAt(i);
           action(
               Icon.JERSEY,
-              m.team(i).name(d.english) + t("  ·  首发", "  ·  Starters"),
+              m.teamAt(i).name(d.english) + t("  ·  首发", "  ·  Starters"),
               t("查看已公布的首发名单", "View listed starters"),
               () -> {
                 ui.open(View.STARTERS);
@@ -148,36 +147,55 @@ final class MatchReports {
         for (Analysis.Record r : a.meetings)
           info(Icon.HISTORY, r.title, Dates.format(r.date, "yyyy/MM/dd"), r.detail);
         if (a.meetings.isEmpty())
-          info(Icon.INFO, t("暂无此前交手", "No prior meetings supplied"), "ESPN", "");
-        for (Analysis.Record r : a.availability) {
-          info(
+          info(Icon.INFO, t("暂无交锋记录", "No head-to-head record"), "ESPN", "");
+        if (!a.availability.isEmpty()) {
+          int[] count = new int[2];
+          for (Analysis.Record r : a.availability) count[r.side]++;
+          action(
               Icon.WARNING,
-              r.title,
-              m.team(r.side).name(d.english)
-                  + "  ·  "
-                  + (r.date == 0
-                      ? t("未注明日期", "Undated")
-                      : Dates.format(r.date, "yyyy/MM/dd  HH:mm")),
-              status(r.detail));
+              t("两队伤停报告", "Availability"),
+              m.teamAt(0).abbr
+                  + "   "
+                  + count[m.sideAt(0)]
+                  + "     ·     "
+                  + m.teamAt(1).abbr
+                  + "   "
+                  + count[m.sideAt(1)],
+              () -> ui.open(AVAILABILITY));
         }
-        if (a.availability.isEmpty())
-          info(
-              Icon.INFO,
-              t("未提供伤停报告", "Availability not supplied"),
-              t("未出场不等于受伤", "Absence alone does not indicate injury"),
-              "");
+        if (a.availability.isEmpty()) info(Icon.INFO, t("暂无伤停报告", "No injury report"), "", "");
+        break;
+      case AVAILABILITY:
+        AvailabilityPanel.rows(ui, m, a);
         break;
       case STARTERS:
         ui.title = t("首发阵容", "Starters");
         ui.caption = m.team(s.option).name(d.english);
-        for (Match.Player p : detail.sides[s.option].starters)
-          ui.entity(new Subject(m.league, m.team(s.option), p));
+        for (Match.Player p : detail.sides[s.option].starters) {
+          Subject starter = new Subject(m.league, m.team(s.option), p);
+          ui.action(
+                      Icon.JERSEY,
+                      p.en,
+                      Formation.role(p, d.english) + "    ·    " + t("球员档案", "Profile"),
+                      () -> d.visit(starter))
+                  .subject =
+              starter;
+        }
         break;
       case FOOT:
         football(s, m, a);
         break;
       case NBA:
         basketball(s, m, a);
+        s.matches = ui.rows.size();
+        if (s.matches == 0)
+          info(
+              Icon.INFO,
+              a.plays.isEmpty()
+                  ? t("暂无逐球数据", "No play-by-play data")
+                  : t("没有符合条件的回合", "No plays match this filter"),
+              t("左右切换筛选", "Left / right to change filter"),
+              "");
         break;
       case UNITS:
         ui.title = t("五人组", "Five-player lineups");
@@ -186,7 +204,8 @@ final class MatchReports {
         if (!a.units.isEmpty() && s.option == 1) {
           ui.title = t("个人在场表现", "On / off court");
           ui.caption = t("左为在场净胜分，右为离场净胜分", "Point differential · On / off court");
-          for (int side = 0; side < 2; side++) {
+          for (int slot = 0; slot < 2; slot++) {
+            int side = m.sideAt(slot);
             Match.Team team = m.team(side);
             for (Match.Player player : detail.sides[side].players) {
               int millis = 0, net = 0;
@@ -201,7 +220,10 @@ final class MatchReports {
                   String.format(Locale.US, "%d:%02d", millis / 60000, millis / 1000 % 60);
               String values =
                   String.format(
-                      Locale.US, "%+d   /   %+d", net, team.score - m.team(1 - side).score - net);
+                      Locale.US,
+                      t("在 %+d   离 %+d", "On %+d  Off %+d"),
+                      net,
+                      team.score - m.team(1 - side).score - net);
               ui.row(
                           Icon.JERSEY,
                           player.en,
@@ -214,12 +236,7 @@ final class MatchReports {
           }
           break;
         }
-        if (a.units.isEmpty())
-          info(
-              Icon.INFO,
-              t("无法核实完整轮换", "Lineups unavailable"),
-              t("需要完整的首发、换人和出场时间", "Requires verified starters, substitutions and minutes"),
-              "");
+        if (a.units.isEmpty()) info(Icon.INFO, t("暂无轮换数据", "No rotation data"), "", "");
         for (Rotation.Unit u : a.units) {
           StringBuilder first = new StringBuilder(), last = new StringBuilder();
           for (int i = 0; i < 5; i++) {
@@ -227,34 +244,23 @@ final class MatchReports {
             if (line.length() > 0) line.append("  ·  ");
             line.append(a.names.get(u.ids[i]));
           }
-          info(
-              Icon.PEOPLE,
-              m.team(u.side).abbr + "   " + first,
-              last.toString(),
-              String.format(
-                  Locale.US, "%d:%02d   %+d", u.millis / 60000, u.millis / 1000 % 60, u.net));
+          ui.row(
+                      Icon.PEOPLE,
+                      m.team(u.side).abbr + "   " + first,
+                      last.toString(),
+                      String.format(
+                          Locale.US,
+                          "%d:%02d   %+d",
+                          u.millis / 60000,
+                          u.millis / 1000 % 60,
+                          u.net),
+                      null)
+                  .unit =
+              u;
         }
         break;
       default:
         break;
-    }
-  }
-
-  private String status(String value) {
-    if (d.english) return value;
-    switch (value) {
-      case "Day-To-Day":
-        return "每日观察";
-      case "Out":
-        return "缺阵";
-      case "Doubtful":
-        return "出战存疑";
-      case "Questionable":
-        return "出战未定";
-      case "Probable":
-        return "有望出场";
-      default:
-        return value;
     }
   }
 
@@ -273,6 +279,23 @@ final class MatchReports {
   private void football(Screen s, Match m, Analysis a) {
     ui.title = t("射门与角球", "Shots & corners");
     ui.tip = t("左右切换时段和点球", "Left / right · Intervals or penalties");
+    if (s.interval >= 0) {
+      ui.caption = (s.interval * 5) + "′ – " + (s.interval * 5 + 5) + "′";
+      ui.tip = "";
+      for (Analysis.Attempt shot : a.recorded)
+        if (shot.bucket == s.interval) {
+          Row entry =
+              ui.row(
+                  Icon.TARGET,
+                  shot.player.isEmpty() ? m.team(shot.side).name(d.english) : shot.player,
+                  shot.minute + "′   " + EventNames.event(shot.kind, d.english),
+                  a.attempts.contains(shot) ? m.team(shot.side).abbr : t("无坐标", "Unmapped"),
+                  null);
+          entry.bucket = s.interval;
+          entry.attempt = shot;
+        }
+      return;
+    }
     if (s.option == 1) {
       ui.caption = t("点球大战", "Shootout");
       for (Analysis.Play p : a.shootout)
@@ -282,7 +305,7 @@ final class MatchReports {
             m.team(p.side).name(d.english)
                 + "  ·  "
                 + (p.points > 0 ? t("命中", "Scored") : t("未进", "Missed")),
-            p.score());
+            m.displayScore(p));
       return;
     }
     ui.caption = t("左为主队   ·   右为客队", "Home left   ·   Away right");
@@ -290,7 +313,7 @@ final class MatchReports {
       info(
           Icon.TARGET,
           t("射正 / 射门", "On target / shots"),
-          t("按已记录的射门事件计算", "From recorded attempts"),
+          t("射门统计", "Shots"),
           a.onTarget[0]
               + "/"
               + a.totalShots[0]
@@ -302,6 +325,7 @@ final class MatchReports {
     for (int i = 0; i < a.shots.length; i++) {
       int[] sh = a.shots[i], co = a.corners[i];
       if (sh[0] + sh[1] + co[0] + co[1] == 0) continue;
+      final int bucket = i;
       ui.row(
                   Icon.CLOCK,
                   (i * 5)
@@ -311,7 +335,14 @@ final class MatchReports {
                       + (i == 8 || i == 17 || i == 20 || i == 23 ? "+" : ""),
                   t("角球  ", "Corners  ") + co[0] + " – " + co[1],
                   t("射门  ", "Shots  ") + sh[0] + " – " + sh[1],
-                  null)
+                  sh[0] + sh[1] == 0
+                      ? null
+                      : () -> {
+                        s.interval = bucket;
+                        s.option = s.cursor;
+                        s.cursor = 0;
+                        ui.rebuild();
+                      })
               .bucket =
           i;
     }
@@ -339,7 +370,9 @@ final class MatchReports {
               Icon.PULSE,
               m.team(last.side).name(d.english) + "   " + points + "–0",
               period + "   " + first.clock + "  –  " + last.clock,
-              last.score());
+              m.displayScore(last));
+          ui.rows.get(ui.rows.size() - 1).play = last;
+          ui.rows.get(ui.rows.size() - 1).first = first;
         }
         end = begin - 1;
       }
@@ -362,11 +395,13 @@ final class MatchReports {
           m.team(p.side).name(d.english)
               + "  ·  "
               + (p.points == 0 ? t("比分调整", "Correction") : "+" + p.points),
-          p.score());
+          m.displayScore(p));
+      ui.rows.get(ui.rows.size() - 1).play = p;
     }
   }
 
   boolean change(Screen s, int dx) {
+    if (s.interval >= 0) return false;
     if (s.view == NBA || s.view == FOOT || s.view == UNITS) {
       int size = s.view == NBA ? Math.max(4, s.game.period) + 3 : 2;
       s.option = (s.option + dx + size) % size;
@@ -386,8 +421,12 @@ final class MatchReports {
       return true;
     }
     if (s.view == TEAM || s.view == BRACKET) {
-      int year =
-          s.year == 0 ? DirectoryEngine.seasons(s.league, Calendar.getInstance())[0] : s.year;
+      int year = s.year;
+      if (year == 0) {
+        int[] years = DirectoryEngine.seasons(s.league, Calendar.getInstance());
+        if (years.length == 0) return false;
+        year = years[0];
+      }
       year = Math.max(1900, Math.min(Calendar.getInstance().get(Calendar.YEAR) + 1, year + dx));
       ui.screen = s.parent;
       if (s.view == TEAM) ui.team(s.subject, year);
@@ -395,5 +434,19 @@ final class MatchReports {
       return true;
     }
     return false;
+  }
+
+  static int severity(String value) {
+    switch (value) {
+      case "Out":
+      case "Suspended":
+        return 0;
+      case "Questionable":
+      case "Doubtful":
+      case "Day-To-Day":
+        return 1;
+      default:
+        return 2;
+    }
   }
 }

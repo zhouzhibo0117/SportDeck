@@ -13,12 +13,11 @@ final class CenterTools {
     d = ui.d;
   }
 
-  boolean moveOnHome(Deck.Key key) {
+  boolean moveOnHome(Deck.Key key, long now) {
     int i = ui.screen.cursor;
     if (key == UP) {
       if (i == TOOLS || i < COLUMNS && ui.screen.game == null) {
-        d.nav = Deck.SECTIONS.indexOf(Deck.Page.STUDIO);
-        d.navigation = true;
+        d.tabs.top(now);
       } else if (i < COLUMNS) {
         ui.screen.option = i;
         ui.screen.cursor = TOOLS;
@@ -59,12 +58,12 @@ final class CenterTools {
         Icon.PULSE,
         ui.t("赛场动态", "Game alerts"),
         ui.t("反超、决胜时刻、红牌与比分变化", "Scores, lead changes and red cards"),
-        "" + d.moments.entries.size(),
+        ui.personal.unread() + ui.t(" 未读", " new"),
         () -> ui.open(View.UPDATES));
     ui.row(
         Icon.DIRECTOR,
         ui.t("智能导播", "Smart rotation"),
-        ui.t("自动导播模式下优先直播，决胜时停留", "Stay with close finishes"),
+        ui.t("直播优先 · 关键时段停留", "Live games first · Hold close finishes"),
         ui.on(d.library.smart),
         () -> {
           d.library.smart = !d.library.smart;
@@ -85,29 +84,40 @@ final class CenterTools {
   void replay(Screen s) {
     ui.title = ui.t("平行比赛日", "Parallel matchday");
     ui.caption = ui.t("按比赛分钟对齐", "Aligned by elapsed game time");
-    ui.action(
-        Icon.PLAY,
-        ui.t("同步开始", "Start together"),
-        ui.t("从历史比赛详情的观赛中心添加场次", "Add games from the Game Center in a past match"),
-        () -> {
-          if (ui.replay.games.size() < 2) {
-            d.message(
-                ui.t("请至少添加两场已完赛比赛", "Add at least two finished games"),
-                System.currentTimeMillis());
-            return;
-          }
-          ui.replay.reset();
-          ui.open(View.PLAY);
-        });
+    if (ui.replay.games.size() < 2)
+      ui.action(
+          Icon.HISTORY,
+          ui.t("从历史添加比赛", "Add from History"),
+          ui.replay.games.size() + " / 2",
+          () -> {
+            ui.close();
+            d.go(2, System.currentTimeMillis());
+          });
+    else
+      ui.action(
+          Icon.PLAY,
+          ui.t("同步开始", "Start together"),
+          ui.t("历史 → 比赛详情 → 观赛中心", "Results → Game details → Center"),
+          () -> {
+            if (ui.replay.games.size() < 2) {
+              d.message(
+                  ui.t("至少 2 场已完赛比赛", "Minimum 2 completed games"), System.currentTimeMillis());
+              return;
+            }
+            ui.replay.reset();
+            ui.open(View.PLAY);
+          });
     for (ParallelDay.Track tr : ui.replay.games)
       ui.action(
-          Icon.DELETE,
-          ui.pair(tr.game),
-          ui.t("确认移除", "OK to remove"),
-          () -> {
-            ui.replay.toggle(tr.game, null);
-            ui.rebuild();
-          });
+                  Icon.DELETE,
+                  ui.pair(tr.game),
+                  ui.t("确认移除", "OK to remove"),
+                  () -> {
+                    ui.replay.toggle(tr.game, null);
+                    ui.rebuild();
+                  })
+              .game =
+          tr.game;
     if (s.game != null && s.game.state == Match.State.FINAL && ui.replay.index(s.game.key) < 0)
       ui.action(
           Icon.HISTORY,
@@ -120,25 +130,47 @@ final class CenterTools {
     if (s.view == View.SLOT) {
       ui.title = ui.t("选择场次", "Pick a game");
       ui.caption = ui.t("位置 ", "Slot ") + (s.option + 1);
-      ui.action(
-          Icon.DELETE,
-          ui.t("释放位置", "Unpin this slot"),
-          ui.t("按赛程自动填充", "Fill automatically"),
-          () -> {
-            d.library.assign(s.option, "");
-            d.changed = true;
-            ui.back();
-          });
+      String pin = s.option < d.library.pins.size() ? d.library.pins.get(s.option) : "";
+      Match replacing = d.boards.match(pin);
+      if (replacing != null) ui.caption += "   ·   " + ui.pair(replacing);
+      if (!pin.isEmpty())
+        ui.action(
+            Icon.DELETE,
+            ui.t("释放位置", "Unpin this slot"),
+            ui.t("按赛程自动填充", "Fill automatically"),
+            () -> {
+              d.library.assign(s.option, "");
+              d.changed = true;
+              ui.back();
+            });
       for (Match m : d.homeGames()) {
+        int from = d.library.pins.indexOf(m.key);
         ui.row(
                     Icon.ARENA,
                     ui.pair(m),
-                    m.league.label(d.english) + "   " + Dates.format(m.start, "MM/dd HH:mm"),
-                    m.score(),
+                    from >= 0
+                        ? ui.t("已固定在 ", "Pinned in ") + (from + 1)
+                        : m.league.label(d.english) + "   " + Dates.format(m.start, "MM/dd HH:mm"),
+                    m.displayScore(),
                     () -> {
-                      d.library.assign(s.option, m.key);
-                      d.changed = true;
-                      ui.back();
+                      Runnable assign =
+                          () -> {
+                            d.library.assign(s.option, m.key);
+                            d.changed = true;
+                            ui.back();
+                          };
+                      if (from >= 0 && from != s.option
+                          || replacing != null && !pin.equals(m.key)) {
+                        d.menu.start(Icon.LAYOUT, ui.pair(m));
+                        d.menu.add(Icon.RETURN, ui.t("取消", "Cancel"), () -> {});
+                        d.menu.add(
+                            Icon.SWAP,
+                            (from < 0 ? "" : (from + 1) + (replacing == null ? " → " : " ⇄ "))
+                                + (s.option + 1)
+                                + "   "
+                                + (replacing == null ? ui.t("移动", "Move") : ui.pair(replacing)),
+                            assign);
+                      } else assign.run();
                     })
                 .game =
             m;
@@ -162,8 +194,8 @@ final class CenterTools {
         });
     ui.action(
         Icon.SCREEN,
-        ui.t("打开同屏", "Show multiview"),
-        ui.t("设为默认首页", "Set as home layout"),
+        ui.t("本次打开", "Open once"),
+        ui.t("保留默认首页", "Keep home layout"),
         () -> {
           ui.close();
           d.showWall();
@@ -183,5 +215,14 @@ final class CenterTools {
               .game =
           m;
     }
+    ui.action(
+        Icon.PIN,
+        ui.t("设为首页", "Set as home"),
+        ui.t("多场同屏", "Multiview"),
+        () -> {
+          d.setLayout(1, System.currentTimeMillis());
+          d.changed = true;
+          ui.rebuild();
+        });
   }
 }

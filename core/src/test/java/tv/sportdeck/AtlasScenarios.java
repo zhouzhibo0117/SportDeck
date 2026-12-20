@@ -47,6 +47,13 @@ final class AtlasScenarios {
         Geography.City.lookup(data.names, "venue.nba.1935") == null,
         "No cross-sport venue matches");
     Match football = d.hero();
+    check(football.venue.equals("Allianz Arena"), "Use the feed's venue in both languages");
+    check(
+        Venue.name("体育场", "Stadium").equals("Stadium")
+            && Venue.name("  Stadio  Olimpico  ", "").equals("Stadio Olimpico")
+            && Venue.name("Estádio do Dragão", "").equals("Estádio do Dragão")
+            && Venue.name("null", "").isEmpty(),
+        "Latin stadium name or a clean omission");
     check(
         football.context.city.region == Geography.GER && football.context.city.en.equals("Munich"),
         "Fixture city");

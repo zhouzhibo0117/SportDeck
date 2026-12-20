@@ -7,14 +7,72 @@ import java.text.Normalizer;
 import java.util.*;
 import org.json.*;
 
-/** Provider records for a single club or athlete. Missing metrics never imply zero. */
+/** Club or athlete records. Missing metrics remain unset. */
 final class Archive {
+  enum Side {
+    CLUB,
+    NATIONAL,
+    OTHER;
+
+    String label(Deck deck) {
+      switch (this) {
+        case CLUB:
+          return deck.tr("俱乐部", "Clubs");
+        case NATIONAL:
+          return deck.tr("国家队", "National teams");
+        default:
+          return deck.tr("未分类", "Unclassified");
+      }
+    }
+  }
+
+  private static Side side(Catalog names, String id, String logo, String competition) {
+    if (names.nationalTeam(id) || logo.startsWith("https://a.espncdn.com/i/teamlogos/countries/"))
+      return Side.NATIONAL;
+    League l = League.of(competition);
+    if (l != null) return l.nationalTeams() ? Side.NATIONAL : Side.CLUB;
+    if (logo.startsWith("https://a.espncdn.com/i/teamlogos/soccer/")
+        || !names.get("soccer." + id, 2, "").isEmpty()) return Side.CLUB;
+    return Side.OTHER;
+  }
+
   static final class Season {
     final int year;
+    final Side side;
     final String label, team, zh, competition;
     final String[] values;
+    final boolean complete, active;
+    int total;
 
     Season(int y, String label, String team, String zh, String competition, String[] v) {
+      this(y, label, team, zh, competition, v, false, false);
+    }
+
+    Season(
+        int y,
+        String label,
+        String team,
+        String zh,
+        String competition,
+        String[] v,
+        boolean complete,
+        boolean active) {
+      this(y, label, team, zh, competition, v, complete, active, Side.OTHER);
+    }
+
+    Season(
+        int y,
+        String label,
+        String team,
+        String zh,
+        String competition,
+        String[] v,
+        boolean complete,
+        boolean active,
+        Side side) {
+      this.side = side;
+      this.complete = complete;
+      this.active = active && !complete;
       year = y;
       this.label = label;
       this.team = team;
@@ -25,9 +83,29 @@ final class Archive {
   }
 
   static final class Award {
-    final String title, years, team, competition;
+    final String title, years, team, competition, titleZh, teamZh;
 
     Award(String title, String years, String team, String competition) {
+      this(title, years, team, competition, "", "");
+    }
+
+    String name(boolean en) {
+      return en || titleZh.isEmpty() ? title : titleZh;
+    }
+
+    String side(boolean en) {
+      return en || teamZh.isEmpty() ? team : teamZh;
+    }
+
+    Award(
+        String title,
+        String years,
+        String team,
+        String competition,
+        String titleZh,
+        String teamZh) {
+      this.titleZh = titleZh;
+      this.teamZh = teamZh;
       this.title = title;
       this.years = years;
       this.team = team;
@@ -37,7 +115,17 @@ final class Archive {
 
   static final class Bio {
     final List<Award> awards = new ArrayList<>();
-    final List<String[]> clubs = new ArrayList<>();
+    final List<CareerTeams.Stint> clubs = new ArrayList<>();
+    final List<CareerTeams.Stint> national = new ArrayList<>();
+    final List<CareerTeams.Stint> other = new ArrayList<>();
+
+    List<CareerTeams.Stint> spells(Side side) {
+      return side == Side.CLUB ? clubs : side == Side.NATIONAL ? national : other;
+    }
+
+    int rows() {
+      return Math.max(other.size(), Math.max(clubs.size(), national.size()));
+    }
   }
 
   static final class Club {
@@ -73,7 +161,7 @@ final class Archive {
       return new Club(
           year.matches("[12][0-9]{3}") ? year : "",
           field(t, "strLocation"),
-          field(t, "strStadium"));
+          Venue.name(field(t, "strStadium"), ""));
     }
     return null;
   }
@@ -154,9 +242,20 @@ final class Archive {
       String name = field(row, "displayName");
       if (name.isEmpty()) continue;
       String localized = names.get(league.sport() + "." + field(row, "id"), 1, name);
-      // A long international career may have many nonconsecutive stints. Preserve the gaps.
-      for (String line : stintLines(field(row, "seasons")))
-        bio.clubs.add(new String[] {name, localized, line});
+      Side affiliation =
+          league.basketball()
+              ? Side.CLUB
+              : side(names, field(row, "id"), field(row, "logo"), field(row, "leagueSlug"));
+      String id = field(row, "id");
+      String logo = names.badge(league, id, row);
+      if (logo.isEmpty()
+          && affiliation == Side.CLUB
+          && !league.basketball()
+          && id.matches("[1-9][0-9]{0,15}"))
+        logo = "https://a.espncdn.com/i/teamlogos/soccer/500/" + id + ".png";
+      Match.Team team = Subject.team(id, name, localized, field(row, "abbreviation"), logo);
+      League route = CareerTeams.route(names, league, affiliation, team, field(row, "leagueSlug"));
+      CareerTeams.add(bio.spells(affiliation), team, field(row, "seasons"), route);
     }
     for (JSONObject row : list(root, "awards")) {
       String name = field(row, "name");
@@ -251,9 +350,8 @@ final class Archive {
       String name = field(row, "strHonour");
       if (name.isEmpty()) continue;
       String cup = competition(field(row, "idLeague"));
-      if (name.matches(
-          "(?i).*(player|scorer|team of|golden|award|MVP|all.star|all.nba|rookie|boot|finals"
-              + " MVP|top goal).*")) cup = "";
+      Trophy trophy = Trophy.find(cup);
+      if (trophy == null || field(row, "strTeam").isEmpty() || !teamTrophy(name, trophy)) cup = "";
       out.add(new Award(name, field(row, "strSeason"), field(row, "strTeam"), cup));
     }
     return out;
@@ -290,8 +388,12 @@ final class Archive {
         int year = season.optInt("year", 0);
         JSONArray stats = row.optJSONArray("stats");
         if (year < 1850 || stats == null || stats.length() == 0) continue;
-        String team = field(obj(obj(root, "teams"), field(row, "teamSlug")), "displayName");
+        JSONObject side = obj(obj(root, "teams"), field(row, "teamSlug"));
+        String team = field(side, "displayName");
         String teamId = field(row, "teamId");
+        String nested = field(side, "id");
+        if (teamId.isEmpty()) teamId = nested;
+        else if (!nested.isEmpty() && !nested.equals(teamId)) continue;
         if (team.isEmpty()) team = field(row, "teamSlug").replace('_', ' ');
         String zh = names.get(league.sport() + "." + teamId, 1, team);
         String[] cells = new String[keys.length];
@@ -302,7 +404,18 @@ final class Archive {
         }
         String label = field(season, "displayName");
         if (label.isEmpty()) label = String.valueOf(year);
-        out.add(new Season(year, label, team, zh, nba ? "nba" : field(row, "leagueSlug"), cells));
+        String competition = nba ? "nba" : field(row, "leagueSlug");
+        out.add(
+            new Season(
+                year,
+                label,
+                team,
+                zh,
+                competition,
+                cells,
+                false,
+                false,
+                nba ? Side.CLUB : side(names, teamId, field(side, "logo"), competition)));
       }
       break;
     }
@@ -340,11 +453,38 @@ final class Archive {
       }
       int first = nba ? year - 1 : year;
       String label =
-          league.groups()
+          league.groups() || league == League.MLS
               ? Integer.toString(year)
               : String.format(Locale.US, "%d–%02d", first, (first + 1) % 100);
-      return new Season(year, label, "", "", league.key, values);
+      JSONObject season = obj(team, "season");
+      if (season.has("year") && season.optInt("year", -1) != year) return null;
+      boolean known = season.optInt("year", -1) == year;
+      boolean complete = known && season.optBoolean("complete");
+      boolean active = known && season.optBoolean("isActive");
+      int total = known ? season.optInt("gamesScheduled") : 0;
+      if (total > 0) complete = !active && stats.get("gamesPlayed") == total;
+      Season row = new Season(year, label, "", "", league.key, values, complete, active);
+      if (known && total > 0 && total >= stats.get("gamesPlayed")) row.total = total;
+      return row;
     }
     return null;
+  }
+
+  private static boolean teamTrophy(String name, Trophy trophy) {
+    String label =
+        name.toLowerCase(Locale.US).trim().replaceFirst(" (champions?|winners?|title)$", "");
+    if (trophy == Trophy.find("fifa.world"))
+      return label.equals("fifa world cup") || label.equals("world cup");
+    if (trophy == Trophy.find("uefa.euro"))
+      return label.equals("uefa european championship")
+          || label.equals("european championship")
+          || label.equals("uefa euro");
+    if (trophy == Trophy.find("esp.copa_del_rey"))
+      return label.equals("spanish copa del rey") || label.equals("copa del rey");
+    if (trophy == Trophy.NBA)
+      return label.equals("nba") || label.equals("nba championship") || label.equals("nba finals");
+    return label.equals(trophy.title(true).toLowerCase(Locale.US))
+        || trophy == Trophy.find("eng.1") && label.equals("english premier league")
+        || trophy == Trophy.find("uefa.champions") && label.equals("uefa champions league");
   }
 }

@@ -22,8 +22,21 @@ final class HomePickerPainter extends Painter {
     for (int i = 0; i < ACTIONS.length; i++) {
       float cx = 372 + i * 588;
       boolean hot = home.cursor == i;
-      control(cx - 284, 251, 568, 70, 35, false);
-      pill(cx, 286, 568, 70, ACTIONS[i], home.label(d, i), hot, hot);
+      if (i == CLEAR) {
+        boolean undo = home.canUndo(now);
+        if (hot) ring(cx - 218, 251, 436, 70, 35);
+        centered(
+            undo ? Icon.HISTORY : Icon.DELETE,
+            home.label(d, i) + (undo ? "   " + ((home.undoUntil - now + 999) / 1000) + "s" : ""),
+            cx,
+            286,
+            410,
+            27,
+            undo ? blue : hot ? red : muted);
+      } else {
+        control(cx - 284, 251, 568, 70, 35, false);
+        pill(cx, 286, 568, 70, ACTIONS[i], home.label(d, i), hot, hot);
+      }
     }
     for (int i = 0; i < League.ALL.size(); i++) {
       League l = League.ALL.get(i);
@@ -34,7 +47,7 @@ final class HomePickerPainter extends Painter {
       if (!d.boards.games(l).isEmpty()) league(d.boards.games(l).get(0), x + 43, y + 43, 45);
       else {
         Trophy trophy = Trophy.find(l.key);
-        if (trophy != null) trophy.outline(s, x + 43, y + 43, 42, dark);
+        if (trophy != null) trophy.drawForYear(s, x + 43, y + 43, 42, dark, "");
         else Icon.BALL.draw(s, x + 43, y + 43, 37, muted);
       }
       left(l.label(en), x + 84, y + 43, 264, 28, checked ? ink : muted);
@@ -45,7 +58,7 @@ final class HomePickerPainter extends Painter {
     }
     footer(
         Icon.CHECK,
-        t("更改自动保存 · 赛程保留全部赛事", "Saved automatically · Schedule shows all competitions"),
+        t("自动保存", "Autosaved"),
         hint(Icon.DPAD, "移动", "Move"),
         hint(Icon.OK, "选择", "Select"),
         hint(Icon.RETURN, "完成", "Done"));

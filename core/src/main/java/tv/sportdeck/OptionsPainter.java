@@ -20,64 +20,168 @@ final class OptionsPainter extends Painter {
           disc(l + 136, top + 26, 12, orange);
           mid("–", l + 80, top + 25, 52, 24, ink);
         }
+      else if (i == 2)
+        s.directorPreview(x + 281, 336, dark, d.animated() && d.row == 0 && d.col == 2);
       else {
         Match game = d.hero();
         if (game != null) {
-          badge(game.home, x + 126, 332, 82);
-          badge(game.away, x + 436, 332, 82);
+          badge(game.teamAt(0), x + 126, 332, 82);
+          badge(game.teamAt(1), x + 436, 332, 82);
         }
         mid(
-            game == null ? "vs" : game.scored() ? game.score() : Dates.format(game.start, "HH:mm"),
+            game == null
+                ? "vs"
+                : game.scored() ? game.displayScore() : Dates.format(game.start, "HH:mm"),
             x + 281,
             332,
             216,
             55,
             ink);
-        if (i == 2) {
-          s.box(x + 55, 388, 450, 5, 2, muted);
-          s.box(x + 55, 388, 164, 5, 2, ink);
-        }
       }
       heading(MODES[i], mode(i), x + 29, 443, 430, 30, ink);
-      if (d.mode == i) Icon.CHECK.draw(s, x + 508, 443, 31, ink);
+      if (d.homeMode() == i) Icon.CHECK.draw(s, x + 508, 443, 31, ink);
     }
+  }
+
+  static final int TOP = 253, HEIGHT = 99;
+
+  static int rowTop(int row) {
+    return TOP + HEIGHT * row;
+  }
+
+  private String notice() {
+    ViewerOptions focused = ViewerOptions.at(d);
+    if (focused == ViewerOptions.ABOUT) return "";
+    if (focused.size > 1 && d.col != focused.choice(d)) return t("按确认应用", "OK to apply");
+    return d.video.service.open ? t("已签名规则", "Signed rules") : t("自动保存", "Autosaved");
+  }
+
+  /** The global Settings cards don't change while the outline moves. */
+  FooterNote focusOnly() {
+    float x = 1648 - (ViewerOptions.at(d).size - 1 - d.col) * 282;
+    ring(x - 132, rowTop(d.row) + HEIGHT / 2f - 34, 264, 68, 34);
+    String note = notice();
+    return note.isEmpty() ? null : new FooterNote(s, d, Icon.CHECK, note, muted);
   }
 
   void draw() {
     boolean layout = d.page == Deck.Page.HOME_LAYOUT;
+    LiveSettings service = d.video.service;
     if (layout) layouts();
-    else heading(Icon.GEAR, t("设置", "Settings"), 88, 204, 1250, 49, ink);
+    else if (service.open) {
+      heading(Icon.WATCH, t("直播线路规则", "Live feed rules"), 88, 204, 1250, 49, ink);
+      panelBox(88, 274, 1744, 140, 34);
+      heading(Icon.SHIELD, service.version(d), 139, 319, 754, 34, ink);
+      left(
+          t("最近验证成功  ", "Last verified  ")
+              + (service.state.verified > 0
+                  ? Dates.format(service.state.verified, "yyyy-MM-dd HH:mm")
+                  : "—"),
+          139,
+          371,
+          788,
+          24,
+          muted);
+      RuleState.Result status = service.state.result;
+      boolean warn =
+          !service.checking
+              && (status == RuleState.Result.REJECTED
+                  || status == RuleState.Result.OFFLINE
+                  || status == RuleState.Result.FALLBACK);
+      Icon badge =
+          service.checking || service.loading
+              ? Icon.SYNC
+              : warn ? Icon.WARNING : status == RuleState.Result.BUNDLED ? Icon.CLOCK : Icon.CHECK;
+      centered(badge, service.status(d), 1450, 344, 654, 30, warn ? ink : blue);
+    } else heading(Icon.GEAR, t("设置", "Settings"), 88, 204, 1250, 49, ink);
     ViewerOptions[] rows = ViewerOptions.rows(d);
     int first = layout ? 1 : 0;
-    float top = layout ? 516 : 285;
-    float height = layout ? 142 : 157;
-    panelBox(88, top, 1744, height * (rows.length - first), 34);
+    float top = layout ? 516 : service.open ? 444 : TOP;
+    float height = layout ? 142 : service.open ? 159 : HEIGHT;
+    if (rows.length > first) panelBox(88, top, 1744, height * (rows.length - first), 34);
     for (int i = first; i < rows.length; i++) {
       ViewerOptions item = rows[i];
       float y = top + height * (i - first + .5f);
       if (i > first) s.line(132, y - height / 2, 1788, y - height / 2, 2, soft);
-      heading(item.icon, item.title(d), 139, y - 21, 720, 33, ink);
-      text(item.note(d), 139, y + 27, 751, 24, false, Surface.LEFT, muted);
+      boolean confirm = item == ViewerOptions.RESET && service.confirm;
+      String note = item.note(d);
+      heading(
+          confirm ? Icon.BACK : item.icon,
+          confirm ? service.version(d) + t(" → 内置规则", " → Built-in rules") : item.title(d),
+          139,
+          note.isEmpty() ? y : y - 20,
+          720,
+          33,
+          confirm ? orange : ink);
+      boolean sample =
+          !layout
+              && !service.open
+              && (item == ViewerOptions.THEME || item == ViewerOptions.EFFECTS);
+      if (!note.isEmpty())
+        text(
+            note,
+            139,
+            y + 22,
+            sample ? 545 : 776,
+            24,
+            confirm,
+            Surface.LEFT,
+            confirm ? orange : muted);
+      if (sample && !s.separateAtlas() && d.row == i) preview(1);
       for (int j = 0; j < item.size; j++) {
         float cx = 1648 - (item.size - 1 - j) * 282;
         boolean action = item.size == 1,
             hot = d.row == i && d.col == j,
             checked = !action && item.choice(d) == j;
-        if (hot || checked || action) s.box(cx - 132, y - 34, 264, 68, 34, soft);
+        if (checked || action)
+          s.box(cx - 132, y - 34, 264, 68, 34, confirm ? blend(card, orange, .20f) : soft);
         if (hot) ring(cx - 132, y - 34, 264, 68, 34);
         Icon mark =
             action
-                ? item == ViewerOptions.CACHE ? Icon.DELETE : Icon.RIGHT
+                ? item == ViewerOptions.CACHE ? Icon.DELETE : service.open ? item.icon : Icon.RIGHT
                 : checked ? Icon.CHECK : null;
-        if (mark != null) centered(mark, item.value(d, j), cx, y, 240, 27, checked ? blue : ink);
-        else mid(item.value(d, j), cx, y, 242, 27, hot ? ink : muted);
+        if (mark != null)
+          centered(
+              confirm ? Icon.BACK : mark,
+              item.value(d, j),
+              cx,
+              y,
+              240,
+              27,
+              confirm ? orange : checked ? blue : ink);
+        else mid(item.value(d, j), cx, y, 242, 27, ink);
       }
     }
     footer(
-        Icon.CHECK,
-        t("选择后自动保存", "Changes save automatically"),
+        service.open ? Icon.SHIELD : Icon.CHECK,
+        notice(),
         hint(Icon.DPAD, "选择", "Select"),
-        hint(Icon.OK, "应用", "Apply"),
-        hint(Icon.RETURN, "完成", "Done"));
+        hint(Icon.OK, "确认", "Confirm"),
+        service.open ? hint(Icon.RETURN, "返回", "Back") : hint(Icon.RETURN, "完成", "Done"));
+  }
+
+  static boolean sampling(Deck d) {
+    if (d.about.isOpen()
+        || d.page != Deck.Page.SETTINGS
+        || d.menu.active()
+        || d.video.service.open
+        || d.studio.screen != null) return false;
+    ViewerOptions item = ViewerOptions.at(d);
+    return (item == ViewerOptions.THEME || item == ViewerOptions.EFFECTS)
+        && d.col != item.choice(d);
+  }
+
+  void preview(float at) {
+    if (!sampling(d)) return;
+    boolean effects = ViewerOptions.at(d) == ViewerOptions.EFFECTS;
+    boolean night = effects ? dark : d.col == 0 ? d.systemDark : d.col == 2;
+    int paper = night ? 0xff1b293d : 0xfff4f7fc, letter = night ? 0xfff5f6fa : 0xff13213a;
+    float y = rowTop(d.row) + HEIGHT / 2f;
+    s.box(701, y - 40, 211, 80, 17, paper);
+    mid(t("预览", "Preview"), 806, y - 17, 180, 19, letter);
+    float dx = effects && d.col == 0 ? 26 * (1 - at) * (1 - at) : 0;
+    mid("2 – 1", 806 - dx, y + 13, 126, 26, letter);
+    if (effects) s.border(750 - dx, y - 4, 112, 35, 14, d.col == 2 ? 4 : 2, letter);
+    else s.border(701, y - 40, 211, 80, 17, 2, soft);
   }
 }

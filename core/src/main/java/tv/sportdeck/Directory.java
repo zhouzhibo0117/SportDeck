@@ -13,6 +13,7 @@ final class Directory {
     boolean failed(String url);
   }
 
+  boolean retryPhoto, photoFailed;
   ImageState images = url -> false;
   Entry current;
   Entry parent;
@@ -45,7 +46,73 @@ final class Directory {
     Archive.Roster roster;
     Archive.Club club;
     Archive.Bio bio;
-    int tab;
+    int tab, position, trend = -1, point;
+    Archive.Side scope;
+    final CareerTeams career = new CareerTeams(this);
+    final Set<Integer> requestedYears = new LinkedHashSet<>();
+    int rangeStart, rangeEnd;
+
+    void addYears(List<Integer> years) {
+      if (years.isEmpty()) return;
+      requestedYears.addAll(years);
+      rangeEnd = years.get(0);
+      rangeStart = years.get(years.size() - 1);
+      cursor[1] = point = 0;
+    }
+
+    void allLoaded() {
+      rangeStart = rangeEnd = cursor[1] = point = 0;
+    }
+
+    String rangeLabel(Deck d) {
+      if (rangeStart == 0) return "";
+      String caption =
+          rangeStart == rangeEnd ? String.valueOf(rangeStart) : rangeStart + "–" + rangeEnd;
+      if (busy()) return caption + d.tr("   读取中", "   Loading");
+      if (failed()) return caption + d.tr("   读取失败", "   Unavailable");
+      for (Archive.Season row : history)
+        if (row.year >= rangeStart && row.year <= rangeEnd) return caption;
+      return caption + d.tr("   未取得记录", "   No records returned");
+    }
+
+    boolean splitCareer() {
+      return person() && !league.basketball();
+    }
+
+    boolean includes(Archive.Side side) {
+      for (Archive.Season row : history) if (row.side == side) return true;
+      return false;
+    }
+
+    Archive.Side selectedSide() {
+      if (scope != null && includes(scope)) return scope;
+      Archive.Side preferred = league.nationalTeams() ? Archive.Side.NATIONAL : Archive.Side.CLUB;
+      return includes(preferred) || history.isEmpty() ? preferred : history.get(0).side;
+    }
+
+    List<Archive.Season> records() {
+      if (!person() && rangeStart > 0) {
+        List<Archive.Season> matches = new ArrayList<>();
+        for (Archive.Season row : history)
+          if (row.year >= rangeStart && row.year <= rangeEnd) matches.add(row);
+        return matches;
+      }
+      if (!splitCareer()) return history;
+      List<Archive.Season> out = new ArrayList<>();
+      Archive.Side selected = selectedSide();
+      for (Archive.Season s : history) if (s.side == selected) out.add(s);
+      return out;
+    }
+
+    List<Match.Player> squad() {
+      if (roster == null) return Collections.emptyList();
+      if (position == 0) return roster.players;
+      List<Match.Player> out = new ArrayList<>();
+      for (Match.Player p : roster.players)
+        if (ArchiveTools.position(league.basketball(), p.position) == position) out.add(p);
+      return out;
+    }
+
     final int[] cursor = new int[4];
 
     Entry(League l, Match.Team t, Match.Player a) {
@@ -62,13 +129,13 @@ final class Directory {
     int count() {
       switch (tab) {
         case 0:
-          return bio == null ? 0 : bio.clubs.size();
+          return bio == null ? 0 : bio.rows();
         case 1:
-          return history.size();
+          return records().size();
         case 2:
           return awards.size();
         case 3:
-          return roster == null ? 0 : roster.players.size();
+          return squad().size();
         default:
           return 0;
       }
@@ -105,23 +172,71 @@ final class Directory {
 
     String focus(Deck d) {
       String label = name(d.english) + "  " + title(d, tab);
-      if (tab == 3 && count() > 0) label += "  " + roster.players.get(cursor[3]).en;
+      if (career.active())
+        label +=
+            "  "
+                + career.column.label(d)
+                + "  "
+                + career.selected().team.name(d.english)
+                + "  "
+                + career.selected().label(d);
+      if (tab == 1 && splitCareer() && !history.isEmpty()) label += "  " + selectedSide().label(d);
+      if (tab == 3 && count() > 0) label += "  " + squad().get(cursor[3]).en;
       return label;
     }
 
+    void addSeason(Archive.Season row) {
+      List<Archive.Season> visible = trend >= 0 ? records() : Collections.emptyList();
+      Archive.Season focus = point < visible.size() ? visible.get(point) : null;
+      history.add(row);
+      Collections.sort(history, (a, b) -> Integer.compare(b.year, a.year));
+      if (focus != null) point = Math.max(0, records().indexOf(focus));
+    }
+
+    String dataSource(Deck d) {
+      if (tab == 0 && club != null) return "ESPN  ·  TheSportsDB";
+      if (tab != 2) return "ESPN";
+      if (!person()) return d.tr("历届冠军索引", "Historical title index");
+      for (Archive.Award award : awards)
+        if (!award.titleZh.isEmpty()) return d.tr("球员荣誉索引", "Player honours index");
+      return "ESPN  ·  TheSportsDB";
+    }
+
     boolean busy() {
-      if (tab == 0)
-        return pending.contains("club")
-            || pending.contains("bio")
-            || pending.contains("profile")
-            || pending.contains("roster");
-      if (tab == 1) for (String tag : pending) if (tag.startsWith("season")) return true;
-      if (tab == 2)
-        return pending.contains("bio")
-            || pending.contains("profile")
-            || pending.contains("identity")
-            || pending.contains("honours");
-      return tab == 3 && pending.contains("roster");
+      return relevant(pending);
+    }
+
+    boolean failed() {
+      return relevant(errors);
+    }
+
+    private boolean relevant(Set<String> tags) {
+      for (String tag : tags) if (relevant(tag)) return true;
+      return false;
+    }
+
+    boolean relevant(String tag) {
+      switch (tab) {
+        case 0:
+          return tag.equals("club")
+              || tag.equals("bio")
+              || tag.equals("profile")
+              || tag.equals("roster");
+        case 1:
+          if (!tag.startsWith("season")) return false;
+          if (rangeStart == 0) return true;
+          for (int year = rangeStart; year <= rangeEnd; year++)
+            if (tag.equals("season" + year)) return true;
+          return false;
+        case 2:
+          return person()
+              && (tag.equals("bio")
+                  || tag.equals("profile")
+                  || tag.equals("identity")
+                  || tag.equals("honours"));
+        default:
+          return tag.equals("roster");
+      }
     }
   }
 
@@ -144,12 +259,17 @@ final class Directory {
     }
     if (key == OK) {
       if (e.tab == 3 && e.count() > 0) {
-        open(e.league, e.team, e.roster.players.get(e.cursor[3]));
+        open(e.league, e.team, e.squad().get(e.cursor[3]));
         return;
       }
-      if (!e.errors.isEmpty()) {
-        e.loaded.removeAll(e.errors);
-        e.errors.clear();
+      if (e.failed()) {
+        for (Iterator<String> it = e.errors.iterator(); it.hasNext(); ) {
+          String tag = it.next();
+          if (e.relevant(tag)) {
+            e.loaded.remove(tag);
+            it.remove();
+          }
+        }
         return;
       }
     }

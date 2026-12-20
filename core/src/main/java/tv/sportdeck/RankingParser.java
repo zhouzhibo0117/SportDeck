@@ -8,7 +8,7 @@ import java.util.*;
 import java.util.regex.*;
 import org.json.*;
 
-/** The three ESPN responses have distinct schemas. Bind cells by key, never by column position. */
+/** ESPN column order varies by endpoint. Match cells by key. */
 final class RankingParser {
   private final Catalog names;
   private static final String[] FOOT_KEYS = {
@@ -65,10 +65,8 @@ final class RankingParser {
     String id = t.optString("id", teamId);
     String fallback = league.basketball() ? names.get("nba." + id, 2, "–") : "–";
     String en = t.optString("displayName", t.optString("name", fallback));
-    String logo = first(t, "logos").optString("href", t.optString("logo"));
+    String logo = names.badge(league, id, t);
     String code = league.basketball() ? names.get("nba." + id, 3, "") : "";
-    if (logo.isEmpty() && !code.isEmpty())
-      logo = "https://a.espncdn.com/i/teamlogos/nba/500/" + code + ".png";
     String abbreviation = t.optString("abbreviation");
     if (abbreviation.isEmpty()) abbreviation = code.isEmpty() ? "–" : code.toUpperCase(Locale.US);
     return new Match.Team(
@@ -108,8 +106,14 @@ final class RankingParser {
         Map<String, String> values = stats(entry, "stats");
         String order = values.get(league.basketball() ? "playoffSeed" : "rank");
         int rank = order != null && order.matches("[1-9][0-9]{0,3}") ? Integer.parseInt(order) : 0;
-        rows.add(
-            new Row(rank, team, "", cells(values, league.basketball() ? NBA_KEYS : FOOT_KEYS)));
+        Row line =
+            new Row(rank, team, "", cells(values, league.basketball() ? NBA_KEYS : FOOT_KEYS));
+        String source = obj(entry, "note").optString("description", "").toLowerCase(Locale.US);
+        if (source.contains("relegation")) line.zone = "REL";
+        else if (source.contains("champions league")) line.zone = "UCL";
+        else if (source.contains("europa league")) line.zone = "UEL";
+        else if (source.contains("conference league")) line.zone = "UECL";
+        rows.add(line);
       }
       if (!list(table, "entries").isEmpty() && rows.isEmpty())
         throw new IOException("Malformed standings");

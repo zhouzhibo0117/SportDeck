@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-/** Immutable scoreboard row. Rich data lives separately and can never overwrite a newer score. */
+/** Immutable scoreboard row. Details have an independent lifetime. */
 public final class Match {
   public enum State {
     PRE,
@@ -17,12 +17,13 @@ public final class Match {
   }
 
   public final League league;
-  public final String id, key, venue, venueZh, background, logo, clock, phase;
+  public final String id, key, venue, background, logo, clock, phase;
   public final long start;
   public final State state;
   public final int period;
   public final Team home, away;
   final GameInfo context;
+  final String darkLogo;
 
   Match(
       League league,
@@ -35,7 +36,6 @@ public final class Match {
       Team home,
       Team away,
       String venue,
-      String venueZh,
       String background,
       String logo) {
     this(
@@ -49,9 +49,9 @@ public final class Match {
         home,
         away,
         venue,
-        venueZh,
         background,
         logo,
+        "",
         GameInfo.EMPTY);
   }
 
@@ -66,9 +66,9 @@ public final class Match {
       Team home,
       Team away,
       String venue,
-      String venueZh,
       String background,
       String logo,
+      String darkLogo,
       GameInfo context) {
     this.context = context;
     this.league = league;
@@ -82,13 +82,34 @@ public final class Match {
     this.home = home;
     this.away = away;
     this.venue = venue;
-    this.venueZh = venueZh;
     this.background = background;
     this.logo = logo;
+    this.darkLogo = darkLogo;
+  }
+
+  String competitionLogo(boolean dark) {
+    return dark && !darkLogo.isEmpty() ? darkLogo : logo;
   }
 
   public Team team(int i) {
     return i == 0 ? home : away;
+  }
+
+  /** Source arrays always use 0 for home and 1 for away. Slot 0 is left or top on screen. */
+  public int sideAt(int slot) {
+    return nba() ? 1 - slot : slot;
+  }
+
+  public Team teamAt(int slot) {
+    return team(sideAt(slot));
+  }
+
+  public String displayScore() {
+    return scored() ? teamAt(0).score + " – " + teamAt(1).score : "–";
+  }
+
+  String displayScore(Analysis.Play play) {
+    return nba() ? play.away + " – " + play.home : play.score();
   }
 
   public boolean live() {
@@ -211,10 +232,19 @@ public final class Match {
   }
 
   public static final class Moment {
-    public final String time, en, kind;
+    public final String time, en, kind, id;
+    final boolean scoring;
+    final long order;
     public final int side;
 
     Moment(String time, int side, String kind, String en) {
+      this(time, side, kind, en, "", false, 0);
+    }
+
+    Moment(String time, int side, String kind, String en, String id, boolean scoring, long order) {
+      this.scoring = scoring;
+      this.order = order;
+      this.id = id;
       this.time = time;
       this.side = side;
       this.kind = kind;
@@ -226,7 +256,21 @@ public final class Match {
     public final double x, y;
     public final boolean made;
 
+    final String player;
+    final int period;
+
+    boolean visible() {
+      double screen = (y + 5.25) * 8.55;
+      return x >= 0 && x <= 50 && screen >= -4 && screen <= 46 * 8.55 + 3;
+    }
+
     Shot(double x, double y, boolean made) {
+      this(x, y, made, "", 0);
+    }
+
+    Shot(double x, double y, boolean made, String player, int period) {
+      this.player = player;
+      this.period = period;
       this.x = x;
       this.y = y;
       this.made = made;
@@ -235,7 +279,9 @@ public final class Match {
 
   public static final class Side {
     public String formation = "", honors = "";
+    Formation.Layout lineup;
     public final List<Player> starters = new ArrayList<>(), players = new ArrayList<>();
+    final List<String> verifiedLineup = new ArrayList<>();
     public final List<Shot> shots = new ArrayList<>();
     public final List<String[]> recent = new ArrayList<>();
     public Map<String, String> stats = Collections.emptyMap();

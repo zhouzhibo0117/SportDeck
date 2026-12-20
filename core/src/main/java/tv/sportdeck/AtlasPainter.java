@@ -27,11 +27,11 @@ final class AtlasPainter extends Painter {
       if (m == null) return null;
       int side = -1;
       if (d.tools) {
-        if (d.col == 1 || d.col == 2) side = d.col - 1;
+        if (d.col == 1 || d.col == 2) side = m.sideAt(d.col - 1);
       } else if (d.pick >= 0 && d.tab == 4) {
         Match.Detail info = d.boards.details(m);
         if (info != null && d.extra % BoxScore.pages(info) >= 2)
-          side = BoxScore.side(info, d.extra % BoxScore.pages(info));
+          side = BoxScore.side(m, info, d.extra % BoxScore.pages(info));
       } else if ((d.pick >= 0 && d.tab == 1) || d.profiles) side = d.playerSide;
       if (side < 0) return null;
       return new AtlasPainter(s, d, now, m.league, m.team(side));
@@ -105,7 +105,7 @@ final class AtlasPainter extends Painter {
     s.gradient(
         0, 0, 1920, 1080, true, new int[] {bg, sea, blend(sea, bg, .17f)}, new float[] {0, .7f, 1});
     int step = at.zoom > 20 ? 2 : at.zoom > 10 ? 10 : 20;
-    for (int i = -180; i <= 180; i += step) {
+    for (int i = -360; i <= 360; i += step) {
       float x = at.x(i);
       if (x > 0 && x < 1920) s.line(x, 0, x, 1080, 1, alpha(coast, 21));
     }
@@ -127,6 +127,11 @@ final class AtlasPainter extends Painter {
     VectorPath land = europe ? Land.EUROPE : north ? Land.NORTH : Land.WORLD;
     shape(at, land, 0, alpha(coast, dark ? 45 : 50));
     shape(at, land, 1.6f, alpha(coast, dark ? 88 : 104));
+    if (land == Land.WORLD && (at.x(180) < 1920 || at.x(-180) > 0)) {
+      Pose copy = new Pose(at.longitude + (at.longitude < 0 ? 360 : -360), at.northing, at.zoom);
+      shape(copy, land, 0, alpha(coast, dark ? 45 : 50));
+      shape(copy, land, 1.6f, alpha(coast, dark ? 88 : 104));
+    }
     for (int i = 0; i < Pose.COUNTRIES.length; i++) {
       float weight = at.strength[i];
       if (weight < .015f) continue;
@@ -138,6 +143,14 @@ final class AtlasPainter extends Painter {
       shape(at, europe ? Land.EU_RIVERS : Land.NA_RIVERS, 2, alpha(coast, strength));
     }
     s.box(0, 0, 1920, 1080, 0, alpha(bg, dark ? 96 : 108));
+    s.gradient(
+        440,
+        0,
+        1480,
+        1080,
+        true,
+        new int[] {alpha(bg, 0), alpha(bg, 62), alpha(bg, 83), alpha(bg, 24)},
+        new float[] {0, .43f, .84f, 1});
     s.gradient(
         0,
         0,

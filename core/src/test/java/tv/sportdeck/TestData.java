@@ -21,7 +21,7 @@ final class TestData {
     boards.recent(feed.parse(League.NBA, bytes("nbaPrev")));
     for (Match m : boards.games())
       if (Files.isRegularFile(path("detail-" + m.id)))
-        boards.put(new SummaryParser(names).parse(m, bytes("detail-" + m.id)));
+        boards.put(new SummaryParser(names).parse(m, bytes("detail-" + m.id), now - 15000));
     deck.appearance = 2;
     deck.reconcile(now);
   }

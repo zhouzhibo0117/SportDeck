@@ -75,7 +75,7 @@ final class Analysis {
   }
 
   final List<Play> plays = new ArrayList<>();
-  final List<Attempt> attempts = new ArrayList<>();
+  final List<Attempt> attempts = new ArrayList<>(), recorded = new ArrayList<>();
   final List<Record> meetings = new ArrayList<>(), availability = new ArrayList<>();
   final List<Rotation.Unit> units = new ArrayList<>();
   final List<Play> shootout = new ArrayList<>();
@@ -92,15 +92,28 @@ final class Analysis {
       for (Match.Player player : detail.sides[i].players)
         if (!player.id.isEmpty()) names.put(player.id, player.en);
     }
+    Map<String, Record> latest = new LinkedHashMap<>();
     for (JSONObject t : list(root, "injuries")) {
       int side = SummaryParser.side(m, t);
       if (side < 0) continue;
       for (JSONObject row : list(t, "injuries")) {
         String name = PlayerNames.full(obj(row, "athlete")), status = row.optString("status", "");
-        if (!name.isEmpty() && !status.isEmpty())
-          availability.add(new Record(side, Dates.parse(row.optString("date")), name, status));
+        if (name.isEmpty() || status.isEmpty()) continue;
+        Record report = new Record(side, Dates.parse(row.optString("date")), name, status);
+        // Historical summaries can include the team's latest injury feed.
+        if (m.start > 0 && report.date > m.start) continue;
+        String id = obj(row, "athlete").optString("id", "");
+        if (id.isEmpty() || report.date <= 0) {
+          availability.add(report);
+          continue;
+        }
+        String key = side + "." + id;
+        Record old = latest.get(key);
+        if (old == null || old.date < report.date) latest.put(key, report);
+        else if (old.date == report.date && !old.detail.equals(status)) availability.add(report);
       }
     }
+    availability.addAll(latest.values());
     for (JSONObject series : list(root, "seasonseries")) {
       for (JSONObject e : list(series, "events")) {
         if (!obj(e, "statusType").optBoolean("completed") || m.id.equals(e.optString("id")))
@@ -120,8 +133,8 @@ final class Analysis {
               new Record(
                   host,
                   at,
-                  m.team(host).abbr + "  –  " + m.team(1 - host).abbr,
-                  score[host] + " – " + score[1 - host]));
+                  m.teamAt(host).abbr + "  –  " + m.teamAt(1 - host).abbr,
+                  score[m.sideAt(host)] + " – " + score[m.sideAt(1 - host)]));
       }
     }
     Collections.sort(meetings, (a, b) -> Long.compare(b.date, a.date));
@@ -243,7 +256,19 @@ final class Analysis {
       if (goal) {
         if (side == 0) h++;
         else a++;
-        plays.add(new Play(row, period, sec * 1000, side, h, a, 1, id, name, kind, false));
+        // On a shared match clock the first half ends at 45. Keep stoppage
+        // goals at that boundary, in source order, with the original display clock.
+        if (sec > 180 * 60) {
+          reliable = false;
+          continue;
+        }
+        int mark = period == 1 ? Math.min(sec, 2700) : period == 3 ? Math.min(sec, 6300) : sec;
+        if (!plays.isEmpty()) {
+          Play prev = plays.get(plays.size() - 1);
+          if (prev.period == period && mark * 1000 < prev.elapsed) reliable = false;
+          mark = Math.max(mark, prev.elapsed / 1000);
+        }
+        plays.add(new Play(row, period, mark * 1000, side, h, a, 1, id, name, kind, false));
       }
       if ((goal && !kind.contains("Own"))
           || kind.startsWith("Shot ")
@@ -252,8 +277,10 @@ final class Analysis {
         totalShots[side]++;
         if (goal || kind.equals("Shot On Target")) onTarget[side]++;
         double x = row.optDouble("fieldPositionX", -1), y = row.optDouble("fieldPositionY", -1);
+        Attempt shot = new Attempt(side, sec / 60, bucket, x, y, kind, name);
+        recorded.add(shot);
         if (mapAvailable && x >= 0 && y >= 0 && x <= 100 && y <= 100 && (x > 1 || y > 1))
-          attempts.add(new Attempt(side, sec / 60, bucket, x, y, kind, name));
+          attempts.add(shot);
       }
     }
     if (m.state == Match.State.FINAL && (ph != m.home.pens || pa != m.away.pens)) shootout.clear();
@@ -261,6 +288,7 @@ final class Analysis {
         maxPeriod > 2 && maxPeriod < 5 || maxPeriod == 5 && eventsHaveExtraTime(events)
             ? 7200000
             : 5400000;
+    if (!plays.isEmpty()) duration = Math.max(duration, plays.get(plays.size() - 1).elapsed);
   }
 
   private static boolean eventsHaveExtraTime(List<JSONObject> events) {

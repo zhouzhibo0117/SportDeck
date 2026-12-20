@@ -4,7 +4,7 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Demand-load only the two profiles currently in view. Never delay live or historical feeds. */
+/** Loads the two visible profiles on a separate queue. */
 final class ProfileEngine {
   private final Feed feed;
   private final Deck d;
@@ -73,24 +73,18 @@ final class ProfileEngine {
       return;
     }
     String key =
-        m.key
-            + "/"
-            + d.profiles
-            + "/"
-            + info.athleteKey(0, d.extra)
-            + "/"
-            + info.athleteKey(1, d.extra);
+        m.key + "/" + d.profiles + "/" + d.choices.id(info, 0) + "/" + d.choices.id(info, 1);
     if (!pair.equals(key)) {
       cancel();
       pair = key;
     }
     int token = serial;
     for (int i = 0; i < 2; i++) {
-      String id = info.athleteKey(i, d.extra);
+      String id = d.choices.id(info, i);
       if (!id.matches("[0-9]{1,16}")) continue;
       String cacheKey = m.league.sport() + "." + id;
       Profile profile = d.profileCache.get(cacheKey);
-      boolean missing = d.directory.needsPhoto(info.player(i, d.extra), profile);
+      boolean missing = d.directory.needsPhoto(d.choices.player(info, i, d.extra), profile);
       if (!d.profiles && (!missing || feed.archive() == null)) continue;
       if (profile != null) {
         if (missing

@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        English and Chinese are welcome. For a wrong score or missing photo, use **Match or player data**.
-        [Report security issues privately](https://github.com/zhouzhibo0117/SportDeck/security/advisories/new).
+        For scores and photos, use **Match or player data**.
+        For security issues, use **Security → Report a vulnerability**.
   - type: input
     id: setup
     attributes:

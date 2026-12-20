@@ -213,6 +213,7 @@ public final class LiveEngine {
                     () -> {
                       if (seq != detailSerial) return;
                       detailTask = null;
+                      if (!info.key.equals(selected.key) || !deck.boards.mergeDetail(info)) return;
                       detailKey = selected.key;
                       detailFailures = 0;
                       detailDue =
@@ -220,10 +221,9 @@ public final class LiveEngine {
                               + (selected.live()
                                   ? 15000
                                   : selected.state == Match.State.FINAL ? 900000 : 90000);
-                      deck.boards.put(info);
+                      deck.detailControls.restorePlayer();
                       deck.moments.detail(selected, info, System.currentTimeMillis());
                       profiles.check();
-                      deck.boards.detailError = "";
                       updated();
                     });
               } catch (IOException | RuntimeException ex) {

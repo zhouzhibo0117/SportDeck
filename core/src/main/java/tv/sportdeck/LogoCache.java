@@ -4,6 +4,13 @@ import java.io.*;
 
 /** Retain encoded crests separately from photos. Stale bytes need a conditional GET before use. */
 public final class LogoCache {
+  static final String TEAM_BASE = "https://images.fotmob.com/image_resources/logo/teamlogo/";
+  private static final String ESPN_RESIZE = "https://a.espncdn.com/combiner/i?img=/i/";
+  // ESPN supplies these two competition badge formats through its image resizer.
+  private static final java.util.regex.Pattern COMPETITION =
+      java.util.regex.Pattern.compile(
+          "(?:leaguelogos/soccer/500(?:-dark)?/[0-9]{1,16}|teamlogos/leagues/500(?:-dark)?/nba)[.]png(?:&w=500&h=500&transparent=true)?");
+
   private static final int MAX_IMAGE = 512 * 1024;
   private final Disk disk;
 
@@ -16,9 +23,14 @@ public final class LogoCache {
   }
 
   public static boolean accepts(String url) {
+    if (Web.trophy(url)) return true;
+    if (url != null && url.startsWith(ESPN_RESIZE))
+      return COMPETITION.matcher(url.substring(ESPN_RESIZE.length())).matches();
     return url != null
         && (url.startsWith("https://a.espncdn.com/i/leaguelogos/")
-            || url.startsWith("https://a.espncdn.com/i/teamlogos/"))
+            || url.startsWith("https://a.espncdn.com/i/teamlogos/")
+            || url.startsWith(TEAM_BASE)
+                && url.substring(TEAM_BASE.length()).matches("[0-9]{1,16}[.]png"))
         && url.indexOf('?') < 0
         && url.indexOf('#') < 0
         && !url.contains("..")
@@ -109,7 +121,11 @@ public final class LogoCache {
     disk.remove(url);
   }
 
-  public void clear() {
-    disk.clear();
+  public boolean clear() {
+    return disk.clear();
+  }
+
+  long used() {
+    return disk.used();
   }
 }

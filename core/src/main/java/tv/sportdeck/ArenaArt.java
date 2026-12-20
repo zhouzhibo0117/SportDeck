@@ -17,6 +17,14 @@ final class ArenaArt {
       new VectorPath(
           "M-10 764L525 536 1395 536 1930 764M960 536L960 816M755 611C755 574 1165 574 1165"
               + " 611C1165 652 755 652 755 611Z");
+  private static final VectorPath GOAL =
+      new VectorPath(
+          "M824 536L824 465 1096 465 1096 536 M809 536L794 485 824 465 M1096 465L1126 485 1111 536"
+              + " M790 569L822 536 1097 536 1130 569Z");
+  private static final VectorPath RIM =
+      new VectorPath(
+          "M897 444L1023 444 1023 515 897 515Z M934 488L986 488 986 516 934 516Z M932 516L946 541"
+              + " 974 541 988 516 M637 538C573 700 1347 700 1283 538");
   private static final VectorPath HOOPS =
       new VectorPath(
           "M514 537L514 565 695 565 695 537M1406 537L1406 565 1225 565 1225 537M657 536C1080 672 12"
@@ -25,8 +33,8 @@ final class ArenaArt {
   static void draw(Surface s, Match game) {
     boolean nba = game.nba();
     int night = 0xff101e35;
-    int left = blend(0xff6597c9, game.home.color, .48f),
-        right = blend(0xff6494b5, game.away.color, .48f);
+    int left = blend(0xff6597c9, game.teamAt(0).color, .48f),
+        right = blend(0xff6494b5, game.teamAt(1).color, .48f);
     s.gradient(
         0,
         0,
@@ -68,6 +76,7 @@ final class ArenaArt {
           0x1fffffff);
     }
     s.vector(LINES, 12, 12, 24, 4, 0xdcffffff, 0);
+    s.vector(nba ? RIM : GOAL, 12, 12, 24, 4, 0xaaffffff, 0);
     if (nba) s.vector(HOOPS, 12, 12, 24, 4, 0xdfffffff, 0);
   }
 

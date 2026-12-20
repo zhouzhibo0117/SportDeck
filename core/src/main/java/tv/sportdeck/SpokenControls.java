@@ -1,0 +1,261 @@
+package tv.sportdeck;
+
+import static tv.sportdeck.Deck.*;
+import static tv.sportdeck.Deck.Page.*;
+
+import java.util.*;
+
+/** Virtual controls for Android accessibility queries. */
+final class SpokenControls {
+  static final class Item {
+    String identity;
+    final String text;
+    final boolean selected;
+    final int x, y, w, h;
+    final Runnable focus;
+    final boolean toggle;
+
+    Item(
+        String name, int x, int y, int w, int h, boolean selected, boolean toggle, Runnable focus) {
+      this.text = name;
+      identity = name;
+      this.x = x;
+      this.y = y;
+      this.w = w;
+      this.h = h;
+      this.selected = selected;
+      this.toggle = toggle;
+      this.focus = focus;
+    }
+  }
+
+  final List<Item> items = new ArrayList<>();
+
+  void button(String text, int x, int y, int w, int h, boolean active, Runnable action) {
+    items.add(new Item(text, x, y, w, h, active, false, action));
+  }
+
+  void identify(String id) {
+    items.get(items.size() - 1).identity = id;
+  }
+
+  SpokenControls(Deck d, long now) {
+    QuickMenu q = d.menu;
+    if (q.active()) {
+      MenuLayout layout = new MenuLayout(q);
+      for (int j = 0; j < layout.count; j++) {
+        final int i = layout.first + j;
+        button(
+            q.items.get(i).spoken(d.english),
+            layout.x(j),
+            layout.y(j),
+            layout.width,
+            layout.height,
+            i == q.cursor,
+            () -> q.cursor = i);
+        identify("menu/" + q.revision + "/" + i);
+      }
+      return;
+    }
+    Studio u = d.studio;
+    if ((u.screen == null || u.atRoot())
+        && d.directory.current == null
+        && SECTIONS.contains(d.page)) {
+      String[] nav = d.english ? FocusLabels.NAV_EN : FocusLabels.NAV_ZH;
+      int step = d.english ? 176 : 150;
+      for (int i = 0; i < nav.length; i++) {
+        final int j = i;
+        button(
+            nav[i],
+            i == 6 ? 1750 : 960 + (i - 3) * step,
+            48,
+            i == 6 ? 80 : step,
+            82,
+            (u.atRoot() ? STUDIO : d.page) == (i == 6 ? SETTINGS : SECTIONS.get(i)),
+            () -> {
+              d.pick = -1;
+              d.navigation = true;
+              d.nav = j;
+            });
+      }
+    }
+    if (u.screen != null && !u.atRoot()) {
+      int first = u.screen.cursor / 7 * 7;
+      for (int i = first; i < Math.min(first + 7, u.rows.size()); i++) {
+        final int j = i;
+        Studio.Row r = u.rows.get(i);
+        button(
+            r.name + " " + r.note + " " + r.value,
+            r.reports != null ? 88 : 784,
+            r.reports != null
+                ? 306 + (i - first) * 93
+                : u.screen.view == Studio.View.NBA && u.screen.matches >= 0
+                    ? 224 + 105 * (i - first)
+                    : 145 + (i - first) * 116,
+            r.reports != null ? 1744 : 1046,
+            r.reports != null ? 83 : 100,
+            j == u.screen.cursor,
+            r.select == null ? null : () -> u.screen.cursor = j);
+        identify(
+            "studio/"
+                + u.screen.view
+                + "/"
+                + (r.game != null ? r.game.key : r.subject != null ? r.subject.key : "")
+                + "/"
+                + r.name);
+      }
+    } else if (u.atRoot()) {
+      for (int j = 0; j < u.rows.size(); j++) {
+        final int index = j;
+        Studio.Row r = u.rows.get(j);
+        boolean header = j == Studio.TOOLS;
+        button(
+            r.name + " " + r.value,
+            header ? 440 : 88 + j % 3 * 590,
+            header
+                ? 146
+                : (u.screen.game == null ? 292 : 490) + j / 3 * (u.screen.game == null ? 336 : 241),
+            header ? 1040 : 564,
+            header ? 290 : u.screen.game == null ? 310 : 217,
+            u.screen.cursor == j,
+            () -> {
+              d.navigation = false;
+              u.screen.cursor = index;
+            });
+        identify("center/" + index + "/" + (header ? u.screen.game.key : ""));
+      }
+    } else if (d.about.isOpen()) {
+      d.about.controls(d, this);
+    } else if (d.directory.current == null && ViewerOptions.active(d.page)) {
+      ViewerOptions[] rows = ViewerOptions.rows(d);
+      for (int i = 0; i < rows.length; i++) {
+        final int j = i;
+        ViewerOptions option = rows[i];
+        int top =
+            d.video.service.open
+                ? 444 + i * 159
+                : d.page == HOME_LAYOUT
+                    ? (i == 0 ? 256 : 516 + 142 * (i - 1))
+                    : OptionsPainter.rowTop(i);
+        for (int c = 0; c < option.size; c++) {
+          final int col = c;
+          items.add(
+              new Item(
+                  option.title(d) + " " + option.value(d, c),
+                  option.size == 1 ? 92 : 1516 - (option.size - 1 - c) * 282,
+                  top,
+                  option.size == 1 ? 1732 : 264,
+                  d.page == SETTINGS && !d.video.service.open ? OptionsPainter.HEIGHT : 105,
+                  option.size > 1 && option.choice(d) == c,
+                  option == ViewerOptions.SMART || option == ViewerOptions.AUTO,
+                  () -> {
+                    if (d.row != j) d.video.service.confirm = false;
+                    d.row = j;
+                    d.col = col;
+                  }));
+        }
+      }
+    } else if (d.directory.current == null
+        && u.screen == null
+        && d.page == RANKINGS
+        && !d.rankingRows().isEmpty()) {
+      int i = 0;
+      for (Rankings.Row row : d.rankingRows()) {
+        final int j = i++;
+        button(
+            row.rank
+                + "  "
+                + row.player
+                + " "
+                + row.team.name(d.english)
+                + " "
+                + Arrays.toString(row.cells),
+            493,
+            416 + j * (d.browse.large ? 90 : 68),
+            1339,
+            d.browse.large ? 90 : 68,
+            d.pick == j,
+            () -> {
+              d.navigation = false;
+              d.browse.focus = Browse.Focus.RESULTS;
+              d.pick = j;
+              d.pickTeam = false;
+            });
+        identify(
+            "rank/"
+                + d.browse.league.key
+                + "/"
+                + row.team.id
+                + "/"
+                + (row.athlete == null ? "" : row.athlete.id));
+      }
+    } else if (d.directory.current == null
+        && u.screen == null
+        && (d.page == HISTORY
+            || d.page == SCHEDULE
+            || d.page == FOLLOWING
+            || d.page == HOME && d.mode == 1)) {
+      List<Match> games = d.list();
+      boolean grid = d.page == HOME || d.page == FOLLOWING;
+      int n = d.page == HOME ? d.library.capacity() : 6;
+      int selected = d.page == HISTORY ? d.browse.index() : d.selected(games);
+      int start = selected / n * n;
+      for (int i = start; i < Math.min(games.size(), start + n); i++) {
+        Match m = games.get(i);
+        WallLayout box = new WallLayout(n, i - start);
+        button(
+            m.teamAt(0).name(d.english)
+                + " "
+                + m.displayScore()
+                + " "
+                + m.teamAt(1).name(d.english)
+                + " "
+                + m.status(d.english),
+            grid ? box.x : 493,
+            grid ? box.y : 274 + 115 * (i - start),
+            grid ? box.width : 1339,
+            grid ? box.height : 103,
+            selected == i,
+            () -> d.focusGame(m));
+        identify("game/" + m.key);
+      }
+      if (games.isEmpty())
+        button(FocusLabels.focusLabel(d), 493, 340, 1339, 480, true, () -> d.navigation = false);
+    } else if (u.screen == null
+        && d.directory.current == null
+        && d.page == HOME
+        && d.mode != 1
+        && d.hero() != null) {
+      Match m = d.hero();
+      String game =
+          m.teamAt(0).name(d.english) + " " + m.displayScore() + " " + m.teamAt(1).name(d.english);
+      button(game + " " + m.status(d.english), 400, 200, 1120, 362, false, null);
+      button(d.tr("比赛详情", "Game details"), 638, 576, 302, 88, d.action == 0, () -> d.focusHero(0));
+      identify(m.key + "/open");
+      if (d.video.watchable(m, now)) {
+        button(
+            d.tr("看直播", "Watch live"),
+            952,
+            576,
+            246,
+            88,
+            d.action == WATCH,
+            () -> d.focusHero(WATCH));
+        identify(m.key + "/watch");
+      }
+      button(
+          d.tr("收藏", "Star"),
+          m.live() ? 1201 : 1090,
+          576,
+          80,
+          88,
+          d.favorite(m),
+          () -> d.focusHero(1));
+      identify(m.key + "/star");
+    } else button(FocusLabels.focusLabel(d), 90, 190, 1740, 730, true, () -> {});
+    if (u.screen != null || d.directory.current != null || !SECTIONS.contains(d.page))
+      button(d.tr("返回", "Back"), 78, 34, 131, 81, false, BACK);
+  }
+
+  static final Runnable BACK = () -> {};
+}

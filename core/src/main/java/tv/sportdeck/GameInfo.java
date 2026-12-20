@@ -48,7 +48,8 @@ final class GameInfo {
       Geography.City city) {
     JSONObject season = obj(event, "season"), series = obj(c, "series");
     int[] counts = {-1, -1};
-    String winner = "";
+    String winner = "", matchWinner = "";
+    boolean multi = series.optJSONArray("competitors") != null || c.has("leg");
     boolean playoff = league.basketball() && "playoff".equals(series.optString("type"));
     int leg = obj(c, "leg").optInt("value", 0);
     for (JSONObject team : list(series, "competitors")) {
@@ -64,8 +65,11 @@ final class GameInfo {
       if (side < 0) continue;
       if (!league.basketball() && counts[side] < 0)
         counts[side] = team.optInt("aggregateScore", -1);
-      if (leg == 0 && !league.basketball() && team.optBoolean("winner")) winner = id;
+      multi |= team.has("aggregateScore");
+      if (!league.basketball() && team.optBoolean("winner")) matchWinner = id;
     }
+    if (!multi && winner.isEmpty()) winner = matchWinner;
+    if (series.has("completed") && !series.optBoolean("completed")) winner = "";
     StringBuilder cards = new StringBuilder();
     for (JSONObject item : list(c, "details")) {
       String type = obj(item, "type").optString("text").toLowerCase(Locale.US);
@@ -128,6 +132,15 @@ final class GameInfo {
 
   String seriesLabel(Match m, boolean en) {
     if (!series()) return leg > 0 ? (en ? "Leg " + leg : "第 " + leg + " 回合") : "";
-    return (m.nba() ? (en ? "Series " : "系列赛 ") : (en ? "Aggregate " : "总比分 ")) + home + "–" + away;
+    return (m.nba() ? (en ? "Series " : "系列赛 ") : (en ? "Aggregate " : "总比分 "))
+        + (m.nba() ? away + "–" + home : home + "–" + away);
+  }
+
+  boolean confirmed(Match m) {
+    if (advancing.isEmpty() || m.state != Match.State.FINAL || leg == 1) return false;
+    return m.nba()
+        ? series()
+        : leg >= 2
+            || stage.matches("round-of-.*|quarterfinals|semifinals|finals?|.*knockout.*|mls-cup");
   }
 }

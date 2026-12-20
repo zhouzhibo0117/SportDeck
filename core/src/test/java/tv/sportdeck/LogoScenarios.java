@@ -1,7 +1,9 @@
 package tv.sportdeck;
 
+import java.awt.image.BufferedImage;
 import java.nio.file.*;
 import java.util.*;
+import org.json.*;
 
 final class LogoScenarios {
   private static final String TEAM = "https://a.espncdn.com/i/teamlogos/soccer/500/132.png";
@@ -14,7 +16,146 @@ final class LogoScenarios {
     if (!ok) throw new AssertionError(why);
   }
 
+  private static final String DARK = LEAGUE.replace("/500/", "/500-dark/");
+
+  private static BufferedImage circle(int color) {
+    BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+    for (int y = 0; y < 64; y++)
+      for (int x = 0; x < 64; x++)
+        if ((x - 32) * (x - 32) + (y - 32) * (y - 32) < 30 * 30) image.setRGB(x, y, color);
+    return image;
+  }
+
+  private Match cup(TestData t, JSONObject... marks) throws Exception {
+    JSONObject cup = Archive.json(TestData.bytes("center")).getJSONObject("cup");
+    JSONArray logos = new JSONArray();
+    for (JSONObject mark : marks) logos.put(mark);
+    cup.put("leagues", new JSONArray().put(new JSONObject().put("logos", logos)));
+    return t.feed.parse(League.CLUB_WORLD, cup.toString().getBytes("UTF-8")).get(0);
+  }
+
+  private void competitionLogos(TestData t) throws Exception {
+    JSONObject normal =
+        new JSONObject().put("href", LEAGUE).put("rel", new JSONArray().put("full").put("default"));
+    JSONObject dark =
+        new JSONObject().put("href", DARK).put("rel", new JSONArray().put("dark").put("full"));
+    JSONObject plain = new JSONObject().put("href", TEAM);
+    Match m = cup(t, dark, plain, normal);
+    check(
+        m.competitionLogo(false).equals(LEAGUE) && m.competitionLogo(true).equals(DARK),
+        "prefer labelled variants in either order");
+    check(
+        cup(t, normal, dark).competitionLogo(true).equals(DARK),
+        "a second logo can be the dark variant");
+    check(
+        cup(t, normal).competitionLogo(true).equals(LEAGUE),
+        "single competition image in both themes");
+    check(
+        cup(t, new JSONObject(), new JSONObject().put("href", JSONObject.NULL), plain)
+            .competitionLogo(true)
+            .equals(TEAM),
+        "unlabelled image after missing entries");
+    check(
+        cup(
+                t,
+                new JSONObject()
+                    .put("href", "http://invalid.test/badge")
+                    .put("rel", dark.get("rel")),
+                normal)
+            .competitionLogo(true)
+            .equals(LEAGUE),
+        "skip unusable dark image");
+    check(cup(t).competitionLogo(true).isEmpty(), "missing competition image");
+    String root = "https://a.espncdn.com/combiner/i?img=/i/";
+    String nba = root + "teamlogos/leagues/500-dark/nba.png&w=500&h=500&transparent=true";
+    String asian = root + "leaguelogos/soccer/500-dark/2243.png";
+    check(
+        LogoCache.accepts(nba) && LogoCache.accepts(asian), "NBA and Asian Cup CDN image formats");
+    for (String bad :
+        Arrays.asList(
+            nba + "&other=1",
+            asian + "#bad",
+            asian + "?x=1",
+            asian.replace("2243", "../3"),
+            nba.replace("leagues", "nba")))
+      check(!LogoCache.accepts(bad), "only exact competition image formats enter the logo cache");
+
+    DesktopSurface s = new DesktopSurface();
+    int surface = 0xff262e43, day = 0xff331044, night = 0xffddf4ff;
+    s.supply(LEAGUE, circle(day));
+    s.supply(DARK, circle(night));
+    for (int mode : new int[] {2, 1, 2}) {
+      t.deck.appearance = mode;
+      s.box(0, 0, 200, 200, 0, surface);
+      s.requested.clear();
+      new DeckPainter(s, t.deck, t.now).league(m, 100, 100, 60);
+      check(
+          s.requested.equals(Collections.singleton(mode == 2 ? DARK : LEAGUE)),
+          "request only the visible theme");
+      check(
+          s.frame.getRGB(100, 100) == (mode == 2 ? night : day),
+          "switch the artwork when the theme changes");
+      check(s.frame.getRGB(79, 79) == surface, "leave transparent corners untouched");
+    }
+    s.unavailable.add(DARK);
+    s.requested.clear();
+    new DeckPainter(s, t.deck, t.now).league(m, 100, 100, 60);
+    check(
+        s.frame.getRGB(100, 100) == day && s.requested.equals(Collections.singleton(LEAGUE)),
+        "failed dark variant retries with the original");
+    s.unavailable.add(LEAGUE);
+    s.box(0, 0, 200, 200, 0, surface);
+    new DeckPainter(s, t.deck, t.now).league(m, 100, 100, 60);
+    check(s.frame.getRGB(79, 79) == surface, "offline glyph has no added background");
+    boolean visible = false;
+    for (int y = 73; y <= 127; y++)
+      for (int x = 73; x <= 127; x++) if ((s.frame.getRGB(x, y) & 255) > 170) visible = true;
+    check(visible, "offline glyph remains visible on dark surfaces");
+    s.g.dispose();
+  }
+
+  private void scheduleCrest(TestData t) throws Exception {
+    Match m = cup(t);
+    check(m.away.id.equals("160"), "PSG is the visiting side in the Club World Cup fixture");
+    Deck d = t.deck;
+    d.boards.replace(League.CLUB_WORLD, Collections.singletonList(m), t.now + 1000);
+    d.go(1, t.now + 1200);
+    d.filter = League.CLUB_WORLD.position() + 1;
+    d.focusGame(m);
+    DesktopSurface s = new DesktopSurface();
+    int navy = 0xff001e42;
+    s.supply(m.away.logo, circle(navy));
+    for (int mode : new int[] {2, 1}) {
+      d.appearance = mode;
+      new DeckPainter(s, d, t.now + 1800).draw();
+      // Sample the first schedule row inside the crest, then just outside its circular edge.
+      check(s.frame.getRGB(1361, 321) == navy, "load PSG in the first schedule row");
+      check(
+          s.frame.getRGB(1340, 300) == s.frame.getRGB(1324, 300),
+          "PSG transparent corner shows the same row as the adjacent pixel");
+    }
+    s.g.dispose();
+  }
+
   int run() throws Exception {
+    for (String url :
+        Arrays.asList(
+            HonourArt.BALLON,
+            HonourArt.UCL,
+            HonourArt.EURO,
+            HonourArt.SUPER,
+            HonourArt.SHIELD,
+            HonourArt.CLUB_CLASSIC,
+            Trophy.PREMIER.url,
+            Web.COPA_TROPHY)) {
+      check(
+          Web.allowed(url, true) && !Web.allowed(url, false) && LogoCache.accepts(url),
+          "trophies use the logo cache");
+      check(
+          !Web.allowed(url + "?id=1", true) && !LogoCache.accepts(url + "?id=1"),
+          "no query on trophy images");
+    }
+    check(!Web.allowed(HonourArt.UCL.replace("nfhhj6", "other6"), true), "unknown award image");
     for (String s : Arrays.asList(TEAM, FLAG, LEAGUE, TEAM.replace("soccer", "nba")))
       check(LogoCache.accepts(s), "Expected logo");
     for (String s :
@@ -26,6 +167,108 @@ final class LogoScenarios {
             TEAM.replace("a.espncdn.com", "test.invalid"),
             "",
             null)) check(!LogoCache.accepts(s), "Unexpected logo");
+    competitionLogos(new TestData());
+    scheduleCrest(new TestData());
+    TestData t = new TestData();
+    check("卡斯塔内".equals(t.names.get("soccer.134106", 1, "")), "French cup team missing");
+    org.json.JSONObject source =
+        new org.json.JSONObject("{\"logo\":\"\",\"logos\":[{}, {\"href\":\"" + TEAM + "\"}]}");
+    check(
+        TEAM.equals(t.names.badge(League.CHAMPIONS, "132", source)),
+        "skip blank primary and first href");
+    source.put("logo", org.json.JSONObject.NULL);
+    check(
+        TEAM.equals(t.names.badge(League.CHAMPIONS, "132", source)),
+        "null logo does not mask valid secondary url");
+    String alternate = t.names.badge(League.COUPE, "134106", "");
+    check(
+        alternate.endsWith("/293333.png")
+            && LogoCache.accepts(alternate)
+            && Web.allowed(alternate, true),
+        "Castanet mapped by ID");
+    check(
+        t.names.badge(League.NBA, "134106", "").isEmpty()
+            && t.names.badge(League.COUPE, "9000000", "").isEmpty(),
+        "no cross-sport or guessed crest");
+    check(
+        !LogoCache.accepts(LogoCache.TEAM_BASE + "../123.png")
+            && !LogoCache.accepts(LogoCache.TEAM_BASE + "default.png"),
+        "numeric crest paths only");
+    Subject saved =
+        new Subject(League.COUPE, Subject.team("134106", "Castanet", "Castanet", "CAS", ""), null);
+    Subject updated = Subject.decode(saved.encode(), t.names);
+    check(
+        updated.name(false).equals("卡斯塔内")
+            && updated.name(true).equals("Castanet")
+            && updated.team.logo.equals(alternate),
+        "saved team refreshes names and missing crest");
+    Artwork round =
+        Artwork.crest(
+            100,
+            100,
+            (y, row) -> {
+              for (int x = 0; x < 100; x++)
+                row[x] = (x - 50) * (x - 50) + (y - 50) * (y - 50) < 46 * 46 ? 0xff001e42 : 0;
+            });
+    Artwork wide =
+        Artwork.crest(
+            100,
+            100,
+            (y, row) -> {
+              Arrays.fill(row, 0x00ffffff);
+              if (y >= 32 && y < 68) Arrays.fill(row, 4, 96, 0xffef003e);
+            });
+    float big = wide.scale(248, 184);
+    check(
+        big > round.scale(248, 184) * 1.35f && big * 92 <= 248.001f,
+        "wide crest balances a dense badge in the available space");
+    check(
+        wide.scale(40, 40) * 92 <= 40.001f && round.scale(40, 40) * 92 > 33, "compact row bounds");
+    Artwork narrow =
+        Artwork.crest(
+            80,
+            120,
+            (y, row) -> {
+              Arrays.fill(row, 0);
+              if (y >= 10 && y < 90) Arrays.fill(row, 10, 28, 0xff000000);
+            });
+    check(
+        narrow.offsetX == 21 && narrow.offsetY == 10 && narrow.scale(60, 40) == .5f,
+        "centre the visible shape without clipping");
+    Artwork blank = Artwork.crest(32, 64, (y, row) -> {});
+    check(blank.scale(20, 32) == .5f && blank.offsetX == 0, "empty transparent image");
+    Artwork edge =
+        Artwork.crest(
+            64,
+            64,
+            (y, row) -> {
+              Arrays.fill(row, 0);
+              row[0] = row[63] = 0x01000000;
+            });
+    check(edge.scale(72, 60) <= 60f / 64, "preserve translucent boundary");
+    DesktopSurface device = new DesktopSurface();
+    Painter painter = new DeckPainter(device, t.deck, t.now);
+    String juventus = TEAM.replace("132.png", "111.png");
+    String away = juventus.replace("/500/", "/500-dark/");
+    Match.Team juve = Subject.team("111", "Juventus", "尤文图斯", "JUV", juventus);
+    painter.badge(juve, 130, 130, 72);
+    check(
+        device.requested.contains(away) && !device.requested.contains(juventus),
+        "use the white Juventus mark on dark backgrounds");
+    device.unavailable.add(away);
+    painter.badge(juve, 130, 130, 72);
+    check(device.requested.contains(juventus), "failed dark variant falls back to original");
+    device.requested.clear();
+    t.deck.appearance = 1;
+    new DeckPainter(device, t.deck, t.now).badge(juve, 130, 130, 72);
+    check(
+        device.requested.contains(juventus) && !device.requested.contains(away),
+        "use the original Juventus mark in light mode");
+    t.deck.appearance = 2;
+    String red = TEAM.replace("132.png", "364.png");
+    device.unavailable.add(red.replace("/500/", "/500-dark/"));
+    painter.badge(Subject.team("364", "Liverpool", "利物浦", "LIV", red), 130, 130, 72);
+    check(device.requested.contains(red), "dark crest failure returns to regular crest");
     Path folder = Files.createTempDirectory("sd-logos-");
     Disk storage = new Disk(folder.toFile(), 180);
     LogoCache cache = new LogoCache(storage);

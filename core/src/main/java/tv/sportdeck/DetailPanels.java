@@ -20,9 +20,22 @@ final class DetailPanels extends Painter {
   private void panel(int side, String title, String subtitle, boolean team) {
     int x = xs[side];
     panelBox(x, 443, 855, 512, 30);
-    if (team) badge(game.team(side), x + 52, 496, 45);
+    if (team && !(game.nba() && d.tab == 1)) badge(game.teamAt(side), x + 52, 496, 45);
     float w = Math.min(370, s.measure(subtitle, 24, false));
-    if (team) left(title, x + 90, 496, 700 - w, 31, ink);
+    if (team)
+      left(
+          title,
+          x + 90,
+          496,
+          d.tab == 1
+                  && !game.nba()
+                  && d.pick >= 0
+                  && d.playerSide == side
+                  && now >= d.detailControls.revealAt
+              ? 88
+              : 700 - w,
+          31,
+          ink);
     else
       heading(
           side == 0
@@ -34,7 +47,20 @@ final class DetailPanels extends Painter {
           760 - w,
           31,
           ink);
+
     text(subtitle, x + 820, 496, 376, 24, false, RIGHT, muted);
+  }
+
+  static boolean delayed(Deck deck, Match match, Detail detail, long time) {
+    return detail != null
+        && (deck.boards.detailError.equals(match.key)
+            || match.live() && time - detail.fetched > 60000);
+  }
+
+  void warning(float x, float y) {
+    String time = detail.fetched > 0 ? Dates.format(detail.fetched, "HH:mm:ss") : "–";
+    heading(Icon.WARNING, t("统计延迟", "Stats delayed"), x - 344, y, 216, 23, orange);
+    right(time, x, y, 115, 23, orange);
   }
 
   private void missing(int i, String msg) {
@@ -42,13 +68,18 @@ final class DetailPanels extends Painter {
   }
 
   void moments(int page) {
-    panel(0, t("关键事件", "Key Events"), t("最新在前", "Latest first"), false);
-    if (detail.events.isEmpty()) {
+    List<Moment> shown = d.detailControls.events(detail);
+    panel(
+        0,
+        t("关键事件", "Key Events"),
+        d.detailControls.focusEvents ? t("进球与红牌", "Goals & reds") : t("最新在前", "Latest first"),
+        false);
+    if (shown.isEmpty()) {
       missing(0, t("暂未记录关键事件", "No key events recorded"));
       return;
     }
-    for (int i = page * 5; i < Math.min((page + 1) * 5, detail.events.size()); i++) {
-      Moment e = detail.events.get(i);
+    for (int i = page * 5; i < Math.min((page + 1) * 5, shown.size()); i++) {
+      Moment e = shown.get(i);
       float y = 577 + i % 5 * 76;
       if (i % 5 > 0) s.line(122, y - 38, 905, y - 38, 1, soft);
       left(e.time, 121, y, 113, 27, ink);
@@ -60,56 +91,48 @@ final class DetailPanels extends Painter {
               ? Icon.CARD
               : e.kind.equals("Substitution")
                   ? Icon.SWAP
-                  : e.kind.contains("Goal") || e.kind.contains("Scored")
+                  : e.scoring
                       ? Icon.BALL
                       : e.kind.contains("Saved") || e.kind.contains("Blocked")
                           ? Icon.SHIELD
                           : Icon.TARGET;
-      caption(mark, eventName(e.kind), 906, y, 222, 24, color, RIGHT, false, false);
+      String score = mark == Icon.BALL ? goalScore(e) : "";
+      if (score.isEmpty())
+        caption(mark, eventName(e.kind), 906, y, 222, 24, color, RIGHT, false, false);
+      else {
+        s.box(726, y - 25, 180, 50, 18, blend(card, blue, .13f));
+        centered(Icon.BALL, score, 816, y, 166, 27, blue);
+      }
     }
   }
 
-  private String eventName(String type) {
-    if (en) return type;
-    switch (type) {
-      case "Goal":
-        return "进球";
-      case "Goal - Header":
-        return "头球破门";
-      case "Goal - Free-kick":
-      case "Goal - Free Kick":
-        return "任意球破门";
-      case "Goal - Volley":
-        return "凌空破门";
-      case "Goal - Penalty":
-        return "点球命中";
-      case "Shot On Target":
-        return "射正";
-      case "Shot Off Target":
-        return "射偏";
-      case "Shot Blocked":
-        return "射门被挡";
-      case "Shot Hit Woodwork":
-        return "击中门框";
-      case "Yellow Card":
-        return "黄牌";
-      case "Red Card":
-        return "红牌";
-      case "Second Yellow Card":
-        return "两黄变红";
-      case "Penalty - Scored":
-        return "点球命中";
-      case "Own Goal":
-        return "乌龙球";
-      case "Penalty - Missed":
-        return "点球射失";
-      case "Penalty - Saved":
-        return "点球被扑";
-      case "Substitution":
-        return "换人";
-      default:
-        return type.startsWith("Goal - ") ? "进球" : type;
+  private String goalScore(Moment event) {
+    List<Analysis.Play> plays = detail.analysis.plays;
+    if (!event.id.isEmpty() && !plays.isEmpty()) {
+      Analysis.Play end = plays.get(plays.size() - 1);
+      if (end.home == game.home.score && end.away == game.away.score) {
+        for (Analysis.Play play : plays)
+          if (play.id.equals(event.id) && play.side == event.side) return play.score();
+      }
     }
+    // Some key-event feeds omit both the ID and period. Accept the descending clock
+    // only if every goal is ordered unambiguously and the complete tally agrees.
+    int home = game.home.score, away = game.away.score;
+    String score = "";
+    long previous = Long.MAX_VALUE;
+    for (Moment row : detail.events) {
+      if (!row.scoring) continue;
+      if (row.order <= 0 || row.order >= previous) return "";
+      previous = row.order;
+      if (row == event) score = home + " – " + away;
+      if (row.side == 0) home--;
+      else away--;
+    }
+    return home == 0 && away == 0 ? score : "";
+  }
+
+  private String eventName(String type) {
+    return EventNames.event(type, en);
   }
 
   private String stat(int side, String key) {
@@ -126,7 +149,7 @@ final class DetailPanels extends Painter {
   }
 
   void stats() {
-    panel(1, t("球队数据", "Team Stats"), game.home.abbr + "  /  " + game.away.abbr, false);
+    panel(1, t("球队数据", "Team Stats"), game.teamAt(0).abbr + "  /  " + game.teamAt(1).abbr, false);
     String[] keys =
         game.nba()
             ? new String[] {
@@ -154,7 +177,7 @@ final class DetailPanels extends Painter {
             .split("[|]");
     for (int i = 0; i < keys.length; i++) {
       float y = 571 + 63 * i;
-      String a = stat(0, keys[i]), b = stat(1, keys[i]);
+      String a = stat(game.sideAt(0), keys[i]), b = stat(game.sideAt(1), keys[i]);
       float x = number(a), z = number(b);
       float total = keys[i].endsWith("Pct") ? 100 : Math.max(1, x + z);
       left(a, 1012, y, 103, 27, ink);
@@ -169,9 +192,9 @@ final class DetailPanels extends Painter {
   }
 
   void recent(int i) {
-    Team team = game.team(i);
+    Team team = game.teamAt(i);
     int x = xs[i];
-    List<String[]> rows = detail.sides[i].recent;
+    List<String[]> rows = detail.sides[game.sideAt(i)].recent;
     panel(i, team.name(en), t("近五场 · 本队在前", "Last five · Team first"), true);
     if (rows.isEmpty()) {
       missing(i, t("暂无近期比赛", "No recent results"));
@@ -215,7 +238,7 @@ final class DetailPanels extends Painter {
           23,
           muted);
       for (int j = 0; j < 2; j++) {
-        Team team = game.team(j);
+        Team team = game.teamAt(j);
         String v =
             i == count
                 ? (team.score < 0 ? "–" : String.valueOf(team.score))
@@ -224,52 +247,42 @@ final class DetailPanels extends Painter {
       }
     }
     for (int i = 0; i < 2; i++) {
-      badge(game.team(i), 1038, 705 + i * 109, 53);
-      left(game.team(i).abbr, 1084, 705 + i * 109, 99, 25, ink);
+
+      left(game.teamAt(i).abbr, 1084, 705 + i * 109, 99, 25, ink);
     }
     s.line(1013, 650, 1798, 650, 1.5f, soft);
     s.line(1013, 760, 1798, 760, 1.5f, soft);
   }
 
   void lead() {
-    panel(0, t("比分走势", "Lead Tracker"), t("上方为主队领先", "Home lead above zero"), false);
+    panel(0, t("比分走势", "Lead Tracker"), t("上方为客队领先", "Away lead above zero"), false);
     if (detail.lead.isEmpty()) {
       missing(0, t("暂无逐球记录", "No play-by-play yet"));
       return;
     }
-    int high = 0, low = 0;
-    for (int[] p : detail.lead) {
-      high = Math.max(high, p[1]);
-      low = Math.min(low, p[1]);
-    }
-    float max = Math.max(1, Math.max(high, -low)),
-        duration = GameClock.end(Math.max(4, game.period));
-    s.line(131, 686, 897, 686, 2, muted);
-    for (int i = 0; i <= 4; i++) {
-      float x = 131 + 766f * 720000 * i / duration;
-      s.line(x, 566, x, 807, 1, soft);
-      mid(i == 0 ? t("开场", "Start") : "Q" + i, x + 12, 839, 76, 20, muted);
-    }
-    s.chart(Chart.LEAD, detail, game.period, dark, () -> drawLead(max, duration));
-    left(game.home.abbr + t(" 最大领先 ", " max lead ") + high, 132, 903, 356, 24, orange);
-    right(game.away.abbr + t(" 最大领先 ", " max lead ") + (-low), 897, 903, 356, 24, blue);
+    new LeadPlot(s, d, now).draw(game, detail);
   }
 
-  private void drawLead(float max, float duration) {
-    float previousX = 131, previousY = 686;
-    for (int[] p : detail.lead) {
-      float x = 131 + 766 * Math.min(1, p[0] / duration), y = 686 - 117 * p[1] / max;
-      s.line(previousX, previousY, x, previousY, 4, previousY <= 686 ? orange : blue);
-      s.line(x, previousY, x, y, 4, y <= 686 ? orange : blue);
-      previousX = x;
-      previousY = y;
-    }
+  void tactics(boolean roster) {
+    for (int i = 0; i < 2; i++) pitch(i, roster);
+    if (roster) return;
+    new PitchLayer(s, d, now, xs).draw(game, detail);
   }
 
-  void pitch(int i, boolean roster) {
+  private void pitch(int i, boolean roster) {
     Side a = detail.sides[i];
     int x = xs[i];
-    panel(i, game.team(i).name(en), a.formation, true);
+    Player chosen =
+        d.playerSide == i && d.pick >= 0 && d.pick < a.starters.size()
+            ? a.starters.get(d.pick)
+            : null;
+    boolean reveal = chosen != null && now >= d.detailControls.revealAt;
+    panel(
+        i,
+        reveal ? game.team(i).abbr : game.teamAt(i).name(en),
+        reveal ? Formation.role(chosen, en) : a.formation,
+        true);
+    if (reveal) playerLabel(chosen.en, x + 189, 496, 447, 30, LEFT);
     int[][] formation = Formation.positions(a);
     if (a.starters.isEmpty()) {
       missing(i, t("暂无首发名单", "Lineup unavailable"));
@@ -289,63 +302,63 @@ final class DetailPanels extends Painter {
       }
       return;
     }
-    int green = dark ? 0xff102e2d : 0xffe1f0eb, grid = dark ? 0xff34645b : 0xff91b7aa;
-    s.box(x + 25, 543, 805, 387, 18, green);
-    s.border(x + 39, 556, 777, 361, 5, 2, grid);
-    s.line(x + 427, 556, x + 427, 917, 2, grid);
-    s.border(x + 370, 680, 114, 114, 57, 2, grid);
-    s.border(x + 39, 637, 123, 200, 1, 2, grid);
-    s.border(x + 693, 637, 123, 200, 1, 2, grid);
-    for (int k = 0; k < formation.length; k++) {
-      int[] line = formation[k];
-      float cx = x + 119 + 617f * k / (formation.length - 1);
-      for (int j = 0; j < line.length; j++) {
-        float cy = 722 + (j - (line.length - 1) * .5f) * Math.min(108, 373f / line.length);
-        Player p = a.starters.get(line[j]);
-        disc(cx, cy, 21, i == 0 ? 0xffa91d39 : 0xff13598a);
-        mid(p.number, cx, cy, 39, 22, WHITE);
-        s.box(cx - 77, cy + 23, 154, 27, 7, green);
-        mid(p.shortEn, cx, cy + 36, 151, 21, ink);
-      }
-    }
   }
 
   void court(int i) {
-    Side side = detail.sides[i];
+    Side side = detail.sides[game.sideAt(i)];
     int made = 0;
-    for (Shot a : side.shots) if (a.made) made++;
+    int located = 0;
+    for (Shot a : side.shots)
+      if (a.visible()
+          && (!d.choices.filtered(game.sideAt(i)) || d.choices.include(game.sideAt(i), a))) {
+        located++;
+        if (a.made) made++;
+      }
     panel(
         i,
-        game.team(i).name(en),
-        side.shots.isEmpty() ? "" : made + " / " + side.shots.size(),
+        game.teamAt(i).name(en),
+        d.choices.filtered(game.sideAt(i))
+            ? d.choices.shotTitle + (located > 0 ? "    " + made + "/" + located : "")
+            : side.shots.isEmpty()
+                ? ""
+                : Advanced.locations(side, en) + t("  ·  ● 命中 ", "  ·  ● Made ") + made,
         true);
-    if (side.shots.isEmpty()) {
-      missing(i, t("暂无出手坐标", "Shot locations unavailable"));
+    if (d.choices.filtered(game.sideAt(i))) {
+      if (located == 0) missing(i, t("所选范围无坐标", "No locations for this filter"));
+      else drawShots(i, side, true);
+      return;
+    }
+    if (located == 0) {
+      missing(
+          i,
+          "0-0".equals(side.stats.get("fieldGoalsMade-fieldGoalsAttempted"))
+              ? t("暂无出手", "No attempts")
+              : t("暂无出手坐标", "Shot locations unavailable"));
       return;
     }
     s.chart(
-        i == 0 ? Chart.HOME_SHOTS : Chart.AWAY_SHOTS,
+        game.sideAt(i) == 0 ? Chart.HOME_SHOTS : Chart.AWAY_SHOTS,
         detail,
         game.period,
         dark,
-        () -> drawShots(i, side));
+        () -> drawShots(i, side, false));
   }
 
   void prepareShots() {
     for (int i = 0; i < 2; i++) {
       final int index = i;
-      Side side = detail.sides[i];
+      Side side = detail.sides[game.sideAt(i)];
       if (!side.shots.isEmpty())
         s.prepareChart(
-            i == 0 ? Chart.HOME_SHOTS : Chart.AWAY_SHOTS,
+            game.sideAt(i) == 0 ? Chart.HOME_SHOTS : Chart.AWAY_SHOTS,
             detail,
             game.period,
             dark,
-            () -> drawShots(index, side));
+            () -> drawShots(index, side, false));
     }
   }
 
-  private void drawShots(int i, Side side) {
+  private void drawShots(int i, Side side, boolean filter) {
     float x = xs[i] + 213, y = 536, unit = 8.55f;
     int grid = dark ? 0xff66778b : 0xff8d9dad;
     s.border(x, y, 50 * unit, 46 * unit, 1, 2, grid);
@@ -366,6 +379,7 @@ final class DetailPanels extends Painter {
     }
     s.line(px, py, px, y, 1.9f, grid);
     for (Shot a : side.shots) {
+      if (!a.visible() || filter && !d.choices.include(game.sideAt(i), a)) continue;
       float cx = x + (float) a.x * unit, cy = baseY + (float) a.y * unit;
       if (cy < y - 4 || cy > y + 46 * unit + 3) continue;
       if (a.made) disc(cx, cy, 4.7f, blue);
@@ -378,27 +392,21 @@ final class DetailPanels extends Painter {
 
   void players(int index) {
     if (detail.pairs() == 0) {
-      empty(
-          t("球员数据暂未发布", "Player stats unavailable"),
-          t("保留本场比分，待数据源更新", "Scores remain available while we wait for stats"),
-          960,
-          658,
-          1410);
+      empty(t("暂无球员统计", "No player stats"), "", 960, 658, 1410);
       return;
     }
     boolean pre = game.state == State.PRE;
     panelBox(88, 443, 1744, 512, 34);
     Player[] pair = new Player[2];
     for (int i = 0; i < 2; i++) {
-      List<Player> players = detail.sides[i].players;
       float x = i == 0 ? 410 : 1510;
-      if (players.isEmpty()) {
+      Player p = d.choices.player(detail, game.sideAt(i), index);
+      if (p == null) {
         mid(t("暂无数据", "Unavailable"), x, 674, 495, 32, muted);
         continue;
       }
-      Player p = players.get(index % players.size());
       pair[i] = p;
-      Team team = game.team(i);
+      Team team = game.teamAt(i);
       disc(x, 623, 124, blend(soft, team.color, .13f));
       if (portrait(game.league, p, x, 623, 248) != Portrait.READY)
         mid(p.number.isEmpty() ? team.abbr : p.number, x, 623, 186, 89, ink);

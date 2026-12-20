@@ -122,10 +122,10 @@ final class LiveRead<T> {
     pending = null;
     if (previous.connection.get() == null) return;
     try {
-      // Never block a remote key event waiting for a TLS read to finish.
+      // Disconnect off the input thread.
       CLOSER.execute(previous::disconnect);
     } catch (RejectedExecutionException busy) {
-      // The read also checks cancellation between chunks and disconnects in finally.
+      // The read loop checks cancellation between chunks.
     }
   }
 }

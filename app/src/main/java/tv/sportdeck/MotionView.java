@@ -5,7 +5,7 @@ import android.graphics.Paint;
 import android.os.SystemClock;
 import android.view.View;
 
-/** Keep time-driven strokes independent from image loading, layout and text measurement. */
+/** Timed strokes reuse the measured layout. */
 final class MotionView extends View {
   private final MainActivity owner;
   private final AndroidSurface surface;
@@ -22,7 +22,23 @@ final class MotionView extends View {
   }
 
   private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-  long scoreAt;
+  private DeckPainter overlay;
+  private int seconds = -1;
+  private boolean paused;
+  long inputAt;
+  private int prior = -1;
+  private long sampleAt;
+
+  void trace(long now) {
+    if (android.os.Build.VERSION.SDK_INT >= 29
+        && inputAt > 0
+        && inputAt <= now
+        && now - inputAt < 1000)
+      android.os.Trace.setCounter("SportDeck.inputToDrawMs", now - inputAt);
+    inputAt = 0;
+  }
+
+  private String timeLabel;
 
   MotionView(MainActivity owner, AndroidSurface surface, Deck deck, View content) {
     super(owner);
@@ -36,32 +52,60 @@ final class MotionView extends View {
   @Override
   protected void onDraw(Canvas canvas) {
     if (!owner.inForeground()) return;
-    long age = SystemClock.uptimeMillis() - scoreAt;
-    boolean highlight = scoreAt > 0 && age < 1150;
-    boolean director = deck.auto() && deck.hero() != null;
+    ScoreMotion scores = surface.scores;
+    long remaining = scores.remaining(SystemClock.uptimeMillis());
+    boolean director = !deck.menu.active() && deck.auto() && deck.hero() != null;
     FocusMotion cursor = surface.cursor;
     long uptime = SystemClock.uptimeMillis();
+    trace(uptime);
     boolean moving = cursor.sample(uptime);
+    boolean demo = OptionsPainter.sampling(deck);
+    int key = demo ? deck.row * 10 + deck.col : -1;
+    if (key != prior) {
+      prior = key;
+      sampleAt = uptime;
+    }
+    float part =
+        demo && !deck.reduceMotion && deck.row == 2 && deck.col == 0
+            ? Math.min(1f, (uptime - sampleAt) / 220f)
+            : 1;
+    boolean word = surface.mark.expanded();
+    boolean preview = surface.previewAt >= 0;
+    float sample =
+        preview ? Math.min(1f, (float) (uptime - surface.previewAt) / DirectorSample.DURATION) : 1f;
     LivePulse pulses = surface.pulses;
     boolean live = deck.animated() && pulses.count() > 0;
     int noteOpacity = notice.opacity(uptime, deck.animated());
-    if (!highlight && !director && !cursor.visible && !live && noteOpacity == 0) return;
+    if (!preview
+        && !demo
+        && !word
+        && !scores.visible()
+        && !director
+        && !cursor.visible
+        && !live
+        && noteOpacity == 0) return;
     float scale = Math.min(getWidth() / 1920f, getHeight() / 1080f);
     canvas.save();
     canvas.translate((getWidth() - 1920 * scale) / 2, (getHeight() - 1080 * scale) / 2);
     canvas.scale(scale, scale);
     long now = System.currentTimeMillis();
     boolean glow = false;
-    if (cursor.visible || live || noteOpacity > 0) {
+    if (cursor.visible || live || demo || word || scores.visible() || preview || noteOpacity > 0) {
       surface.attach(canvas);
       try {
-        if (live) {
+        if (word) moving |= surface.mark.overlay(surface, canvas, uptime);
+        if (demo) new OptionsPainter(surface, deck, now).preview(part);
+        if (preview)
+          DirectorSample.draw(
+              surface, surface.previewX, surface.previewY, surface.sampleDark, sample);
+        if (live || scores.visible()) {
           canvas.save();
           if (content != null && deck.page != Deck.Page.DETAIL) {
             canvas.translate(content.getTranslationX() / scale, content.getTranslationY() / scale);
             canvas.scale(content.getScaleX(), content.getScaleY(), 960, 540);
           }
-          pulses.draw(surface, uptime);
+          if (live) pulses.draw(surface, uptime);
+          scores.draw(surface, uptime, deck.animated());
           canvas.restore();
         }
         if (noteOpacity > 0) notice.draw(surface, noteOpacity);
@@ -71,27 +115,37 @@ final class MotionView extends View {
       }
     }
     if (director && deck.toastUntil <= now) {
+      surface.attach(canvas);
+      try {
+        int left = DeckPainter.remaining(deck, now);
+        if (left != seconds
+            || paused != deck.paused
+            || overlay == null
+            || overlay.dark != deck.dark()
+            || overlay.en != deck.english) {
+          overlay = new DeckPainter(surface, deck, now, true);
+          seconds = left;
+          paused = deck.paused;
+          timeLabel = overlay.timerLabel(left);
+        }
+        overlay.countdown(timeLabel);
+      } finally {
+        surface.attach(null);
+      }
       stroke.setColor(deck.dark() ? 0xfff7f9fc : 0xff1a548e);
       canvas.drawRoundRect(90, 996, 90 + (float) (1740 * deck.progress(now)), 1004, 4, 4, stroke);
     }
-    if (highlight) {
-      stroke.setColor(0xfffe345d);
-      if (deck.animated()) stroke.setAlpha((int) (255 * (1 - age / 1150f)));
-      float width = deck.animated() ? 135 + 115 * Math.min(1, age / 450f) : 135;
-      float y =
-          deck.page == Deck.Page.DETAIL
-              ? 310
-              : deck.page == Deck.Page.HOME && deck.mode != 1 ? 446 : 1018;
-      canvas.drawRoundRect(960 - width, y, 960 + width, y + 6, 3, 3, stroke);
-    }
     canvas.restore();
-    if (moving
+    if (part < 1) postInvalidateOnAnimation();
+    else if (moving
+        || sample < 1
         || notice.fading(uptime, deck.animated())
         || deck.animated() && cursor.settling(uptime)
-        || highlight
-        || director && !deck.paused && !deck.navigation) {
-      if (!deck.animated()) postInvalidateDelayed(highlight ? 1150 - age : 1000);
+        || remaining > 0) {
+      if (!deck.animated()) postInvalidateDelayed(remaining > 0 ? remaining : 1000);
       else postInvalidateOnAnimation();
-    } else if (glow || live) postInvalidateDelayed(42);
+    } else if (director && !deck.paused && !deck.navigation)
+      postInvalidateDelayed(deck.animated() ? 35 : 500);
+    else if (glow || live) postInvalidateDelayed(52);
   }
 }

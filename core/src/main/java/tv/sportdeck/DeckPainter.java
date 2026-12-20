@@ -20,7 +20,7 @@ public final class DeckPainter extends Painter {
   }
 
   public void draw() {
-    s.beginFrame();
+    s.beginFrame(d.menu.active());
     boolean center = d.studio.atRoot();
     Match main = center ? d.studio.screen.game : d.hero();
     boolean photo =
@@ -38,7 +38,7 @@ public final class DeckPainter extends Painter {
       }
       s.box(0, 816, 1920, 264, 0, bg);
     } else if (map != null) {
-      if (!s.separateAtlas()) map.draw();
+      if (!s.separateAtlas()) s.map(map);
     } else s.box(0, 0, 1920, 1080, 0, bg);
     if (center) {
       if (photo) {
@@ -63,6 +63,7 @@ public final class DeckPainter extends Painter {
       s.beginContent();
       if (d.page == HISTORY || d.page == RANKINGS) new BrowsePainter(s, d, now).draw(map);
       else if (d.page == HOME_FILTER) new HomePickerPainter(s, d, now).draw();
+      else if (d.about.isOpen()) new AboutPainter(s, d, now).draw();
       else if (ViewerOptions.active(d.page)) new OptionsPainter(s, d, now).draw();
       else if (d.page == SCHEDULE) new MatchCards(s, d, now).schedule(map.regionLabel());
       else if (d.page == FOLLOWING || d.mode == 1) new MatchCards(s, d, now).wall();
@@ -73,24 +74,8 @@ public final class DeckPainter extends Painter {
       s.box(642, 918, 636, 78, 39, ink);
       mid(d.toast, 960, 957, 588, 29, bg);
     }
+    if (d.menu.active()) new MenuSheet(s, d, now).draw();
     s.endContent();
-  }
-
-  private void brand() {
-    float[] mark = {13, 4, 56, 4, 45, 15, 19, 15, 13, 21, 1, 21};
-    float[] lower = {
-      16, 18, 56, 18, 62, 20, 65, 25, 63, 31, 49, 46, 5, 46, 16, 35, 43, 35, 48, 30, 15, 30, 10, 27,
-      9, 23
-    };
-    float[] dash = {54, 15, 65, 4, 60, 4, 49, 15};
-    for (float[] a : new float[][] {mark, lower, dash}) {
-      for (int i = 0; i < a.length; i += 2) {
-        a[i] += 88;
-        a[i + 1] += 64;
-      }
-      s.polygon(a, a == dash ? 0xffff375e : ink);
-    }
-    if (d.page != HOME || d.studio.atRoot()) left("SportDeck", 161, 88, 255, 43, ink);
   }
 
   private static final Icon[] NAV = {
@@ -102,7 +87,10 @@ public final class DeckPainter extends Painter {
   }
 
   private void header(boolean over) {
-    brand();
+    s.brand(
+        ink,
+        (d.page != HOME || d.studio.atRoot())
+            && (!s.compactDisplay() || 960 - navWidth() / 2 - 392 >= 48));
     boolean center = d.studio.atRoot();
     if (d.page == HOME && !center) {
       symbol(209, 89, Icon.LAYOUT, false, over);
@@ -176,11 +164,13 @@ public final class DeckPainter extends Painter {
   }
 
   void moveRailFocus(int index) {
-    ring(88 + index % 4 * 442, 788, 418, 230, 29);
+    float x = 88 + index % 4 * 442;
+    ring(x, 788, 418, 230, 29);
+    s.focusRail(x, 788, 418, 230);
   }
 
   private void stadium(Match m) {
-    if (!s.image(m.background, 0, 0, 1920, 1035, true, false)) ArenaArt.draw(s, m);
+    if (!s.image(m.background, 0, 0, 1920, 1035, Surface.ImageFit.BACKDROP)) ArenaArt.draw(s, m);
 
     s.gradient(
         0,
@@ -188,14 +178,28 @@ public final class DeckPainter extends Painter {
         1920,
         825,
         true,
-        new int[] {alpha(m.home.color, 70), 0x00000000, alpha(m.away.color, 70)},
+        new int[] {alpha(m.teamAt(0).color, 70), 0x00000000, alpha(m.teamAt(1).color, 70)},
         new float[] {0, .5f, 1});
     float[] stops = {0, .20f, .43f, .57f, .73f, 1};
     int[] shades =
         dark ? new int[] {232, 167, 129, 167, 213, 255} : new int[] {247, 195, 155, 197, 230, 255};
     int[] colors = new int[shades.length];
-    for (int i = 0; i < shades.length; i++) colors[i] = alpha(bg, shades[i]);
+    float contrast = dark ? s.stadiumLight() : 1 - s.stadiumLight();
+    for (int i = 0; i < shades.length; i++) {
+      int shade = shades[i];
+      if (i > 0 && i < 5) shade += Math.round((255 - shade) * (.10f + .37f * contrast));
+      colors[i] = alpha(bg, shade);
+    }
     s.gradient(0, 0, 1920, 816, false, colors, stops);
+    int veil = alpha(bg, Math.round(22 * contrast));
+    s.gradient(
+        0,
+        0,
+        1920,
+        816,
+        true,
+        new int[] {alpha(bg, 0), veil, veil, alpha(bg, 0)},
+        new float[] {0, .18f, .82f, 1});
   }
 
   private String stat(Match m, Match.Team team) {
@@ -213,7 +217,7 @@ public final class DeckPainter extends Painter {
   }
 
   private void hero(Match m) {
-    String league = m.league.label(en), venue = en ? m.venue : m.venueZh;
+    String league = m.league.label(en), venue = m.venue;
     float w = Math.min(460, s.measure(league, 30, true)),
         v = Math.min(650, s.measure(venue, 28, false));
     float start = 960 - (w + v + (venue.isEmpty() ? 70 : 164)) / 2;
@@ -224,9 +228,9 @@ public final class DeckPainter extends Painter {
       caption(Icon.LOCATION, venue, start + w + 118, 206, v + 46, 28, ink, LEFT, false, false);
     }
     for (int i = 0; i < 2; i++) {
-      Match.Team team = m.team(i);
+      Match.Team team = m.teamAt(i);
       float x = i == 0 ? 410 : 1510;
-      badge(team, x, 358, 184);
+      badge(team, x, 358, 248, 184);
       mid(team.name(en), x, 500, 522, 45, ink);
       if (!d.auto())
         caption(
@@ -241,11 +245,16 @@ public final class DeckPainter extends Painter {
             false,
             false);
       float side = i == 0 ? 117 : 1803;
-      control(side - 32, 355, 64, 64, 32, true);
-      arrow(side, 387, i == 0 ? -1 : 1, 1, ink);
+      if (!d.inRail() && d.homeGames().size() > 1) {
+        boolean edge = !d.navigation && (i == 0 ? d.action == 0 : d.action == (d.auto() ? 2 : 1));
+        disc(side, 387, 31, alpha(bg, edge ? 124 : 47));
+        arrow(side, 387, i == 0 ? -1 : 1, .91f, alpha(ink, edge ? 175 : 62));
+      }
     }
-    String score = m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.score();
-    mid(score, 960, 347, 570, m.nba() || !m.scored() ? 144 : 188, ink);
+    String score = m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore();
+    if (m.scored() && m.state != Match.State.PRE)
+      s.scoreboard(m, 347, m.nba() ? 144 : 188, 570, ink);
+    else mid(score, 960, 347, 570, 144, ink);
     boolean live = m.live() && !d.boards.stale(m, now);
     String status = (live ? "" : Dates.format(m.start, "MM/dd") + "   ") + phaseLabel(m);
     float statusW = Math.min(510, s.measure(status, 27, true) + 84);
@@ -253,9 +262,10 @@ public final class DeckPainter extends Painter {
     centered(statusIcon(m), status, 960, 496, statusW - 34, 27, live ? WHITE : ink);
     float cy = d.auto() ? 644 : 610;
     boolean video = d.video.watchable(m, now);
-    float slot = video ? (en ? 258 : 216) : 0;
+    float slot = m.live() ? (en ? 258 : 216) : 0;
     float c = (d.auto() ? 866 : 915) - slot / 2;
-    boolean hot = !d.navigation && !d.inRail() && d.action == 0;
+    boolean hot = !d.video.lost() && !d.navigation && !d.inRail() && d.action == 0;
+    if (d.video.lost()) ring(714, 268, 492, 180, 32);
     float bw = en ? 324 : 262;
     control(c - bw / 2, cy - 37, bw, 74, 37, true);
     if (hot) {
@@ -280,8 +290,8 @@ public final class DeckPainter extends Painter {
           cy,
           slot - 16,
           !d.navigation && !d.inRail() && d.action == Deck.WATCH);
-      c += slot;
     }
+    c += slot;
     symbol(
         c + bw / 2 + 54,
         cy,
@@ -299,19 +309,27 @@ public final class DeckPainter extends Painter {
     } else new MatchCards(s, d, now).rail();
   }
 
+  static int remaining(Deck deck, long time) {
+    return deck.seconds() - (int) (deck.rotationElapsed(time) / 1000);
+  }
+
+  String timerLabel(int seconds) {
+    return (d.paused ? t("已暂停  ", "Paused  ") : "") + seconds + t(" 秒", " s");
+  }
+
+  void countdown(String label) {
+    heading(d.paused ? Icon.PAUSE : Icon.TIMER, label, 90, 961, 360, 24, muted);
+  }
+
   private void director(Match m) {
     List<Match> others = d.others();
     heading(Icon.DIRECTOR, mode(2), 90, 825, 445, 29, muted);
     left(
-        d.paused
-            ? t("轮播已暂停", "Rotation Paused")
-            : t("每 " + d.seconds() + " 秒切换", "Every " + d.seconds() + " Seconds"),
-        90,
-        894,
-        440,
-        40,
-        ink);
-    for (int i = 0; i < 2; i++) mid(stat(m, m.team(i)), 920, 831 + i * 65, 680, 28, ink);
+        t("每 " + d.seconds() + " 秒切换", "Every " + d.seconds() + " Seconds"), 90, 894, 440, 40, ink);
+    for (int i = 0; i < 2; i++) {
+      badge(m.teamAt(i), 644, 831 + i * 65, 45);
+      left(stat(m, m.teamAt(i)), 686, 831 + i * 65, 590, 28, ink);
+    }
     if (!others.isEmpty()) {
       Match n = d.moments.next(now);
       caption(
@@ -325,8 +343,19 @@ public final class DeckPainter extends Painter {
           RIGHT,
           true,
           false);
-      right(n.home.name(en) + "  vs  " + n.away.name(en), 1830, 894, 520, 33, ink);
+      right(
+          d.paused
+              ? t("已暂停", "Paused")
+              : n.key.equals(m.key)
+                  ? GameClock.close(m) ? t("比分胶着", "Close finish") : t("仅此一场直播", "Only live game")
+                  : n.teamAt(0).name(en) + "  vs  " + n.teamAt(1).name(en),
+          1830,
+          894,
+          520,
+          33,
+          ink);
     }
+    if (!separateProgress) countdown(timerLabel(remaining(d, now)));
     s.box(90, 996, 1740, 8, 4, soft);
     if (!separateProgress) s.box(90, 996, (float) (1740 * d.progress(now)), 8, 4, ink);
   }

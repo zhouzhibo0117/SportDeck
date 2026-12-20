@@ -51,7 +51,7 @@ final class DirectoryReports {
   void search(Screen s) {
     ui.title = ui.t("搜索", "Search");
     ui.caption = s.text;
-    ui.action(Icon.SEARCH, ui.t("重新搜索", "New search"), s.text, () -> ui.wantsKeyboard = true);
+    ui.action(Icon.SEARCH, ui.t("编辑原词", "Edit search"), "", () -> ui.wantsKeyboard = true);
     String q = Subject.fold(s.text);
     if (q.isEmpty()) return;
     Map<String, Subject> pool = new LinkedHashMap<>();
@@ -79,7 +79,15 @@ final class DirectoryReports {
         ui.entity(item);
         shown.add(item.key);
       }
+    int local = ui.rows.size();
     if (s.data != null) for (Subject item : s.data.people) if (shown.add(item.key)) ui.entity(item);
+    int remote = ui.rows.size() - local;
+    ui.caption =
+        s.text
+            + "   ·   "
+            + ui.t("本机 ", "Device ")
+            + (local - 1)
+            + (s.data == null ? "" : "   " + ui.t("网络 +", "Online +") + remote);
     Set<String> matches = new HashSet<>();
     for (List<Match> group : Arrays.asList(d.boards.games(), d.browse.results))
       for (Match m : group)
@@ -102,14 +110,19 @@ final class DirectoryReports {
     ui.title = item.name(d.english);
     ui.caption = item.meta(d.english);
     boolean follows = d.library.has(item);
-    ui.row(
-                follows ? Icon.STARRED : Icon.STAR,
-                follows ? ui.t("取消关注", "Unfollow") : ui.t("长期关注", "Follow"),
-                item.meta(d.english),
-                "",
-                () -> ui.toggle(item))
-            .subject =
-        item;
+    if (item.player != null
+        && d.directory.current != null
+        && d.directory.current.athlete == item.player
+        && d.directory.photoFailed) {
+      ui.action(
+          Icon.PHOTO,
+          ui.t("重新加载头像", "Retry portrait"),
+          item.name(d.english),
+          () -> {
+            d.directory.retryPhoto = true;
+            ui.back();
+          });
+    }
     if (item.team != null) {
       Directory.Entry current = d.directory.current;
       boolean same =
@@ -166,6 +179,7 @@ final class DirectoryReports {
           ui.t("左右键换月", "Left or right changes month"),
           () -> ui.month(item.league, Dates.format(System.currentTimeMillis(), "yyyyMM")));
     }
+    if (item.team == null) Collections.swap(ui.rows, 0, 1);
     if (item.player != null) {
       Match next = d.boards.match(d.library.nextGames.get(item.key));
       if (next != null) ui.game(next);
@@ -177,6 +191,14 @@ final class DirectoryReports {
               : item.league.sport().equals(m.league.sport())
                   && (item.team.id.equals(m.home.id) || item.team.id.equals(m.away.id))))
         ui.game(m);
+    ui.row(
+                follows ? Icon.STARRED : Icon.STAR,
+                follows ? ui.t("取消关注", "Unfollow") : ui.t("长期关注", "Follow"),
+                item.meta(d.english),
+                "",
+                () -> ui.toggle(item))
+            .subject =
+        item;
   }
 
   void calendar(Screen s) {
@@ -185,7 +207,9 @@ final class DirectoryReports {
             ? s.league.label(d.english)
             : s.subject == null ? "" : s.subject.name(d.english);
     ui.caption =
-        s.view == View.MONTH ? s.text : s.year == 0 ? ui.t("当前赛季", "Current season") : "" + s.year;
+        s.view == View.MONTH
+            ? Dates.pretty(s.text, d.english)
+            : s.year == 0 ? ui.t("当前赛季", "Current season") : "" + s.year;
     ui.tip =
         s.view == View.MONTH
             ? ui.t("左右换月", "Left / right · Month")
@@ -207,14 +231,30 @@ final class DirectoryReports {
     boolean nba = who.league.basketball();
     String target = d.library.goals.get(who.key);
     if (s.view == View.TARGET) {
-      ui.caption = ui.t("本场目标", "Game targets");
+      ui.caption =
+          target == null
+              ? ui.t("本场目标", "Game targets")
+              : ui.t("当前目标  ", "Tracking  ") + Milestone.label(target, d.english);
+      Match.Player actual = null;
+      if (s.game != null
+          && s.game.state != Match.State.PRE
+          && s.game.league.sport().equals(who.league.sport())) {
+        Match.Detail data = d.boards.details(s.game);
+        if (data != null)
+          for (Match.Side side : data.sides)
+            for (Match.Player p : side.players) if (p.id.equals(who.player.id)) actual = p;
+      }
       for (String option : Milestone.options(nba)) {
         boolean set = option.equals(target);
         ui.row(
             set ? Icon.CHECK : Icon.TARGET,
             Milestone.label(option, d.english),
-            set ? ui.t("确认取消追踪", "OK to stop tracking") : ui.t("确认追踪", "OK to track"),
-            set ? "✓" : "",
+            set
+                ? ui.t("正在追踪", "Tracking")
+                : target == null
+                    ? ui.t("确认追踪", "OK to track")
+                    : ui.t("确认更换目标", "OK to switch target"),
+            Milestone.gap(actual, option, nba, d.english),
             () -> {
               if (set) d.library.goals.remove(who.key);
               else {
@@ -301,7 +341,7 @@ final class DirectoryReports {
               + "   "
               + play.label,
           ui.t("参与得分", "Scoring play"),
-          play.score());
+          s.game.displayScore(play));
   }
 
   private void locate(League league, String id, long at) {

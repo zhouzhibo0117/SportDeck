@@ -2,7 +2,7 @@ package tv.sportdeck;
 
 import java.util.*;
 
-/** A season ranking is paged within its conference or group, never across a group boundary. */
+/** Each conference or group has its own page range. */
 public final class Rankings {
   public enum Metric {
     TABLE("积分榜", "Table", ""),
@@ -42,6 +42,7 @@ public final class Rankings {
   static final int PER_PAGE = 8;
 
   static final class Row {
+    String zone = "";
     final int rank;
     final Match.Team team;
     final String player;
@@ -72,8 +73,10 @@ public final class Rankings {
 
     String title(boolean en) {
       if (en) return group;
-      if (group.equals("Eastern Conference") || group.equals("Eastern Conference Table")) return "东部";
-      if (group.equals("Western Conference")) return "西部";
+      if (group.equals("Eastern Conference") || group.equals("Eastern Conference Table"))
+        return "东部";
+      if (group.equals("Western Conference") || group.equals("Western Conference Table"))
+        return "西部";
       if (group.equals("League Phase")) return "联赛阶段";
       if (group.startsWith("Group ")) return group.substring(6) + " 组";
       return group;
@@ -95,5 +98,18 @@ public final class Rankings {
   static void paginate(List<Page> pages, String group, List<Row> rows) {
     for (int i = 0; i < rows.size(); i += PER_PAGE)
       pages.add(new Page(group, rows.subList(i, Math.min(i + PER_PAGE, rows.size()))));
+  }
+
+  Rankings resize(int limit) {
+    List<Page> result = new ArrayList<>();
+    for (int i = 0; i < pages.size(); ) {
+      String group = pages.get(i).group;
+      List<Row> lines = new ArrayList<>();
+      while (i < pages.size() && pages.get(i).group.equals(group))
+        lines.addAll(pages.get(i++).rows);
+      for (int j = 0; j < lines.size(); j += limit)
+        result.add(new Page(group, lines.subList(j, Math.min(j + limit, lines.size()))));
+    }
+    return new Rankings(league, metric, season, result);
   }
 }

@@ -85,4 +85,38 @@ public final class Dates {
     c.add(Calendar.DATE, dayOffset);
     return formats.day.format(c.getTime());
   }
+
+  static String pretty(String text, boolean en) {
+    if (text == null || !text.matches("[0-9]{6}([0-9]{2})?")) return text;
+    Calendar date = Calendar.getInstance();
+    boolean single = text.length() == 8;
+    date.set(
+        Integer.parseInt(text.substring(0, 4)),
+        Integer.parseInt(text.substring(4, 6)) - 1,
+        single ? Integer.parseInt(text.substring(6)) : 1,
+        12,
+        0,
+        0);
+    return en
+        ? format(date.getTimeInMillis(), single ? "EEE, MMM d, yyyy" : "MMMM yyyy")
+        : format(date.getTimeInMillis(), single ? "yyyy 年 M 月 d 日" : "yyyy 年 M 月")
+            + (single ? "  周" + "日一二三四五六".charAt(date.get(Calendar.DAY_OF_WEEK) - 1) : "");
+  }
+
+  static String relative(long time, long now, boolean en) {
+    Calendar c = Calendar.getInstance();
+    c.setTimeInMillis(now);
+    String day = format(time, "yyyyMMdd");
+    boolean today = day.equals(format(now, "yyyyMMdd"));
+    c.add(Calendar.DATE, 1);
+    boolean tomorrow = day.equals(format(c.getTimeInMillis(), "yyyyMMdd"));
+    c.setTimeInMillis(time);
+    String weekday =
+        en ? format(time, "EEE") : "周" + "日一二三四五六".charAt(c.get(Calendar.DAY_OF_WEEK) - 1);
+    return (today
+            ? (en ? "Today" : "今天")
+            : tomorrow ? (en ? "Tomorrow" : "明天") : format(time, "MM/dd"))
+        + "  "
+        + weekday;
+  }
 }

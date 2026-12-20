@@ -23,7 +23,9 @@ final class CenterPainter extends Painter {
         Icon.INFO,
         "",
         hint(Icon.DPAD, "选择", "Navigate"),
-        hint(Icon.OK, "确认", "Select"),
+        ui.screen.cursor == 4
+            ? (d.library.smart ? hint(Icon.OK, "关闭", "Disable") : hint(Icon.OK, "开启", "Enable"))
+            : hint(Icon.OK, "打开", "Open"),
         hint(Icon.RETURN, "返回", "Back"));
   }
 
@@ -34,12 +36,12 @@ final class CenterPainter extends Painter {
     left(competition, 960 - width / 2 + 9, 180, width + 3, 27, ink);
     for (int side = 0; side < 2; side++) {
       float x = side == 0 ? 490 : 1430;
-      Match.Team team = game.team(side);
-      badge(team, x, 267, 126);
+      Match.Team team = game.teamAt(side);
+      badge(team, x, 267, 168, 126);
       mid(team.name(en), x, 371, 594, 38, ink);
     }
     mid(
-        game.state == Match.State.PRE ? Dates.format(game.start, "HH:mm") : game.score(),
+        game.state == Match.State.PRE ? Dates.format(game.start, "HH:mm") : game.displayScore(),
         960,
         251,
         435,
@@ -53,14 +55,19 @@ final class CenterPainter extends Painter {
                 + (game.state == Match.State.PRE ? t("未开始", "Upcoming") : phase(game, false));
     centered(statusIcon(game), status, 960, 320, 445, 25, game.live() ? red : muted);
     boolean active = ui.screen.cursor == Studio.TOOLS && !d.navigation;
-    control(804, 371, 312, 70, 35, true);
-    pill(960, 406, 306, 64, Icon.INSIGHTS, t("比赛分析", "Match center"), active, active);
+    if (active) {
+      control(804, 371, 312, 70, 35, true);
+      pill(960, 406, 306, 64, Icon.INSIGHTS, t("比赛分析", "Match center"), true, true);
+    } else {
+      s.box(804, 371, 312, 70, 35, alpha(card, 153));
+      centered(Icon.UP, t("比赛分析", "Match center"), 960, 406, 292, 27, ink);
+    }
   }
 
   private void card(Studio.Row row, int index, float x, float y, float h) {
     boolean active = !d.navigation && index == ui.screen.cursor;
     float w = 564;
-    int accent = accent(row.icon);
+    int accent = blue;
     if (active) {
       control(x, y, w, h, 30, false);
       ring(x, y, w, h, 30);
@@ -81,19 +88,15 @@ final class CenterPainter extends Painter {
           18,
           on ? (dark ? 0xff34c979 : 0xff168853) : alpha(muted, 122));
       disc(x + w - (on ? 52 : 89), glyph, 14, WHITE);
-    } else if (!row.value.isEmpty()) right(row.value, x + w - 35, glyph, 235, 37, ink);
-    else Icon.RIGHT.draw(s, x + w - 49, glyph, 28, active ? ink : muted);
+    } else Icon.RIGHT.draw(s, x + w - 49, glyph, 28, active ? ink : muted);
     float title = y + 124 + (h - 217) * .52f;
-    left(row.name, x + 32, title, w - 64, 35, ink);
+    left(
+        row.name + (row.icon == Icon.DIRECTOR || row.value.isEmpty() ? "" : "    " + row.value),
+        x + 32,
+        title,
+        w - 64,
+        35,
+        ink);
     text(row.note, x + 32, title + 48, w - 64, 25, false, LEFT, muted);
-  }
-
-  private int accent(Icon icon) {
-    if (icon == Icon.STAR) return orange;
-    if (icon == Icon.PULSE) return red;
-    if (icon == Icon.HISTORY) return dark ? 0xffc6aeff : 0xff7851bc;
-    if (icon == Icon.GRID) return dark ? 0xff7fdfdd : 0xff147470;
-    if (icon == Icon.DIRECTOR) return dark ? 0xff86dba6 : 0xff177441;
-    return blue;
   }
 }

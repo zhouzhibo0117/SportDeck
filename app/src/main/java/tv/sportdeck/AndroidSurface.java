@@ -15,32 +15,86 @@ final class AndroidSurface implements Surface {
   private SceneView scene;
   private final RectF backdropRect = new RectF();
   private Bitmap backdrop;
+  private float light;
+  long previewAt = -1;
+  private boolean preview;
+  float previewX, previewY;
+  boolean sampleDark;
+
+  @Override
+  public void directorPreview(float x, float y, boolean dark, boolean animate) {
+    if (!animate || menuOpen) {
+      Surface.super.directorPreview(x, y, dark, false);
+      return;
+    }
+    preview = true;
+    previewX = x;
+    previewY = y;
+    sampleDark = dark;
+    if (previewAt < 0) previewAt = android.os.SystemClock.uptimeMillis();
+  }
+
+  private boolean compact;
+  final Wordmark mark = new Wordmark();
+
+  @Override
+  public void brand(int ink, boolean full) {
+    mark.draw(this, canvas, ink, full, animated && !menuOpen);
+  }
+
+  @Override
+  public float stadiumLight() {
+    return light;
+  }
+
+  @Override
+  public boolean compactDisplay() {
+    return compact;
+  }
+
   final LivePulse pulses = new LivePulse();
   FooterNote note;
   final FocusMotion cursor = new FocusMotion();
-  private boolean focused, animated;
+  final ScoreMotion scores = new ScoreMotion();
+
+  @Override
+  public void scoreboard(Match game, float y, float size, float width, int tint) {
+    if (menuOpen) scores.reset();
+    scores.bind(this, game, y, size, width, tint, android.os.SystemClock.uptimeMillis());
+  }
+
+  private boolean focused, animated, menuOpen;
   private final java.util.LinkedHashMap<String, Float> measures =
       new java.util.LinkedHashMap<String, Float>(256, .75f, true) {
         @Override
         protected boolean removeEldestEntry(java.util.Map.Entry<String, Float> item) {
-          return size() > 640;
+          return size() > 1024;
         }
       };
 
   void start(Canvas c, SceneView layer, boolean animate) {
+    compact = c.getWidth() <= 1280 || c.getHeight() <= 720;
     canvas = c;
     scene = c.isHardwareAccelerated() ? layer : null;
+    mark.begin();
+    if (scene != null) {
+      scene.matchVisible = false;
+      scene.watch.begin();
+    }
     focused = false;
+    preview = false;
     cursor.begin();
+    scores.begin();
     animated = animate;
     backdrop = null;
+    light = .5f;
   }
 
   @Override
   public boolean beginStadium(Match m, boolean dark) {
     if (scene == null) return true;
     Bitmap image = images.get(m.background, 1920);
-    Canvas recording = scene.beginStadium(canvas, m, dark, image);
+    Canvas recording = scene.beginStadium(canvas, m, dark, image, animated);
     if (recording == null) {
       if (image != null) backdrop = images.backdrop(image);
       return false;
@@ -78,6 +132,9 @@ final class AndroidSurface implements Surface {
       canvas = base;
       base = null;
     }
+    if (scene != null) scene.watch.end();
+    if (!preview) previewAt = -1;
+    scores.end();
     if (!focused) cursor.hide();
   }
 
@@ -157,7 +214,15 @@ final class AndroidSurface implements Surface {
 
   private final java.util.EnumMap<Chart, ChartImage> charts = new java.util.EnumMap<>(Chart.class);
 
+  @Override
+  public void panel(PanelStamp key, Runnable draw) {
+    if (android.os.Build.VERSION.SDK_INT >= 29 && scene != null && canvas.isHardwareAccelerated())
+      scene.panels.draw(this, canvas, key, draw);
+    else draw.run();
+  }
+
   void clearCharts() {
+    if (scene != null) scene.panels.clear();
     charts.clear();
   }
 
@@ -193,43 +258,12 @@ final class AndroidSurface implements Surface {
     }
   }
 
-  private final java.util.Map<VectorPath, Path> paths = new java.util.IdentityHashMap<>();
-
-  private static Path compile(VectorPath shape) {
-    Path output = new Path();
-    shape.plot(
-        new VectorPath.Sink() {
-          public void move(float x, float y) {
-            output.moveTo(x, y);
-          }
-
-          public void line(float x, float y) {
-            output.lineTo(x, y);
-          }
-
-          public void quad(float a, float b, float x, float y) {
-            output.quadTo(a, b, x, y);
-          }
-
-          public void cubic(float a, float b, float c, float d, float x, float y) {
-            output.cubicTo(a, b, c, d, x, y);
-          }
-
-          public void close() {
-            output.close();
-          }
-        });
-    return output;
-  }
+  final AndroidPaths paths = new AndroidPaths();
 
   @Override
   public void vector(
       VectorPath shape, float x, float y, float size, float width, int color, float degrees) {
     Path cached = paths.get(shape);
-    if (cached == null) {
-      cached = compile(shape);
-      paths.put(shape, cached);
-    }
     paint(color, width);
     p.setStrokeJoin(Paint.Join.ROUND);
     canvas.save();
@@ -243,23 +277,35 @@ final class AndroidSurface implements Surface {
 
   @Override
   public void footerNote(FooterNote value) {
-    note = value;
+    if (!menuOpen) note = value;
   }
 
   @Override
-  public void beginFrame() {
+  public void beginFrame(boolean menuOpen) {
+    this.menuOpen = menuOpen;
     note = null;
     pulses.begin();
   }
 
   @Override
+  public void focusRail(float x, float y, float width, float height) {
+    pulses.focusRail(x, y, width, height);
+  }
+
+  @Override
+  public void liveEmphasis(boolean primary) {
+    pulses.primary = primary;
+  }
+
+  @Override
   public void live(Icon icon, float x, float y, float size, int tint) {
-    pulses.add(icon, x, y, size, tint);
+    if (menuOpen) Surface.super.live(icon, x, y, size, tint);
+    else pulses.add(icon, x, y, size, tint);
   }
 
   @Override
   public void movable(Icon icon, float x, float y, float size, int tint) {
-    if (animated) cursor.addIcon(icon, x, y, size, tint);
+    if (animated && !menuOpen) cursor.addIcon(icon, x, y, size, tint);
     else icon.draw(this, x, y, size, tint);
   }
 
@@ -271,6 +317,31 @@ final class AndroidSurface implements Surface {
     path.close();
     paint(color, 0);
     canvas.drawPath(path, p);
+  }
+
+  private Shader matchShader;
+  private int left, baseColor, right;
+
+  @Override
+  public void matchBackdrop(int home, int base, int away) {
+    if (android.os.Build.VERSION.SDK_INT < 28) {
+      Surface.super.matchBackdrop(home, base, away);
+      return;
+    }
+    if (matchShader == null || left != home || baseColor != base || right != away) {
+      left = home;
+      baseColor = base;
+      right = away;
+      Shader tint =
+          new LinearGradient(
+              0, 0, 1920, 0, new int[] {home, base, away}, null, Shader.TileMode.CLAMP);
+      Shader fade = new LinearGradient(0, 0, 0, 512, base & 0xffffff, base, Shader.TileMode.CLAMP);
+      matchShader = new ComposeShader(tint, fade, PorterDuff.Mode.SRC_OVER);
+    }
+    paint(Color.WHITE, 0);
+    p.setShader(matchShader);
+    canvas.drawRect(0, 0, 1920, 512, p);
+    p.setShader(null);
   }
 
   @Override
@@ -290,6 +361,9 @@ final class AndroidSurface implements Surface {
     p.setShader(null);
   }
 
+  private float previousSize;
+  private boolean previousBold;
+
   private void font(float size, boolean strong) {
     p.setTextSize(size);
     p.setTypeface(strong ? bold : regular);
@@ -297,7 +371,7 @@ final class AndroidSurface implements Surface {
 
   @Override
   public float measure(String text, float size, boolean strong) {
-    if (size == (int) size && text.length() > 2) {
+    if (size == (int) size) {
       String key = (char) (((int) size << 1) + (strong ? 1 : 0)) + text;
       Float cached = measures.get(key);
       if (cached != null) return cached;
@@ -315,7 +389,11 @@ final class AndroidSurface implements Surface {
       String text, float x, float y, float size, boolean strong, int align, int color) {
     paint(color, 0);
     font(size, strong);
-    p.getFontMetrics(metrics);
+    if (size != previousSize || previousBold != strong) {
+      p.getFontMetrics(metrics);
+      previousSize = size;
+      previousBold = strong;
+    }
     p.setTextAlign(
         align == CENTER
             ? Paint.Align.CENTER
@@ -329,13 +407,22 @@ final class AndroidSurface implements Surface {
   }
 
   @Override
-  public boolean image(
-      String url, float x, float y, float w, float h, boolean cover, boolean round) {
-    Bitmap b = images.get(url, w);
+  public boolean image(String url, float x, float y, float w, float h, ImageFit fit) {
+    boolean round = fit == ImageFit.PORTRAIT, cover = round || fit == ImageFit.BACKDROP;
+    Bitmap b = images.get(url, fit == ImageFit.CREST ? h : w);
     if (b == null) return false;
     float sx = w / b.getWidth(),
         sy = h / b.getHeight(),
         scale = cover ? Math.max(sx, sy) : Math.min(sx, sy);
+    Artwork sample = images.art.get(b);
+    if (sample != null) {
+      if (fit == ImageFit.BACKDROP) light = sample.light;
+      if (fit == ImageFit.CREST) {
+        scale = sample.scale(w, h);
+        x += sample.offsetX * scale;
+        y += sample.offsetY * scale;
+      }
+    }
     float dw = b.getWidth() * scale, dh = b.getHeight() * scale;
     canvas.save();
     if (round) {
@@ -352,5 +439,28 @@ final class AndroidSurface implements Surface {
     canvas.drawBitmap(b, null, rect, p);
     canvas.restore();
     return true;
+  }
+
+  @Override
+  public void beginMatch(Match game) {
+    if (scene != null && animated && scene.lifting()) {
+      base = canvas;
+      canvas = scene.beginMatch();
+    }
+  }
+
+  @Override
+  public void endMatch() {
+    if (base != null) {
+      scene.finishMatch();
+      canvas = base;
+      base = null;
+    }
+  }
+
+  @Override
+  public void watchControl(String key, boolean hot, Runnable draw) {
+    if (scene == null) draw.run();
+    else scene.watch.record(this, canvas, key, animated && !hot, draw);
   }
 }

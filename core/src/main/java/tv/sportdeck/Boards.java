@@ -121,9 +121,12 @@ public final class Boards {
     details.put(d.key, d);
   }
 
-  void mergeDetail(Match.Detail d) {
+  boolean mergeDetail(Match.Detail d) {
     Match.Detail previous = details.get(d.key);
-    if (previous == null || previous.fetched <= d.fetched) details.put(d.key, d);
+    if (previous != null && previous.fetched > d.fetched) return false;
+    details.put(d.key, d);
+    if (d.key.equals(detailError)) detailError = "";
+    return true;
   }
 
   public Match.Detail details(Match m) {

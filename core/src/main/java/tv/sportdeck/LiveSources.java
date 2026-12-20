@@ -15,7 +15,7 @@ final class LiveSources {
   private static final Pattern LABEL =
       Pattern.compile(
           "(?:(?:中文|国语)(?:高清|超清|直播|解说|1080[Pp])|高清直播|超清直播)(?:1080[Pp]?)?M?(?:[①-⑳]|[0-9]{1,2})?|中文高清Q[①-⑳]");
-  // The public menu never selects a CDN address directly. Only a verified master can name it.
+  // CDN addresses must come from a verified master playlist.
   private static final String DISTRIBUTION_HOST =
       "v4-3c05bb0d3292d24d38cd557f07a641ef.livehwc4.com";
   private static final String[] NBA =
@@ -25,8 +25,10 @@ final class LiveSources {
 
   static final class Game {
     final String key, page, title;
+    final LiveRules rules;
 
-    Game(String key, String page, String title) {
+    Game(String key, String page, String title, LiveRules rules) {
+      this.rules = rules;
       this.key = key;
       this.page = page;
       this.title = title;
@@ -39,38 +41,47 @@ final class LiveSources {
     }
   }
 
-  private static boolean name(Match.Team side, boolean nba, String actual) {
-    if (actual.isEmpty() || side.id.isEmpty()) return false;
+  private static final Map<String, String> SHORT_NAMES = new HashMap<>();
+
+  static {
+    for (int i = 1; i < NBA.length; i++) SHORT_NAMES.put("nba/" + NBA[i], "nba/" + i);
+    String[] soccer = {
+      "367 热刺",
+      "83 巴萨",
+      "86 皇马",
+      "1068 马竞",
+      "110 国米",
+      "111 尤文",
+      "124 多特",
+      "132 拜仁",
+      "160 巴黎",
+      "361 纽卡斯尔"
+    };
+    for (String row : soccer) {
+      String[] parts = row.split(" ");
+      SHORT_NAMES.put("soccer/" + parts[1], "soccer/" + parts[0]);
+    }
+  }
+
+  static boolean conflict(String team, String text) {
+    String known = SHORT_NAMES.get(team.substring(0, team.indexOf('/') + 1) + text);
+    return known != null && !team.equals(known);
+  }
+
+  private static boolean name(
+      Match.Team side,
+      Match.Team opponent,
+      boolean nba,
+      String actual,
+      LiveRules rules,
+      Catalog catalog) {
+    if (actual.isEmpty() || side.id.isEmpty() || actual.equals(opponent.zh)) return false;
+    String sport = nba ? "nba/" : "soccer/";
+    String known = SHORT_NAMES.get(sport + actual);
+    if (known != null) return known.equals(sport + side.id);
     if (actual.equals(side.zh)) return true;
-    if (nba) {
-      for (int i = 1; i < NBA.length; i++)
-        if (Integer.toString(i).equals(side.id)) return actual.equals(NBA[i]);
-      return false;
-    }
-    switch (side.id) {
-      case "367":
-        return actual.equals("热刺");
-      case "83":
-        return actual.equals("巴萨");
-      case "86":
-        return actual.equals("皇马");
-      case "1068":
-        return actual.equals("马竞");
-      case "110":
-        return actual.equals("国米");
-      case "111":
-        return actual.equals("尤文");
-      case "124":
-        return actual.equals("多特");
-      case "132":
-        return actual.equals("拜仁");
-      case "160":
-        return actual.equals("巴黎");
-      case "361":
-        return actual.equals("纽卡斯尔");
-      default:
-        return false;
-    }
+    return rules.alias(nba, side.id, actual)
+        && (catalog == null || !catalog.otherTeam(nba, side.id, actual));
   }
 
   private static final Pattern MATCH_PAGE =
@@ -95,6 +106,11 @@ final class LiveSources {
   }
 
   static Game find(Match m, JSONArray schedule) throws JSONException {
+    return find(m, schedule, LiveRules.BUNDLED, null);
+  }
+
+  static Game find(Match m, JSONArray schedule, LiveRules rules, Catalog catalog)
+      throws JSONException {
     if (m == null || !m.live() || m.start <= 0 || m.home.id.equals(m.away.id)) return null;
     SimpleDateFormat format = new SimpleDateFormat("MM-dd HH:mm", Locale.US);
     format.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
@@ -111,8 +127,9 @@ final class LiveSources {
           || !kickoff.equals(r.optString(1))
           || state.isEmpty()
           || state.matches(".*[未完延期取消断待].*")
-          || !name(m.home, m.nba(), home)
-          || !name(m.away, m.nba(), away)) continue;
+          || home.equals(away)
+          || !name(m.home, m.away, m.nba(), home, rules, catalog)
+          || !name(m.away, m.home, m.nba(), away, rules, catalog)) continue;
       String page = r.optString(5);
       if (!matchPage(page)) continue;
       if (game != null) return null;
@@ -120,7 +137,8 @@ final class LiveSources {
           new Game(
               m.key,
               "https" + page.substring(page.indexOf(':')),
-              league + "-" + kickoff + "-" + home + "-" + away);
+              league + "-" + kickoff + "-" + home + "-" + away,
+              rules);
     }
     return game;
   }
@@ -130,26 +148,31 @@ final class LiveSources {
   }
 
   static boolean chinese(String label) {
-    return label.startsWith("中文") || label.startsWith("国语");
+    return label.startsWith("中文") || label.startsWith("国语") || label.startsWith("普通话");
   }
 
   static List<String> labels(JSONArray items) {
+    return labels(items, LiveRules.BUNDLED);
+  }
+
+  static List<String> labels(JSONArray items, LiveRules rules) {
     Map<String, Integer> counts = new LinkedHashMap<>();
     for (int i = 0; i < Math.min(items.length(), 80); i++) {
       String s = normalize(items.optString(i));
-      if (s.length() <= 24 && LABEL.matcher(s).matches())
+      if (s.length() <= 24 && (LABEL.matcher(s).matches() || rules.rank(s) >= 0))
         counts.put(s, counts.containsKey(s) ? 2 : 1);
     }
     List<String> out = new ArrayList<>();
     for (String label : counts.keySet()) if (counts.get(label) == 1) out.add(label);
-    Collections.sort(out, (a, b) -> Integer.compare(priority(a), priority(b)));
+    Collections.sort(out, (a, b) -> Integer.compare(priority(a, rules), priority(b, rules)));
     return Collections.unmodifiableList(out);
   }
 
-  private static int priority(String label) {
-    return (chinese(label) ? 0 : 4)
-        + (label.contains("1080") ? 0 : 2)
-        + (label.contains("M") ? 1 : 0);
+  private static int priority(String label, LiveRules rules) {
+    int rank = rules.rank(label);
+    return (chinese(label) ? 0 : 20)
+        + (label.contains("1080") ? 0 : 10)
+        + (rank >= 0 ? rank : label.contains("M") ? 6 : 5);
   }
 
   static String display(String label, boolean english) {
@@ -157,11 +180,20 @@ final class LiveSources {
         ? label
             .replace("中文", "Chinese ")
             .replace("国语", "Chinese ")
+            .replace("普通话", "Mandarin ")
+            .replace("全高清", "FHD ")
+            .replace("超高清", "UHD ")
+            .replace("蓝光", "Blu-ray ")
+            .replace("原声", "Original ")
+            .replace("体育", "Sports ")
+            .replace("赛事", "Game ")
+            .replace("流畅", "Low ")
+            .replace("标清", "SD ")
             .replace("高清直播", "HD Live ")
             .replace("超清直播", "HQ Live ")
             .replace("高清", "HD ")
             .replace("超清", "HQ ")
-            .replace("解说", "")
+            .replace("解说", "Commentary ")
             .replace("直播", "Live ")
             .trim()
         : label;
@@ -172,21 +204,29 @@ final class LiveSources {
   }
 
   static boolean playlist(String address, boolean listed) {
+    return playlist(address, listed, LiveRules.BUNDLED);
+  }
+
+  static boolean playlist(String address, boolean listed, LiveRules rules) {
     if (address == null || address.length() > 7100 || address.indexOf('\\') >= 0) return false;
     try {
       URI uri = new URI(address);
-      return mediaHost(uri, listed) && uri.getRawPath().endsWith(".m3u8");
+      return mediaHost(uri, listed, rules) && uri.getRawPath().endsWith(".m3u8");
     } catch (java.net.URISyntaxException bad) {
       return false;
     }
   }
 
-  static boolean mediaHost(URI uri, boolean listed) {
+  static boolean bundledHost(String host, boolean listed) {
+    return listed && host.equals(DISTRIBUTION_HOST)
+        || host.matches(
+            "(?:[a-z0-9-]+\\.)*(?:njscwh\\.com|njyg56\\.com|hunbiad\\.cn|qdpengsen\\.com|ooo0ooo\\.top)");
+  }
+
+  static boolean mediaHost(URI uri, boolean listed, LiveRules rules) {
     String host = uri.getHost();
     return host != null
-        && (listed && host.equals(DISTRIBUTION_HOST)
-            || host.matches(
-                "(?:[a-z0-9-]+\\.)*(?:njscwh\\.com|njyg56\\.com|hunbiad\\.cn|qdpengsen\\.com|ooo0ooo\\.top)"))
+        && (bundledHost(host, listed) || rules.permits(host, listed))
         && "https".equals(uri.getScheme())
         && uri.getPort() == -1
         && uri.getRawUserInfo() == null

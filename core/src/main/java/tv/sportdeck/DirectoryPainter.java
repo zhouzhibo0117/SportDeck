@@ -30,40 +30,61 @@ final class DirectoryPainter extends Painter {
           TABS[i],
           e.title(d, i),
           i == e.tab,
-          i == e.tab && !squad);
+          i == e.tab && !squad && !e.career.active());
+    if (!e.person() && e.tab == 1 && e.rangeEnd > 0)
+      left(e.rangeLabel(d), 100, 327, 325, 22, e.busy() ? muted : blue);
     if (e.pages() > 1)
       right((e.offset() / e.size() + 1) + " / " + e.pages(), 1828, 327, 268, 26, muted);
     s.beginContent();
+    if (e.trend >= 0 && e.count() > 0) {
+      new CareerPlot(s, d, now).draw(e);
+      return;
+    }
     if (e.tab == 0) overview();
     else {
       panelBox(88, 405, 1744, 546, 32);
       if (e.count() == 0) blank();
-      else if (e.tab == 1) seasons();
-      else if (e.tab == 2) honours();
+      else if (e.tab == 1) new RecordPainter(s, d, now, e).seasons();
+      else if (e.tab == 2) new RecordPainter(s, d, now, e).honours();
       else squad();
     }
-    String source = "ESPN";
-    if (e.tab == 0 && e.club != null) source += "  ·  TheSportsDB";
-    if (e.tab == 2)
-      source =
-          e.person() ? "ESPN  ·  TheSportsDB" : t("近十届冠军索引", "Title index  ·  Last ten editions");
+    if (e.career.active()) {
+      boolean linked = e.career.destination(d) != null;
+      footer(
+          Icon.HISTORY,
+          !linked ? t("暂无球队档案", "Team profile unavailable") : e.career.column.label(d),
+          hint(Icon.UPDOWN, "选球队", "Choose team"),
+          hint(Icon.LEFTRIGHT, "切换栏目", "Columns"),
+          linked ? hint(Icon.OK, "球队档案", "Team profile") : null,
+          hint(Icon.RETURN, "概览", "Overview"));
+      return;
+    }
+    String source = e.dataSource(d);
     if (e.busy()) source += "   ·   " + t("读取中", "Loading");
-    else if (!e.errors.isEmpty()) source += "   ·   " + t("部分资料暂不可用", "Some data unavailable");
+    else if (e.failed()) source += "   ·   " + t("部分资料暂不可用", "Some data unavailable");
     footer(
-        e.busy()
-            ? Icon.SYNC
-            : !e.errors.isEmpty() ? Icon.WARNING : e.tab == 2 ? Icon.CUP : Icon.INFO,
+        e.busy() ? Icon.SYNC : e.failed() ? Icon.WARNING : e.tab == 2 ? Icon.CUP : Icon.INFO,
         source,
-        hint(Icon.LEFTRIGHT, "切换栏目", "Tabs"),
+        e.career.available()
+            ? hint(Icon.RIGHT, "效力经历", "Team history")
+            : hint(Icon.LEFTRIGHT, "切换栏目", "Tabs"),
         squad
             ? hint(Icon.UPDOWN, "选择球员", "Select player")
-            : e.pages() > 1 ? hint(Icon.UPDOWN, "翻页", "Pages") : null,
+            : e.career.available()
+                ? hint(Icon.LEFT, "荣誉", "Honours")
+                : e.pages() > 1 ? hint(Icon.UPDOWN, "翻页", "Pages") : null,
         squad
             ? hint(Icon.OK, "个人档案", "Open player")
             : e.tab == 0
                 ? hint(Icon.OK, "关注与近况", "Follow & form")
-                : !e.errors.isEmpty() ? hint(Icon.OK, "重试", "Retry") : null,
-        hint(Icon.RETURN, "返回", "Back"));
+                : e.tab == 1 && !e.person()
+                    ? hint(Icon.OK, "选年份与走势", "Years & trends")
+                    : e.failed() && e.count() == 0
+                        ? hint(Icon.OK, "重试", "Retry")
+                        : e.tab == 1
+                            ? hint(Icon.OK, "筛选与走势", "Filters & trends")
+                            : e.tab == 2 ? hint(Icon.OK, "展开荣誉", "Explore honours") : null,
+        new Hint(Icon.RETURN, backLabel()));
   }
 
   private void header() {
@@ -88,10 +109,13 @@ final class DirectoryPainter extends Painter {
     if (e.person()) {
       disc(187, 150, 99, blend(soft, e.team.color, .13f));
       Portrait status = portrait(e.league, e.athlete, 187, 150, 198);
+      d.directory.photoFailed = status == Portrait.FAILED;
       if (status != Portrait.READY) {
-        Icon.JERSEY.draw(s, 187, 147, 119, muted);
-        String number = e.athlete.number;
-        if (!number.isEmpty()) mid(number, 187, 157, 56, 29, muted);
+        if (status != Portrait.LOADING) {
+          Icon.JERSEY.draw(s, 187, 147, 119, muted);
+          String number = e.athlete.number;
+          if (!number.isEmpty()) mid(number, 187, 157, 56, 29, muted);
+        }
         boolean loading =
             status == Portrait.LOADING
                 || e.pending.contains("profile")
@@ -102,7 +126,7 @@ final class DirectoryPainter extends Painter {
                 ? t("头像加载中", "Loading photo")
                 : status == Portrait.FAILED
                     ? t("头像加载失败", "Photo unavailable")
-                    : t("暂无可核实头像", "No verified photo"),
+                    : t("暂无头像", "No photo"),
             1476,
             77,
             345,
@@ -110,11 +134,21 @@ final class DirectoryPainter extends Painter {
             muted);
       }
       if (!e.team.logo.isEmpty() || !e.team.abbr.isEmpty()) badge(e.team, 262, 221, 68);
-      sub = e.team.name(en);
+      sub = t("本场代表  ", "Selected  ") + e.team.name(en);
       if (!e.athlete.number.isEmpty()) sub += "     #" + e.athlete.number;
-      if (!e.athlete.position.isEmpty()) sub += "     ·     " + e.athlete.position;
+      if (!e.athlete.position.isEmpty())
+        sub +=
+            "    ·    "
+                + (e.league.basketball()
+                    ? e.athlete.position
+                    : Formation.role(e.athlete, en).replaceFirst("^#[^ ]+ +", ""));
+      if (p != null && !p.team.isEmpty() && !p.team.equals(e.team.en))
+        sub +=
+            t("    ·    当前所属  ", "    ·    Current  ")
+                + (en ? p.team : p.teamZh)
+                + (p.jersey.isEmpty() ? "" : " #" + p.jersey);
     } else {
-      badge(e.team, 187, 151, 192);
+      badge(e.team, 187, 151, 222, 192);
       sub = e.team.en;
       if (sub.equals(e.name(en))) sub = e.league.label(en) + "     ·     " + e.team.abbr;
     }
@@ -169,27 +203,46 @@ final class DirectoryPainter extends Painter {
       fact(3, Icon.HEIGHT, t("身高", "Height"), p == null ? "" : p.height);
       fact(4, Icon.WEIGHT, t("体重", "Weight"), p == null ? "" : p.weight);
       fact(5, Icon.SHIELD, t("当前球队", "Current team"), p == null ? "" : en ? p.team : p.teamZh);
+      if (e.count() == 0 && p != null && !p.metrics.isEmpty()) {
+        heading(Icon.INSIGHTS, statScope(), 853, 459, 917, 31, ink);
+        float width = 930f / p.metrics.size();
+        for (int i = 0; i < p.metrics.size(); i++) {
+          float x = 854 + (i + .5f) * width;
+          String[] stat = p.metrics.get(i);
+          mid(stat[2], x, 631, width - 10, 51, blue);
+          mid(InsightsPainter.metric(stat, en), x, 701, width - 10, 26, ink);
+        }
+        String extra = p.draft.isEmpty() ? p.college : t("选秀  ", "Draft  ") + p.draft;
+        if (!extra.isEmpty()) heading(Icon.JERSEY, extra, 854, 799, 926, 25, ink);
+        heading(
+            Icon.HISTORY,
+            e.busy() ? t("加载中…", "Loading…") : t("暂无效力经历", "No team history available"),
+            854,
+            892,
+            919,
+            24,
+            muted);
+        return;
+      }
+      if (e.splitCareer() && e.count() > 0) {
+        new CareerPainter(s, d, now, e).football();
+        if (p != null && !p.metrics.isEmpty())
+          heading(Icon.INSIGHTS, seasonSummary(), 852, 898, 934, 25, blue);
+        return;
+      }
       heading(Icon.HISTORY, t("效力经历", "Team history"), 853, 459, 876, 31, ink);
       if (e.count() == 0) {
         mid(
-            e.busy() ? t("正在读取经历", "Loading history") : t("暂无效力经历", "No team history available"),
+            e.busy() ? t("加载中…", "Loading…") : t("暂无效力经历", "No team history available"),
             1321,
             681,
             884,
             31,
             muted);
-      } else
-        for (int i = e.offset(); i < Math.min(e.offset() + e.size(), e.count()); i++) {
-          String[] team = e.bio.clubs.get(i);
-          float y = 546 + (i - e.offset()) * 82;
-          disc(869, y, 7, blue);
-          if (i + 1 < Math.min(e.offset() + e.size(), e.count()))
-            s.line(869, y + 12, 869, y + 70, 2, soft);
-          teamLabel(team[en ? 0 : 1], 902, y, 476, 30, ink);
-          right(team[2].replace("CURRENT", t("至今", "present")), 1788, y, 396, 25, muted);
-        }
+      } else new CareerPainter(s, d, now, e).basketball();
       if (p != null) {
         if (e.count() > 0 && e.count() <= 2 && !p.metrics.isEmpty()) {
+          mid(statScope(), 1321, 683, 922, 25, muted);
           for (int i = 0; i < p.metrics.size(); i++) {
             String[] metric = p.metrics.get(i);
             float x = 963 + 237 * i;
@@ -235,9 +288,7 @@ final class DirectoryPainter extends Painter {
       heading(Icon.JERSEY, t("阵容构成", "Squad by position"), 853, 459, 833, 31, ink);
       if (r == null || r.players.isEmpty()) {
         mid(
-            e.busy()
-                ? t("正在读取名单", "Loading squad")
-                : t("本赛事暂无可用名单", "No squad for this competition"),
+            e.busy() ? t("正在读取名单", "Loading squad") : t("暂无名单", "No squad data"),
             1321,
             673,
             887,
@@ -266,13 +317,7 @@ final class DirectoryPainter extends Painter {
           right("" + part.getValue(), 1782, y, 92, 28, ink);
         }
         heading(
-            Icon.PEOPLE,
-            t("切换至球员名单，选择球员查看档案", "Open Squad to explore individual players"),
-            853,
-            901,
-            924,
-            25,
-            blue);
+            Icon.PEOPLE, t("↓ 按位置查看球员名单", "↓ Explore squad by position"), 853, 901, 924, 25, blue);
       }
     }
   }
@@ -299,183 +344,44 @@ final class DirectoryPainter extends Painter {
   }
 
   private String group(String pos) {
-    if (e.league.basketball()) {
-      if (pos.contains("G")) return t("后卫", "Guards");
-      if (pos.contains("F")) return t("前锋", "Forwards");
-      if (pos.contains("C")) return t("中锋", "Centers");
-    } else {
-      if (pos.equals("GK") || pos.equals("G")) return t("门将", "Goalkeepers");
-      if (pos.startsWith("D") || pos.endsWith("B")) return t("后卫", "Defenders");
-      if (pos.startsWith("M") || pos.endsWith("M")) return t("中场", "Midfielders");
-      if (pos.startsWith("F") || pos.endsWith("W") || pos.equals("ST")) return t("前锋", "Forwards");
-    }
-    return t("其他", "Other");
+    return ArchiveTools.group(
+        d, e.league.basketball(), ArchiveTools.position(e.league.basketball(), pos));
   }
 
   private void blank() {
     String title =
         e.tab == 1
-            ? t("暂无历年统计", "No season records available")
-            : e.tab == 2
-                ? t("暂无已收录荣誉", "No honours in this source")
-                : t("尚未公布名单", "Squad unavailable");
-    String note =
-        e.tab == 2
-            ? t("只列出来源明确记录的荣誉", "Only honours reported by the source are listed")
-            : t("数据覆盖因赛事与赛季而异", "Availability varies by competition and season");
+            ? t("暂无赛季统计", "No season stats")
+            : e.tab == 2 ? t("暂无荣誉记录", "No honours recorded") : t("尚未公布名单", "Squad unavailable");
     if (e.busy()) empty(t("正在获取资料", "Loading records"), e.name(en), 960, 677, 1500);
-    else if (!e.errors.isEmpty())
+    else if (e.tab == 1 && !e.person())
       empty(
-          t("部分来源暂时无法访问", "Some sources are unavailable"),
-          t("按确定重试", "Press OK to retry"),
+          e.failed() ? t("赛季数据读取失败", "Could not load seasons") : title,
+          e.rangeEnd == 0
+              ? t("确定 · 选择年份", "OK · Select years")
+              : e.rangeLabel(d) + t("   ·   确定换年份", "   ·   OK to change years"),
           960,
           677,
           1500);
-    else empty(title, note, 960, 677, 1500);
-  }
-
-  private String scope(Archive.Season row) {
-    for (League l : League.ALL) if (row.competition.equals(l.key)) return l.compact(en);
-    return row.competition;
-  }
-
-  private void seasons() {
-    boolean nba = e.league.basketball();
-    boolean player = e.person();
-    String[] labels =
-        (player
-                ? nba
-                    ? t("出场|分钟|得分|篮板|助攻|抢断|盖帽|命中率 %", "GP|MIN|PTS|REB|AST|STL|BLK|FG %")
-                    : t(
-                        "首发|进球|助攻|射门|射正|犯规|黄牌|红牌",
-                        "Starts|Goals|Assists|Shots|On target|Fouls|YC|RC")
-                : nba
-                    ? t("场次|胜|负|场均得分|场均失分|分区种子", "GP|W|L|PPG|Opp. PPG|Seed")
-                    : t("场次|胜|平|负|进球|失球|积分", "GP|W|D|L|GF|GA|Pts"))
-            .split("[|]");
-    float start = player ? 841 : 647, step = (1796 - start) / labels.length;
-    heading(Icon.CALENDAR, t("赛季", "Season"), 128, 451, 186, 26, muted);
-    heading(
-        player ? Icon.JERSEY : Icon.ARENA,
-        player ? t("球队", "Team") : t("赛事", "Competition"),
-        329,
-        451,
-        294,
-        26,
-        muted);
-    if (player) left(t("赛事", "League"), 636, 451, 190, 24, muted);
-    for (int i = 0; i < labels.length; i++)
-      mid(labels[i], start + (i + .5f) * step, 451, step - 7, 24, muted);
-    for (int i = e.offset(); i < Math.min(e.count(), e.offset() + e.size()); i++) {
-      Archive.Season row = e.history.get(i);
-      float y = 523 + 66 * (i - e.offset());
-      s.line(125, y - 33, 1795, y - 33, 1.4f, soft);
-      left(row.label.split(" ", 2)[0], 128, y, 192, 27, ink);
-      if (player) {
-        teamLabel(en ? row.team : row.zh, 329, y, 288, 26, ink);
-        left(scope(row), 636, y, 196, 24, muted);
-      } else left(scope(row), 329, y, 302, 27, ink);
-      for (int j = 0; j < row.values.length; j++)
-        mid(
-            row.values[j],
-            start + (j + .5f) * step,
-            y,
-            step - 9,
-            27,
-            j == (player && nba ? 2 : 1) ? blue : ink);
-    }
-    String hint =
-        player
-            ? nba
-                ? t("除出场数外为常规赛场均数据及投篮命中率", "Regular season  ·  Per-game averages and FG percentage")
-                : t("默认赛事与所选赛事的赛季累计数据", "Season totals for the primary and selected competitions")
-            : e.league.groups()
-                    || e.league.knockoutOnly()
-                    || e.league == League.CHAMPIONS
-                    || e.league == League.EUROPA
-                    || e.league == League.CONFERENCE
-                ? t(
-                    "仅含来源提供的积分阶段战绩，可能不含淘汰赛",
-                    "Published standings only  ·  Knockout rounds may be excluded")
-                : t("按最近五个赛季查询，仅列出有战绩的赛季", "Last five seasons queried  ·  Available records only");
-    heading(Icon.INFO, hint, 128, 905, 1624, 24, muted);
-  }
-
-  private void honours() {
-    heading(
-        Icon.CUP,
-        e.person() ? t("球员荣誉", "Player honours") : t("夺冠记录", "Championships"),
-        128,
-        451,
-        802,
-        30,
-        ink);
-    right(
-        e.person()
-            ? t("仅列出来源收录的个人记录", "Individual records reported by the source")
-            : t("各赛事近十届", "Last ten editions of each competition"),
-        1786,
-        451,
-        757,
-        24,
-        muted);
-    for (int i = e.offset(); i < Math.min(e.count(), e.offset() + e.size()); i++) {
-      Archive.Award item = e.awards.get(i);
-      float y = 526 + (i - e.offset()) * 75;
-      s.line(125, y - 37, 1792, y - 37, 1.4f, soft);
-      Trophy trophy = Trophy.find(item.competition);
-      if (trophy == null) Icon.PODIUM.draw(s, 161, y, 45, orange);
-      else if (Trophy.modernFrench(item.competition, item.years))
-        Trophy.modernCup(s, 161, y, 58, dark);
-      else trophy.drawForYear(s, 161, y, 62, dark, item.years);
-      left(awardName(item, trophy), 221, y, 738, 29, ink);
-      left(item.team, 972, y, 354, 26, muted);
-      right(item.years, 1786, y, item.team.isEmpty() ? 772 : 447, 28, blue);
-    }
-  }
-
-  private String awardName(Archive.Award award, Trophy trophy) {
-    if (!e.person() && trophy != null) return trophy.title(en);
-    if (en) return award.title;
-    switch (award.title) {
-      case "FIFA World Cup":
-        return "世界杯";
-      case "UEFA European Championship":
-        return "欧洲杯";
-      case "UEFA Champions League":
-        return "欧冠";
-      case "UEFA Europa League":
-        return "欧联杯";
-      case "Spanish Copa del Rey":
-        return "西班牙国王杯";
-      case "English Premier League":
-        return "英超";
-      case "German Bundesliga":
-        return "德甲";
-      case "All-NBA 1st Team":
-        return "NBA 最佳阵容一阵";
-      case "All-NBA 2nd Team":
-        return "NBA 最佳阵容二阵";
-      case "All-NBA 3rd Team":
-        return "NBA 最佳阵容三阵";
-      case "All-Rookie 1st Team":
-        return "NBA 最佳新秀阵容一阵";
-      case "All-Rookie 2nd Team":
-        return "NBA 最佳新秀阵容二阵";
-      case "Most Valuable Player":
-        return "最有价值球员";
-      case "NBA Champion":
-        return "NBA 总冠军";
-      default:
-        return award.title;
-    }
+    else if (e.failed())
+      empty(t("资料加载失败", "Couldn’t load profile"), t("确定 · 重试", "OK · Retry"), 960, 677, 1500);
+    else empty(title, e.name(en), 960, 677, 1500);
   }
 
   private void squad() {
-    heading(Icon.PEOPLE, t("当前名单", "Current squad"), 127, 453, 702, 30, ink);
+    heading(
+        Icon.PEOPLE,
+        e.position == 0
+            ? t("当前名单", "Current squad")
+            : ArchiveTools.group(d, e.league.basketball(), e.position),
+        127,
+        453,
+        702,
+        30,
+        ink);
     right(e.team.name(en), 1786, 453, 744, 26, muted);
     for (int i = e.offset(); i < Math.min(e.count(), e.offset() + e.size()); i++) {
-      Match.Player a = e.roster.players.get(i);
+      Match.Player a = e.squad().get(i);
       float y = 524 + 75 * (i - e.offset());
       boolean hot = i == e.cursor[3];
       if (hot) {
@@ -498,5 +404,24 @@ final class DirectoryPainter extends Painter {
       if (hot) s.movable(Icon.RIGHT, 1751, y, 30, blue);
       else Icon.RIGHT.draw(s, 1751, y, 30, muted);
     }
+  }
+
+  String backLabel() {
+    if (e.tab == 3 && e.position != 0) return t("全部位置", "All positions");
+    if (d.directory.parent != null) return d.directory.parent.name(en);
+    if (d.page == Deck.Page.RANKINGS) return d.browse.metric().title(en, d.browse.league);
+    if (d.page == Deck.Page.DETAIL) return tab(d.tab);
+    return t("返回", "Back");
+  }
+
+  private String statScope() {
+    String title = scopeLabel();
+    if (title.isEmpty()) title = t("个人统计", "Player statistics");
+    String count = p.games;
+    if (e.league.basketball()) {
+      title += t("  ·  场均", "  ·  Per game");
+      if (count.isEmpty()) count = p.sample(e.history);
+    }
+    return title + (count.isEmpty() ? "" : "    " + count + t(" 场", " GP"));
   }
 }

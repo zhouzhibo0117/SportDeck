@@ -11,6 +11,7 @@ import org.json.*;
 final class Profile {
   final String name, birthday, team, teamZh, jersey;
   final String position, origin, originZh, birth, height, weight, draft, college, season, photo;
+  String games = "";
   final List<String[]> metrics = new ArrayList<>();
   private static final Pattern HEIGHT = Pattern.compile("(\\d+)'\\s*(\\d+)\\x22");
   private static final Pattern KG = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*lbs?");
@@ -77,6 +78,8 @@ final class Profile {
     season = summary.optString("displayName");
     for (JSONObject stat : list(summary, "statistics")) {
       String value = stat.optString("displayValue");
+      if (stat.optString("name").equals("gamesPlayed")
+          || stat.optString("abbreviation").equals("GP")) games = value;
       if (value.isEmpty() || metrics.size() >= 4) continue;
       metrics.add(
           new String[] {
@@ -85,5 +88,27 @@ final class Profile {
             value
           });
     }
+  }
+
+  String sample(java.util.List<Archive.Season> history) {
+    if (!season.endsWith(" regular season stats")) return "";
+    String sample = "";
+    for (Archive.Season row : history) {
+      if (!row.competition.equals("nba")
+          || !season.equals(row.label + " regular season stats")
+          || row.values.length < 5
+          || !row.values[0].matches("[1-9][0-9]*")) continue;
+      if (!sample.isEmpty()) return "";
+      if (!team.isEmpty() && !team.equals(row.team)) return "";
+      for (String[] metric : metrics) {
+        int index =
+            metric[0].equals("avgPoints")
+                ? 2
+                : metric[0].equals("avgRebounds") ? 3 : metric[0].equals("avgAssists") ? 4 : -1;
+        if (index >= 0 && !metric[2].equals(row.values[index])) return "";
+      }
+      sample = row.values[0];
+    }
+    return sample;
   }
 }

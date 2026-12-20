@@ -50,4 +50,27 @@ final class Milestone {
         return words[1] + " 球";
     }
   }
+
+  static String gap(Match.Player player, String option, boolean nba, boolean en) {
+    if (player == null) return "—";
+    int n = progress(nba, player, option);
+    if (n < 0) return "—";
+    if (n >= required(option)) return en ? "Reached" : "已达成";
+    if (!option.equals("TD")) return n + " / " + required(option);
+    StringBuilder out = new StringBuilder();
+    int i = 0;
+    for (int j : new int[] {0, 1, 2, 7, 8}) {
+      int gap = 10 - Integer.parseInt(player.stats[j]);
+      if (gap > 0)
+        out.append(
+                (en
+                        ? new String[] {"P", "R", "A", "S", "B"}
+                        : new String[] {"分", "板", "助", "断", "帽"})
+                    [i])
+            .append(gap)
+            .append(" ");
+      i++;
+    }
+    return (en ? "Need " : "差 ") + out;
+  }
 }

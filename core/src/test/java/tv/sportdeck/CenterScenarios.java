@@ -273,11 +273,13 @@ final class CenterScenarios {
     check(center.screen.cursor == Studio.TOOLS && deck.library.smart, "Match action above cards");
     keys(UP, RIGHT, OK);
     check(deck.page == Deck.Page.SETTINGS && center.screen == null, "Center opens global settings");
-    keys(BACK, DOWN);
+    keys(BACK);
+    check(deck.navigation && deck.nav == Deck.SECTIONS.size(), "Settings returns to its button");
+    keys(DOWN, DOWN);
     check(center.atRoot() && center.screen.cursor == 1, "Return to same column");
     keys(LEFT, UP, UP, LEFT, OK);
     check(deck.page == Deck.Page.FOLLOWING && center.screen == null, "Top bar leaves the center");
-    keys(BACK, UP, RIGHT, RIGHT, RIGHT, RIGHT, RIGHT, OK);
+    keys(BACK, RIGHT, OK);
     check(center.atRoot() && center.screen.cursor == 0, "Search selected on entry");
     keys(OK, OK);
     check(center.wantsKeyboard, "keyboard request");
@@ -291,19 +293,48 @@ final class CenterScenarios {
     center.rebuild();
     keys(DOWN, OK);
     check(center.screen.view == PERSON, "open search result");
-    keys(OK);
+    keys(STAR);
     check(deck.library.has(center.screen.subject), "follow player");
-    keys(DOWN, OK);
+    keys(OK);
     check(deck.directory.current != null && deck.directory.current.person(), "open profile");
     keys(BACK);
-    check(center.screen.view == PERSON && center.screen.cursor == 1, "restore focus");
+    check(center.screen.view == PERSON && center.screen.cursor == 0, "restore focus");
     keys(DOWN, OK);
     check(center.screen.view == RECENT, "open player focus");
     center.screen.data = recent();
     center.rebuild();
     keys(OK, OK);
-    check(!deck.library.goals.isEmpty(), "set a target");
-    keys(BACK, BACK, BACK, BACK, BACK, BACK);
+    String who = center.screen.subject.key;
+    check("PTS 20".equals(deck.library.goals.get(who)), "set a target");
+    DesktopSurface screen = new DesktopSurface();
+    boolean language = deck.english;
+    for (boolean en : new boolean[] {false, true}) {
+      deck.english = en;
+      center.rebuild();
+      screen.labels.clear();
+      new DeckPainter(screen, deck, data.now).draw();
+      check(
+          screen.labels.contains(en ? "Stop tracking" : "取消追踪")
+              && !screen.labels.contains(en ? "Page" : "翻页"),
+          "checked target can be stopped on one page");
+      keys(DOWN);
+      screen.labels.clear();
+      new DeckPainter(screen, deck, data.now).draw();
+      check(screen.labels.contains(en ? "Switch target" : "更换目标"), "switching to another target");
+      keys(OK);
+      Library saved = new Library();
+      saved.restore(deck.library.save());
+      check("PTS 30".equals(saved.goals.get(who)), "persist selected target");
+      keys(OK);
+      check(!deck.library.goals.containsKey(who), "same target cancels");
+      keys(UP);
+      screen.labels.clear();
+      new DeckPainter(screen, deck, data.now).draw();
+      check(screen.labels.contains(en ? "Track" : "追踪"), "track after stopping");
+      keys(OK);
+    }
+    deck.english = language;
+    keys(BACK, BACK, BACK, BACK, BACK, BACK, BACK);
     check(center.screen == null && deck.visits.isEmpty(), "no residual modal navigation");
     center.root();
     Studio.Screen start = center.screen;
@@ -344,7 +375,6 @@ final class CenterScenarios {
         4,
         teams[0],
         teams[1],
-        "",
         "",
         "",
         "");

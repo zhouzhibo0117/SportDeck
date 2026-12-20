@@ -191,12 +191,22 @@ public final class Scenarios {
     check(d.page == FOLLOWING && d.list().size() == 1, "following");
     press(OK, UP, RIGHT, RIGHT, OK, BACK);
     check(d.list().isEmpty(), "unfollow last item");
-    press(OK, OK, RIGHT, UP, LEFT, LEFT, OK, BACK);
-    press(MENU, RIGHT, OK, BACK, UP, LEFT, LEFT, OK, RIGHT, OK, BACK);
+    press(OK);
+    check(
+        d.studio.screen != null && d.studio.screen.view == Studio.View.FIND,
+        "enter search from an empty following page");
+    press(BACK);
+    check(d.page == FOLLOWING && d.studio.screen == null, "search returns to Following");
+    press(BACK, BACK, OK, RIGHT, UP, LEFT, LEFT, OK, BACK);
+    press(MENU, RIGHT, OK, BACK, UP, LEFT, LEFT, OK, RIGHT, OK, BACK, DOWN);
     check(d.mode == 1 && d.english && d.defaultTab == 1, "independent settings");
     press(OK);
     check(d.page == DETAIL && d.tab == 1, "default detail tab");
-    press(BACK, UP, UP, LEFT, LEFT, OK, RIGHT, OK, BACK);
+    press(BACK);
+    for (int i = 0; i < 8 && !d.navigation; i++) press(UP);
+    check(d.navigation, "grid returns to navigation from later pages");
+    d.library.smart = false;
+    press(LEFT, LEFT, OK, RIGHT, OK, BACK, DOWN);
     check(d.auto(), "director enabled");
     String first = d.hero().key;
     d.tick(now + 16000);
@@ -206,7 +216,11 @@ public final class Scenarios {
     d.tick(now + 120000);
     check(d.hero().key.equals(stopped), "pause persists");
     press(MENU, DOWN, DOWN, DOWN, OK);
-    check(d.clearImages, "cache control");
+    check(d.menu.active() && !d.clearImages, "Cache confirmation");
+    press(RIGHT, OK, BACK);
+    check(!d.clearImages, "Back preserves images");
+    press(OK, OK);
+    check(d.clearImages && !d.cache.all, "Photos only keeps logos");
     press(BACK);
     check(!d.input(BACK, now), "root back exits");
     d.boards.fail(League.NBA);
@@ -457,7 +471,13 @@ public final class Scenarios {
     suites.put("scores", t::scores);
     suites.put("home", () -> new NavigationScenarios().run() + new HomeScenarios().run(t.canvas));
     suites.put(
-        "visuals", () -> new AtlasScenarios().run(t.canvas) + new NoteScenarios().run(t.canvas));
+        "visuals",
+        () ->
+            new AtlasScenarios().run(t.canvas)
+                + new NoteScenarios().run(t.canvas)
+                + new VisualUpgradeScenarios().run(t.canvas)
+                + new AboutScenarios().run()
+                + new ExperienceScenarios().run());
     suites.put("logos", () -> new LogoScenarios().run());
     suites.put(
         "video", () -> new DirectoryRouteScenarios().run() + new VideoScenarios().run(t.canvas));

@@ -168,8 +168,14 @@ enum Trophy {
               + " 18 L16 18");
 
   void drawForYear(Surface s, float x, float y, float size, boolean dark, String year) {
-    if (this == CLUB_WORLD && year.compareTo("2025") < 0) {
-      s.vector(CLASSIC_CLUB_CUP, x, y, size, 1.1f, dark ? 0xffffd17c : 0xff945206, 0);
+    if (this == LIGUE_1 && (year.isEmpty() || modernFrench(league.key, year))) {
+      modernCup(s, x, y, size, dark);
+    } else if (this == PREMIER && !year.isEmpty() && year.compareTo("1993") < 0) {
+      HonourArt.medallion(s, x, y, size, Icon.CUP, 0xff394e74);
+    } else if (this == CLUB_WORLD && !year.isEmpty() && year.compareTo("2025") < 0) {
+      if (!s.image(
+          HonourArt.CLUB_CLASSIC, x - size / 2, y - size / 2, size, size, Surface.ImageFit.CONTAIN))
+        s.vector(CLASSIC_CLUB_CUP, x, y, size, 1.1f, dark ? 0xffffd17c : 0xff945206, 0);
     } else draw(s, x, y, size, dark);
   }
 
@@ -195,12 +201,29 @@ enum Trophy {
 
   private static final Trophy[] ALL = values();
 
+  String historyTitle(boolean en) {
+    if (this == PREMIER) return en ? "English top flight" : "英格兰顶级联赛";
+    if (this == CHAMPIONS) return en ? "European Cup / Champions League" : "欧洲冠军杯 / 欧冠";
+    if (this == EUROPA) return en ? "UEFA Cup / Europa League" : "欧洲联盟杯 / 欧联杯";
+    return title(en);
+  }
+
+  String title(boolean en, String year) {
+    if (year.length() == 4) {
+      if (this == PREMIER && year.compareTo("1993") < 0)
+        return en ? "Football League First Division" : "英格兰甲级联赛（旧制）";
+      if (this == CHAMPIONS && year.compareTo("1993") < 0) return en ? "European Cup" : "欧洲冠军杯";
+      if (this == EUROPA && year.compareTo("2010") < 0) return en ? "UEFA Cup" : "欧洲联盟杯";
+    }
+    return title(en);
+  }
+
   String title(boolean en) {
     return this == NBA ? (en ? "NBA championship" : "NBA 总冠军") : league.label(en);
   }
 
   void draw(Surface s, float cx, float cy, float size, boolean dark) {
-    if (!s.image(url, cx - size / 2, cy - size / 2, size, size, false, false))
+    if (!s.image(url, cx - size / 2, cy - size / 2, size, size, Surface.ImageFit.CONTAIN))
       outline(s, cx, cy, size, dark);
   }
 

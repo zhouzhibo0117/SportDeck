@@ -36,12 +36,19 @@ public final class Web {
       java.util.regex.Pattern.compile(
           "https://www[.]thesportsdb[.]com/api/v1/json/123/((searchplayers[.]php[?]p=|searchteams[.]php[?]t=)([a-zA-Z0-9._+*-]|%[0-9a-fA-F]{2}){1,240}|lookuphonours[.]php[?]id=[0-9]{1,16})");
 
+  public static boolean trophy(String address) {
+    return address != null
+        && (HonourArt.allowed(address)
+            || address.startsWith("https://r2.thesportsdb.com/images/media/league/trophy/")
+                && TROPHY.matcher(address).matches());
+  }
+
   public static boolean allowed(String address, boolean media) {
     try {
       URI u = new URI(address);
       if (!"https".equals(u.getScheme()) || u.getRawUserInfo() != null || u.getPort() != -1)
         return false;
-      if (media && COPA_TROPHY.equals(address)) return true;
+      if (media && HonourArt.allowed(address)) return true;
       if (media && "r2.thesportsdb.com".equals(u.getHost()))
         return TROPHY.matcher(address).matches() || PORTRAIT.matcher(address).matches();
       if (!media && "www.thesportsdb.com".equals(u.getHost()))

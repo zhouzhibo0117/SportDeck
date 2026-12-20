@@ -156,9 +156,7 @@ final class BrowseEngine {
   }
 
   private void show(Rankings rankings, long at) {
-    browse.ranking = rankings;
-    browse.received = at;
-    browse.page = Math.max(0, Math.min(browse.page, browse.pages() - 1));
+    browse.replaceRanking(deck, rankings, at);
   }
 
   private void loadWeek(League league, long now) {

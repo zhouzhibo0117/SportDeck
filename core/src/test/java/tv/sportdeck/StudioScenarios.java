@@ -69,7 +69,9 @@ final class StudioScenarios {
         int before = canvas.vectors;
         focus.draw(canvas, 30, true, true);
         check(
-            deck.navigation && deck.nav == i && canvas.vectors - before == Deck.SECTIONS.size() + 3,
+            deck.navigation
+                && deck.nav == i
+                && canvas.vectors - before == Deck.SECTIONS.size() + (i == 0 ? 3 : 1),
             "navigation includes sections, settings, layout and funnel");
         deck.input(RIGHT, data.now);
       }
@@ -214,6 +216,7 @@ final class StudioScenarios {
           deck.filter == i && canvas.labels.contains(League.ALL.get(i - 1).zh),
           "rolling schedule " + i);
     }
+    deck.input(BACK, data.now);
     deck.input(BACK, data.now);
   }
 

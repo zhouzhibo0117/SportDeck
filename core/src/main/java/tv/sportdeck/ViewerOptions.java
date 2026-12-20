@@ -11,10 +11,19 @@ enum ViewerOptions {
   LANGUAGE(Icon.LANGUAGE, "界面语言", "Language", 2),
   THEME(Icon.CONTRAST, "外观", "Appearance", 3),
   EFFECTS(Icon.SPARK, "视觉效果", "Visual effects", 3),
-  CACHE(Icon.PHOTO, "图片缓存", "Image cache", 1);
+  CACHE(Icon.PHOTO, "图片缓存", "Image cache", 1),
+  TEXT(Icon.PEOPLE, "榜单字号", "Ranking text", 2),
+  SERVICE(Icon.WATCH, "直播服务", "Live TV", 1),
+  ABOUT(Icon.INFO, "关于 SportDeck", "About SportDeck", 1),
+  CHECK(Icon.SYNC, "检查规则更新", "Check for rule updates", 1),
+  AUTO(Icon.CLOCK, "自动更新", "Automatic updates", 2),
+  RESET(Icon.HISTORY, "恢复内置规则", "Restore built-in rules", 1);
 
-  private static final ViewerOptions[] HOME_ROWS = {MODE, WALL, PACE, SMART};
-  private static final ViewerOptions[] GLOBAL_ROWS = {LANGUAGE, THEME, EFFECTS, CACHE};
+  private static final ViewerOptions[][] HOME_ROWS = {{MODE}, {MODE, WALL}, {MODE, PACE, SMART}};
+  private static final ViewerOptions[] GLOBAL_ROWS = {
+    LANGUAGE, THEME, EFFECTS, CACHE, SERVICE, TEXT, ABOUT
+  };
+  private static final ViewerOptions[] SERVICE_ROWS = {CHECK, AUTO, RESET};
   final Icon icon;
   private final String zh, en;
   final int size;
@@ -31,7 +40,8 @@ enum ViewerOptions {
   }
 
   static ViewerOptions[] rows(Deck d) {
-    return d.page == HOME_LAYOUT ? HOME_ROWS : GLOBAL_ROWS;
+    if (d.video.service.open) return SERVICE_ROWS;
+    return d.page == HOME_LAYOUT ? HOME_ROWS[d.previewMode] : GLOBAL_ROWS;
   }
 
   static ViewerOptions at(Deck d) {
@@ -39,13 +49,16 @@ enum ViewerOptions {
   }
 
   static void input(Deck d, int dx, int dy, boolean ok, long now) {
+    LiveSettings service = d.video.service;
+    if (dy != 0 || dx != 0) service.confirm = false;
     if (dy != 0) {
       d.row = Math.max(0, Math.min(rows(d).length - 1, d.row + dy));
       d.col = at(d).choice(d);
     }
     ViewerOptions item = at(d);
     if (dx != 0) d.col = (d.col + dx + item.size) % item.size;
-    if (!ok) return;
+    if (item == MODE) d.previewMode = d.col;
+    if (!ok || service.open && service.loading) return;
     switch (item) {
       case MODE:
         d.setLayout(d.col, now);
@@ -68,8 +81,29 @@ enum ViewerOptions {
       case EFFECTS:
         d.effects = d.col;
         break;
+      case TEXT:
+        d.largeRankings(d.col == 1);
+        break;
+      case SERVICE:
+        service.open = true;
+        d.row = d.col = 0;
+        return;
+      case AUTO:
+        service.action = d.col == 1 ? LiveSettings.Action.ENABLE : LiveSettings.Action.DISABLE;
+        return;
+      case CHECK:
+        if (!service.checking) service.action = LiveSettings.Action.CHECK;
+        return;
+      case RESET:
+        if (service.state.current == null && !service.state.automatic) return;
+        if (service.confirm) service.action = LiveSettings.Action.RESET;
+        service.confirm = !service.confirm;
+        return;
+      case ABOUT:
+        d.about.open();
+        return;
       case CACHE:
-        d.clearImages = true;
+        d.cache.open(d);
         return;
     }
     d.changed = true;
@@ -77,8 +111,10 @@ enum ViewerOptions {
 
   int choice(Deck d) {
     switch (this) {
+      case AUTO:
+        return d.video.service.state.automatic ? 1 : 0;
       case MODE:
-        return d.mode;
+        return d.homeMode();
       case PACE:
         return d.pace;
       case SMART:
@@ -89,6 +125,8 @@ enum ViewerOptions {
         return d.appearance;
       case EFFECTS:
         return d.effects;
+      case TEXT:
+        return d.browse.large ? 1 : 0;
       default:
         return 0;
     }
@@ -108,6 +146,7 @@ enum ViewerOptions {
         return d.tr("编辑", "Edit");
       case PACE:
         return Deck.SPEEDS[i] + d.tr(" 秒", " sec");
+      case AUTO:
       case SMART:
         return i == 0 ? d.tr("关闭", "Off") : d.tr("开启", "On");
       case LANGUAGE:
@@ -118,6 +157,18 @@ enum ViewerOptions {
         return i == 0
             ? d.tr("完整", "Full")
             : i == 1 ? d.tr("减少动态", "Less Motion") : d.tr("简洁高对比", "Solid");
+      case SERVICE:
+        return d.tr("管理", "Manage");
+      case TEXT:
+        return i == 0 ? d.tr("标准", "Regular") : d.tr("大字", "Large");
+      case CHECK:
+        return d.video.service.checking ? d.tr("检查中…", "Checking…") : d.tr("立即检查", "Check now");
+      case RESET:
+        if (d.video.service.state.current == null && !d.video.service.state.automatic)
+          return d.tr("已恢复", "Restored");
+        return d.video.service.confirm ? d.tr("确认恢复", "Confirm") : d.tr("恢复", "Restore");
+      case ABOUT:
+        return d.tr("查看", "View");
       case CACHE:
         return d.tr("清理缓存", "Clear cache");
       default:
@@ -128,19 +179,35 @@ enum ViewerOptions {
   String note(Deck d) {
     switch (this) {
       case WALL:
-        return d.tr("切换分屏布局，固定比赛位置", "Choose a grid and pin games to slots");
+        return d.tr("布局与固定场次", "Grid and pinned games");
       case PACE:
-        return d.tr("自动导播切换比赛的间隔", "Time between games in Auto Director");
+        return d.tr("自动导播", "Auto Director");
       case SMART:
-        return d.tr("优先直播，决胜时刻留在本场", "Favor live games and hold close finishes");
+        return d.tr("直播优先 · 关键时段停留", "Live games first · Hold close finishes");
       case LANGUAGE:
-        return d.tr("球员姓名保留原文", "Player names keep their original spelling");
+        return d.tr("球员姓名 · 原文", "Player names · Original spelling");
       case THEME:
-        return d.tr("可随电视系统切换亮暗主题", "Follow the TV theme or choose a fixed appearance");
+        return "";
       case EFFECTS:
-        return d.tr("控制焦点动效、直播呼吸灯和透明度", "Adjust focus animation, live icons and transparency");
+        return d.tr("动效与透明度", "Motion and transparency");
+      case SERVICE:
+        return d.tr("直播规则", "Live rules");
+      case TEXT:
+        return d.tr("标准 8 行 · 大字 6 行", "Regular 8 rows · Large 6 rows");
+      case AUTO:
+        return d.tr("前台每 6 小时检查", "Every 6 hours while open");
+      case CHECK:
+        return d.video.service.lastCheck(d);
+      case RESET:
+        return d.video.service.confirm
+            ? (d.video.service.state.automatic
+                ? d.tr("自动更新  开 → 关", "Automatic checks   On → Off")
+                : d.tr("自动更新 · 关闭", "Automatic updates · Off"))
+            : d.tr("恢复后关闭自动更新", "Turns off automatic updates");
+      case ABOUT:
+        return d.about.build(d);
       case CACHE:
-        return d.tr("徽标 32 MiB · 其他图片 32 MiB", "Logos 32 MiB · Other images 32 MiB");
+        return d.cache.summary(d);
       default:
         return "";
     }

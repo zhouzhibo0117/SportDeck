@@ -77,13 +77,24 @@ final class Subject {
   }
 
   static Subject decode(JSONArray a) {
+    return decode(a, null);
+  }
+
+  static Subject decode(JSONArray a, Catalog names) {
     if (a == null || a.length() != 10) return null;
     League l = League.of(a.optString(0));
     if (l == null) return null;
     Match.Team t =
         a.optString(2).isEmpty()
             ? null
-            : team(a.optString(1), a.optString(2), a.optString(3), a.optString(4), a.optString(5));
+            : team(
+                a.optString(1),
+                a.optString(2),
+                names == null
+                    ? a.optString(3)
+                    : names.get(l.sport() + "." + a.optString(1), 1, a.optString(3)),
+                a.optString(4),
+                names == null ? a.optString(5) : names.badge(l, a.optString(1), a.optString(5)));
     Match.Player p =
         a.optString(6).isEmpty()
             ? null

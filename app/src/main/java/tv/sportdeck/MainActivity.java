@@ -22,7 +22,7 @@ public final class MainActivity extends Activity {
   private Pictures pictures;
   private BoardView stage;
   private AtlasView atlas;
-  private SharedPreferences prefs;
+  private ViewerPreferences settings;
   private boolean foreground;
   private long lastPoll;
   private MotionView motion;
@@ -38,7 +38,11 @@ public final class MainActivity extends Activity {
   }
 
   private void dataChanged() {
-    // Batch bursts of cold-launch results. Never debounce user input or an in-game update.
+    if (deck.page == Deck.Page.SETTINGS
+        && !deck.about.showingStatus()
+        && deck.studio.screen == null
+        && stage.isLaidOut()) return;
+    // Coalesce startup responses only. Input and score changes draw immediately.
     if (deck.page == Deck.Page.HOME
         && !deck.interacted
         && deck.boards.pending()
@@ -66,8 +70,10 @@ public final class MainActivity extends Activity {
           }
           long before = deck.rotatedAt;
           deck.tick(now);
-          if (now >= nextPaint || nextPaint > now + 60000 || before != deck.rotatedAt)
-            stage.update();
+          if (deck.page == Deck.Page.HOME_FILTER && deck.home.undoUntil > 0
+              || now >= nextPaint
+              || nextPaint > now + 60000
+              || before != deck.rotatedAt) stage.update();
           long delay = 1000;
           if (nextPaint > now) delay = Math.min(delay, nextPaint - now);
           if (deck.auto() && !deck.paused && !deck.navigation && deck.hero() != null) {
@@ -82,19 +88,6 @@ public final class MainActivity extends Activity {
   protected void onCreate(Bundle state) {
     super.onCreate(state);
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-    prefs = getSharedPreferences("viewer", MODE_PRIVATE);
-    deck.mode = setting("home", 0);
-    deck.defaultTab = setting("detail", 0);
-    if (!prefs.contains("fiveTabs") && deck.defaultTab == 3) deck.defaultTab = 4;
-    deck.effects = setting("effects", 0);
-    deck.appearance = setting("theme", 0);
-    deck.pace = setting("pace", 1);
-    deck.english = prefs.getBoolean("english", !Locale.getDefault().getLanguage().equals("zh"));
-    deck.favorites.addAll(prefs.getStringSet("stars", Collections.emptySet()));
-    deck.home.restore(prefs.getStringSet("homeCompetitions", null));
-    deck.library.restore(prefs.getString("library", ""));
-    appearance();
-    deck.paused = deck.reduceMotion;
     Catalog names;
     try {
       names = new Catalog(getAssets().open("names.tsv"));
@@ -102,6 +95,10 @@ public final class MainActivity extends Activity {
       throw new IllegalStateException("Missing localization resources", e);
     }
     deck.catalog = names;
+    InstalledBuild.read(this, deck.about);
+    settings = new ViewerPreferences(getSharedPreferences("viewer", MODE_PRIVATE), deck);
+    appearance();
+    deck.paused = deck.reduceMotion;
     pictures = new Pictures(getCacheDir(), getFilesDir(), () -> stage.invalidate());
     deck.directory.images = pictures::failed;
     stage = new BoardView(this, pictures);
@@ -117,13 +114,10 @@ public final class MainActivity extends Activity {
     motion = new MotionView(this, stage.surface, deck, content);
     screen.addView(motion);
     setContentView(screen);
+    stage.surface.paths.prepareWorld(main);
     Disk scores = new Disk(new File(getCacheDir(), "scores-v1"), 8L * 1024 * 1024);
     video = new WatchDiscovery(this, deck, stage::update);
     live = new LiveEngine(new EspnFeed(names, scores), deck, main::post, this::dataChanged);
-  }
-
-  private int setting(String key, int def) {
-    return Math.max(0, Math.min(key.equals("detail") ? 4 : 2, prefs.getInt(key, def)));
   }
 
   private void appearance() {
@@ -134,27 +128,11 @@ public final class MainActivity extends Activity {
             == 0;
   }
 
-  private void save() {
-    prefs
-        .edit()
-        .putInt("home", deck.mode)
-        .putInt("detail", deck.defaultTab)
-        .putBoolean("fiveTabs", true)
-        .putInt("effects", deck.effects)
-        .putInt("theme", deck.appearance)
-        .putInt("pace", deck.pace)
-        .putBoolean("english", deck.english)
-        .putStringSet("homeCompetitions", deck.home.save())
-        .putString("library", deck.library.save())
-        .putStringSet("stars", new HashSet<>(deck.favorites))
-        .apply();
-    deck.changed = false;
-  }
-
   @Override
   protected void onResume() {
     super.onResume();
     foreground = true;
+    video.start();
     appearance();
     if (deck.reduceMotion) deck.paused = true;
     immersive();
@@ -180,6 +158,7 @@ public final class MainActivity extends Activity {
     motion.setNote(null);
     stage.releaseCharts();
     stage.surface.cursor.hide();
+    stage.surface.scores.reset();
     stage.animate().cancel();
     stage.setTranslationY(0);
     stage.setAlpha(1);
@@ -241,7 +220,16 @@ public final class MainActivity extends Activity {
         && key != Key.DOWN
         && key != Key.LEFT
         && key != Key.RIGHT) return true;
-    handle(key);
+    long at = SystemClock.uptimeMillis();
+    stage.rapid = (at - stage.inputAt < 105 || event.getRepeatCount() > 0);
+    stage.inputAt = at;
+    motion.inputAt = at;
+    Trace.beginSection("SportDeck.input");
+    try {
+      handle(key);
+    } finally {
+      Trace.endSection();
+    }
     return true;
   }
 
@@ -250,92 +238,71 @@ public final class MainActivity extends Activity {
     handle(Key.BACK);
   }
 
-  private void keyboard() {
-    deck.studio.wantsKeyboard = false;
-    android.widget.EditText field = new android.widget.EditText(this);
-    field.setSingleLine(true);
-    field.setHint(deck.tr("英文姓名、球队或日期 20261218", "Player name, team or date (20261218)"));
-    field.setFilters(
-        new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(64)});
-    field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
-    android.app.AlertDialog dialog =
-        new android.app.AlertDialog.Builder(this)
-            .setTitle(deck.tr("搜索", "Search"))
-            .setView(field)
-            .setPositiveButton(
-                deck.tr("搜索", "Search"),
-                (a, b) -> {
-                  if (!foreground || deck.studio.screen == null) return;
-                  deck.search(field.getText().toString());
-                  live.checkDetail(System.currentTimeMillis());
-                  stage.update();
-                })
-            .setNegativeButton(android.R.string.cancel, null)
-            .create();
-    field.setOnEditorActionListener(
-        (v, action, event) -> {
-          if (action != android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
-              && action != android.view.inputmethod.EditorInfo.IME_ACTION_DONE) return false;
-          dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
-          return true;
-        });
-    dialog.setOnDismissListener(
-        i -> {
-          stage.requestFocus();
-          immersive();
-        });
-    dialog.show();
-    field.requestFocus();
-    dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-  }
-
   private void handle(Key k) {
     long now = System.currentTimeMillis();
     horizontal = k == Key.LEFT || k == Key.PREV ? -1 : k == Key.RIGHT || k == Key.NEXT ? 1 : 0;
     vertical = k == Key.UP ? -1 : k == Key.DOWN ? 1 : 0;
     if (k == Key.OK && deck.animated()) stage.surface.cursor.press(SystemClock.uptimeMillis());
-    boolean navOnly =
-        (deck.studio.screen == null || deck.studio.atRoot())
-            && deck.directory.current == null
-            && horizontal != 0
-            && deck.navigation
-            && (k == Key.RIGHT || k == Key.LEFT);
-    boolean railMove =
-        deck.studio.screen == null
-            && deck.directory.current == null
-            && horizontal != 0
-            && deck.page == Deck.Page.HOME
-            && deck.inRail()
-            && !deck.navigation;
-    int oldRail = railMove ? deck.railIndex(deck.others()) : -1;
+    boolean wasCenter = deck.studio.atRoot();
+    Deck.Page beforePage = deck.page;
+    boolean overlay = deck.menu.active();
     if (!deck.input(k, now)) {
       finish();
       return;
     }
+    if (deck.page == Deck.Page.SETTINGS && beforePage != deck.page)
+      pictures.measure(deck, stage::invalidate);
     if (k == Key.OK && video.open()) return;
-    // A navigation-only step changes neither content nor the set of visible images.
-    if ((navOnly && deck.navigation)
-        || (railMove && deck.inRail() && oldRail / 4 == deck.railIndex(deck.others()) / 4)) {
-      DeckPainter painter = new DeckPainter(stage.surface, deck, now, true);
-      if (navOnly) painter.moveNavigationFocus();
-      else painter.moveRailFocus(deck.railIndex(deck.others()));
+    if (!overlay
+        && !deck.menu.active()
+        && deck.page == Deck.Page.SETTINGS
+        && !deck.about.isOpen()
+        && !deck.video.service.open
+        && deck.studio.screen == null
+        && (k == Key.UP || k == Key.DOWN || k == Key.LEFT || k == Key.RIGHT)) {
+      motion.setNote(new OptionsPainter(stage.surface, deck, now).focusOnly());
       stage.updateDescription(deck.current());
       motion.invalidate();
       horizontal = vertical = 0;
       return;
     }
-    if (deck.studio.wantsKeyboard) keyboard();
-    if (deck.changed) save();
+    // Tabs select content immediately. Use a horizontal transition for adjacent sections.
+    if (deck.navigation && (deck.page != beforePage || wasCenter != deck.studio.atRoot())) {
+      vertical = 0;
+    }
+    if (deck.studio.wantsKeyboard)
+      SearchDialog.open(
+          this,
+          deck,
+          stage,
+          this::immersive,
+          () -> {
+            if (foreground) {
+              live.checkDetail(System.currentTimeMillis());
+              stage.update();
+            }
+          });
+    if (deck.changed) settings.save();
     if (deck.retry) {
       deck.retry = false;
       live.retry();
+    }
+    if (deck.directory.retryPhoto) {
+      deck.directory.retryPhoto = false;
+      pictures.retryPortrait(deck);
     }
     if (deck.clearImages) {
       if (content != null) content.clearStadium();
       deck.clearImages = false;
       pictures.clear(
-          () -> {
-            deck.message(deck.tr("图片缓存已清理", "Image cache cleared"), System.currentTimeMillis());
+          deck.cache.all,
+          success -> {
+            pictures.measure(deck, stage::invalidate);
+            deck.message(
+                success
+                    ? deck.tr("图片缓存已清理", "Image cache cleared")
+                    : deck.tr("部分文件未能清理", "Some images could not be cleared"),
+                System.currentTimeMillis());
             stage.invalidate();
           });
     }
@@ -346,18 +313,30 @@ public final class MainActivity extends Activity {
 
   private final class BoardView extends View {
     private final AndroidSurface surface;
-    private String frame = "", score = "", lastGame = "";
+    private BoardNodes nodes;
+
+    @Override
+    public BoardNodes getAccessibilityNodeProvider() {
+      return nodes;
+    }
+
+    private String frame = "";
+    private long lastSwitch, slowUntil, inputAt;
+    private boolean rapid;
 
     BoardView(Context context, Pictures images) {
       super(context);
       surface = new AndroidSurface(images);
+      nodes = new BoardNodes(this, deck, MainActivity.this::handle);
       setFocusable(true);
       setFocusableInTouchMode(true);
     }
 
     private final Runnable prepareCharts = this::prepareShots;
+    private final Runnable reveal = this::invalidate;
 
     void releaseCharts() {
+      main.removeCallbacks(reveal);
       main.removeCallbacks(prepareCharts);
       surface.clearCharts();
     }
@@ -385,6 +364,12 @@ public final class MainActivity extends Activity {
             AtlasPainter.forScreen(surface, deck, System.currentTimeMillis()), deck.animated());
       }
       Match m = deck.current();
+      main.removeCallbacks(reveal);
+      long delay = deck.detailControls.revealAt - System.currentTimeMillis();
+      if (deck.inRail() && deck.railReveal > System.currentTimeMillis())
+        main.postDelayed(reveal, Math.min(200, deck.railReveal - System.currentTimeMillis()));
+      if (deck.page == Deck.Page.DETAIL && deck.pick >= 0 && deck.tab == 1 && delay > 0)
+        main.postDelayed(reveal, Math.min(160, delay));
       // Wait for the entry transition and cancel on a new selection, pause or memory pressure.
       main.removeCallbacks(prepareCharts);
       if (showingOverview() && m != null && m.nba() && deck.boards.details(m) != null)
@@ -399,6 +384,8 @@ public final class MainActivity extends Activity {
         next += "/" + deck.tab + "/" + deck.extra + "/" + deck.profiles;
       else if (deck.page == Deck.Page.HOME && deck.mode != 1 && deck.hero() != null)
         next += "/" + deck.hero().key;
+      else if (deck.about.isOpen())
+        next += "/about/" + deck.about.topic() + "/" + deck.about.page();
       else if (deck.page == Deck.Page.RANKINGS)
         next += "/" + deck.browse.page + "/" + deck.browse.metricIndex;
       else if (deck.page == Deck.Page.HISTORY) next += "/" + deck.browse.weeksAgo;
@@ -417,13 +404,35 @@ public final class MainActivity extends Activity {
             && deck.animated()
             && (deck.interacted || deck.auto())
             && !frame.isEmpty()) {
-          int x = pageChange ? 0 : horizontal, y = pageChange ? 1 : vertical;
+          boolean tabChange = pageChange && deck.navigation && horizontal != 0;
+          int x = pageChange && !tabChange ? 0 : horizontal,
+              y = pageChange && !tabChange ? 1 : vertical;
           if (x == 0 && y == 0) {
             if (deck.page == Deck.Page.HOME) x = 1;
             else y = 1;
           }
-          if (content != null) content.enter(x, y, pageChange);
-          else {
+          boolean home =
+              !pageChange
+                  && deck.page == Deck.Page.HOME
+                  && deck.mode != 1
+                  && deck.studio.screen == null;
+          boolean lift =
+              deck.page == Deck.Page.DETAIL
+                  && deck.studio.screen == null
+                  && deck.directory.current == null
+                  && deck.current() != null
+                  && pictures.hasBadge(deck.current().home.logo)
+                  && pictures.hasBadge(deck.current().away.logo)
+                  && (frame.startsWith("SCHEDULE/")
+                      || frame.startsWith("HISTORY/")
+                      || frame.startsWith("FOLLOWING/"));
+          long at = SystemClock.uptimeMillis();
+          boolean quick = at - lastSwitch < 135 || at < slowUntil || rapid && at - inputAt < 120;
+          lastSwitch = at;
+          if (content != null) {
+            if (home || lift || quick) content.transition(home, lift, quick);
+            else content.enter(x, y, pageChange);
+          } else {
             animate().cancel();
             setTranslationY(getHeight() / 100f);
             animate().translationY(0).setDuration(155).start();
@@ -431,30 +440,20 @@ public final class MainActivity extends Activity {
         }
         frame = next;
       }
-      if (entry == null
-          && deck.studio.screen == null
-          && m != null
-          && lastGame.equals(id)
-          && !score.equals(m.score())
-          && m.scored()) motion.scoreAt = SystemClock.uptimeMillis();
-      if (entry != null || deck.studio.screen != null || !lastGame.equals(id)) motion.scoreAt = 0;
-      motion.invalidate();
-      score = m == null ? "" : m.score();
-      lastGame = id;
       updateDescription(m);
       invalidate();
     }
 
     void updateDescription(Match m) {
       String label =
-          m == null
+          m == null || deck.about.isOpen()
               ? "SportDeck"
               : "SportDeck  "
-                  + m.home.name(deck.english)
+                  + m.teamAt(0).name(deck.english)
                   + "  "
-                  + (m.scored() ? m.score() : Dates.format(m.start, "MM/dd HH:mm"))
+                  + (m.scored() ? m.displayScore() : Dates.format(m.start, "MM/dd HH:mm"))
                   + "  "
-                  + m.away.name(deck.english)
+                  + m.teamAt(1).name(deck.english)
                   + "  "
                   + m.status(deck.english);
       String action = FocusLabels.focusLabel(deck);
@@ -474,11 +473,17 @@ public final class MainActivity extends Activity {
       canvas.scale(scale, scale);
       canvas.clipRect(0, 0, 1920, 1080);
       surface.start(canvas, content, deck.animated());
+      long paintStart = SystemClock.uptimeMillis();
+      motion.trace(paintStart);
+      Trace.beginSection("SportDeck.paint");
       pictures.begin();
       try {
         new DeckPainter(surface, deck, now, true).draw();
       } finally {
+        Trace.endSection();
         pictures.end();
+        if (SystemClock.uptimeMillis() - paintStart > 26)
+          slowUntil = SystemClock.uptimeMillis() + 500;
         canvas.restore();
         surface.attach(null);
         motion.setNote(foreground ? surface.note : null);

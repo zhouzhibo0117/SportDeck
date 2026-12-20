@@ -99,7 +99,9 @@ public final class EspnFeed implements Feed {
       JSONObject league = first(root, "leagues");
       String slug = league.optString("slug");
       if (!slug.isEmpty() && !slug.equals(l.key)) throw new IOException("Wrong competition");
-      String logo = first(league, "logos").optString("href");
+      JSONArray logos = league.optJSONArray("logos");
+      String logo = competitionLogo(logos, false);
+      String darkLogo = competitionLogo(logos, true);
       List<Match> result = new ArrayList<>();
       for (int i = 0; i < events.length(); i++) {
         JSONObject e = events.optJSONObject(i);
@@ -118,7 +120,7 @@ public final class EspnFeed implements Feed {
           if ("away".equals(t.optString("homeAway"))) away = team(l, t, state);
         }
         if (home == null || away == null || home.id.equals(away.id)) continue;
-        String venue = v.optString("fullName"),
+        String venue = Venue.name(v.optString("fullName"), v.optString("shortName")),
             venueId = v.optString("id"),
             key = "venue." + l.sport() + "." + venueId;
         String photo =
@@ -137,9 +139,9 @@ public final class EspnFeed implements Feed {
                 home,
                 away,
                 venue,
-                names.get(key, 1, venue),
                 names.get(key, 2, photo),
                 logo,
+                darkLogo,
                 GameInfo.read(l, e, c, home, away, Geography.City.lookup(names, key))));
       }
       if (events.length() > 0 && result.isEmpty())
@@ -148,6 +150,29 @@ public final class EspnFeed implements Feed {
     } catch (JSONException e) {
       throw new IOException("Invalid scoreboard", e);
     }
+  }
+
+  // The feed labels the two themes in rel. Array order and CDN paths vary by competition.
+  private static String competitionLogo(JSONArray logos, boolean dark) {
+    if (logos == null) return "";
+    String unlabelled = "";
+    for (int i = 0; i < logos.length(); i++) {
+      JSONObject entry = logos.optJSONObject(i);
+      if (entry == null || entry.isNull("href")) continue;
+      JSONArray tags = entry.optJSONArray("rel");
+      boolean night = false, standard = false;
+      for (int j = 0; tags != null && j < tags.length(); j++) {
+        String tag = tags.optString(j);
+        if ("dark".equalsIgnoreCase(tag)) night = true;
+        if ("default".equalsIgnoreCase(tag)) standard = true;
+      }
+      if (night != dark) continue;
+      String url = entry.optString("href").trim();
+      if (url.isEmpty() || !Web.allowed(url, true)) continue;
+      if (night || standard) return url;
+      if (unlabelled.isEmpty()) unlabelled = url;
+    }
+    return unlabelled;
   }
 
   private static Match.State state(JSONObject type) {
@@ -181,9 +206,7 @@ public final class EspnFeed implements Feed {
       quarters.add(q.optString("displayValue", String.valueOf(q.optInt("value"))));
     boolean played =
         state == Match.State.LIVE || state == Match.State.FINAL || state == Match.State.PAUSED;
-    String logo =
-        t.optString("logo", first(t, "logos").optString("href"))
-            .replace("/500/scoreboard/", "/500/");
+    String logo = names.badge(league, id, t);
     return new Match.Team(
         id,
         name,

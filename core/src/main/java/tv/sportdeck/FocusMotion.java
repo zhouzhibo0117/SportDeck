@@ -70,8 +70,9 @@ final class FocusMotion {
     to[3] = h;
     to[4] = radius;
     visible = true;
+    boolean rapid = now - started < 125;
     started = now;
-    duration = !animate ? 0 : near ? (moving ? 90 : 150) : 135;
+    duration = !animate ? 0 : rapid ? 58 : near ? (moving ? 78 : 118) : 112;
     if (!near) {
       System.arraycopy(to, 0, from, 0, 5);
       from[0] += 4;
@@ -111,6 +112,8 @@ final class FocusMotion {
     if (!visible) return false;
     float a = animate ? pulse(now) : 0;
     float inset = animate ? pressInset(now) : 0;
+    float glyphPress = inset;
+    inset = 0;
     float x = bounds[0] + inset,
         y = bounds[1] + inset,
         w = bounds[2] - inset * 2,
@@ -142,7 +145,7 @@ final class FocusMotion {
           icon.path,
           glyph.x,
           glyph.y - q * 1.8f,
-          glyph.size * (1 + .17f * q),
+          glyph.size * (1 + .17f * q - (hot ? Math.min(.16f, glyphPress * .043f) : 0)),
           icon.stroke,
           glyph.tint,
           angle * q);

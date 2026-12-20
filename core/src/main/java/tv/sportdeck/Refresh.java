@@ -2,7 +2,7 @@ package tv.sportdeck;
 
 import java.util.*;
 
-/** Poll clocks belong to individual competitions. Failure in one feed never freezes the others. */
+/** Per-competition polling and retry deadlines. */
 public final class Refresh {
   private Refresh() {}
 
@@ -37,12 +37,16 @@ public final class Refresh {
    */
   public static long nextPaint(Deck deck, long now) {
     long next = (now / 60000 + 1) * 60000;
+    if (deck.page == Deck.Page.HOME_FILTER && deck.home.canUndo(now))
+      next = Math.min(next, deck.home.undoUntil);
     if (deck.toastUntil > now) next = Math.min(next, deck.toastUntil);
     for (Match game : deck.boards.games()) {
       long expiry = expires(game, deck.boards.fetched(game.league));
       if (expiry > now) next = Math.min(next, expiry);
     }
     if (deck.page == Deck.Page.DETAIL) {
+      if (deck.tab == 1 && deck.pick >= 0 && deck.detailControls.revealAt > now)
+        next = Math.min(next, deck.detailControls.revealAt);
       Match game = deck.current();
       Match.Detail detail = deck.boards.details(game);
       if (detail != null && game.live() && detail.fetched + 60001 > now)

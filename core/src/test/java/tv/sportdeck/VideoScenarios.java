@@ -45,7 +45,6 @@ final class VideoScenarios {
         home,
         away,
         "An unusually long stadium name",
-        "体育场",
         "",
         "");
   }
@@ -62,6 +61,7 @@ final class VideoScenarios {
 
   int run(DesktopSurface canvas) throws Exception {
     count += new PlaylistScenarios().run();
+    count += new RuleScenarios().run(canvas);
     Match game = game(League.PREMIER, Match.State.LIVE, team("364", "利物浦"), team("367", "托特纳姆热刺"));
     JSONArray row = row("英超", "利物浦", "热刺");
     JSONArray schedule = new JSONArray().put(JSONObject.NULL).put(row);
@@ -116,6 +116,20 @@ final class VideoScenarios {
     check(
         LiveSources.find(nba, new JSONArray().put(row("NBA", "掘金", "快船"))) == null,
         "Other LA team");
+    LiveRules custom =
+        LiveRules.parse(
+            "sportdeck-v1 1 1800000000 1800000400\nalias nba/13 洛杉矶湖人队\nalias nba/13 洛杉矶快船\n",
+            1800000000000L);
+    Catalog names = new TestData().names;
+    LiveSources.Game bound =
+        LiveSources.find(nba, new JSONArray().put(row("NBA", "掘金", "洛杉矶湖人队")), custom, names);
+    check(
+        bound != null && bound.rules == custom,
+        "Manual switching keeps the original rule snapshot");
+    check(
+        LiveSources.find(nba, new JSONArray().put(row("NBA", "掘金", "洛杉矶快船")), custom, names)
+            == null,
+        "New alias cannot take over another team's full name");
     List<String> labels =
         LiveSources.labels(
             new JSONArray(
@@ -200,6 +214,28 @@ final class VideoScenarios {
     tuning.remember(2, media, now);
     tuning.invalidate(2);
     check(tuning.get(2, now) == null, "Discard an unusable playlist");
+    VideoSelection cooldown = new VideoSelection(labels);
+    LiveTuning choices = new LiveTuning(labels.size());
+    cooldown.missing(1, now);
+    long retry = now + LiveTuning.TTL;
+    check(!cooldown.canSelect(1, 0, retry - 1), "OK cannot start a known missing feed");
+    check(cooldown.canSelect(0, 0, now), "Keep the current player during a failed lookup");
+    check(cooldown.canSelect(2, 0, now), "A missing feed does not block its neighbour");
+    check(cooldown.canSelect(1, 0, retry), "OK retries at the exact deadline");
+    check(
+        cooldown.rowStatus(choices, 1, 0, false, true, retry - 1, true).equals("1s to retry"),
+        "Round the last fraction of a second up");
+    check(
+        cooldown.rowStatus(choices, 1, 0, false, false, retry, true).equals("可重试"),
+        "Retry label when the timer clears");
+    choices.remember(1, media, retry);
+    check(
+        cooldown.rowStatus(choices, 1, 0, false, true, retry, true).equals("Verified")
+            && cooldown.quality(1).isEmpty(),
+        "Playlist validation never implies a measured resolution");
+    check(
+        cooldown.rowStatus(choices, 2, 0, false, false, retry, false).equals("待检查"),
+        "Unchecked and verified feeds have different labels");
     VideoSelection auto = new VideoSelection(labels);
     check(auto.quality(0).isEmpty(), "No inferred resolution");
     auto.measured(0, 1280, 720);
@@ -255,6 +291,15 @@ final class VideoScenarios {
         d.reduceMotion = false;
         new DeckPainter(canvas, d, now).draw();
         check(canvas.pulses.count() == 2, "Live time and watch marks");
+        d.menu.start(Icon.GRID, "Test");
+        d.menu.add("Single action", () -> {});
+        new DeckPainter(canvas, d, now).draw();
+        check(
+            canvas.focusCount == 1 && canvas.pulses.count() == 0,
+            "only the menu owns focus and live marks stay below it");
+        d.menu.close();
+        new DeckPainter(canvas, d, now).draw();
+        check(canvas.pulses.count() == 2, "dismissal restores the live layer");
         canvas.pulses.draw(canvas, LivePulse.PERIOD_MS / 2);
         check(
             LivePulse.intensity(0) == 0

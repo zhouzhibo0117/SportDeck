@@ -97,8 +97,19 @@ public final class Disk {
     }
   }
 
-  public synchronized void clear() {
+  public synchronized boolean clear() {
     File[] files = dir.listFiles();
-    if (files != null) for (File f : files) if (f.isFile()) f.delete();
+    if (files == null) return !dir.exists();
+    boolean ok = true;
+    for (File f : files) if (f.isFile() && !f.delete() && f.exists()) ok = false;
+    return ok;
+  }
+
+  public synchronized long used() {
+    File[] all = dir.listFiles();
+    long sum = 0;
+    if (all == null) return dir.exists() ? -1 : 0;
+    for (File f : all) if (f.isFile()) sum += f.length();
+    return sum;
   }
 }

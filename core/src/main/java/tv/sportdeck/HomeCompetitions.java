@@ -10,8 +10,23 @@ final class HomeCompetitions {
   private final EnumSet<League> enabled = EnumSet.allOf(League.class);
   private List<Match> source, filtered;
   int cursor;
+  private EnumSet<League> undo;
+  long undoUntil;
+
+  boolean canUndo(long now) {
+    return undo != null && now < undoUntil;
+  }
+
+  void expire(long now) {
+    if (!canUndo(now)) {
+      undo = null;
+      undoUntil = 0;
+    }
+  }
 
   void start() {
+    undo = null;
+    undoUntil = 0;
     cursor = FIRST;
     lastColumn = 0;
   }
@@ -91,11 +106,25 @@ final class HomeCompetitions {
     if (to >= 0 && to < League.ALL.size()) cursor = FIRST + to;
   }
 
-  void toggle() {
+  void toggle(long now) {
     if (cursor == DONE) return;
+    expire(now);
+    if (cursor != CLEAR) {
+      undo = null;
+      undoUntil = 0;
+    }
     if (cursor == ALL) enabled.addAll(League.ALL);
-    else if (cursor == CLEAR) enabled.clear();
-    else {
+    else if (cursor == CLEAR) {
+      if (undo != null) {
+        enabled.addAll(undo);
+        undo = null;
+        undoUntil = 0;
+      } else if (!enabled.isEmpty()) {
+        undo = enabled.clone();
+        undoUntil = now + 5000;
+        enabled.clear();
+      }
+    } else {
       League league = League.ALL.get(cursor - FIRST);
       if (!enabled.remove(league)) enabled.add(league);
     }
@@ -107,6 +136,7 @@ final class HomeCompetitions {
       case ALL:
         return d.tr("全选", "Select all");
       case CLEAR:
+        if (undo != null) return d.tr("撤销清空", "Undo clear");
         return d.tr("清空选择", "Clear selection");
       case DONE:
         return d.tr("完成", "Done");

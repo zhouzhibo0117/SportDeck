@@ -5,15 +5,18 @@ import android.os.*;
 import java.util.*;
 import org.json.*;
 
-/** One schedule reader serves all foreground match changes. Offers never cross event IDs. */
+/** Shared foreground reader. Each offer belongs to one event ID. */
 final class WatchDiscovery {
   static final class Offer {
     final LiveSources.Game game;
     final List<String> labels;
     final String address;
+    final VideoSelection.Outage missing;
     final long found = SystemClock.elapsedRealtime();
 
-    Offer(LiveSources.Game game, List<String> labels, String address) {
+    Offer(
+        LiveSources.Game game, List<String> labels, String address, VideoSelection.Outage missing) {
+      this.missing = missing;
       this.game = game;
       this.labels = labels;
       this.address = address;
@@ -31,6 +34,8 @@ final class WatchDiscovery {
   private final StreamCheck check = new StreamCheck(ui::post);
   private final LinkedHashMap<String, Offer> recent = new LinkedHashMap<>();
   private final ScheduleReader directory;
+  private final RuleUpdates updates;
+  private LiveRules rules = LiveRules.BUNDLED;
   private ListingPage reader;
   private JSONArray schedule;
   private long scheduleUntil, retryAt;
@@ -44,9 +49,23 @@ final class WatchDiscovery {
     directory = new ScheduleReader(activity);
     this.deck = deck;
     this.redraw = redraw;
+    updates = new RuleUpdates(activity, deck.video.service, redraw);
+  }
+
+  void start() {
+    updates.start();
   }
 
   void update() {
+    updates.input();
+    LiveRules active = deck.video.service.state.active();
+    if (rules != active) {
+      reset();
+      directory.stop();
+      recent.clear();
+      schedule = null;
+      rules = active;
+    }
     Match game = deck.video.target(System.currentTimeMillis());
     long now = SystemClock.elapsedRealtime();
     String target = game == null ? "" : game.key;
@@ -77,11 +96,15 @@ final class WatchDiscovery {
       return;
     }
     directory.read(
-        rows -> {
+        rules,
+        (rows, denied) -> {
           schedule = rows;
           scheduleUntil = SystemClock.elapsedRealtime() + 120000;
           if (rows != null) match();
-          else retryAt = SystemClock.elapsedRealtime() + 30000;
+          else {
+            retryAt = SystemClock.elapsedRealtime() + 30000;
+            if (!denied) updates.discovery(false);
+          }
         });
   }
 
@@ -91,14 +114,14 @@ final class WatchDiscovery {
     retryAt = SystemClock.elapsedRealtime() + 45000;
     LiveSources.Game game;
     try {
-      game = LiveSources.find(current, schedule);
+      game = LiveSources.find(current, schedule, rules, deck.catalog);
     } catch (JSONException bad) {
       return;
     }
-    if (game != null) lookup(game, null);
+    if (game != null) lookup(game, null, null);
   }
 
-  private void lookup(LiveSources.Game game, String selected) {
+  private void lookup(LiveSources.Game game, String selected, VideoSelection.Outage missing) {
     int attempt = ++generation;
     reader =
         new ListingPage(
@@ -113,11 +136,12 @@ final class WatchDiscovery {
                 return;
               }
               check.check(
+                  game.rules,
                   address,
                   status -> {
                     if (attempt != generation) return;
                     if (status == StreamCheck.Status.READY)
-                      publish(game, labels, selected, address);
+                      publish(game, labels, selected, address, missing);
                     else retry(game, labels, selected, status);
                   });
             });
@@ -127,13 +151,27 @@ final class WatchDiscovery {
   private void retry(
       LiveSources.Game game, List<String> labels, String selected, StreamCheck.Status status) {
     String next = StreamCheck.fallback(status, labels, selected);
-    if (next == null) return;
+    if (next == null) {
+      if (status == StreamCheck.Status.UNAVAILABLE || status == StreamCheck.Status.MISSING)
+        updates.discovery(false);
+      return;
+    }
     Match current = deck.video.target(System.currentTimeMillis());
-    if (current != null && key.equals(game.key) && current.key.equals(game.key)) lookup(game, next);
+    if (current != null && key.equals(game.key) && current.key.equals(game.key)) {
+      VideoSelection.Outage missing =
+          status == StreamCheck.Status.MISSING
+              ? new VideoSelection.Outage(labels.get(0), SystemClock.elapsedRealtime())
+              : null;
+      lookup(game, next, missing);
+    }
   }
 
   private void publish(
-      LiveSources.Game game, List<String> labels, String selected, String address) {
+      LiveSources.Game game,
+      List<String> labels,
+      String selected,
+      String address,
+      VideoSelection.Outage missing) {
     Match current = deck.video.target(System.currentTimeMillis());
     if (current == null || !game.key.equals(current.key) || !key.equals(game.key)) return;
     List<String> available = labels;
@@ -143,7 +181,8 @@ final class WatchDiscovery {
       rest.add(0, selected);
       available = Collections.unmodifiableList(rest);
     }
-    Offer found = new Offer(game, available, address);
+    updates.discovery(true);
+    Offer found = new Offer(game, available, address, missing);
     recent.remove(game.key);
     recent.put(game.key, found);
     if (recent.size() > 3) recent.remove(recent.keySet().iterator().next());
@@ -165,10 +204,12 @@ final class WatchDiscovery {
     Match m = deck.video.target(System.currentTimeMillis());
     if (m != null && offer != null && offer.fresh() && offer.game.key.equals(m.key)) {
       watching = true;
-      WatchActivity.open(
+      PlaybackWindow.open(
           activity,
           offer,
-          m.home.name(deck.english) + "  ·  " + m.away.name(deck.english),
+          m,
+          deck.boards.fetched(m.league),
+          m.teamAt(0).name(deck.english) + "  ·  " + m.teamAt(1).name(deck.english),
           deck.english,
           deck.dark());
     } else {
@@ -191,6 +232,7 @@ final class WatchDiscovery {
   }
 
   void stop() {
+    updates.stop();
     reset();
     directory.stop();
     if (watching) ui.postDelayed(recent::clear, LiveTuning.TTL);

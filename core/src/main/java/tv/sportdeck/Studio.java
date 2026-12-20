@@ -28,6 +28,7 @@ final class Studio {
     UPDATES,
     MATCH,
     PREVIEW,
+    AVAILABILITY,
     STARTERS,
     FOOT,
     NBA,
@@ -41,10 +42,13 @@ final class Studio {
   static final class Screen {
     final View view;
     Screen parent;
-    Match game;
+    Match game, source;
+    boolean fromTab;
     Subject subject;
     League league;
     int cursor, option, year;
+    int matches = -1, interval = -1;
+    Match.State opening;
     String text = "";
     Explorer.Data data;
     Load query;
@@ -62,6 +66,12 @@ final class Studio {
     final Runnable select;
     Match game;
     Subject subject;
+    LiveMoments.Notice notice;
+    Rotation.Unit unit;
+    Analysis.Attempt attempt;
+    Analysis.Record[] reports;
+    String section = "";
+    Analysis.Play play, first;
     int bucket = -1;
 
     Row(Icon icon, String name, String note, String value, Runnable select) {
@@ -80,12 +90,14 @@ final class Studio {
   private final DirectoryReports directory;
   private final CenterTools tools;
   final CompetitionReports competitions;
-  Screen screen;
+  Screen screen, renderedScreen;
+  final PersonalTools personal;
   boolean wantsKeyboard;
   String title = "", caption = "", tip = "";
 
   Studio(Deck d) {
     this.d = d;
+    personal = new PersonalTools(this);
     reports = new MatchReports(this);
     directory = new DirectoryReports(this);
     tools = new CenterTools(this);
@@ -119,7 +131,7 @@ final class Studio {
   }
 
   String pair(Match m) {
-    return m.home.name(d.english) + "   ·   " + m.away.name(d.english);
+    return m.teamAt(0).name(d.english) + "   ·   " + m.teamAt(1).name(d.english);
   }
 
   String focus() {
@@ -166,13 +178,14 @@ final class Studio {
   }
 
   void close() {
-    screen = null;
+    screen = renderedScreen = null;
     rows.clear();
     replay.playing = false;
     wantsKeyboard = false;
   }
 
   void back() {
+    personal.readVisible();
     if (replaying()) replay.playing = false;
     screen = screen.parent;
     if (screen == null) {
@@ -205,6 +218,7 @@ final class Studio {
     if (game == null) return;
     open(View.MATCH);
     screen.game = game;
+    screen.opening = game.state;
     screen.league = game.league;
     rebuild();
   }
@@ -219,7 +233,7 @@ final class Studio {
                 + m.league.label(d.english)
                 + "   ·   "
                 + m.status(d.english),
-            m.scored() ? m.score() : t("赛前", "Upcoming"),
+            m.scored() ? m.displayScore() : t("赛前", "Upcoming"),
             () -> d.visit(m));
     r.game = m;
   }
@@ -249,11 +263,18 @@ final class Studio {
   }
 
   void input(Deck.Key key, long now) {
+    if (key == BACK && screen.interval >= 0) {
+      screen.interval = -1;
+      screen.cursor = screen.option;
+      screen.option = 0;
+      rebuild();
+      return;
+    }
     if (key == BACK || key == MENU) {
       back();
       return;
     }
-    if (atRoot() && tools.moveOnHome(key)) return;
+    if (atRoot() && tools.moveOnHome(key, now)) return;
     if (replaying()) {
       if (key == LEFT || key == RIGHT) replay.step(key == LEFT ? -1 : 1);
       if (key == OK || key == PAUSE) replay.play(now);
@@ -262,13 +283,29 @@ final class Studio {
       return;
     }
     int dx = key == RIGHT ? 1 : key == LEFT ? -1 : 0;
+    if (dx != 0 && screen.view == View.FIND && screen.cursor == 0 && !personal.shelf.isEmpty()) {
+      screen.option = Deck.wrap(screen.option + dx, personal.shelf.size());
+      rebuild();
+      return;
+    }
+    if (dx != 0 && screen.view == View.FOLLOW && d.library.following.size() > 6) {
+      screen.option = Deck.wrap(screen.option + dx, 4);
+      screen.cursor = 1;
+      rebuild();
+      return;
+    }
     if (dx != 0 && reports.change(screen, dx)) return;
     int delta =
         key == DOWN
             ? 1
             : key == UP ? -1 : key == NEXT || dx == 1 ? 7 : key == PREV || dx == -1 ? -7 : 0;
     if (delta != 0) {
+      personal.readVisible();
       screen.cursor = Math.max(0, Math.min(rows.size() - 1, screen.cursor + delta));
+      return;
+    }
+    if (key == STAR && screen.view == View.PERSON && screen.subject != null) {
+      toggle(screen.subject);
       return;
     }
     Row r = selected();
@@ -282,12 +319,14 @@ final class Studio {
   void rebuild() {
     Screen s = screen;
     if (s == null) return;
-    Row prior = selected();
+    Row prior = renderedScreen == screen ? selected() : null;
+    renderedScreen = screen;
     rows.clear();
+    s.matches = -1;
     tip = "";
     caption = "SportDeck";
     if (s.view == View.ROOT) {
-      s.game = d.current();
+      s.game = d.tabs.centerMatch(s);
       if (s.game != null) s.league = s.game.league;
       if (s.game == null && s.cursor == TOOLS) s.cursor = s.option;
     } else if (s.game != null) {
@@ -299,58 +338,30 @@ final class Studio {
         tools.home();
         break;
       case FIND:
-        title = t("查找", "Search");
-        caption = t("最近浏览", "Recently viewed");
-        action(
-            Icon.SEARCH,
-            t("输入名称或比赛日期", "Find a name or date"),
-            t("球员英文名、球队、赛事或日期 20261218", "Player, team, competition, YYYYMM or YYYYMMDD"),
-            () -> wantsKeyboard = true);
-        action(
-            Icon.CALENDAR,
-            t("今晚至明早", "Tonight"),
-            t("已加载赛程 · 当地时间 18:00 至次日 12:00", "Loaded schedule · 6 pm to noon, local time"),
-            () -> open(View.TONIGHT));
-        action(
-            Icon.CUP,
-            t("所有赛事", "All competitions"),
-            t("选择赛事查看赛程、对阵或关注", "Browse, follow or open a bracket"),
-            () -> open(View.LEAGUES));
-        List<Subject> recent = new ArrayList<>(d.library.recent.values());
-        Collections.reverse(recent);
-        for (Subject h : recent) entity(h);
+        personal.find();
         break;
       case TONIGHT:
-        title = t("今晚至明早", "Tonight");
-        long[] range = evening(System.currentTimeMillis());
-        caption =
-            Dates.format(range[0], "MM/dd HH:mm")
-                + "   –   "
-                + Dates.format(range[1], "MM/dd HH:mm");
-        List<Match> slate = new ArrayList<>(d.boards.games());
-        Collections.sort(slate, (a, b) -> Long.compare(a.start, b.start));
-        for (Match m : slate) if (m.start >= range[0] && m.start < range[1]) game(m);
+        personal.tonight();
         break;
       case SEARCH:
         directory.search(s);
         break;
       case LEAGUES:
         title = t("选择赛事", "Competitions");
-        caption = s.text.isEmpty() ? t("全部赛事", "All competitions") : s.text;
+        caption =
+            s.text.isEmpty() ? t("全部赛事", "All competitions") : Dates.pretty(s.text, d.english);
         for (League l : League.ALL) {
           if (s.text.isEmpty()) entity(new Subject(l, null, null));
-          else action(Icon.CALENDAR, l.label(d.english), s.text, () -> month(l, s.text));
+          else
+            action(
+                Icon.CALENDAR,
+                l.label(d.english),
+                Dates.pretty(s.text, d.english),
+                () -> month(l, s.text));
         }
         break;
       case FOLLOW:
-        title = t("长期关注", "Following");
-        caption = t("球队、球员与赛事", "Teams, players and competitions");
-        action(
-            Icon.SEARCH,
-            t("添加关注", "Find more"),
-            t("搜索或浏览赛事", "Search or browse competitions"),
-            () -> open(View.FIND));
-        for (Subject h : d.library.following.values()) entity(h);
+        personal.follows(s);
         break;
       case PERSON:
         if (s.subject != null) directory.subject(s);
@@ -368,29 +379,7 @@ final class Studio {
         tools.wall(s);
         break;
       case UPDATES:
-        title = t("赛场动态", "Updates");
-        caption = t("仅前台更新", "While the app is open");
-        row(
-            Icon.PULSE,
-            t("关注场次提醒", "Alerts for followed games"),
-            t("关注、固定的比赛可弹出提示", "Pop-ups for followed or pinned games"),
-            on(d.library.alerts),
-            () -> {
-              d.library.alerts = !d.library.alerts;
-              d.changed = true;
-              rebuild();
-            });
-        for (LiveMoments.Notice n : d.moments.entries) {
-          Match m = n.game;
-          row(
-                      Icon.LIVE,
-                      n.title(d.english) + "   ·   " + pair(m),
-                      Dates.format(n.at, "HH:mm:ss") + "    " + m.status(d.english),
-                      m.score(),
-                      () -> d.visit(m))
-                  .game =
-              m;
-        }
+        personal.updates(s);
         break;
       case REPLAY:
         tools.replay(s);
@@ -410,7 +399,7 @@ final class Studio {
     if (s.query != null && s.error)
       action(
           Icon.SYNC,
-          t("未能更新，确认重试", "Update failed · OK to retry"),
+          t("更新失败 · 确定重试", "Update failed · OK to retry"),
           s.data == null ? "" : t("保留上次结果", "Showing previous results"),
           () -> {
             s.error = false;
@@ -419,11 +408,19 @@ final class Studio {
           });
     else if (s.query != null && s.data == null) info(Icon.SYNC, t("正在读取", "Loading"), "ESPN", "");
     if (rows.isEmpty() && !replaying())
-      info(
-          Icon.INFO,
-          t("暂无可用记录", "No records available"),
-          t("返回选择其他内容", "Go back to choose another view"),
-          "");
+      info(Icon.INFO, t("暂无记录", "No records"), t("返回选择其他内容", "Go back to choose another view"), "");
+    if (prior != null && s.view == View.SEARCH) {
+      s.cursor = 0;
+      for (int i = 0; i < rows.size(); i++) {
+        Row r = rows.get(i);
+        if (prior.game != null && r.game != null && prior.game.key.equals(r.game.key)
+            || prior.subject != null && r.subject != null && prior.subject.key.equals(r.subject.key)
+            || prior.subject == null && prior.game == null && prior.name.equals(r.name)) {
+          s.cursor = i;
+          break;
+        }
+      }
+    }
     if (prior != null && s.view == View.UPDATES && prior.game != null) {
       for (int i = 0; i < rows.size(); i++) {
         Row r = rows.get(i);
@@ -458,7 +455,7 @@ final class Studio {
             ? (removed ? t("已移除", "Removed") : t("已加入平行比赛日", "Added to parallel matchday"))
             : replay.games.size() == 4
                 ? t("最多四场", "Four-game limit")
-                : t("需要与完场比分一致的事件记录", "A verified scoring timeline is required"),
+                : t("得分记录不完整", "Incomplete scoring record"),
         System.currentTimeMillis());
     rebuild();
   }
@@ -477,5 +474,19 @@ final class Studio {
     screen.subject = item;
     screen.year = year;
     rebuild();
+  }
+
+  String coverage() {
+    int ready = 0;
+    for (League l : League.ALL) if (!d.boards.failed(l) && !d.boards.pending(l)) ready++;
+    return ready
+        + " / "
+        + League.ALL.size()
+        + "    "
+        + (d.boards.pending()
+            ? t("正在更新", "Updating")
+            : ready < League.ALL.size()
+                ? t("部分赛事不可用", "Partial coverage")
+                : t("该时段暂无比赛", "No games in this window"));
   }
 }

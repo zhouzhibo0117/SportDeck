@@ -42,7 +42,7 @@ final class VideoProbe {
               width = mp.getVideoWidth();
               height = mp.getVideoHeight();
             } catch (RuntimeException unavailable) {
-              // A missing track cannot establish an improvement.
+              // Skip comparisons without a baseline.
             }
             close();
             result.measured(width, height);

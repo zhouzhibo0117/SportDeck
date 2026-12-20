@@ -8,13 +8,16 @@ final class LivePulse {
     Icon icon;
     float x, y, size;
     int color;
+    boolean strong;
   }
 
   private final java.util.ArrayList<Mark> marks = new java.util.ArrayList<>();
   private int count;
+  boolean primary = true;
 
   void begin() {
     count = 0;
+    primary = true;
   }
 
   int count() {
@@ -25,10 +28,18 @@ final class LivePulse {
     if (marks.size() == count) marks.add(new Mark());
     Mark m = marks.get(count++);
     m.icon = icon;
+    m.strong = primary;
     m.x = x;
     m.y = y;
     m.size = size;
     m.color = color;
+  }
+
+  void focusRail(float left, float top, float width, float height) {
+    for (int i = 0; i < count; i++) {
+      Mark m = marks.get(i);
+      if (m.y >= top && m.y <= top + height) m.strong = m.x >= left && m.x <= left + width;
+    }
   }
 
   static float intensity(long now) {
@@ -36,9 +47,10 @@ final class LivePulse {
   }
 
   void draw(Surface s, long now) {
-    float level = intensity(now);
+    float beat = intensity(now);
     for (int i = 0; i < count; i++) {
       Mark m = marks.get(i);
+      float level = m.strong ? beat : beat * .19f;
       float r = m.size * (.48f + .19f * level);
       s.box(m.x - r, m.y - r, r * 2, r * 2, r, Painter.alpha(m.color, (int) (38 * level)));
       s.border(m.x - r, m.y - r, r * 2, r * 2, r, 1.7f, Painter.alpha(m.color, (int) (80 * level)));

@@ -11,7 +11,7 @@ import org.json.JSONArray;
 /** Refresh the bulletin in parallel with the known schedule. Only one WebView runs at a time. */
 final class ScheduleReader {
   interface Result {
-    void complete(JSONArray rows);
+    void complete(JSONArray rows, boolean denied);
   }
 
   private final Activity activity;
@@ -26,6 +26,7 @@ final class ScheduleReader {
   private int generation;
   private ListingPage page;
   private Result result;
+  private LiveRules rules;
 
   ScheduleReader(Activity activity) {
     this.activity = activity;
@@ -45,8 +46,9 @@ final class ScheduleReader {
     return result != null;
   }
 
-  void read(Result result) {
+  void read(LiveRules rules, Result result) {
     close();
+    this.rules = rules;
     this.result = result;
     refresh(false);
     next();
@@ -102,6 +104,7 @@ final class ScheduleReader {
       page =
           ListingPage.schedule(
               address,
+              rules,
               (rows, denied) -> {
                 page = null;
                 if (rows != null) {
@@ -113,8 +116,8 @@ final class ScheduleReader {
                       .putString("verified", address)
                       .putBoolean("preferred", preferVerified)
                       .apply();
-                  finish(rows);
-                } else if (denied) finish(null);
+                  finish(rows, false);
+                } else if (denied) finish(null, true);
                 else {
                   refresh(true);
                   next();
@@ -123,12 +126,12 @@ final class ScheduleReader {
       page.start(activity);
       return;
     }
-    if (!refreshing) finish(null);
+    if (!refreshing) finish(null, false);
   }
 
-  private void finish(JSONArray rows) {
+  private void finish(JSONArray rows, boolean denied) {
     Result callback = result;
     close();
-    callback.complete(rows);
+    callback.complete(rows, denied);
   }
 }

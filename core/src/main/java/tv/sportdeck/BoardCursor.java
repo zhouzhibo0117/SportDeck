@@ -17,8 +17,26 @@ final class BoardCursor {
 
   List<Match> homeList() {
     List<Match> games = d.homeGames();
-    return d.mode == 1 ? d.library.wall(games) : games;
+    if (d.mode != 1) return games;
+    List<Match> wall = d.library.wall(games);
+    if (swaps.isEmpty() || d.library.capacity() != 3) return wall;
+    if (wall == wallInput && swaps.get(swaps.size() - 1) == latestSwap) return reordered;
+    List<Match> out = new ArrayList<>(wall);
+    for (String[] pair : swaps) {
+      int a = index(out, pair[0]), b = index(out, pair[1]);
+      if (a < out.size()
+          && b < out.size()
+          && a / 3 == b / 3
+          && out.get(a).key.equals(pair[0])
+          && out.get(b).key.equals(pair[1])) Collections.swap(out, a, b);
+    }
+    wallInput = wall;
+    latestSwap = swaps.get(swaps.size() - 1);
+    return reordered = Collections.unmodifiableList(out);
   }
+
+  private List<Match> wallInput, reordered;
+  private String[] latestSwap;
 
   Match hero() {
     return at(homeList(), heroKey);
@@ -88,7 +106,10 @@ final class BoardCursor {
         || !d.home.includes(main.league)
         || !d.interacted && d.page == Page.HOME && d.mode != 2) {
       String next = all.isEmpty() ? "" : homeList().get(0).key;
-      if (!next.equals(heroKey)) d.action = 0;
+      if (!next.equals(heroKey)) {
+        if (d.page == Page.HOME && d.action == WATCH) d.video.available("");
+        d.action = 0;
+      }
       heroKey = next;
     }
     if (all.size() < 2) rail = false;
@@ -112,6 +133,10 @@ final class BoardCursor {
     d.resetTime(now);
   }
 
+  static boolean scheduleFailed(Deck d) {
+    return d.filter == 0 ? d.boards.failures() > 0 : d.boards.failed(League.ALL.get(d.filter - 1));
+  }
+
   void input(int dx, int dy, int pg, boolean ok, long now) {
     if (d.page == Page.SCHEDULE && d.filterFocus) {
       if (dy < 0 && d.filter == 0) d.top(now);
@@ -122,12 +147,14 @@ final class BoardCursor {
       }
       if (ok || dx > 0) {
         if (!d.list().isEmpty()) d.filterFocus = false;
-        else d.retry = true;
+        else if (ok && scheduleFailed(d)) d.retry = true;
       }
     } else if (d.list().isEmpty()) {
       if (dy < 0) d.top(now);
+      else if (dx > 0 && d.filteredEmpty() && d.home.count() > 0) d.go(1, now);
       else if (ok) {
-        if (d.page == Page.FOLLOWING) d.go(0, now);
+        if (d.page == Page.FOLLOWING)
+          d.studio.open(d.library.following.isEmpty() ? Studio.View.FIND : Studio.View.FOLLOW);
         else if (d.filteredEmpty()) d.options(Page.HOME_FILTER);
         else d.retry = true;
       }
@@ -138,7 +165,21 @@ final class BoardCursor {
       int i = selected(all), width = schedule ? 1 : 3;
       if (d.page == Page.HOME && d.library.layout != 0) {
         int size = d.library.capacity(), slot = i % size;
-        if (ok) d.openMatch(all.get(i));
+        if (ok && size == 3 && slot != 0) {
+          Match second = all.get(i), main = all.get(i - slot);
+          d.menu.start(
+              Icon.LAYOUT,
+              second.teamAt(0).name(d.english) + "  ·  " + second.teamAt(1).name(d.english));
+          d.menu.add(Icon.INSIGHTS, d.tr("比赛详情", "Game details"), () -> d.openMatch(second));
+          d.menu.add(
+              Icon.SWAP,
+              d.tr("交换主画面", "Swap with main game"),
+              () -> {
+                swaps.add(new String[] {main.key, second.key});
+                if (swaps.size() > 24) swaps.remove(0);
+                heroKey = second.key;
+              });
+        } else if (ok) d.openMatch(all.get(i));
         else if (dy < 0 && (size == 2 || slot < 2)) d.top(now);
         else {
           int delta = dx + size * pg;
@@ -153,8 +194,8 @@ final class BoardCursor {
         return;
       }
       if (schedule && dx < 0) d.filterFocus = true;
-      else if (dy < 0 && (schedule ? i == 0 : i % 6 < width)) d.top(now);
-      else if (ok) d.openMatch(all.get(i));
+      else if (dy < 0 && (schedule ? i == 0 : i < width)) d.top(now);
+      else if (ok || schedule && dx > 0) d.openMatch(all.get(i));
       else {
         String id = all.get(clamp(i + dy * width + (schedule ? 0 : dx) + pg * 6, all.size())).key;
         if (d.page == Page.HOME) heroKey = id;
@@ -164,11 +205,15 @@ final class BoardCursor {
       List<Match> other = others();
       if (dy < 0 || other.isEmpty()) rail = false;
       else if (ok) d.openMatch(current());
-      else railKey = other.get(wrap(railIndex(other) + dx + pg * 4, other.size())).key;
+      else {
+        d.railReveal = now + (d.animated() ? 180 : 0);
+        railKey = other.get(wrap(railIndex(other) + dx + pg * 4, other.size())).key;
+      }
     } else if (dy < 0) d.top(now);
     else if (dy > 0) {
       if (d.mode == 2) d.action = 2;
       else if (d.homeGames().size() > 1) {
+        d.railReveal = now + (d.animated() ? 180 : 0);
         rail = true;
         railKey = at(others(), railKey).key;
       }
@@ -185,5 +230,11 @@ final class BoardCursor {
       else if (next < 0 || next > (d.mode == 2 ? 2 : 1)) moveHero(dx, now);
       else d.action = next;
     }
+  }
+
+  final List<String[]> swaps = new ArrayList<>();
+
+  void row(String key) {
+    rowKey = key;
   }
 }

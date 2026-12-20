@@ -4,7 +4,7 @@ import java.net.URI;
 import java.util.*;
 import java.util.regex.*;
 
-/** Accept a live media list or one level of variants. Never fetch media while browsing. */
+/** HLS manifest inspection, limited to one level of variants. */
 final class LivePlaylist {
   static final int MAX_CHILDREN = 6;
   private static final Pattern ATTRIBUTE =
@@ -13,14 +13,21 @@ final class LivePlaylist {
   private final URI base;
   private final Set<String> children = new LinkedHashSet<>();
 
-  private LivePlaylist(String address) {
+  private final LiveRules rules;
+
+  private LivePlaylist(String address, LiveRules rules) {
+    this.rules = rules;
     base = URI.create(address);
   }
 
   static Set<String> parse(String address, String text) {
-    if (!LiveSources.playlist(address, true) || text == null) return null;
+    return parse(address, text, LiveRules.BUNDLED);
+  }
+
+  static Set<String> parse(String address, String text, LiveRules rules) {
+    if (!LiveSources.playlist(address, true, rules) || text == null) return null;
     try {
-      LivePlaylist list = new LivePlaylist(address);
+      LivePlaylist list = new LivePlaylist(address, rules);
       return list.valid(text) ? list.children : null;
     } catch (IllegalArgumentException invalid) {
       return null;
@@ -92,9 +99,9 @@ final class LivePlaylist {
     if (reference.getRawPath() == null || reference.getRawPath().isEmpty()) return false;
     URI resolved = base.resolve(reference);
     if (!playlist)
-      return LiveSources.mediaHost(resolved, base.getHost().equals(resolved.getHost()))
+      return LiveSources.mediaHost(resolved, base.getHost().equals(resolved.getHost()), rules)
           && !resolved.getRawPath().endsWith(".m3u8");
-    if (!LiveSources.playlist(resolved.toString(), true)) return false;
+    if (!LiveSources.playlist(resolved.toString(), true, rules)) return false;
     children.add(resolved.toString());
     return children.size() <= MAX_CHILDREN;
   }

@@ -36,6 +36,13 @@ final class LiveTuning {
     addresses[index] = null;
   }
 
+  long nextChange(long now) {
+    long next = Long.MAX_VALUE;
+    for (int i = 0; i < addresses.length; i++)
+      if (addresses[i] != null && expires[i] > now) next = Math.min(next, expires[i]);
+    return next;
+  }
+
   int neighbour(int current, long now) {
     if (current < 0 || size() < 2) return -1;
     int index = current + 1 < size() ? current + 1 : current - 1;

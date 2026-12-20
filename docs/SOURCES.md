@@ -2,13 +2,15 @@
 
 ## Live video
 
+[Signed updates](LIVE_RULES.md) use the [live-rules branch](../../../tree/live-rules). The TV requests files by repository ID. On failure it resolves the public repository name in memory for the jsDelivr mirrors. Requests omit match IDs and viewing history. Two verified revisions are retained on the TV.
+
 SportDeck refreshes the [JRS address bulletin](https://www.jrs0.com/) during live discovery, at most twice a day under normal conditions. It reads the newest dated list of numbered JRS domains, upgrades the roots to HTTPS and checks the schedule structure. The last working site and [JRS33](https://www.jrs33.com/) are fallbacks. A failed lookup can trigger an earlier refresh after a ten-minute cooldown. A refusal or rate limit stops that attempt.
 
 A schedule change cannot authorize new match or media hosts. A live score must match one schedule row by competition, Beijing kickoff time and both teams in home and away order. SportDeck rechecks the match title and selected channel. Numbered Chinese HD Q and M feeds are eligible. Unknown and streamer-labelled channels are excluded.
 
 The TV uses Android System WebView to read the public schedule and select a channel. Media requests in the reader are blocked. A compatible anonymous HTTPS HLS playlist is checked before the watch button appears. Android MediaPlayer connects directly to the provider. The app keeps temporary playback URLs in memory and does not relay the stream through another device.
 
-The check accepts a live media playlist or a master playlist with up to six children. A trusted master may name one additional HTTPS distribution host for a child playlist. The channel menu cannot use that host directly. The check validates segment and initialization URLs without fetching video. It rejects protected and finished playlists.
+The check accepts a live media playlist or a master playlist with up to six children. A trusted master may name a child playlist on a bundled distribution host or a specific CDN host from a signed update. The channel menu cannot use that host directly. The check validates segment and initialization URLs without fetching video. It rejects protected and finished playlists.
 
 Discovery can try one alternate if the first feed is missing or invalid. A refusal or rate limit ends the attempt. Android handles subsequent playback requests, redirects and playlist refreshes. A feed can go offline after it passes the check.
 
@@ -76,7 +78,7 @@ Football intervals count distinct event IDs from the summary and commentary. Add
 
 NBA shot charts omit free throws, heaves and out-of-range positions. The [clutch filter](https://www.nba.com/cavaliers/news/features-darius-garland-clutch-250219) uses a margin of five points or fewer immediately before a score in the final five minutes of the fourth quarter or overtime. An unanswered run stops at a period boundary, opposing score or correction. Five-player units require reconciled starters, substitutions, score and minutes. The tolerance of 65 seconds covers rounded box scores. On/off numbers are raw point differentials.
 
-Rest days count full Eastern calendar days between two games in the same competition. Availability is displayed only when reported. Ranking scenarios use the current table and show arithmetic for unplayed matches. The table may already reflect a live fixture. SportDeck avoids adding its score a second time. See the [UEFA league phase](https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Article-17-Match-system-league-phase-Online), [World Cup groups](https://gpcustomersupportfwc2026.tickets.fifa.com/hc/en-gb/articles/28784798873117-10-What-is-the-format-for-the-FIFA-World-Cup-2026-tournament) and [NBA format](https://www.nba.com/news/faq). Official standings settle tie-breaks. Parallel matchday standings use only the selected football games and the 3/1/0 convention.
+Rest days count full Eastern calendar days between two games in the same competition. Availability is displayed only when reported. Prematch reports exclude timestamps later than kickoff. Where a player ID and time are available the latest applicable status takes precedence. Ranking scenarios use the current table and show arithmetic for unplayed matches. The table may already reflect a live fixture. SportDeck avoids adding its score a second time. See the [UEFA league phase](https://documents.uefa.com/r/Regulations-of-the-UEFA-Champions-League-2026/27/Article-17-Match-system-league-phase-Online), [World Cup groups](https://gpcustomersupportfwc2026.tickets.fifa.com/hc/en-gb/articles/28784798873117-10-What-is-the-format-for-the-FIFA-World-Cup-2026-tournament) and [NBA format](https://www.nba.com/news/faq). Official standings settle tie-breaks. Parallel matchday standings use only the selected football games and the 3/1/0 convention.
 
 ## Profiles and titles
 
@@ -88,9 +90,17 @@ Search uses the [ESPN index](https://site.api.espn.com/apis/search/v2?query=Jama
 - Secondary matches use [TheSportsDB documentation](https://www.thesportsdb.com/docs/api) · [Player search](https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p=Nico%20Williams) · [Individual honours](https://www.thesportsdb.com/api/v1/json/123/lookuphonours.php?id=34179705).
 - Team titles are checked against [Champions index](CHAMPIONS.md) · [Final league standings](https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings?season=2025) · [EURO final](https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.euro/scoreboard?dates=20240714) · [UEFA champions](https://www.uefa.com/uefachampionsleague/history/winners/) · [NBA champions](https://www.nba.com/news/history-nba-champions).
 
+The team archive requests up to five seasons per selection. The provider can return no record or a different season. SportDeck rejects conflicting team IDs and years. It distinguishes empty results from failed requests. [Historical coverage](CHAMPIONS.md#historical-coverage) describes the separate title index.
+
+Football biographies and season tables use sport-scoped team IDs, competition types and provider flags. A team without enough evidence stays unclassified. Player records depend on the biography, career summary and selected competition returned by the provider.
+
+The [player honours index](CHAMPIONS.md#player-honours) supplies verified records even when a provider omits awards. For example, [Rodri’s biography](https://site.api.espn.com/apis/common/v3/sports/soccer/athletes/231828/bio) returned team history without honours. The alternate search result had a different date of birth. SportDeck rejected the match. Only Rodri has a local record in 0.11.2. Other players still depend on provider coverage.
+
+Career links use a team ID and a supported competition. Multiple spells with the same team share a row. Missing years stay visible as gaps. A team without a reliable link remains readable.
+
 ## Images and fixtures
 
-See the [media index](MEDIA.md) for identity checks and trophy links. Logos, NBA photos and some arenas come from ESPN. Venue sources include [The Stadium Guide](https://www.stadiumguide.com/) and organizer or club sites. The [HTTPS allowlist](../core/src/main/java/tv/sportdeck/Web.java) restricts downloads. An [NBA thumbnail](https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/3936299.png&w=300&h=218) is tried before the full portrait. Player names keep source spelling and accents in both languages.
+See the [media index](MEDIA.md) for identity checks and trophy links. ESPN supplies logos, NBA photos and some arenas. For selected football clubs without a usable badge, an explicit mapping links the ESPN ID to a FotMob crest. Cross-check the team and fixture before adding a mapping. Examples include the [Coupe de France](https://www.fotmob.com/leagues/134/matches/coupe-de-france) and [Castanet crest](https://images.fotmob.com/image_resources/logo/teamlogo/293333.png). Unverified teams keep an abbreviation. The APK contains names and identifiers. It fetches visible artwork on demand. Venue sources include [The Stadium Guide](https://www.stadiumguide.com/) and organizer or club sites. The [HTTPS allowlist](../core/src/main/java/tv/sportdeck/Web.java) restricts downloads. An [NBA thumbnail](https://a.espncdn.com/combiner/i?img=/i/headshots/nba/players/full/3936299.png&w=300&h=218) is tried before the full portrait. Player names keep source spelling and accents in both languages.
 
 - Roster references include [Bayern Munich](https://www.fotmob.com/teams/9823/squad/bayern-munchen) · [Werder Bremen](https://www.fotmob.com/teams/8697/squad/werder-bremen) · [Inter](https://www.fotmob.com/teams/8636/squad/inter) · [Lecce](https://www.fotmob.com/teams/9888/squad/lecce) · [Catalog](../app/src/main/assets/names.tsv).
 - Portrait references include [Nico Williams](https://www.fotmob.com/players/1202110/nico-williams) · [Cole Palmer](https://www.fotmob.com/en-GB/players/1096353/cole-palmer).
@@ -100,6 +110,8 @@ See the [media index](MEDIA.md) for identity checks and trophy links. Logos, NBA
 The app uses system fonts. Test fixtures are compact response extracts. Source links identify provenance. Rights to logos, data and portraits remain with their owners. See also [Gradle Wrapper license](../gradle/wrapper/LICENSE) · [JSON-java](https://github.com/stleary/JSON-java).
 
 ### Venue photos and maps
+
+Both languages display the full Latin-script venue name from the event, including diacritics. If it is unusable, SportDeck tries the short name and then omits the label. Local venue IDs still select map coordinates and photographs. Display names never determine the host.
 
 The venue index pairs each sport and venue ID with a photo URL when available. It includes 64 football grounds. NBA arenas can also use the ESPN venue image service. SportDeck draws a football stadium or basketball arena while loading and when a photo is missing. The drawings are illustrative.
 
@@ -113,6 +125,12 @@ City coordinates in `names.tsv` are approximate. Sources include [Natural Earth 
 
 The app requests internet access. Private preferences hold language, theme, layouts, Home competition keys, follows, pinned matches, recent subjects and targets. The TV also keeps a short list of schedule roots, the last working root and bulletin timestamps. Search text is sent to ESPN on submission. The app stores no account, analytics identifier or advertising profile. Scoreboard files expire within 24 hours.
 
-The TV reserves up to 32 MiB of app-private file data for eligible ESPN competition logos, team crests and flags. The per-image limit is 512 KiB. Another 32 MiB covers photos and other artwork. Writes evict the least recently used files first. Temporary writes and filesystem allocation can add overhead. Decoded images share a memory budget of 24 MiB or one sixth of the heap, whichever is smaller.
+The TV reserves up to 32 MiB of app-private file data for eligible ESPN competition logos, team crests and flags, plus mapped FotMob team crests. The per-image limit is 512 KiB. The competition cache also accepts ESPN’s specific NBA and numeric soccer logo resize URLs. Theme variants have separate keys and share the same budget. Another 32 MiB covers photos and other artwork. Writes evict the least recently used files first. Temporary writes and filesystem allocation can add overhead. Decoded images share a memory budget of 24 MiB or one sixth of the heap, whichever is smaller.
 
 Freshness follows server directives with a seven-day ceiling. Logos with validators can remain on disk after expiry. The TV sends a conditional request before reuse. A 304 response reuses the local bytes. Failed validation leaves the placeholder in place. Private, no-store and no-cache responses are excluded. **Settings → Image cache** clears both stores and keeps preferences.
+
+### Playback score and event coverage
+
+While video is open, Down shows the last available score. If the snapshot is at least ten seconds old, a single scoreboard request can refresh it. Requests are limited to one every ten seconds. Results must match the competition, event and both teams. A failed request leaves the original time on screen. The strip expires after three seconds even if a response arrives later.
+
+A located basketball shot needs a period and a player from the same team to appear in that player's breakdown. Made and missed counts must fit the published field goals. Total attempts can exceed the number of located shots. A football replay preserves the order of added-time goals at the half boundary and runs through the last scoring event. Shootouts stay separate.

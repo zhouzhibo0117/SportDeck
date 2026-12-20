@@ -2,7 +2,7 @@ package tv.sportdeck;
 
 import java.util.*;
 
-/** State of the two on-demand sections. A date query never changes the live scoreboard. */
+/** Schedule and result queries have their own date cursor. */
 final class Browse {
   enum Focus {
     LEAGUE,
@@ -19,11 +19,68 @@ final class Browse {
   String selected = "";
   int pending, failed;
   long received;
-  boolean retry;
+  boolean retry, large, more;
+  final Map<String, Integer> positions = new HashMap<>();
   private boolean pickedWeek;
 
   Rankings.Metric metric() {
     return Rankings.Metric.forLeague(league).get(metricIndex);
+  }
+
+  /** A refresh can reorder the selection across pages or remove it entirely. */
+  void replaceRanking(Deck deck, Rankings updated, long at) {
+    Rankings.Row anchor = null;
+    if (deck.pick >= 0 && page < pages()) {
+      List<Rankings.Row> rows = ranking.pages.get(page).rows;
+      if (deck.pick < rows.size()) anchor = rows.get(deck.pick);
+    }
+    ranking = large ? updated.resize(6) : updated;
+    received = at;
+    page = Math.max(0, Math.min(page, pages() - 1));
+    if (pages() == 0) {
+      if (focus == Focus.RESULTS) focus = Focus.OPTIONS;
+      deck.pick = -1;
+      deck.pickTeam = false;
+      return;
+    }
+    if (deck.pick < 0) return;
+    if (anchor != null) {
+      for (int i = 0; i < pages(); i++) {
+        List<Rankings.Row> rows = ranking.pages.get(i).rows;
+        for (int j = 0; j < rows.size(); j++) {
+          Rankings.Row row = rows.get(j);
+          if (!anchor.team.id.equals(row.team.id)) continue;
+          if (ranking.metric == Rankings.Metric.TABLE
+              ? anchor.team.id.isEmpty()
+              : anchor.athlete == null
+                  || row.athlete == null
+                  || anchor.athlete.id.isEmpty()
+                  || !anchor.athlete.id.equals(row.athlete.id)) continue;
+          page = i;
+          deck.pick = j;
+          return;
+        }
+      }
+    }
+    deck.pick = -1;
+    deck.pickTeam = false;
+  }
+
+  boolean hasGroups() {
+    if (page < 0 || page >= pages() || ranking.metric != Rankings.Metric.TABLE) return false;
+    String group = ranking.pages.get(page).group;
+    if (group.isEmpty()) return false;
+    for (Rankings.Page other : ranking.pages)
+      if (!other.group.isEmpty() && !other.group.equals(group)) return true;
+    return false;
+  }
+
+  boolean datesOnOk() {
+    return failed == 0;
+  }
+
+  boolean hasExtraColumns() {
+    return large && pages() > 0 && (league.basketball() || metric() == Rankings.Metric.TABLE);
   }
 
   int index() {
@@ -43,8 +100,29 @@ final class Browse {
     return history ? !results.isEmpty() : pages() > 0;
   }
 
+  /** Restore only view state and published snapshots. Requests belong to BrowseEngine. */
+  void copyFrom(Browse saved) {
+    reset();
+    focus = saved.focus;
+    league = saved.league;
+    weeksAgo = saved.weeksAgo;
+    pickedWeek = saved.pickedWeek;
+    week = saved.week;
+    metricIndex = saved.metricIndex;
+    ranking = saved.ranking;
+    if (ranking != null && large != saved.large) ranking = ranking.resize(large ? 6 : 8);
+    page = Math.min(saved.page, Math.max(0, pages() - 1));
+    more = large && saved.more;
+    if (large == saved.large) positions.putAll(saved.positions);
+    results = saved.results;
+    selected = saved.selected;
+    received = saved.received;
+  }
+
   void reset() {
     results = Collections.emptyList();
+    more = false;
+    positions.clear();
     selected = "";
     page = 0;
     ranking = null;
@@ -96,6 +174,7 @@ final class Browse {
   void publish(List<Match> list, long at) {
     results = Collections.unmodifiableList(new ArrayList<>(list));
     if (!results.isEmpty()) selected = current().key;
+    else if (focus == Focus.RESULTS) focus = Focus.OPTIONS;
     received = at;
   }
 

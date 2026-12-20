@@ -34,7 +34,7 @@ public final class ArchiveProbe {
                 + ", "
                 + p.name
                 + " "
-                + bio.clubs.size()
+                + (bio.clubs.size() + bio.national.size() + bio.other.size())
                 + " teams, "
                 + bio.awards.size()
                 + " awards, "

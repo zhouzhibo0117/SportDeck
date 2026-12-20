@@ -24,6 +24,10 @@ To test live video alongside the release, run `python3 tools/harness.py check --
 
 The checked local APK appears under `dist/` with a `-local.apk` suffix. Use `python3 tools/harness.py test` for offline tests without the Android SDK.
 
+## Live TV maintenance
+
+See [Live TV rules](LIVE_RULES.md) for signing, offline verification, mirror checks and rollback. Rule publication uses a separate worktree and key. A regular build never needs a rule signing key.
+
 ## Checks
 
 Run these commands at the repository root. For a small change, lint first and run the nearest suite. Before a release, run the full check. Only the four network probes contact data providers.
@@ -41,6 +45,7 @@ The offline groups are `scores`, `home`, `visuals`, `logos`, `video`, `browse`, 
 | `python3 tools/harness.py test` | Offline fixtures, calculations, cache behavior, asynchronous transitions and remote navigation |
 | `python3 tools/harness.py check` | Offline suite, APK build, alignment, signature, TV launcher, size and asset checks |
 | `python3 tools/harness.py apk` | APK build and verification only |
+| `python3 tools/harness.py bench` | Five measured passes after two warm-ups. Reports desktop input and Java2D drawing time for settings, NBA tabs and lineup navigation. |
 | `python3 tools/harness.py preview` | Shared layouts rendered at 1920 × 1080 in `dist/preview` |
 | `python3 tools/harness.py live --rounds 2` | Current schedules, detail, image responses and a second refresh |
 | `python3 tools/harness.py browse` | Ranking categories, two weeks of historical results and game statistics |
@@ -52,6 +57,10 @@ The offline groups are `scores`, `home`, `visuals`, `logos`, `video`, `browse`, 
 
 For previews, `SD_MEDIA` may point to a UTF-8 TSV mapping URLs to local files. `SD_FONT` and `SD_BOLD` accept local fonts with Latin and Chinese glyphs. The renderer falls back to placeholders without a media library. Keep these inputs outside the project.
 
+For a comparable run, keep the JDK, fonts, fixture media and display size fixed. The benchmark advances a simulated clock by 100 or 68 ms per input. Each interval has two warm-ups and five measured passes. It checks the expected tab after every input, reports p50, p95, p99 and maximum time, and counts samples over 16.67 ms. The Java2D work includes input dispatch and drawing. Measure presented frames on hardware separately.
+
+On Android trace the sections named SportDeck.input and SportDeck.paint. On API 29 or later SportDeck.inputToDrawMs measures the latest key to the start of the next board or focus draw. Repeated input may share a draw. Use frame timeline data for presentation time. The panel cache takes immutable snapshots and excludes live badges, focus rings and changing names.
+
 ### Continuous integration
 
 [SportDeck checks](../.github/workflows/check.yml) runs three jobs on pull requests, pushes to `main` and version tags. You can also start it from the Actions tab.
@@ -60,7 +69,11 @@ For previews, `SD_MEDIA` may point to a UTF-8 TSV mapping URLs to local files. `
 - **Offline tests and TV package** runs the SDK harness with a temporary signing key and verifies the TV launcher, signature, size and assets.
 - **Gradle debug build** validates the wrapper, runs `:core:check` and builds `:app:assembleDebug` using the dependencies declared in Gradle.
 
-CI needs no production signing credentials. The data probes are manual so a provider outage cannot block a pull request. Dependabot groups GitHub Actions updates into a monthly review.
+CI uses disposable signing keys. Provider probes run manually. Dependabot groups GitHub Actions updates into a monthly review.
+
+### Project links
+
+The guides use repository-relative GitHub routes. The About QR code uses the project name and Android TV topic. Check the decoded address in both themes after changing it. The rule loader identifies the project by ID. Re-run the [signed rule probe](LIVE_RULES.md) after a transfer.
 
 ## Signing and packaging
 

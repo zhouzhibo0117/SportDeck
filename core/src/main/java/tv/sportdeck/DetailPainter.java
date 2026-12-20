@@ -17,16 +17,7 @@ final class DetailPainter extends Painter {
     if (m == null) return;
     Detail detail = d.boards.details(m);
     if (map == null)
-      s.gradient(
-          0,
-          0,
-          1920,
-          512,
-          true,
-          new int[] {blend(bg, m.home.color, .16f), bg, blend(bg, m.away.color, .16f)},
-          new float[] {0, .5f, 1});
-    if (map == null)
-      s.gradient(0, 0, 1920, 512, false, new int[] {alpha(bg, 0), bg}, new float[] {0, 1});
+      s.matchBackdrop(blend(bg, m.teamAt(0).color, .16f), bg, blend(bg, m.teamAt(1).color, .16f));
     else
       s.gradient(
           0,
@@ -41,7 +32,7 @@ final class DetailPainter extends Painter {
     left(m.league.label(en), 244, 87, 480, 28, ink);
     boolean liveVideo = d.video.watchable(m, now);
     if (liveVideo) watchButton(1258, 87, 242, d.tools && d.col == Deck.WATCH_TOOL);
-    String where = en ? m.venue : m.venueZh;
+    String where = m.venue;
     caption(
         where.isEmpty() ? Icon.CALENDAR : Icon.LOCATION,
         Dates.format(m.start, "MM/dd") + (where.isEmpty() ? "" : "   ·   " + where),
@@ -66,14 +57,38 @@ final class DetailPainter extends Painter {
         d.tools && d.col == Deck.DEFAULT_TOOL);
     symbol(1534, 87, Icon.CENTER_HUB, d.tools && d.col == 4, false);
     symbol(1440, 87, d.favorite(m) ? Icon.STARRED : Icon.STAR, d.tools && d.col == 3, false);
-    if (d.tools && (d.col == 1 || d.col == 2)) {
+    if (d.video.lost()) ring(740, 151, 440, 158, 35);
+    else if (d.tools && (d.col == 1 || d.col == 2)) {
       float x = d.col == 1 ? 84 : 1194;
       control(x, 151, 642, 158, 39, false);
       ring(x, 151, 642, 158, 39);
+      boolean first = d.col == 1;
+      caption(
+          Icon.SHIELD,
+          t("球队档案", "Team profile"),
+          first ? 553 : 1367,
+          279,
+          465,
+          23,
+          blue,
+          first ? RIGHT : LEFT,
+          true,
+          false);
     }
-    right(m.home.name(en), 565, 230, 473, 42, ink);
-    badge(m.home, 646, 230, 126);
-    mid(m.state == State.PRE ? Dates.format(m.start, "HH:mm") : m.score(), 960, 208, 446, 88, ink);
+    right(m.teamAt(0).name(en), 553, 230, 461, 42, ink);
+    s.beginMatch(m);
+    badge(m.teamAt(0), 646, 230, 146, 126);
+    if (m.scored() && m.state != State.PRE) s.scoreboard(m, 208, 88, 446, ink);
+    else
+      mid(
+          m.state == State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore(),
+          960,
+          208,
+          446,
+          88,
+          ink);
+    badge(m.teamAt(1), 1274, 230, 146, 126);
+    s.endMatch();
     centered(
         statusIcon(m),
         m.state == State.PRE ? m.status(en) : phase(m, false),
@@ -82,8 +97,8 @@ final class DetailPainter extends Painter {
         460,
         26,
         m.live() ? red : muted);
-    badge(m.away, 1274, 230, 126);
-    left(m.away.name(en), 1355, 230, 475, 42, ink);
+
+    left(m.teamAt(1).name(en), 1367, 230, 463, 42, ink);
     control(389, 327, 1142, 78, 39, false);
     for (int i = 0; i < Deck.DETAIL_TABS; i++)
       pill(
@@ -93,12 +108,11 @@ final class DetailPainter extends Painter {
           62,
           TABS[i],
           tab(i),
-          i == d.tab,
-          i == d.tab && !d.tools && !d.profiles && d.pick < 0);
-    boolean statsDelayed =
-        detail != null
-            && (d.boards.detailError.equals(m.key) || m.live() && now - detail.fetched > 60000);
-    if (statsDelayed) heading(Icon.WARNING, t("统计延迟", "Stats delayed"), 1558, 366, 274, 24, orange);
+          i == d.tab && !d.tools,
+          i == d.tab && !d.tools && !d.profiles && !d.detailControls.periods && d.pick < 0);
+    if (d.tools) s.box(900 + (d.tab - 2) * 225, 394, 120, 3, 2, blue);
+    boolean statsDelayed = DetailPanels.delayed(d, m, detail, now);
+    if (statsDelayed) new DetailPanels(s, d, now, m, detail).warning(1132, 424);
     s.beginContent();
     String foot = sync(m);
     Icon footIcon = syncIcon(m);
@@ -106,7 +120,7 @@ final class DetailPainter extends Painter {
     if (detail == null) {
       empty(
           d.boards.detailError.equals(m.key)
-              ? t("暂时无法读取详情", "Details unavailable")
+              ? t("详情加载失败", "Couldn’t load details")
               : t("正在读取比赛数据", "Loading game details"),
           t("比分照常更新，详情会自动重试", "Scores update independently. Details retry automatically."),
           960,
@@ -118,6 +132,7 @@ final class DetailPainter extends Painter {
       if (total > 1) more = new Hint(Icon.DOWN, t("换一组  ", "Next  ") + (index + 1) + " / " + total);
       if (d.tab == 4) {
         new BoxScore(s, d, now, m, detail).draw(index);
+        if (index < 2) select = hint(Icon.OK, "球队与名单", "Teams / players");
         if (index >= 2) select = hint(Icon.OK, "选择球员", "Pick player");
         if (total > 1)
           more = new Hint(Icon.UPDOWN, t("翻页  ", "Page  ") + (index + 1) + " / " + total);
@@ -125,23 +140,27 @@ final class DetailPainter extends Painter {
           footIcon = index < 2 ? Icon.TABLE : Icon.PEOPLE;
           foot =
               index < 2
-                  ? t("球队统计   ·   向下查看球员明细", "Team stats   ·   Down for player lines")
-                  : t("已出场球员   ·   按本场表现排序", "Players who appeared   ·   Game stats");
+                  ? t("球队统计", "Team stats")
+                  : m.nba()
+                      ? d.pick >= 0
+                          ? (d.shooting ? t("投篮明细", "Shooting") : t("基础统计", "Basic stats"))
+                          : t("选择球员", "Pick a player")
+                      : t("已出场球员", "Players used");
         }
       } else if (d.tab == 3) {
         InsightsPainter insights = new InsightsPainter(s, d, now, m, detail);
         if (index == 0 && m.scored()) {
           footIcon = Icon.INSIGHTS;
-          insights.rates();
+          reusable(PanelStamp.Slot.RATES, m, detail, insights::rates);
           more = hint(Icon.DOWN, "球队荣誉", "Team honours");
-          foot = t("按本场数据计算   ·   左为主队，右为客队", "Game calculations   ·   Home left, away right");
+          foot = t("本场数据", "This game");
         } else {
           footIcon = Icon.CUP;
           insights.honors();
           more = total > 1 ? hint(Icon.UP, "高阶数据", "Advanced stats") : null;
           foot =
               m.nba()
-                  ? t("近十季 NBA 总冠军", "NBA champions over ten seasons")
+                  ? t("NBA 历届冠军 · 按球队沿革统计", "NBA titles by franchise")
                   : t(
                       "收录主要联赛及杯赛冠军   ·   按赛季结束年或届次",
                       "Selected titles   ·   Season ending year or edition");
@@ -158,6 +177,7 @@ final class DetailPainter extends Painter {
               d.profiles ? hint(Icon.OK, "个人档案", "Open player") : hint(Icon.OK, "球员资料", "Profiles");
           if (d.profiles) {
             footIcon = Icon.PEOPLE;
+            if (m.state != State.PRE) more = hint(Icon.DOWN, "自选对位", "Pick matchup");
             foot = t("当前球员资料", "Current profiles");
           }
         }
@@ -172,9 +192,27 @@ final class DetailPainter extends Painter {
               660,
               1400);
         else {
-          for (int i = 0; i < 2; i++)
-            if (m.nba()) panels.court(i);
-            else panels.pitch(i, index > 0);
+          if (m.nba()) {
+            if (d.choices.filtered()) {
+              panels.court(0);
+              panels.court(1);
+            } else
+              reusable(
+                  PanelStamp.Slot.COURTS,
+                  m,
+                  detail,
+                  () -> {
+                    panels.court(0);
+                    panels.court(1);
+                  });
+            for (int i = 0; i < 2; i++) badge(m.teamAt(i), 140 + 889 * i, 496, 45);
+            for (Side team : detail.sides)
+              for (Shot shot : team.shots)
+                if (shot.visible() && (shot.period > 0 || !shot.player.isEmpty())) {
+                  select = hint(Icon.OK, "筛选投篮", "Filter shots");
+                  break;
+                }
+          } else panels.tactics(index > 0);
           if (!m.nba()
               && (!detail.sides[0].starters.isEmpty() || !detail.sides[1].starters.isEmpty()))
             select = hint(Icon.OK, "选择球员", "Pick player");
@@ -183,26 +221,38 @@ final class DetailPainter extends Painter {
                 index == 0
                     ? hint(Icon.DOWN, "首发全名", "Full names")
                     : hint(Icon.DOWN, "阵型", "Formation");
+          if (!m.nba()
+              && index == total - 1
+              && (!detail.sides[0].verifiedLineup.isEmpty()
+                  || !detail.sides[1].verifiedLineup.isEmpty()))
+            more = hint(Icon.DOWN, "当前在场", "On field");
           footIcon = m.nba() ? Icon.RIM : index > 0 || total == 1 ? Icon.JERSEY : Icon.TACTICS;
           foot =
               m.nba()
-                  ? t(
-                      "● 命中    × 未中    ·    不含罚球和超远压哨球",
-                      "● Made   × Missed   ·   Excludes free throws and heaves")
+                  ? t("不含罚球与超远出手", "Excludes free throws and heaves")
                   : index > 0 || total == 1
-                      ? t("首发名单   ·   球衣号码", "Starting lineups   ·   Shirt numbers")
-                      : t(
-                          "首发阵型示意   ·   两队均向右进攻",
-                          "Starting formations   ·   Both teams attack right");
+                      ? t("首发名单", "Starting XI")
+                      : t("首发 · 向右进攻", "Starting XI · Attacking right");
         }
       } else if (m.state == State.PRE) {
         panels.recent(0);
         panels.recent(1);
       } else if (m.nba()) {
-        panels.lead();
-        if (index == 0) panels.periods();
-        else panels.stats();
+        if (!detail.lead.isEmpty()) select = hint(Icon.OK, "选择节次", "Pick period");
+        if (d.leadPeriod == 0 && !d.detailControls.periods)
+          reusable(PanelStamp.Slot.LEAD, m, detail, panels::lead);
+        else panels.lead();
+        if (index == 0) {
+          reusable(PanelStamp.Slot.PERIODS, m, detail, panels::periods);
+          if (!m.teamAt(0).periods.isEmpty() || !m.teamAt(1).periods.isEmpty())
+            for (int j = 0; j < 2; j++) badge(m.teamAt(j), 1038, 705 + j * 109, 53);
+        } else panels.stats();
       } else {
+        if (d.detailControls.hasEvents(detail))
+          select =
+              d.detailControls.focusEvents
+                  ? hint(Icon.OK, "全部事件", "All events")
+                  : hint(Icon.OK, "进球与红牌", "Goals & reds");
         panels.moments(index);
         panels.stats();
       }
@@ -211,7 +261,25 @@ final class DetailPainter extends Painter {
         foot = t("详情上次更新  ", "Stats last updated  ") + Dates.format(detail.fetched, "HH:mm:ss");
       }
     }
-    if (d.tools)
+    if (d.tools && d.col == Deck.DEFAULT_TOOL) {
+      footIcon = Icon.PIN;
+      foot = t("默认打开", "Default view · ") + tab(d.tab);
+    }
+    if (d.tools && d.col == 3) {
+      footIcon = Icon.STAR;
+      foot = d.favorite(m) ? t("取消关注本场", "Unfollow game") : t("关注本场", "Follow game");
+    }
+    if (d.tools && d.col == 4) {
+      footIcon = Icon.CENTER_HUB;
+      foot = t("本场分析", "Match center");
+    }
+    if (d.detailControls.periods)
+      footer(
+          footIcon,
+          foot,
+          hint(Icon.LEFTRIGHT, "选择节次", "Period"),
+          hint(Icon.RETURN, "切换视图", "Tabs"));
+    else if (d.tools)
       footer(
           footIcon,
           foot,
@@ -226,12 +294,13 @@ final class DetailPainter extends Painter {
           foot,
           hint(Icon.DPAD, "选择首发", "Select player"),
           hint(Icon.OK, "个人档案", "Open player"),
-          hint(Icon.RETURN, "名单", "Lineup"));
+          hint(Icon.RETURN, "取消选择", "Deselect"));
     else if (d.pick >= 0)
       footer(
           footIcon,
           foot,
           hint(Icon.UPDOWN, "选择球员", "Pick player"),
+          m.nba() ? hint(Icon.LEFTRIGHT, "基础 / 投篮", "Stats / Shooting") : null,
           hint(Icon.OK, "个人档案", "Open player"),
           hint(Icon.RETURN, "统计", "Stats"));
     else if (d.profiles)

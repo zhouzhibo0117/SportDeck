@@ -8,8 +8,51 @@ public final class Catalog {
   private final Map<String, String[]> rows = new HashMap<>();
   private final Map<String, Geography.City> bases = new HashMap<>();
 
+  /** Country identifiers are scoped to football, including when a player opens from a club. */
+  boolean nationalTeam(String id) {
+    return rows.containsKey("national.soccer." + id);
+  }
+
+  String footballBadge(String id) {
+    String alternate = get("badge.soccer." + id, 1, "");
+    return alternate.isEmpty() ? "" : LogoCache.TEAM_BASE + alternate + ".png";
+  }
+
+  String badge(League league, String id, String supplied) {
+    if (Web.allowed(supplied, true)) return supplied;
+    if (!league.basketball()) return footballBadge(id);
+    String code = get("nba." + id, 3, "");
+    return code.isEmpty() ? "" : "https://a.espncdn.com/i/teamlogos/nba/500/" + code + ".png";
+  }
+
+  String badge(League league, String id, org.json.JSONObject team) {
+    String url = team.optString("logo").trim();
+    if (!Web.allowed(url, true)) {
+      for (org.json.JSONObject item : EspnFeed.list(team, "logos")) {
+        String candidate = item.optString("href").trim();
+        if (Web.allowed(candidate, true)) {
+          url = candidate;
+          break;
+        }
+      }
+    }
+    return badge(league, id, url).replace("/500/scoreboard/", "/500/");
+  }
+
+  boolean otherTeam(boolean nba, String id, String label) {
+    String sport = nba ? "nba." : "soccer.";
+    String expected = sport + id;
+    for (String[] row : rows.values()) {
+      if (row[0].startsWith(sport)
+          && !row[0].equals(expected)
+          && (row[1].equals(label) || row.length >= 3 && row[2].equalsIgnoreCase(label)))
+        return true;
+    }
+    return false;
+  }
+
   Geography.City base(League league, Match.Team team) {
-    return team == null || league == null || (league.groups() && league != League.CLUB_WORLD)
+    return team == null || league == null || league.nationalTeams()
         ? null
         : bases.get(league.sport() + "." + team.id);
   }

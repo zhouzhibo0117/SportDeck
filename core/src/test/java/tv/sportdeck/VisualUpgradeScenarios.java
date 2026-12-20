@@ -1,0 +1,287 @@
+package tv.sportdeck;
+
+import static tv.sportdeck.Deck.Key.*;
+
+import java.util.*;
+
+/** Remote contracts that span a painter, a focus transition and the next content refresh. */
+final class VisualUpgradeScenarios {
+  private int count;
+
+  private void check(boolean condition, String reason) {
+    count++;
+    if (!condition) throw new AssertionError(reason);
+  }
+
+  private void headerStatus() throws Exception {
+    TestData data = new TestData();
+    Deck deck = data.deck;
+    deck.english = true;
+    deck.options(Deck.Page.HOME_FILTER);
+    DesktopSurface screen = new DesktopSurface();
+    for (int appearance : new int[] {1, 2}) {
+      deck.appearance = appearance;
+      screen.labels.clear();
+      new DeckPainter(screen, deck, data.now + 1000).draw();
+      check(
+          screen.labels.contains("Just now"),
+          "show the whole English sync status beside the clock");
+      screen.labels.clear();
+      new DeckPainter(screen, deck, data.now + 700000).draw();
+      check(
+          screen.labels.contains("Updated")
+              && screen.labels.contains(Dates.format(data.now, "HH:mm")),
+          "keep the last sync time visible");
+    }
+    screen.g.dispose();
+  }
+
+  int run(DesktopSurface surface) throws Exception {
+    TestData data = new TestData();
+    Deck d = data.deck;
+    long now = data.now;
+    headerStatus();
+    settings(d, now);
+    d.mode = 2;
+    d.rotatedAt = now;
+    d.pause(now + 5000);
+    check(
+        d.paused && DeckPainter.remaining(d, now + 60000) == d.seconds() - 5,
+        "Freeze at the exact second");
+    d.pause(now + 60000);
+    check(
+        DeckPainter.remaining(d, now + 60999) == d.seconds() - 5
+            && DeckPainter.remaining(d, now + 61000) == d.seconds() - 6,
+        "Countdown resumes at a whole second");
+    d.mode = 0;
+    d.rotatedAt = now;
+    seasons();
+    video(now);
+    scores(surface, now);
+    artwork(surface, now);
+    data.choose("401884700");
+    Match soccer = d.hero();
+    Match.Detail info = d.boards.details(soccer);
+    check(!DetailPanels.delayed(d, soccer, info, info.fetched + 59999), "Fresh match stats");
+    check(DetailPanels.delayed(d, soccer, info, info.fetched + 60001), "Old stats remain marked");
+    d.boards.detailError = soccer.key;
+    check(DetailPanels.delayed(d, soccer, info, now), "Summary failure");
+    d.boards.detailError = "";
+    d.input(OK, now);
+    d.input(DOWN, now);
+    surface.labels.clear();
+    new DeckPainter(surface, d, now).draw();
+    check(surface.labels.contains("1 – 0"), "Goal without provider ID, complete tally");
+    surface.labels.clear();
+    Match changed = match(soccer.home.score + 1, soccer.away.score);
+    for (int i = 0; i < (info.events.size() + 4) / 5; i++)
+      new DetailPanels(surface, d, now, changed, info).moments(i);
+    check(
+        !surface.labels.contains("1 – 0") && !surface.labels.contains("2 – 0"),
+        "Stale summary cannot invent a goal");
+    d.input(RIGHT, now);
+    d.input(OK, now);
+    check(d.tab == 1 && d.extra == 0 && d.pick >= 0, "Enter the pitch");
+    int original = d.pick;
+    d.input(RIGHT, now + 1);
+    check(
+        d.pick != original && d.detailControls.revealAt == now + 161,
+        "Move by formation and defer details");
+    String selected = info.sides[d.playerSide].starters.get(d.pick).en;
+    surface.labels.clear();
+    new DeckPainter(surface, d, now + 68).draw();
+    check(!surface.labels.contains(selected), "No new title mid-flight");
+    surface.labels.clear();
+    new DeckPainter(surface, d, now + 162).draw();
+    check(surface.labels.contains(selected), "Show full name on dwell");
+    d.input(BACK, now);
+    d.input(DOWN, now);
+    check(d.pick < 0 && d.extra == 1, "Full roster remains reachable");
+    d.input(BACK, now);
+    data.choose("401910132");
+    d.input(OK, now);
+    d.input(NEXT, now);
+    check(d.tab == 0 && d.leadPeriod == 1, "First quarter");
+    d.input(PREV, now);
+    check(d.leadPeriod == 0, "Whole game");
+    for (int i = 0; i < 48; i++)
+      check(d.input(i % 8 < 4 ? RIGHT : LEFT, now + i * 68), "Repeated remote input");
+    check(
+        d.page == Deck.Page.DETAIL && d.tab == 0 && d.current().id.equals("401910132"),
+        "No tab drift");
+    d.input(LEFT, now);
+    d.input(DOWN, now);
+    d.input(DOWN, now);
+    d.input(OK, now);
+    int row = d.pick;
+    check(row >= 0 && d.tab == 4 && !d.shooting, "Select a box-score row");
+    for (boolean en : new boolean[] {false, true})
+      for (int theme : new int[] {1, 2}) {
+        d.english = en;
+        d.appearance = theme;
+        surface.compact = theme == 1;
+        d.input(RIGHT, now);
+        surface.labels.clear();
+        new DeckPainter(surface, d, now).draw();
+        check(
+            d.pick == row && d.shooting && surface.labels.contains(en ? "Shooting" : "投篮"),
+            "Stable shooting row");
+        d.input(LEFT, now);
+        check(d.pick == row && !d.shooting, "Stable basic row");
+      }
+    surface.compact = false;
+    d.input(BACK, now);
+    d.input(BACK, now);
+    check(d.page == Deck.Page.HOME, "Return to selected game");
+    return count;
+  }
+
+  private void settings(Deck d, long now) {
+    HomeCompetitions home = d.home;
+    Set<String> subset = new HashSet<>(Arrays.asList(League.NBA.key, League.PREMIER.key));
+    for (Set<String> saved : Arrays.asList(subset, null, Collections.<String>emptySet())) {
+      home.restore(saved);
+      d.options(Deck.Page.HOME_FILTER);
+      home.cursor = HomeCompetitions.CLEAR;
+      d.input(OK, now);
+      check(home.save().isEmpty(), "Clear");
+      check(
+          home.canUndo(now + 4999) == (saved == null || !saved.isEmpty()),
+          "Empty selection has no undo");
+      d.input(OK, now + 4999);
+      check(Objects.equals(saved, home.save()), "Undo restores the exact set");
+      d.input(BACK, now + 5001);
+    }
+    home.restore(subset);
+    home.cursor = HomeCompetitions.CLEAR;
+    home.toggle(now);
+    home.toggle(now + 5000);
+    check(home.save().isEmpty() && !home.canUndo(now + 5000), "Undo expires");
+    home.restore(null);
+    boolean language = d.english;
+    d.input(MENU, now);
+    d.input(language ? LEFT : RIGHT, now);
+    check(d.col != ViewerOptions.at(d).choice(d), "Focus differs from applied value");
+    d.input(BACK, now);
+    check(d.english == language && d.page == Deck.Page.HOME, "Back keeps language");
+    RuleState rules = new RuleState();
+    rules.verified = now - 80000;
+    rules.finish(null, false, now);
+    check(
+        rules.verified == now - 80000
+            && rules.checked == now
+            && rules.result == RuleState.Result.OFFLINE,
+        "Failed check retains last verification");
+  }
+
+  private void video(long now) {
+    LiveTuning tuning = new LiveTuning(10);
+    VideoSelection selection = new VideoSelection(Collections.nCopies(10, "中文高清"));
+    tuning.remember(1, "test", now);
+    check(
+        "Verified".equals(selection.status(tuning, 1, 0, false, true, now)),
+        "Preflight never claims playback");
+    check(
+        "待检查".equals(selection.status(tuning, 1, 0, false, false, now + LiveTuning.TTL)),
+        "Expired verification");
+    tuning.begin(2);
+    check("检查中…".equals(selection.status(tuning, 2, 0, false, false, now)), "Dwell lookup");
+    check(selection.status(tuning, 0, 0, true, true, now).startsWith("Paused"), "Paused line");
+    check(
+        "00:20".equals(VideoSelection.pauseTime(20999))
+            && "1:01:02".equals(VideoSelection.pauseTime(3662000)),
+        "Elapsed time, no live edge estimate");
+    for (int n = 1; n <= 10; n++)
+      for (int i = 0; i < n; i++) {
+        int start = VideoSelection.firstVisible(i, n);
+        check(
+            start <= i && i < start + 7 && start <= Math.max(0, n - 7),
+            "Keep selection in feed window");
+      }
+  }
+
+  private Archive.Season season(int year, String league, String count, String value) {
+    return new Archive.Season(year, "", "", "", league, new String[] {count, value});
+  }
+
+  private void seasons() {
+    Archive.Season last = season(2025, "nba", "82", "10");
+    check(
+        "+3".equals(RecordPainter.delta(season(2026, "nba", "82", "13"), last, 1)),
+        "Comparable seasons");
+    for (Archive.Season row :
+        Arrays.asList(
+            season(2027, "nba", "82", "13"),
+            season(2026, "nba", "50", "13"),
+            season(2026, "other", "82", "13"),
+            season(2026, "nba", "82", "–"),
+            season(2026, "nba", "82", "NaN")))
+      check(
+          "–".equals(RecordPainter.delta(row, last, 1)),
+          "No comparison for absent or mismatched data");
+  }
+
+  private Match.Team team(String id, int points) {
+    return new Match.Team(
+        id, id, id, id, id, "", "", 0, points, -1, Collections.emptyList(), Collections.emptyMap());
+  }
+
+  private Match match(int h, int a) {
+    return new Match(
+        League.PREMIER,
+        "game",
+        0,
+        Match.State.LIVE,
+        "",
+        "",
+        1,
+        team("H", h),
+        team("A", a),
+        "",
+        "",
+        "");
+  }
+
+  private void scores(DesktopSurface s, long t) {
+    ScoreMotion cue = new ScoreMotion();
+    cue.bind(s, match(0, 0), 344, 80, 430, -1, t);
+    check(!cue.visible(), "No score animation on entry");
+    cue.bind(s, match(1, 0), 344, 80, 430, -1, t + 1);
+    check(cue.delta[0] == 1 && cue.delta[1] == 0, "Home goal");
+    cue.bind(s, match(1, 1), 344, 80, 430, -1, t + 2);
+    check(cue.delta[0] == 0 && cue.delta[1] == 1, "Visitor equalizer");
+    cue.bind(s, match(1, 0), 344, 80, 430, -1, t + 3);
+    s.labels.clear();
+    cue.draw(s, t + 50, false);
+    check(cue.delta[1] == -1 && s.labels.contains("-1"), "Reduced-motion correction");
+    check(cue.remaining(t + ScoreMotion.HOLD + 3) == 0, "Score hint expiry");
+    cue.bind(s, match(2, 0), 217, 80, 430, -1, t + 88);
+    check(!cue.visible(), "Changing page cannot trigger a score cue");
+  }
+
+  private void artwork(DesktopSurface s, long now) {
+    Artwork full = Artwork.backdrop(120, 120, (x, y) -> -1);
+    Artwork slim = Artwork.backdrop(60, 160, (x, y) -> 0xff000000);
+    check(full.light > .98f && slim.light < .01f, "Backdrop luminance");
+    MapMotion motion = new MapMotion();
+    motion.move(new MapMotion.Pose(1, 1, 15), now, false);
+    motion.move(new MapMotion.Pose(40, 10, 16), now + 10, true);
+    MapMotion.Pose held = motion.sample(now + 85);
+    motion.freeze(now + 85);
+    check(
+        !motion.moving(now + 100) && held.same(motion.sample(now + 170)),
+        "Map freezes at its visible point");
+    MapMotion.Pose city = new MapMotion.Pose(3, 10, 28);
+    motion.move(city, now + 200, true);
+    check(
+        motion.sample(now + 200).same(held) && motion.sample(now + 600).same(city),
+        "Pan to final destination");
+    for (boolean en : new boolean[] {false, true})
+      for (League league : League.ALL) {
+        String tile = league.tile(en);
+        check(
+            !tile.isEmpty() && !tile.contains("…") && s.measure(tile, 20, true) <= 109,
+            "Narrow tile: " + tile);
+      }
+  }
+}

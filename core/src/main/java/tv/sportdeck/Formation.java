@@ -6,6 +6,37 @@ import java.util.*;
 final class Formation {
   private Formation() {}
 
+  /** Use actual positions on each pitch. A list still uses its existing two-column order. */
+  static boolean move(Deck deck, Match.Detail data, Deck.Key key) {
+    int side = deck.playerSide;
+    int[][] pitch = positions(data.sides[side]);
+    if (pitch == null || key == Deck.Key.OK) return false;
+    int dx = key == Deck.Key.LEFT ? -1 : key == Deck.Key.RIGHT ? 1 : 0;
+    int dy = key == Deck.Key.UP ? -1 : key == Deck.Key.DOWN ? 1 : 0;
+    for (int col = 0; col < pitch.length; col++)
+      for (int row = 0; row < pitch[col].length; row++) {
+        if (pitch[col][row] != deck.pick) continue;
+        int dest = col + dx;
+        float fraction = (row + .5f) / pitch[col].length;
+        if (dest < 0 || dest >= pitch.length) {
+          if (side + dx < 0 || side + dx > 1 || data.sides[side + dx].starters.isEmpty())
+            return true;
+          deck.playerSide = side + dx;
+          pitch = positions(data.sides[side + dx]);
+          if (pitch == null) {
+            deck.extra = 1;
+            deck.pick = 0;
+            return true;
+          }
+          dest = dx < 0 ? pitch.length - 1 : 0;
+        }
+        int[] line = pitch[dest];
+        deck.pick = line[Deck.clamp((int) (fraction * line.length) + dy, line.length)];
+        return true;
+      }
+    return false;
+  }
+
   private static String formation(String name) {
     switch (name) {
       case "4-2-3-1":
@@ -29,8 +60,30 @@ final class Formation {
     }
   }
 
-  /** Return null if there is no unambiguous mapping. The UI then shows the actual roster. */
+  /** Build on the parsing thread. Validate the exact order before reusing role indices. */
+  static final class Layout {
+    final List<Match.Player> starters;
+    final String shape;
+    final int[][] positions;
+
+    Layout(Match.Side side) {
+      starters = new ArrayList<>(side.starters);
+      shape = side.formation;
+      positions = resolve(side);
+    }
+  }
+
   static int[][] positions(Match.Side side) {
+    Layout saved = side.lineup;
+    return saved != null
+            && saved.shape.equals(side.formation)
+            && saved.starters.equals(side.starters)
+        ? saved.positions
+        : resolve(side);
+  }
+
+  /** Return null if there is no unambiguous mapping. The UI then shows the actual roster. */
+  private static int[][] resolve(Match.Side side) {
     String spec = formation(side.formation);
     if (spec == null || side.starters.size() != 11) return null;
     Map<String, Integer> byRole = new HashMap<>();
@@ -49,5 +102,53 @@ final class Formation {
       }
     }
     return byRole.isEmpty() ? result : null;
+  }
+
+  static String role(Match.Player p, boolean en) {
+    String name = p.position;
+    if (!en)
+      switch (name) {
+        case "G":
+        case "GK":
+          name = "门将";
+          break;
+        case "RB":
+          name = "右后卫";
+          break;
+        case "LB":
+          name = "左后卫";
+          break;
+        case "D":
+          name = "后卫";
+          break;
+        case "CB":
+        case "CD":
+          name = "中后卫";
+          break;
+        case "M":
+          name = "中场";
+          break;
+        case "F":
+          name = "前锋";
+          break;
+        case "CM":
+          name = "中前卫";
+          break;
+        case "LM":
+          name = "左前卫";
+          break;
+        case "RM":
+          name = "右前卫";
+          break;
+        case "AM":
+          name = "前腰";
+          break;
+        case "CF":
+          name = "中锋";
+          break;
+        default:
+          break;
+      }
+    return (p.number.isEmpty() ? "" : "#" + p.number + "   ") + name;
   }
 }

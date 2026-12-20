@@ -16,11 +16,28 @@ final class PlayerHud {
   private final boolean en, dark;
   private final int w, h;
   private final LinearLayout card, picker;
-  private final TextView heading, subtitle;
-  private final TextView[] rows;
+  private final TextView heading, subtitle, title, hint;
+  private final LiveTuning tuning;
+  private final View bar;
+  private long pauseStart = -1;
+  private final Runnable timer = this::clock;
+  private boolean showClock;
+  private final GradientDrawable[] normal, active;
+  private final TextView[] rows, details;
+  private int highlighted, playing;
+  private final Runnable refresh =
+      () -> {
+        if (choosing()) choose(highlighted, playing);
+      };
   private final Runnable dismiss = () -> hide();
 
-  PlayerHud(Activity activity, VideoSelection selection, boolean english, boolean dark) {
+  PlayerHud(
+      Activity activity,
+      VideoSelection selection,
+      LiveTuning tuning,
+      boolean english,
+      boolean dark) {
+    this.tuning = tuning;
     this.selection = selection;
     en = english;
     this.dark = dark;
@@ -47,30 +64,53 @@ final class PlayerHud {
     picker.setPadding(w / 70, h / 38, w / 70, h / 36);
     picker.setBackground(round(dark ? 0xf2141e30 : 0xf2f6f8fc, h * .031f));
     int ink = dark ? Color.WHITE : 0xff101b2b;
-    TextView title = text(.034f, ink, true);
+    title = text(.030f, ink, true);
     title.setText(en ? "Live feeds" : "切换信号");
     title.setPadding(w / 95, 0, 0, h / 65);
     picker.addView(title);
     rows = new TextView[Math.min(7, selection.labels.size())];
+    details = new TextView[rows.length];
+    normal = new GradientDrawable[rows.length];
+    active = new GradientDrawable[rows.length];
+    bar = new View(activity);
+    bar.setBackground(round(dark ? 0xffa2bbd8 : 0xff536982, h * .002f));
     for (int i = 0; i < rows.length; i++) {
-      TextView row = text(.027f, ink, false);
+      normal[i] = round(dark ? 0xff24344a : 0xffe5ebf3, h * .016f);
+      active[i] = round(dark ? 0xfff7faff : 0xff142843, h * .016f);
+      TextView row = text(.026f, ink, false);
       row.setPadding(w / 76, 0, w / 105, 0);
-      LinearLayout.LayoutParams box = new LinearLayout.LayoutParams(-1, h / 13);
+      LinearLayout.LayoutParams box = new LinearLayout.LayoutParams(-1, h / 15);
       box.setMargins(0, h / 210, 0, h / 210);
-      picker.addView(row, box);
+      LinearLayout line = new LinearLayout(activity);
+      line.setOrientation(LinearLayout.HORIZONTAL);
+      line.addView(row, new LinearLayout.LayoutParams(0, -1, 1f));
+      TextView detail = text(.023f, ink, false);
+      detail.setPadding(0, 0, w / 76, 0);
+      line.addView(detail, new LinearLayout.LayoutParams(-2, -1));
+      details[i] = detail;
+      picker.addView(line, box);
       rows[i] = row;
     }
-    TextView hint = text(.0205f, dark ? 0xffc3d3eb : 0xff42546b, false);
+    hint = text(.0205f, dark ? 0xffc3d3eb : 0xff42546b, false);
     hint.setPadding(w / 95, h / 64, 0, 0);
-    hint.setText(
-        en ? "↑ ↓   Select      OK   Switch      Back   Close" : "↑ ↓  选择      确定  切换      返回  关闭");
     picker.addView(hint);
     FrameLayout.LayoutParams box =
         new FrameLayout.LayoutParams(
-            (int) (w * (en ? .40f : .34f)), -2, Gravity.END | Gravity.CENTER_VERTICAL);
+            (int) (w * (en ? .396f : .338f)), -2, Gravity.END | Gravity.CENTER_VERTICAL);
     box.rightMargin = w / 24;
     picker.setVisibility(View.GONE);
     screen.addView(picker, box);
+    if (selection.labels.size() > 7) {
+      int track = (h / 15 + 2 * (h / 210)) * rows.length;
+      FrameLayout.LayoutParams scroll =
+          new FrameLayout.LayoutParams(
+              Math.max(3, w / 410),
+              Math.max(h / 27, track * 7 / selection.labels.size()),
+              Gravity.END | Gravity.CENTER_VERTICAL);
+      scroll.rightMargin = box.rightMargin + w / 145;
+      bar.setVisibility(View.GONE);
+      screen.addView(bar, scroll);
+    }
   }
 
   private LinearLayout column() {
@@ -110,40 +150,185 @@ final class PlayerHud {
     return picker.getVisibility() == View.VISIBLE;
   }
 
+  void paused(boolean value) {
+    if (value && pauseStart < 0) pauseStart = android.os.SystemClock.elapsedRealtime();
+    if (!value) {
+      pauseStart = -1;
+      card.removeCallbacks(timer);
+    }
+  }
+
+  private void clock() {
+    card.removeCallbacks(timer);
+    if (pauseStart < 0 || !showClock || choosing()) return;
+    long elapsed = android.os.SystemClock.elapsedRealtime() - pauseStart;
+    if (android.os.SystemClock.elapsedRealtime() - expanded >= 15000 && !compact) compact(true);
+    heading.setText((en ? "Ⅱ   Paused   " : "Ⅱ   已暂停   ") + VideoSelection.pauseTime(elapsed));
+    card.postDelayed(timer, 1000 - elapsed % 1000);
+  }
+
+  void playing(String title, int index, boolean paused) {
+    String hint =
+        en
+            ? "     ↑ Feeds   ↓ Score   OK Pause / resume   Back Scores"
+            : "     ↑ 选源   ↓ 比分   确定 暂停 / 继续   返回 比分页";
+    info(title, selection.display(index, en) + "    " + selection.quality(index) + hint, !paused);
+    showClock = paused;
+    if (paused) clock();
+  }
+
+  private Runnable wait;
+
+  void progress(int current, int target, boolean decoding, boolean restoring) {
+    String stage =
+        restoring
+            ? (en ? "Restoring feed" : "正在恢复线路")
+            : decoding
+                ? (en ? "Waiting for first frame" : "等待首帧")
+                : (en ? "Finding feed" : "正在找信号");
+    String back =
+        current < 0
+            ? (en ? "Back Scores" : "返回 比分")
+            : decoding ? (en ? "Back Restore" : "返回 原线路") : (en ? "Back Cancel" : "返回 取消切换");
+    String line = selection.display(target, en) + "    ·    " + back;
+    info(stage, line, false);
+    long start = android.os.SystemClock.elapsedRealtime();
+    wait =
+        new Runnable() {
+          public void run() {
+            if (wait != this) return;
+            heading.setText(
+                stage + "    " + (android.os.SystemClock.elapsedRealtime() - start) / 1000 + " s");
+            card.postDelayed(this, 1000);
+          }
+        };
+    card.postDelayed(wait, 3000);
+  }
+
+  private void endWait() {
+    if (wait != null) card.removeCallbacks(wait);
+    wait = null;
+  }
+
   void close() {
+    bar.setVisibility(View.GONE);
+    picker.removeCallbacks(refresh);
     picker.setVisibility(View.GONE);
   }
 
   void hide() {
+    endWait();
+    card.removeCallbacks(timer);
+    picker.removeCallbacks(refresh);
     card.removeCallbacks(dismiss);
     card.setVisibility(View.GONE);
   }
 
   void info(String title, String line, boolean autoHide) {
+    endWait();
     card.removeCallbacks(dismiss);
+    showClock = false;
+    expanded = android.os.SystemClock.elapsedRealtime();
+    if (compact) compact(false);
     heading.setText(title);
+    clock();
     subtitle.setText(line);
     if (!choosing()) card.setVisibility(View.VISIBLE);
     if (autoHide) card.postDelayed(dismiss, 4400);
   }
 
+  // A preflight can finish between highlighting a row and pressing OK.
+  boolean confirmFeed(int selected, int current) {
+    if (selection.canSelect(selected, current, android.os.SystemClock.elapsedRealtime()))
+      return true;
+    choose(selected, current);
+    return false;
+  }
+
   void choose(int selected, int current) {
     hide();
-    int offset =
-        Math.max(0, Math.min(selected - rows.length / 2, selection.labels.size() - rows.length));
+    highlighted = selected;
+    playing = current;
+    long now = android.os.SystemClock.elapsedRealtime();
+    long change = Math.min(tuning.nextChange(now), selection.nextChange(now));
+    boolean blocked = !selection.canSelect(selected, current, now);
+    if (blocked) change = Math.min(change, now + 1000);
+    hint.setText(
+        blocked
+            ? tr("线路暂不可用    ↑↓ 选源    返回 关闭", "Unavailable    ↑↓ Feed    Back Close")
+            : tr(
+                "↑↓ 选源    ←→ 靠边    确定 切换    返回 关闭",
+                "↑↓ Feed    ←→ Side    OK Switch    Back Close"));
+    if (change < Long.MAX_VALUE) picker.postDelayed(refresh, change - now);
+    int count = selection.labels.size();
+    int offset = VideoSelection.firstVisible(selected, count);
+    boolean outside = current >= 0 && (current < offset || current >= offset + rows.length);
+    String suffix = outside ? "     ✓  " + selection.display(current, en) : "";
+    title.setText(
+        (en ? "Live feeds" : "切换信号")
+            + (count > 7 ? "    " + (selected + 1) + " / " + count : "")
+            + suffix);
+    if (count > 7) {
+      int travel = (h / 15 + 2 * (h / 210)) * 7 - bar.getLayoutParams().height;
+      bar.setTranslationY(h * .007f + travel * ((float) offset / (count - 7) - .5f));
+      bar.setVisibility(View.VISIBLE);
+    }
     for (int i = 0; i < rows.length; i++) {
       int index = i + offset;
       TextView row = rows[i];
       boolean focus = selected == index;
-      String name = LiveSources.display(selection.labels.get(index), en);
-      row.setText((current == index ? "✓   " : "") + name + "      " + selection.quality(index));
+      String name = selection.display(index, en);
+      row.setText((current == index ? "✓   " : "") + name);
+      boolean missing = selection.unavailable(index, now);
+      details[i].setText(
+          selection.rowStatus(tuning, index, current, pauseStart >= 0, en, now, focus));
       row.setTypeface(Typeface.DEFAULT, focus ? Typeface.BOLD : Typeface.NORMAL);
       row.setTextColor(focus == dark ? 0xff101c2e : 0xfff7faff);
-      row.setBackground(
-          round(
-              focus ? (dark ? 0xfff7faff : 0xff142843) : (dark ? 0xff24344a : 0xffe5ebf3),
-              h * .016f));
+      details[i].setTextColor(row.getCurrentTextColor());
+      row.setAlpha(missing && !focus ? .72f : 1f);
+      View box = (View) row.getParent();
+      boolean edge = i == 0 && offset > 0 || i == rows.length - 1 && offset + rows.length < count;
+      box.setAlpha(edge && !focus && current != index ? .68f : 1);
+      box.setBackground(focus ? active[i] : normal[i]);
     }
     picker.setVisibility(View.VISIBLE);
+  }
+
+  void dock(boolean left) {
+    FrameLayout.LayoutParams box = (FrameLayout.LayoutParams) picker.getLayoutParams();
+    box.gravity = (left ? Gravity.START : Gravity.END) | Gravity.CENTER_VERTICAL;
+    box.leftMargin = box.rightMargin = w / 24;
+    picker.setLayoutParams(box);
+    if (bar.getParent() != null) {
+      FrameLayout.LayoutParams scroll = (FrameLayout.LayoutParams) bar.getLayoutParams();
+      scroll.gravity = box.gravity;
+      scroll.leftMargin = box.leftMargin + box.width - w / 145;
+      bar.setLayoutParams(scroll);
+    }
+  }
+
+  long expanded;
+  boolean compact;
+
+  private void compact(boolean small) {
+    compact = small;
+    FrameLayout.LayoutParams box = (FrameLayout.LayoutParams) card.getLayoutParams();
+    box.width = small ? -2 : -1;
+    box.gravity = Gravity.BOTTOM | Gravity.END;
+    card.setLayoutParams(box);
+    subtitle.setVisibility(small ? View.GONE : View.VISIBLE);
+    heading.setTextSize(TypedValue.COMPLEX_UNIT_PX, h * (small ? .026f : .038f));
+  }
+
+  void holding(int restore) {
+    info(
+        en ? "Paused" : "已暂停",
+        (en ? "OK Resume     " : "确定 继续    ")
+            + (restore < 0 ? (en ? "Back Scores" : "返回 比分") : (en ? "Back Restore" : "返回 原线路")),
+        false);
+  }
+
+  String tr(String zh, String english) {
+    return en ? english : zh;
   }
 }

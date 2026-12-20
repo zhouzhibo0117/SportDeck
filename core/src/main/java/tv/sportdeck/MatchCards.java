@@ -20,6 +20,24 @@ final class MatchCards extends Painter {
     int sel = d.railIndex(list), start = sel / 4 * 4;
     heading(Icon.GRID, t("更多赛事", "More Games"), 88, 736, 880, 36, ink);
     right((start / 4 + 1) + "  /  " + ((list.size() + 3) / 4), 1829, 736, 190, 25, muted);
+    if (d.inRail() && !d.navigation && list.size() > 4) {
+      if (start > 0) arrow(1550, 736, -1, .85f, ink);
+      if (start + 4 < list.size()) arrow(1588, 736, 1, .85f, ink);
+    }
+    if (d.inRail() && !d.navigation) {
+      Match selected = d.current();
+      String fact = now >= d.railReveal ? selected.context.seriesLabel(selected, en) : "";
+      if (fact.isEmpty() && now >= d.railReveal && !selected.context.cards.isEmpty())
+        fact = t("有红牌记录", "Red card recorded");
+      mid(
+          selected.teamAt(0).name(en) + "   ·   " + selected.teamAt(1).name(en),
+          fact.isEmpty() ? 949 : 793,
+          736,
+          fact.isEmpty() ? 1070 : 805,
+          28,
+          ink);
+      if (!fact.isEmpty()) right(fact, 1518, 736, 299, 24, blue);
+    }
     for (int k = start; k < Math.min(start + 4, list.size()); k++)
       card(
           list.get(k),
@@ -34,8 +52,8 @@ final class MatchCards extends Painter {
   private void card(Match m, float x, float y, float w, float h, boolean active, boolean large) {
     float pad = large ? 32 : 27, off = large ? 51 : 40, top = y + off;
     panelBox(x, y, w, h, 29);
-    if (d.glass()) {
-      int team = blend(card, m.home.color, .085f);
+    if (!large && d.glass()) {
+      int team = blend(card, m.teamAt(0).color, .085f);
       s.tint(x + 1, y + 1, w - 2, h - 2, 28, team, card);
     }
 
@@ -46,19 +64,25 @@ final class MatchCards extends Painter {
         m.live() || m.state == Match.State.PRE
             ? phase(m, true)
             : Dates.format(m.start, "MM/dd") + "  " + phase(m, false);
-    float phaseW = Math.min(w * .46f, s.measure(label, large ? 26 : 23, true) + 4);
+    boolean finish = live && GameClock.late(m);
+    if (finish && large)
+      label = (m.nba() ? t("最后两分钟", "Final 2′") : t("补时", "Added time")) + "  " + label;
+    float budget = w - pad * 2 - 64 - ((large || live) ? 31 : 0) - (d.favorite(m) ? 26 : 0);
+    float phaseW =
+        Math.min(
+            Math.min(w * .46f, budget - s.measure(m.league.tile(en), 20, true) - 2),
+            s.measure(label, large ? 26 : 23, true) + 4);
     float leagueW = w - pad * 2 - phaseW - 64 - ((large || live) ? 31 : 0);
     String comp = m.league.compact(en);
-    if (en && !large && m.league == League.PREMIER) comp = "Premier L.";
-    if (en && !large && m.league == League.WORLD) comp = "World Cup";
-    if (en && !large && d.favorite(m)) {
-      if (m.league == League.PREMIER) comp = "EPL";
-      if (m.league == League.BUNDESLIGA) comp = "Bund.";
-    }
+    float available = leagueW - (d.favorite(m) ? 26 : 0);
+    if (s.measure(comp, large ? 26 : 23, true) > available) comp = m.league.tile(en);
     if (d.favorite(m)) {
       star(x + pad + 55, top, 12, true, orange);
       left(comp, x + pad + 78, top, leagueW - 26, 23, muted);
     } else left(comp, x + pad + 48, top, leagueW + 3, large ? 26 : 23, muted);
+    if (finish)
+      s.border(x + w - pad - phaseW - 44, top - 24, phaseW + 57, 48, 24, 2, alpha(red, 191));
+    if (live) s.liveEmphasis(active);
     if (large || live)
       caption(
           statusIcon(m),
@@ -72,16 +96,20 @@ final class MatchCards extends Painter {
           true,
           false);
     else right(label, x + w - pad, top, phaseW, 23, muted);
+    s.liveEmphasis(true);
     if (large && m.live()) stamp(m, x + w - pad, y + h - 26);
     for (int k = 0; k < 2; k++) {
-      Match.Team team = m.team(k);
+      Match.Team team = m.teamAt(k);
       float size = large ? 68 : 49, cy = y + (large ? 147 : 106) + k * (large ? 91 : 68);
-      badge(team, x + pad + size / 2, cy, size);
+      badge(team, x + pad + size / 2, cy, size + 14, size);
       String score = m.scored() ? String.valueOf(team.score) : "";
       float scoreW =
           score.isEmpty() ? 0 : (Math.min(w * .216f, s.measure(score, large ? 53 : 38, true)) + 14);
       float nameWidth = w - pad * 2 - size - 18 - scoreW;
       String labelName = team.name(en);
+      if (en
+          && team.en.equals("Portland Trail Blazers")
+          && s.measure(labelName, large ? 30 : 26, true) > nameWidth) labelName = "Trail Blazers";
       if (en
           && team.shortEn.length() < labelName.length()
           && s.measure(labelName, large ? 30 : 26, true) > nameWidth) labelName = team.shortEn;
@@ -92,7 +120,7 @@ final class MatchCards extends Painter {
           cy,
           scoreW,
           large ? 53 : 38,
-          team.score < m.team(1 - k).score ? muted : ink);
+          team.score < m.teamAt(1 - k).score ? muted : ink);
     }
   }
 
@@ -102,7 +130,9 @@ final class MatchCards extends Painter {
           d.home.count() == 0
               ? t("尚未选择首页赛事", "No competitions selected")
               : t("所选赛事暂无比赛", "No games in your selection"),
-          t("按确认键调整首页赛事", "Press OK to edit home competitions"),
+          d.home.count() > 0
+              ? t("右键 · 全部赛程", "Right · Full schedule")
+              : t("确定 · 选择赛事", "OK · Choose competitions"),
           x,
           y,
           1200);
@@ -110,14 +140,18 @@ final class MatchCards extends Painter {
         pill(x, y + 174, 380, 72, Icon.GRID, t("调整首页赛事", "Edit competitions"), true, true);
       return;
     }
-    boolean waiting = updatePending();
+    League league = d.page == SCHEDULE && d.filter > 0 ? League.ALL.get(d.filter - 1) : null;
+    boolean waiting = league == null ? updatePending() : d.boards.pending(league);
+    boolean failed = league == null ? updateFailed() : d.boards.failed(league);
     empty(
         waiting
             ? t("正在读取赛程", "Loading games")
-            : updateFailed() ? t("暂时无法更新", "Update unavailable") : t("暂无比赛", "No games available"),
+            : failed ? t("更新失败", "Update failed") : t("暂无比赛", "No games available"),
         waiting
-            ? t("正在连接赛事数据源", "Connecting to the score provider")
-            : t("按确认键重试", "Press OK to retry"),
+            ? ""
+            : !failed && d.page == SCHEDULE
+                ? t("切换赛事", "Choose another competition")
+                : t("确定 · 重试", "OK · Retry"),
         x,
         y,
         990);
@@ -141,14 +175,31 @@ final class MatchCards extends Painter {
       control(1376, 176, 260, 66, 33, false);
       centered(Icon.BELL, t("比赛提醒", "Game alerts"), 1506, 209, 235, 26, ink);
     }
-    if (list.isEmpty() && d.page == FOLLOWING)
+    if (list.isEmpty() && d.page == FOLLOWING) {
+      boolean known = !d.library.following.isEmpty();
       empty(
-          t("暂无可显示的关注比赛", "No followed games in this slate"),
-          t("在比赛详情页点亮星标，或在上方管理关注", "Star a game in details or manage your follows above."),
+          known
+              ? d.library.following.values().iterator().next().name(en)
+                  + "   ·   "
+                  + d.library.following.size()
+                  + t(" 项关注", " followed")
+              : t("暂无关注比赛", "No games from followed teams"),
+          known
+              ? nextFollow()
+              : t("在比赛详情页点亮星标，或在上方管理关注", "Star a game in details or manage your follows above."),
           960,
           510,
           1400);
-    else if (list.isEmpty()) noGames(960, 510);
+      pill(
+          960,
+          703,
+          508,
+          76,
+          known ? Icon.STARRED : Icon.SEARCH,
+          known ? t("管理关注", "Manage follows") : t("查找球队或球员", "Find a team or player"),
+          !d.navigation,
+          !d.navigation);
+    } else if (list.isEmpty()) noGames(960, 510);
     else
       right(
           (start / count + 1) + "   /   " + ((list.size() + count - 1) / count),
@@ -157,26 +208,12 @@ final class MatchCards extends Painter {
           320,
           28,
           muted);
-    if (count < 6) {
-      for (int i = start; i < Math.min(list.size(), start + count); i++) {
-        int slot = i - start;
-        boolean main = count == 2 || slot == 0;
-        float x = count == 2 ? 88 + slot * 887 : slot == 0 ? 88 : 1169;
-        float y = count == 2 || slot < 2 ? 279 : 629;
-        float width = count == 2 ? 856 : main ? 1050 : 662;
-        if (main) featureCard(list.get(i), x, y, width, !d.navigation && sel == i);
-        else card(list.get(i), x, y, width, 321, !d.navigation && sel == i, true);
-      }
-    } else
-      for (int i = start; i < Math.min(list.size(), start + 6); i++)
-        card(
-            list.get(i),
-            88 + i % 3 * 591,
-            279 + (i - start) / 3 * 350,
-            562,
-            321,
-            !d.navigation && sel == i,
-            true);
+    for (int i = start; i < Math.min(list.size(), start + count); i++) {
+      WallLayout box = new WallLayout(count, i - start);
+      boolean active = !d.navigation && sel == i;
+      if (box.height == 671) featureCard(list.get(i), box.x, box.y, box.width, active);
+      else card(list.get(i), box.x, box.y, box.width, box.height, active, true);
+    }
     if (d.navigation) {
       footer(
           syncIcon(d.current()),
@@ -189,58 +226,66 @@ final class MatchCards extends Painter {
           sync(null),
           hint(Icon.UP, "更多选项", "More options"),
           d.page == FOLLOWING
-              ? hint(Icon.OK, "返回赛场", "Home")
+              ? d.library.following.isEmpty()
+                  ? hint(Icon.OK, "搜索", "Search")
+                  : hint(Icon.OK, "管理关注", "Manage follows")
               : d.filteredEmpty() ? hint(Icon.OK, "筛选", "Filter") : hint(Icon.OK, "重试", "Retry"));
     } else {
       footer(
           syncIcon(d.current()),
           sync(d.current()),
           hint(Icon.DPAD, "选择比赛", "Select game"),
-          hint(Icon.OK, "比赛详情", "Game details"));
+          count == 3 && sel % 3 > 0
+              ? hint(Icon.OK, "详情或交换主画面", "Details / swap")
+              : hint(Icon.OK, "比赛详情", "Game details"));
     }
   }
 
   private void stamp(Match m, float x, float y) {
     long at = d.boards.fetched(m.league);
-    if (at > 0)
-      caption(
-          Icon.SYNC,
-          Dates.format(at, "HH:mm:ss"),
-          x,
-          y,
-          186,
-          20,
-          d.boards.stale(m, now) ? orange : muted,
-          RIGHT,
-          true,
-          false);
+    if (at <= 0 || !d.boards.stale(m, now)) return;
+    long lag = (now - at) / 60000;
+    caption(
+        Icon.CLOCK,
+        lag < 1 ? t("延迟 <1 分钟", "<1 min late") : lag + t(" 分钟前", " min ago"),
+        x,
+        y,
+        205,
+        21,
+        orange,
+        RIGHT,
+        true,
+        false);
   }
 
   private void featureCard(Match game, float x, float y, float w, boolean active) {
     panelBox(x, y, w, 671, 34);
-    if (d.glass())
-      s.tint(
-          x + 1,
-          y + 1,
-          w - 2,
-          669,
-          33,
-          blend(card, game.home.color, .19f),
-          blend(card, game.away.color, .07f));
+    if (active) s.box(x + 2, y + 2, w - 4, 667, 32, alpha(blue, 22));
+    for (int i = 0; i < 2; i++)
+      s.box(x + 11, y + 182 + i * 217, 6, 120, 3, blend(card, game.teamAt(i).color, .78f));
     if (active) ring(x, y, w, 671, 34);
     league(game, x + 65, y + 64, 55);
-    left(game.league.label(en), x + 112, y + 64, w - 425, 31, ink);
-    right(
-        phase(game, true),
+    boolean finish = GameClock.late(game) && !d.boards.stale(game, now);
+    left(game.league.label(en), x + 112, y + 64, w - (finish ? 510 : 425), 31, ink);
+    if (finish) s.border(x + w - 411, y + 33, 387, 62, 31, 2, alpha(red, 192));
+    s.liveEmphasis(active);
+    caption(
+        statusIcon(game),
+        (finish ? (game.nba() ? t("最后两分钟  ", "Final 2′  ") : t("补时  ", "Added time  ")) : "")
+            + phase(game, true),
         x + w - 42,
         y + 64,
-        305,
+        finish ? 352 : 305,
         28,
-        game.live() && !d.boards.stale(game, now) ? red : muted);
+        game.live() && !d.boards.stale(game, now) ? red : muted,
+        RIGHT,
+        true,
+        false);
+    s.liveEmphasis(true);
     for (int i = 0; i < 2; i++) {
-      Match.Team team = game.team(i);
+      Match.Team team = game.teamAt(i);
       float cy = y + 242 + i * 217;
-      badge(team, x + 112, cy, 136);
+      badge(team, x + 112, cy, 174, 136);
       playerLabel(team.name(en), x + 220, cy, w - 453, 44, LEFT);
       right(game.scored() ? "" + team.score : "–", x + w - 44, cy, 174, 86, ink);
     }
@@ -249,8 +294,7 @@ final class MatchCards extends Painter {
     mid(
         notes.isEmpty()
             ? Dates.format(game.start, "MM/dd  HH:mm")
-                + "   ·   "
-                + (en ? game.venue : game.venueZh)
+                + (game.venue.isEmpty() ? "" : "   ·   " + game.venue)
             : notes,
         x + w / 2,
         y + 597,
@@ -262,7 +306,7 @@ final class MatchCards extends Painter {
   void schedule(String area) {
     List<Match> list = d.list();
     int sel = d.selected(list), start = sel / 6 * 6;
-    heading(Icon.CALENDAR, t("赛事日程", "Schedule"), 88, 208, 1080, 47, ink);
+    heading(Icon.CALENDAR, t("赛事日程", "Schedule"), 88, 208, 360, 39, ink);
     if (!area.isEmpty()) heading(Icon.LOCATION, area, 504, 208, 890, 28, muted);
     if (!list.isEmpty())
       right((start / 6 + 1) + "   /   " + ((list.size() + 5) / 6), 1828, 208, 260, 27, muted);
@@ -280,7 +324,7 @@ final class MatchCards extends Painter {
         (i == 0 ? Icon.GRID : l.basketball() ? Icon.BASKETBALL : Icon.BALL)
             .draw(s, 123, y + 33, 35, muted);
       left(
-          i == 0 ? t("全部赛事", "All Games") : l.label(en),
+          i == 0 ? t("全部赛事  ·  ", "All competitions  ·  ") + League.ALL.size() : l.label(en),
           160,
           y + 33,
           275,
@@ -293,28 +337,58 @@ final class MatchCards extends Painter {
       float y = 269 + (i - start) * 116;
       mapRow(495, y, 1337, 103, 23, false);
       if (i == sel && !d.filterFocus && !d.navigation) ring(495, y, 1337, 103, 23);
-      left(m.league.compact(en), 521, y + 34, 175, 23, muted);
-      heading(Icon.CALENDAR, Dates.format(m.start, "MM/dd"), 521, y + 69, 156, 22, muted);
-      right(m.home.name(en), 1032, y + 52, 325, 29, ink);
-      badge(m.home, 1080, y + 52, 60);
+      boolean all = d.filter == 0;
+      if (all) left(m.league.compact(en), 521, y + 34, 175, 23, muted);
+      if (i == start
+          || !Dates.format(m.start, "yyyyMMdd")
+              .equals(Dates.format(list.get(i - 1).start, "yyyyMMdd")))
+        left(Dates.relative(m.start, now, en), 521, y + (all ? 69 : 52), 182, all ? 22 : 25, blue);
+      else s.line(546, y + (all ? 60 : 30), 546, y + (all ? 78 : 74), 2, soft);
+      right(m.teamAt(0).name(en), 1032, y + 52, 325, 29, ink);
+      badge(m.teamAt(0), 1080, y + 52, 72, 60);
       mid(
-          m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.score(),
+          m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore(),
           1220,
           y + 36,
           195,
           37,
           ink);
       centered(statusIcon(m), phaseLabel(m), 1220, y + 75, 195, 21, m.live() ? red : muted);
-      badge(m.away, 1361, y + 52, 60);
-      left(m.away.name(en), 1410, y + 52, 336, 29, ink);
+      badge(m.teamAt(1), 1361, y + 52, 72, 60);
+      left(m.teamAt(1).name(en), 1410, y + 52, 336, 29, ink);
       if (d.favorite(m)) star(1785, y + 52, 16, true, orange);
       else arrow(1785, y + 52, 1, .83f, muted);
     }
-    footer(
-        syncIcon(d.current()) == Icon.WARNING ? Icon.WARNING : Icon.CLOCK,
-        t("当地时间   ·   ", "Local time   ·   ") + sync(d.current()),
-        hint(Icon.UPDOWN, "选择", "Select"),
-        hint(Icon.LEFTRIGHT, "切换栏目", "Columns"),
-        hint(Icon.OK, "查看", "Open"));
+    if (d.filterFocus)
+      footer(
+          Icon.CLOCK,
+          t("当地时间", "Local time"),
+          hint(Icon.UPDOWN, "选赛事", "League"),
+          hint(Icon.LEFT, "分类", "Groups"),
+          list.isEmpty()
+              ? BoardCursor.scheduleFailed(d) ? hint(Icon.OK, "重试", "Retry") : null
+              : hint(Icon.RIGHT, "选比赛", "Games"),
+          hint(Icon.RETURN, "页签", "Tabs"));
+    else
+      footer(
+          Icon.CLOCK,
+          t("当地时间", "Local time"),
+          hint(Icon.UPDOWN, "选比赛", "Game"),
+          hint(Icon.LEFT, "赛事", "Leagues"),
+          list.size() > 6 ? hint(Icon.GRID, "频道键翻页", "CH ± Pages") : null,
+          hint(Icon.OK, "详情", "Details"));
+  }
+
+  private String nextFollow() {
+    Match next = null;
+    for (Match m : d.boards.games())
+      if (m.start > now && d.library.match(m) && (next == null || next.start > m.start)) next = m;
+    return next == null
+        ? d.boards.pending() ? t("正在更新赛程", "Schedule updating") : t("暂无赛程", "No scheduled games")
+        : Dates.format(next.start, "MM/dd HH:mm")
+            + "    "
+            + next.teamAt(0).name(en)
+            + " – "
+            + next.teamAt(1).name(en);
   }
 }

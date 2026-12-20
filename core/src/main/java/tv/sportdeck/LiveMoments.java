@@ -25,7 +25,7 @@ final class LiveMoments {
   private final EnumSet<League> ready = EnumSet.noneOf(League.class);
   private final Map<String, Long> warned = new HashMap<>();
   private final Map<String, Integer> leaders = new HashMap<>();
-  private final Map<String, int[]> details = new HashMap<>();
+  private final Map<String, long[]> details = new HashMap<>();
   private long lastToast;
   private final Deck deck;
 
@@ -55,7 +55,7 @@ final class LiveMoments {
     if (!ready.add(league) && now - deck.boards.fetched(league) < 90000) {
       for (Match m : next) {
         Match before = deck.boards.match(m.key);
-        if (before == null || !deck.library.alerts || (!m.live() && !before.live())) continue;
+        if (before == null || (!m.live() && !before.live())) continue;
         if (!before.home.id.equals(m.home.id) || !before.away.id.equals(m.away.id)) continue;
         boolean goal =
             m.scored()
@@ -100,10 +100,14 @@ final class LiveMoments {
   }
 
   void detail(Match m, Match.Detail info, long now) {
-    if (!m.live() || !deck.library.alerts) return;
+    if (!m.live() || !m.key.equals(info.key)) return;
+    long[] prior = details.get(m.key);
+    Match.Detail latest = deck.boards.details(m);
+    if ((latest != null && latest.fetched > info.fetched)
+        || (prior != null && prior[2] > info.fetched)) return;
     Analysis a = info.analysis;
     if (details.size() > 64) details.clear();
-    int[] prior = details.put(m.key, new int[] {a.redCards, a.penalties});
+    details.put(m.key, new long[] {a.redCards, a.penalties, info.fetched});
     if (prior != null) {
       if (a.redCards > prior[0]) red(m, now);
       if (a.penalties > prior[1]) add(m, now, "点球事件", "Penalty update", true);
@@ -134,7 +138,10 @@ final class LiveMoments {
         && entries.get(0).zh.equals("比分变化")) entries.remove(0);
     entries.add(0, new Notice(m, now, zh, en));
     if (entries.size() > 50) entries.remove(entries.size() - 1);
-    if (deck.page == Deck.Page.HOME && deck.studio.screen == null && !deck.home.includes(m.league)
+    if (!deck.library.alerts
+        || deck.page == Deck.Page.HOME
+            && deck.studio.screen == null
+            && !deck.home.includes(m.league)
         || deck.library.muted.contains(m.key)
         || (!tracked(m) && !deck.hasTarget(m))
         || now - lastToast < 4500
@@ -142,7 +149,14 @@ final class LiveMoments {
         || deck.studio.replaying()) return;
     lastToast = now;
     deck.message(
-        m.home.abbr + "  " + m.score() + "  " + m.away.abbr + "  ·  " + deck.tr(zh, en), now);
+        m.teamAt(0).abbr
+            + "  "
+            + m.displayScore()
+            + "  "
+            + m.teamAt(1).abbr
+            + "  ·  "
+            + deck.tr(zh, en),
+        now);
   }
 
   Match next(long now) {

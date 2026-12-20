@@ -16,6 +16,8 @@ final class Pictures {
   // A tiny prefiltered stadium texture gives controls local colour without blurring entire frames.
   private final Map<Bitmap, Bitmap> frosted = new WeakHashMap<>();
 
+  final Map<Bitmap, Artwork> art = new WeakHashMap<>();
+
   Bitmap backdrop(Bitmap source) {
     return frosted.get(source);
   }
@@ -52,7 +54,7 @@ final class Pictures {
   private final Set<String> transientFrames = new HashSet<>();
   private final Map<String, Long> expiry = new HashMap<>();
   private final ExecutorService diskWorker = Executors.newSingleThreadExecutor();
-  private ExecutorService pool;
+  private ExecutorService pool, crestPool;
   private volatile int generation;
 
   Pictures(File cache, File privateFiles, Runnable invalidate) {
@@ -77,12 +79,15 @@ final class Pictures {
 
   void resume() {
     if (pool == null) pool = Executors.newFixedThreadPool(3);
+    // Reserve capacity for visible team crests.
+    if (crestPool == null) crestPool = Executors.newFixedThreadPool(4);
   }
 
   void stop() {
     generation++;
     if (pool != null) pool.shutdownNow();
-    pool = null;
+    if (crestPool != null) crestPool.shutdownNow();
+    pool = crestPool = null;
     for (Load job : requests.values()) job.cancel();
     requests.clear();
     visible.clear();
@@ -102,20 +107,23 @@ final class Pictures {
     diskWorker.shutdown();
   }
 
-  void clear(Runnable done) {
+  interface Cleanup {
+    void finish(boolean success);
+  }
+
+  void clear(boolean includeLogos, Cleanup done) {
     stop();
     trim();
     retry.clear();
     int token = generation;
     diskWorker.execute(
         () -> {
-          files.clear();
-          logos.clear();
+          boolean photos = files.clear(), icons = !includeLogos || logos.clear();
           main.post(
               () -> {
                 if (token == generation) {
                   resume();
-                  done.run();
+                  done.finish(photos && icons);
                   invalidate.run();
                 }
               });
@@ -151,11 +159,17 @@ final class Pictures {
     return until != null && SystemClock.elapsedRealtime() < until;
   }
 
+  boolean hasBadge(String url) {
+    return !url.isEmpty() && (memory.get(url + "#128") != null || memory.get(url + "#256") != null);
+  }
+
   Bitmap get(String url, float width) {
     if (url == null || url.isEmpty()) return null;
-    // Stable identity keeps an in-flight portrait alive when the same athlete opens full screen.
+    // Preserve a visible crest or portrait when the same subject opens full screen.
     int target =
-        Web.portrait(url) ? 256 : width > 1000 ? 1440 : width > 200 ? 384 : width > 100 ? 256 : 128;
+        Web.portrait(url) || (width <= 200 && LogoCache.accepts(url)) || Web.trophy(url)
+            ? 256
+            : width > 1000 ? 1440 : width > 200 ? 384 : width > 100 ? 256 : 128;
     String key = url + "#" + target;
     visible.add(key);
     Bitmap cached = memory.get(key);
@@ -223,7 +237,7 @@ final class Pictures {
               return;
             }
           } catch (RuntimeException ignored) {
-            // A damaged image must not validate itself again.
+            // Discard validators for corrupt images.
           }
           logos.remove(url);
           saved = null;
@@ -250,53 +264,69 @@ final class Pictures {
         }
       }
       if (token == generation && !Thread.currentThread().isInterrupted())
-        main.postDelayed(startNetwork, 90);
+        main.postDelayed(startNetwork, emblem ? 48 : 90);
     }
 
     void downloadIfVisible() {
       if (!current()) return;
       task =
-          pool.submit(
-              () -> {
-                Bitmap bmp = null;
-                long ttl = 0;
-                String source = compact;
-                while (true) {
-                  try {
-                    Web.Response response =
-                        emblem ? Web.logo(source, saved) : Web.get(source, true);
-                    bmp = decode(response.bytes, target);
-                    ttl = response.cacheSeconds * 1000;
-                    synchronized (files) {
-                      if (token == generation && !Thread.currentThread().isInterrupted()) {
-                        long now = System.currentTimeMillis();
-                        if (emblem) {
-                          if (bmp == null) logos.remove(url);
-                          else logos.put(url, response, now);
-                        } else if (bmp != null)
-                          files.put(source, response.bytes, now, response.cacheSeconds);
+          (emblem ? crestPool : pool)
+              .submit(
+                  () -> {
+                    Bitmap bmp = null;
+                    long ttl = 0;
+                    String source = compact;
+                    while (true) {
+                      try {
+                        Web.Response response =
+                            emblem ? Web.logo(source, saved) : Web.get(source, true);
+                        bmp = decode(response.bytes, target);
+                        ttl = response.cacheSeconds * 1000;
+                        synchronized (files) {
+                          if (token == generation && !Thread.currentThread().isInterrupted()) {
+                            long now = System.currentTimeMillis();
+                            if (emblem) {
+                              if (bmp == null) logos.remove(url);
+                              else logos.put(url, response, now);
+                            } else if (bmp != null)
+                              files.put(source, response.bytes, now, response.cacheSeconds);
+                          }
+                        }
+                      } catch (Web.MissingImage missing) {
+                        // A missing resize must never evict a newer record published by a
+                        // different size or by a subsequent visit. Stale entries require
+                        // validation.
+                        if (source.equals(url)) retryAfter = 6 * 60 * 60000L;
+                      } catch (IOException | RuntimeException ignored) {
+                        // A size-specific CDN transformation can be missing even if the original
+                        // exists.
                       }
+                      if (bmp != null
+                          || source.equals(url)
+                          || token != generation
+                          || Thread.currentThread().isInterrupted()) break;
+                      source = url;
                     }
-                  } catch (Web.MissingImage missing) {
-                    // A missing resize must never evict a newer record published by a
-                    // different size or by a subsequent visit. Stale entries require validation.
-                    if (source.equals(url)) retryAfter = 6 * 60 * 60000L;
-                  } catch (IOException | RuntimeException ignored) {
-                    // A size-specific CDN transformation can be missing even if the original
-                    // exists.
-                  }
-                  if (bmp != null
-                      || source.equals(url)
-                      || token != generation
-                      || Thread.currentThread().isInterrupted()) break;
-                  source = url;
-                }
-                complete(bmp, ttl);
-              });
+                    complete(bmp, ttl);
+                  });
     }
 
     void complete(Bitmap result, long lifetime) {
       if (token != generation || Thread.currentThread().isInterrupted()) return;
+      Artwork sample = null;
+      if (result != null && target > 1000) {
+        sample = Artwork.backdrop(result.getWidth(), result.getHeight(), result::getPixel);
+      } else if (result != null
+          && emblem
+          && !Web.trophy(url)
+          && !url.contains("/leaguelogos/")
+          && !url.contains("/teamlogos/leagues/")) {
+        int w = result.getWidth();
+        sample =
+            Artwork.crest(
+                w, result.getHeight(), (y, row) -> result.getPixels(row, 0, w, 0, y, w, 1));
+      }
+      Artwork measured = sample;
       Bitmap blur = result != null && target > 1000 ? diffuse(result) : null;
       main.post(
           () -> {
@@ -308,6 +338,7 @@ final class Pictures {
               return;
             }
             retry.remove(url);
+            if (measured != null) art.put(result, measured);
             if (blur != null) frosted.put(result, blur);
             memory.put(key, result);
             if (lifetime <= 0) transientFrames.add(key);
@@ -332,5 +363,28 @@ final class Pictures {
     // Warm the decoded texture on this worker before the first TV frame using it.
     if (decoded != null && !Thread.currentThread().isInterrupted()) decoded.prepareToDraw();
     return decoded;
+  }
+
+  void retryPortrait(Deck deck) {
+    Directory.Entry e = deck.directory.current;
+    if (e == null || e.athlete == null) return;
+    for (String url : Painter.portraits(deck, e.league, e.athlete)) retry.remove(url);
+    invalidate.run();
+  }
+
+  void measure(Deck d, Runnable done) {
+    int token = generation;
+    diskWorker.execute(
+        () -> {
+          long art = files.used(), icons = logos.used();
+          main.post(
+              () -> {
+                if (generation == token) {
+                  d.cache.photos = art;
+                  d.cache.logos = icons;
+                  done.run();
+                }
+              });
+        });
   }
 }

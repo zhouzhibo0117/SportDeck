@@ -65,14 +65,16 @@ final class HomeScenarios {
     press(UP, LEFT, OK);
     check(d.changed && d.home.save().isEmpty(), "Clear all persists");
     press(BACK);
-    check(d.page == Deck.Page.HOME && !d.navigation, "One Back goes straight to Home");
+    check(
+        d.page == Deck.Page.HOME && d.navigation && d.nav == Deck.FILTER,
+        "Filter restores the funnel");
     check(
         d.filteredEmpty() && d.current() == null && d.others().isEmpty() && !d.inRail(),
         "No leakage or stale rail");
     new DeckPainter(canvas, d, data.now).draw();
     press(OK);
     check(d.page == Deck.Page.HOME_FILTER, "Recover empty home from remote");
-    press(OK, BACK);
+    press(OK, BACK, DOWN);
     check(d.hero().league == League.NBA && d.home.count() == 1, "NBA only");
     Set<String> saved = d.home.save();
     check(saved.equals(Collections.singleton("nba")), "Stable league key");
@@ -104,13 +106,13 @@ final class HomeScenarios {
     d.mode = 0;
     press(UP, RIGHT, OK);
     check(d.page == Deck.Page.SCHEDULE && d.list() == all, "Schedule remains complete");
-    press(BACK, UP, RIGHT, RIGHT, RIGHT, RIGHT, OK);
+    press(BACK, RIGHT, RIGHT, RIGHT, OK);
     check(d.page == Deck.Page.FOLLOWING && d.list().contains(hidden), "Follows stay intact");
     press(UP, OK);
     check(d.studio.screen.view == Studio.View.FOLLOW, "Manage follows from Following");
     press(BACK, RIGHT, OK);
     check(d.studio.screen.view == Studio.View.UPDATES, "Alert settings from Following");
-    press(BACK, DOWN, BACK);
+    press(BACK, DOWN, BACK, BACK);
     Deck wall = new Deck(data.boards);
     wall.mode = 1;
     wall.reconcile(data.now);
@@ -118,7 +120,14 @@ final class HomeScenarios {
     check(wall.selected(wall.list()) == 6, "Second page starts on its first game");
     Match focused = wall.current();
     wall.input(UP, data.now);
-    check(wall.navigation && wall.nav == 0, "Top row on any multiview page reaches navigation");
+    check(!wall.navigation && wall.selected(wall.list()) == 3, "Up returns to the previous row");
+    wall.input(DOWN, data.now);
+    check(wall.hero() == focused, "Reverse navigation restores the exact slot");
+    wall.input(UP, data.now);
+    wall.input(UP, data.now);
+    focused = wall.hero();
+    wall.input(UP, data.now);
+    check(wall.navigation && wall.nav == 0, "First row reaches navigation");
     wall.input(LEFT, data.now);
     wall.input(OK, data.now);
     wall.input(BACK, data.now);
@@ -135,11 +144,13 @@ final class HomeScenarios {
     check(d.page == Deck.Page.HOME_LAYOUT && d.col == 1, "Layout button opens on current mode");
     press(DOWN, OK);
     check(d.studio.screen.view == Studio.View.WALL, "Wall editor on layout page");
-    press(BACK, DOWN, RIGHT, OK, DOWN, RIGHT, OK);
+    press(BACK, UP, RIGHT, OK, DOWN, RIGHT, OK, DOWN, RIGHT, OK);
     check(d.pace == 2 && d.library.smart, "Director settings stay together");
     press(BACK, MENU);
     check(
-        ViewerOptions.at(d) == ViewerOptions.LANGUAGE && ViewerOptions.rows(d).length == 4,
+        ViewerOptions.at(d) == ViewerOptions.LANGUAGE
+            && ViewerOptions.rows(d).length == 7
+            && ViewerOptions.rows(d)[6] == ViewerOptions.ABOUT,
         "Global preferences only");
     for (boolean en : new boolean[] {true, false})
       for (int theme : new int[] {1, 2}) {
@@ -152,7 +163,7 @@ final class HomeScenarios {
                 && !canvas.labels.contains(ViewerOptions.MODE.title(d)),
             "Localized global settings");
       }
-    press(BACK);
+    press(BACK, DOWN);
     d.mode = 2;
     d.paused = false;
     d.rotatedAt = data.now - 4000;
@@ -161,7 +172,7 @@ final class HomeScenarios {
     check(d.progress(data.now + 20000) == at, "Navigation freezes director progress");
     press(LEFT, OK, BACK);
     check(!d.paused && d.auto(), "Closing funnel preserves automatic rotation");
-    press(PAUSE, UP, LEFT, LEFT, OK, BACK);
+    press(DOWN, PAUSE, UP, LEFT, LEFT, OK, BACK);
     check(d.paused, "Layout does not resume a manually paused director");
     Boards partial = new Boards();
     partial.replace(hidden.league, Collections.singletonList(hidden), data.now);
@@ -180,7 +191,7 @@ final class HomeScenarios {
     check(
         loading.retry
             && loading.page == Deck.Page.HOME
-            && canvas.labels.contains("Update unavailable"),
+            && canvas.labels.contains("Update failed"),
         "Retry failed selection");
     partial.replace(League.NBA, Collections.emptyList(), data.now + 5);
     partial.fail(hidden.league);

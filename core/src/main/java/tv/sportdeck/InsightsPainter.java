@@ -40,9 +40,9 @@ final class InsightsPainter extends Painter {
     String[] note =
         (m.nba()
                 ? t(
-                    "三分命中加权|计入罚球出手|占可争抢前场篮板|罚球出手 / 投篮出手|投篮 + 0.44 × 罚球 − 前场篮板 + 失误|本场得分 / 估算回合 ×"
-                        + " 100",
-                    "3-pointers weighted at 1.5|Includes free throw attempts|Share of available"
+                    "(命中 + 0.5 × 三分命中) / 出手|得分 / [2 × (出手 + 0.44 × 罚球出手)]|占可争抢前场篮板|罚球出手 / 投篮出手|投篮 +"
+                        + " 0.44 × 罚球 − 前场篮板 + 失误|本场得分 / 估算回合 × 100",
+                    "(FGM + 0.5 × 3PM) / FGA|PTS / [2 × (FGA + 0.44 × FTA)]|Share of available"
                         + " offensive rebounds|FTA / FGA|FGA + 0.44 × FTA − OREB + TO|Points /"
                         + " estimated possessions × 100")
                 : t(
@@ -50,35 +50,52 @@ final class InsightsPainter extends Painter {
                     "On target / shots|Goals / shots|Completed / attempted|Accurate /"
                         + " attempted|Accurate / attempted|Successful / attempted"))
             .split("[|]");
-    int home = dark ? 0xff73c6ff : 0xff1262ac, away = dark ? 0xffffb16a : 0xffa23e0a;
+    int firstColor = orange, secondColor = blue;
     for (int i = 0; i < 6; i++) {
       float x = 88 + i % 3 * 587, y = 444 + i / 3 * 258f;
       panelBox(x, y, 569, 242, 28);
-      centered((m.nba() ? BASKET : FOOTBALL)[i], names[i], x + 284, y + 42, 514, 28, ink);
-      left(a.display(0, i), x + 31, y + 108, 245, 45, home);
-      right(a.display(1, i), x + 538, y + 108, 245, 45, away);
-      double v = a.values[0][i], w = a.values[1][i];
-      s.box(x + 31, y + 153, 507, 10, 5, soft);
-      if (v >= 0 && w >= 0 && v + w > 0) {
-        float middle = (float) (501 * v / (v + w));
-        s.box(x + 31, y + 153, middle, 10, 5, home);
-        s.box(x + 37 + middle, y + 153, 501 - middle, 10, 5, away);
+      centered((m.nba() ? BASKET : FOOTBALL)[i], names[i], x + 284, y + 42, 378, 28, ink);
+      left(m.teamAt(0).abbr, x + 31, y + 42, 65, 21, firstColor);
+      right(m.teamAt(1).abbr, x + 538, y + 42, 65, 21, secondColor);
+      left(a.display(m.sideAt(0), i), x + 31, y + 108, 245, 45, firstColor);
+      right(a.display(m.sideAt(1), i), x + 538, y + 108, 245, 45, secondColor);
+      double v = a.values[m.sideAt(0)][i], w = a.values[m.sideAt(1)][i];
+      double scale = m.nba() && i >= 4 ? 150 : 100;
+      if (v > scale) scale = v;
+      if (w > scale) scale = w;
+      for (int side = 0; side < 2; side++) {
+        float yBar = y + 146 + side * 18;
+        double amount = side == 0 ? v : w;
+        s.box(x + 31, yBar, 507, 9, 4, soft);
+        if (amount > 0)
+          s.box(
+              x + 31,
+              yBar,
+              (float) (507 * amount / scale),
+              9,
+              4,
+              side == 0 ? firstColor : secondColor);
       }
-      text(note[i], x + 284, y + 202, 532, 22, false, CENTER, muted);
+      boolean counted = a.samples[m.sideAt(0)][i] != null;
+      if (counted) {
+        left(a.samples[m.sideAt(0)][i], x + 31, y + 202, 125, 23, firstColor);
+        right(a.samples[m.sideAt(1)][i], x + 538, y + 202, 125, 23, secondColor);
+      }
+      text(note[i], x + 284, y + 202, counted ? 250 : 532, 22, false, CENTER, muted);
     }
   }
 
   void honors() {
     for (int i = 0; i < 2; i++) {
       float x = 88 + 889 * i;
-      Team team = m.team(i);
+      Team team = m.teamAt(i);
       panelBox(x, 443, 855, 512, 30);
       badge(team, x + 69, 518, 84);
       teamLabel(team.name(en), x + 132, 508, 681, 35, ink);
-      left(t("冠军记录", "Championships") + "    2017 – 2026", x + 132, 553, 680, 23, muted);
-      String data = detail.sides[i].honors;
+      left(t("历届冠军", "Titles"), x + 132, 553, 680, 23, muted);
+      String data = detail.sides[m.sideAt(i)].honors;
       if (data.isEmpty()) {
-        mid(t("收录范围内暂无冠军", "No titles in this selection"), x + 427, 726, 750, 30, muted);
+        mid(t("暂无夺冠记录", "No titles recorded"), x + 427, 726, 750, 30, muted);
         continue;
       }
       String[] items = data.split("[|]");
@@ -87,7 +104,7 @@ final class InsightsPainter extends Painter {
         String[] fields = items[j].split("=");
         String[] years = fields[1].split(",");
         Trophy trophy = Trophy.find(fields[0]);
-        String title = trophy == null ? fields[0] : trophy.title(en);
+        String title = trophy == null ? fields[0] : trophy.historyTitle(en);
         boolean modern = Trophy.modernFrench(fields[0], years[0]);
         boolean earlier = modern && !Trophy.modernFrench(fields[0], years[years.length - 1]);
         float y = 587 + step * j;
@@ -104,10 +121,25 @@ final class InsightsPainter extends Painter {
         else Icon.CUP.draw(s, cx, cy, side * .68f, muted);
         float start = x + (single ? 312 : 181), offset = single ? 38 : Math.min(22, step * .215f);
         int countColor = dark ? 0xffffce77 : 0xff935309;
+        if (items.length >= 6) {
+          left(title, x + 151, cy, 387, 25, ink);
+          String range = years.length == 1 ? years[0] : years[0] + " … " + years[years.length - 1];
+          right(range, x + 710, cy, 163, 22, muted);
+          right("×" + years.length, x + 810, cy, 86, 27, countColor);
+          continue;
+        }
         left(title, start, cy - offset, single ? 389 : 496, single ? 34 : step < 80 ? 25 : 29, ink);
         right("×" + years.length, x + 810, cy - offset, 92, single ? 40 : 29, countColor);
         text(
-            fields[1].replace(",", "   "),
+            years.length > 5
+                ? years[0]
+                    + "   "
+                    + years[1]
+                    + "   "
+                    + years[2]
+                    + "    …    "
+                    + years[years.length - 1]
+                : fields[1].replace(",", "   "),
             start,
             cy + offset,
             x + 811 - start,
@@ -164,16 +196,16 @@ final class InsightsPainter extends Painter {
     for (int i = 0; i < 2; i++) {
       float x = 88 + i * 889;
       panelBox(x, 443, 855, 512, 30);
-      Player athlete = detail.player(i, index);
+      Player athlete = d.choices.player(detail, m.sideAt(i), index);
       if (athlete == null) {
         mid(t("暂无球员", "No player"), x + 428, 685, 670, 32, muted);
         continue;
       }
-      Team team = m.team(i);
+      Team team = m.teamAt(i);
       String key = m.league.sport() + "." + athlete.id;
       Profile p = d.profileCache.get(key);
       disc(x + 114, 561, 81, blend(soft, team.color, .15f));
-      if (!d.tools && d.playerSide == i) ring(x, 443, 855, 512, 30);
+      if (!d.tools && d.playerSide == m.sideAt(i)) ring(x, 443, 855, 512, 30);
       if (portrait(m.league, athlete, x + 114, 561, 162) != Portrait.READY)
         mid(athlete.number, x + 114, 561, 130, 54, ink);
       badge(team, x + 171, 613, 57);
@@ -189,7 +221,7 @@ final class InsightsPainter extends Painter {
         mid(
             d.profilePending.contains(key)
                 ? t("正在读取球员资料", "Loading profile")
-                : t("暂无更多资料", "Profile unavailable"),
+                : t("暂无资料", "No profile"),
             x + 427,
             774,
             754,
@@ -202,8 +234,8 @@ final class InsightsPainter extends Painter {
       String[] fields = t("位置|出生年份|身高|体重", "Position|Born|Height|Weight").split("[|]");
       for (int j = 0; j < 4; j++) {
         float cx = x + 125 + j * 201;
-        centered(PROFILE[j], fields[j], cx, 672, 185, 22, muted);
-        mid(facts[j].isEmpty() ? "–" : facts[j], cx, 714, 185, 29, ink);
+        centered(PROFILE[j], fields[j], cx, 657, 185, 22, muted);
+        mid(facts[j].isEmpty() ? "–" : facts[j], cx, 698, 185, 29, ink);
       }
       String origin = en ? p.origin : p.originZh;
       String info =
@@ -211,16 +243,12 @@ final class InsightsPainter extends Painter {
               ? ""
               : (m.nba() ? t("出生地  ", "Born in  ") : t("国籍  ", "Nationality  ")) + origin;
       String draft = p.draft.isEmpty() ? p.college : t("选秀  ", "Draft  ") + p.draft;
-      heading(
-          m.nba() ? Icon.LOCATION : Icon.LANGUAGE,
-          info,
-          x + 36,
-          771,
-          draft.isEmpty() ? 778 : 367,
-          23,
-          muted);
-      caption(Icon.JERSEY, draft, x + 815, 771, 405, 23, muted, RIGHT, true, false);
-      s.line(x + 35, 804, x + 820, 804, 1.5f, soft);
+      if (!info.isEmpty()) {
+        (m.nba() ? Icon.LOCATION : Icon.LANGUAGE).draw(s, x + 48, 756, 24, muted);
+        teamLabel(info, x + 73, 756, 741, 23, muted);
+      }
+      heading(Icon.JERSEY, draft, x + 36, 799, 778, 23, muted);
+      s.line(x + 35, 821, x + 820, 821, 1.5f, soft);
       if (!p.metrics.isEmpty()) {
         String scope = p.season;
         if (!en)
@@ -233,7 +261,9 @@ final class InsightsPainter extends Painter {
                   .replace("Bundesliga Stats", "德甲")
                   .replace("Premier League Stats", "英超")
                   .replace(" Stats", " 数据");
-        heading(Icon.INSIGHTS, scope, x + 36, 836, 783, 22, muted);
+        if (m.nba()) scope += t(" · 场均", " · Per game");
+        if (!p.games.isEmpty()) scope += "   " + p.games + t(" 场", " GP");
+        heading(Icon.INSIGHTS, scope, x + 36, 844, 783, 22, muted);
         float cell = 788f / p.metrics.size();
         for (int j = 0; j < p.metrics.size(); j++) {
           String[] stat = p.metrics.get(j);

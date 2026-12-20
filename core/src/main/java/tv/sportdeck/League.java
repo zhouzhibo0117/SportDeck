@@ -74,6 +74,10 @@ public enum League {
     return KNOCKOUT.contains(this);
   }
 
+  boolean nationalTeams() {
+    return groups() && this != CLUB_WORLD;
+  }
+
   public boolean groups() {
     return this == WORLD
         || this == ASIAN
@@ -83,6 +87,55 @@ public enum League {
         || this == NATIONS
         || this == EURO_QUAL
         || this == WORLD_QUAL;
+  }
+
+  String tile(boolean english) {
+    if (!english) {
+      switch (this) {
+        case FA_CUP:
+          return "足总杯";
+        case EFL_CUP:
+          return "联赛杯";
+        case COPA:
+          return "国王杯";
+        default:
+          return compact(false);
+      }
+    }
+    switch (this) {
+      case PREMIER:
+        return "EPL";
+      case BUNDESLIGA:
+        return "BL";
+      case WORLD:
+        return "WC";
+      case EURO_QUAL:
+        return "EQ";
+      case CLUB_WORLD:
+        return "CWC";
+      case ASIAN:
+        return "AFC";
+      case AMERICAS:
+        return "Copa";
+      case POKAL:
+        return "DFB";
+      case COPA:
+        return "CdR";
+      case COPPA:
+        return "Coppa";
+      case COUPE:
+        return "CdF";
+      case FA_CUP:
+        return "FA";
+      case EFL_CUP:
+        return "EFL";
+      case LIGUE_1:
+        return "L1";
+      case SERIE_A:
+        return "ITA";
+      default:
+        return compact(true);
+    }
   }
 
   String compact(boolean english) {

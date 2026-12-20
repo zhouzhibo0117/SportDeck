@@ -23,6 +23,8 @@ final class Advanced {
             defensive = count(detail.sides[1 - i].stats, "defensiveRebounds");
         double lost =
             count(team, team.containsKey("totalTurnovers") ? "totalTurnovers" : "turnovers");
+        samples[i][2] = fraction(reb, reb + defensive);
+        samples[i][3] = fraction(ft, attempts);
         double possessions = attempts + .44 * ft - reb + lost;
         values[i] =
             new double[] {
@@ -35,6 +37,14 @@ final class Advanced {
             };
       } else {
         double shots = count(team, "totalShots");
+        samples[i][0] = fraction(count(team, "shotsOnTarget"), shots);
+        samples[i][1] = fraction(match.team(i).score, shots);
+        String[] fields = {"Passes", "LongBalls", "Crosses", "Tackles"};
+        for (int j = 0; j < 4; j++)
+          samples[i][j + 2] =
+              fraction(
+                  count(team, (j == 3 ? "effective" : "accurate") + fields[j]),
+                  count(team, "total" + fields[j]));
         values[i] =
             new double[] {
               percent(count(team, "shotsOnTarget"), shots),
@@ -83,5 +93,19 @@ final class Advanced {
     return Double.isNaN(v) || v < 0
         ? "–"
         : String.format(Locale.US, "%.1f", v) + (nba && metric >= 4 ? "" : "%");
+  }
+
+  static String fraction(double a, double b) {
+    return b > 0 && a >= 0 && a == (int) a && b == (int) b ? (int) a + "/" + (int) b : "";
+  }
+
+  final String[][] samples = new String[2][6];
+
+  static String locations(Side s, boolean en) {
+    int n = 0;
+    for (Shot shot : s.shots) if (shot.visible()) n++;
+    double total = part(s.stats, "fieldGoals", 1);
+    return (en ? "Located FG " : "有坐标的投篮 ")
+        + (total >= n && total > 0 ? fraction(n, total) : "" + n);
   }
 }

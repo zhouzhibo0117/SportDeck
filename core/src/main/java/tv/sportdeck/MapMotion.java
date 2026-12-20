@@ -43,7 +43,16 @@ final class MapMotion {
   private Pose from, target;
   private long start;
   private int duration;
+  private float longitudeDelta;
   private double ratio, retreat;
+
+  void freeze(long now) {
+    if (target != null && moving(now)) {
+      target = sample(now);
+      from = target;
+      duration = 0;
+    }
+  }
 
   boolean move(Pose destination, long now, boolean animate) {
     if (destination.same(target) && (animate || !moving(now))) return false;
@@ -52,8 +61,10 @@ final class MapMotion {
     start = now;
     duration = 0;
     if (animate && !from.same(target)) {
-      double distance =
-          Math.hypot(target.longitude - from.longitude, target.northing - from.northing);
+      longitudeDelta = target.longitude - from.longitude;
+      if (longitudeDelta > 180) longitudeDelta -= 360;
+      if (longitudeDelta < -180) longitudeDelta += 360;
+      double distance = Math.hypot(longitudeDelta, target.northing - from.northing);
       double span = distance * Math.min(from.zoom, target.zoom);
       duration = span > 1800 ? 320 : 250;
       ratio = Math.log(target.zoom / from.zoom);
@@ -75,11 +86,15 @@ final class MapMotion {
     float zoom = (float) (from.zoom * Math.exp(ratio * t - retreat * 4 * t * (1 - t)));
     Pose frame =
         new Pose(
-            from.longitude + t * (target.longitude - from.longitude),
+            wrap(from.longitude + t * longitudeDelta),
             from.northing + t * (target.northing - from.northing),
             zoom);
     for (int i = 0; i < Pose.COUNTRIES.length; i++)
       frame.strength[i] = from.strength[i] + t * (target.strength[i] - from.strength[i]);
     return frame;
+  }
+
+  private static float wrap(float lon) {
+    return lon > 180 ? lon - 360 : lon < -180 ? lon + 360 : lon;
   }
 }

@@ -33,6 +33,8 @@ final class BrowseScenarios {
     try {
       TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
       dates();
+      historyHeader();
+      rankingRefresh();
       tables();
       remote();
       statistics();
@@ -56,6 +58,114 @@ final class BrowseScenarios {
     canvas.requested.clear();
     canvas.labels.clear();
     new DeckPainter(canvas, d, now).draw();
+  }
+
+  private void rankingRefresh() throws Exception {
+    TestData t = new TestData();
+    Deck d = t.deck;
+    d.english = true;
+    long n = t.now;
+    d.page = Deck.Page.RANKINGS;
+    d.navigation = false;
+    Browse b = d.browse;
+    b.enter(League.PREMIER, n, false);
+    b.focus = Browse.Focus.RESULTS;
+    b.large = true;
+    b.metricIndex = 1;
+    Rankings goals =
+        new RankingParser(t.names)
+            .parse(League.PREMIER, Rankings.Metric.GOALS, TestData.bytes("leaders-eng"));
+    b.replaceRanking(d, goals, n);
+    b.failed = 1;
+    canvas.labels.clear();
+    new DeckPainter(canvas, d, n).draw();
+    check(
+        !canvas.labels.contains("→ Columns") && !canvas.labels.contains("OK to retry"),
+        "rankings hints match available keys");
+    d.pick = 2;
+    Rankings.Row chosen = d.rankingRows().get(2);
+    List<Rankings.Row> rows = new ArrayList<>(d.rankingRows());
+    Collections.swap(rows, 2, 1);
+    b.replaceRanking(
+        d,
+        new Rankings(
+            b.league,
+            goals.metric,
+            goals.season,
+            Collections.singletonList(new Rankings.Page("", rows))),
+        n + 1);
+    check(d.pick == 1 && d.rankingRows().get(1) == chosen, "reordered player remains selected");
+    b.replaceRanking(
+        d,
+        new Rankings(
+            b.league,
+            goals.metric,
+            goals.season,
+            Collections.singletonList(new Rankings.Page("", rows.subList(0, 1)))),
+        n + 2);
+    check(d.pick == -1 && !d.pickTeam, "removed player exits row selection");
+    b.enter(League.CHAMPIONS, n, false);
+    b.focus = Browse.Focus.RESULTS;
+    b.large = true;
+    b.replaceRanking(
+        d,
+        new Rankings(
+            b.league,
+            Rankings.Metric.TABLE,
+            goals.season,
+            Collections.singletonList(new Rankings.Page("League Phase", rows))),
+        n);
+    check(!b.hasGroups(), "a single named table does not have groups");
+    d.input(RIGHT, n);
+    check(!d.menu.active() && b.more, "single table uses the right key for columns");
+    b.enter(League.NBA, n, false);
+    b.focus = Browse.Focus.RESULTS;
+    b.large = true;
+    Rankings divisions =
+        new RankingParser(t.names)
+            .parse(League.NBA, Rankings.Metric.TABLE, TestData.bytes("standings-nba"));
+    b.replaceRanking(d, divisions, n);
+    d.input(RIGHT, n);
+    check(d.menu.items.size() == 2, "group switch menu open");
+    b.replaceRanking(
+        d,
+        new Rankings(League.NBA, divisions.metric, divisions.season, Collections.emptyList()),
+        n + 1);
+    d.menu.choose(1);
+    check(
+        b.focus == Browse.Focus.OPTIONS && !d.menu.active(),
+        "empty refreshed table closes stale group picker safely");
+  }
+
+  private void historyHeader() throws Exception {
+    TestData sample = new TestData();
+    Deck deck = sample.deck;
+    deck.page = HISTORY;
+    Browse view = deck.browse;
+    view.enter(League.PREMIER, now, true);
+    deck.navigation = false;
+    view.focus = Browse.Focus.OPTIONS;
+    deck.input(OK, now);
+    check(deck.menu.active(), "empty current week offers the date picker");
+    deck.input(BACK, now);
+    view.failed = 1;
+    deck.input(OK, now);
+    check(view.retry && !deck.menu.active(), "a failed week keeps its retry action");
+    view.enter(League.PREMIER, now, true);
+    for (int weeks : new int[] {0, 1, 126}) {
+      view.changeWeek(weeks - view.weeksAgo, now);
+      if (weeks == 0)
+        view.publish(sample.feed.parse(League.PREMIER, TestData.bytes("results-eng")), now);
+      for (Browse.Focus focus : Browse.Focus.values())
+        for (boolean english : new boolean[] {false, true}) {
+          deck.english = english;
+          deck.appearance = english ? 1 : 2;
+          view.focus = focus;
+          new DeckPainter(canvas, deck, now).draw();
+          canvas.textBounds.check(171, 242);
+          count++;
+        }
+    }
   }
 
   private void dates() throws Exception {
@@ -156,7 +266,9 @@ final class BrowseScenarios {
         check(canvas.requested.size() <= 16, "visible rows only");
         b.page = 0;
         render();
-        check(canvas.labels.contains(r.season + "      1 / " + r.pages.size()), "season visible");
+        check(
+            canvas.labels.contains(r.season) && canvas.labels.contains("1 / " + r.pages.size()),
+            "season visible");
         if (r == players && en) {
           check(
               canvas.labels.contains("Los Angeles Lakers")
@@ -174,7 +286,7 @@ final class BrowseScenarios {
     }
     d.english = false;
     d.appearance = 2;
-    press(BACK);
+    press(BACK, BACK);
   }
 
   private void remote() throws Exception {
@@ -212,6 +324,8 @@ final class BrowseScenarios {
     press(DOWN, DOWN, DOWN);
     check(b.page == 2 && b.ranking.pages.get(b.page).title(false).equals("西部"), "west via remote");
     press(BACK, BACK, BACK);
+    check(d.page == RANKINGS && d.navigation, "return to ranking tab");
+    press(BACK);
     check(d.page == HOME, "leave rankings");
   }
 

@@ -7,7 +7,7 @@ import java.util.*;
 
 /** Team comparisons first, then the complete set of players with published match stats. */
 final class BoxScore extends Painter {
-  private static final int PLAYER_ROWS = 6;
+  static final int PLAYER_ROWS = 6;
   private static final String[] FOOT = {
     "possessionPct", "totalShots", "shotsOnTarget", "blockedShots", "wonCorners", "offsides",
     "totalPasses", "accuratePasses", "totalCrosses", "accurateCrosses", "totalLongBalls",
@@ -34,7 +34,7 @@ final class BoxScore extends Painter {
     this.detail = detail;
   }
 
-  private static int sheets(Side side) {
+  static int sheets(Side side) {
     return (side.players.size() + PLAYER_ROWS - 1) / PLAYER_ROWS;
   }
 
@@ -42,15 +42,21 @@ final class BoxScore extends Painter {
     return 2 + sheets(detail.sides[0]) + sheets(detail.sides[1]);
   }
 
-  static int side(Detail info, int index) {
-    return index < 2 + sheets(info.sides[0]) ? 0 : 1;
+  static int start(Match game, Detail info, int side) {
+    int first = game.sideAt(0);
+    return side == first ? 2 : 2 + sheets(info.sides[first]);
   }
 
-  static List<Player> visible(Detail info, int index) {
+  static int side(Match game, Detail info, int index) {
+    int second = game.sideAt(1);
+    return index < start(game, info, second) ? 1 - second : second;
+  }
+
+  static List<Player> visible(Match game, Detail info, int index) {
     if (index < 2 || index >= pages(info)) return Collections.emptyList();
-    int side = side(info, index);
+    int side = side(game, info, index);
     List<Player> rows = info.sides[side].players;
-    int start = (index - 2 - (side == 0 ? 0 : sheets(info.sides[0]))) * PLAYER_ROWS;
+    int start = (index - start(game, info, side)) * PLAYER_ROWS;
     return rows.subList(start, Math.min(start + PLAYER_ROWS, rows.size()));
   }
 
@@ -63,11 +69,19 @@ final class BoxScore extends Painter {
           656,
           1370);
     } else if (index < 2) {
-      teams(index);
+      reusable(
+          index == 0 ? PanelStamp.Slot.TOTALS : PanelStamp.Slot.DEFENSE,
+          game,
+          detail,
+          () -> teams(index));
+      for (int col = 0; col < 2; col++) {
+        int x = 88 + 889 * col;
+        badge(game.teamAt(0), x + 56, 493, 43);
+        badge(game.teamAt(1), x + 799, 493, 43);
+      }
     } else {
-      int home = sheets(detail.sides[0]);
-      if (index < 2 + home) players(0, index - 2);
-      else players(1, index - 2 - home);
+      int active = side(game, detail, index);
+      players(active, index - start(game, detail, active));
     }
   }
 
@@ -109,10 +123,9 @@ final class BoxScore extends Painter {
     for (int col = 0; col < 2; col++) {
       int x = 88 + 889 * col, group = index * 2 + col;
       s.box(x, 443, 855, 512, 30, card);
-      badge(game.home, x + 56, 493, 43);
-      badge(game.away, x + 799, 493, 43);
-      left(game.home.abbr, x + 92, 493, 119, 23, orange);
-      right(game.away.abbr, x + 763, 493, 119, 23, blue);
+
+      left(game.teamAt(0).abbr, x + 92, 493, 119, 23, orange);
+      right(game.teamAt(1).abbr, x + 763, 493, 119, 23, blue);
       centered(
           (game.nba() ? NBA_GROUPS : SOCCER_GROUPS)[group],
           sections[group],
@@ -123,41 +136,83 @@ final class BoxScore extends Painter {
           ink);
       int n = 0;
       for (int j = group * 6; j < Math.min(group * 6 + 6, keys.length); j++) {
-        String a = get(0, keys[j]), b = get(1, keys[j]);
+        String a = get(game.sideAt(0), keys[j]), b = get(game.sideAt(1), keys[j]);
         if (a.equals("–") && b.equals("–")) continue;
         float y = 570 + 64 * n++;
         s.line(x + 33, y - 32, x + 822, y - 32, 1.4f, soft);
+        if (game.nba()) {
+          a = made(a);
+          b = made(b);
+        }
         mid(a, x + 113, y, 174, 30, ink);
         text(labels[j], x + 427, y, 414, 25, false, CENTER, muted);
         mid(b, x + 742, y, 174, 30, ink);
       }
-      if (n == 0) mid(t("暂无已发布数据", "No stats available"), x + 427, 718, 728, 28, muted);
+      if (n == 0) mid(t("暂无统计", "No stats"), x + 427, 718, 728, 28, muted);
     }
+  }
+
+  static boolean missing(Player p, int j) {
+    return j >= p.stats.length
+        || p.stats[j] == null
+        || p.stats[j].isEmpty()
+        || "–".equals(p.stats[j])
+        || "—".equals(p.stats[j])
+        || "-".equals(p.stats[j]);
   }
 
   private void players(int side, int page) {
     boolean nba = game.nba();
     Side data = detail.sides[side];
     Team team = game.team(side);
+    boolean shooting = nba && d.shooting;
     String[] headers =
         (nba
-                ? t(
-                    "分钟|得分|篮板|助攻|投篮|三分|罚球|抢断|盖帽|失误|犯规|正负值",
-                    "MIN|PTS|REB|AST|FG|3PT|FT|STL|BLK|TO|PF|+/-")
+                ? (shooting
+                    ? t("分钟|得分|投篮中/投|三分中/投|罚球中/投|正负值", "MIN|PTS|FGM/A|3PM/A|FTM/A|+/-")
+                    : t("分钟|得分|篮板|助攻|抢断|盖帽|失误|犯规|正负值", "MIN|PTS|REB|AST|STL|BLK|TO|PF|+/-"))
                 : t(
                     "进球|助攻|射门|射正|被犯规|犯规|黄牌|红牌|扑救",
                     "Goals|Assists|Shots|On target|Fouls won|Fouls|Yellow|Red|Saves"))
             .split("[|]");
     int[] order =
         nba
-            ? new int[] {6, 0, 1, 2, 3, 4, 10, 7, 8, 9, 11, 5}
+            ? (shooting ? new int[] {6, 0, 3, 4, 10, 5} : new int[] {6, 0, 1, 2, 7, 8, 9, 11, 5})
             : new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8};
     s.box(88, 443, 1744, 512, 30, card);
     badge(team, 139, 494, 48);
     left(team.name(en), 180, 494, 390, 29, ink);
-    float first = 599, step = 1204f / headers.length;
-    for (int j = 0; j < headers.length; j++)
-      mid(headers[j], first + (j + .5f) * step, 494, step - 8, 23, muted);
+    int used = 0;
+    for (int j = 0; j < order.length; j++)
+      for (Player player : data.players)
+        if (!missing(player, order[j])) {
+          headers[used] = headers[j];
+          order[used++] = order[j];
+          break;
+        }
+    headers = Arrays.copyOf(headers, used);
+    if (used == 0) right(t("暂无个人统计", "No individual stats"), 1780, 492, 630, 26, muted);
+    float first = 743, step = (1803 - first) / Math.max(1, headers.length);
+    if (nba)
+      centered(
+          Icon.LEFTRIGHT,
+          shooting ? t("投篮", "Shooting") : t("基础", "Basic"),
+          646,
+          494,
+          168,
+          22,
+          blue);
+    for (int j = 0; j < headers.length; j++) {
+      boolean any = false;
+      for (Player p : data.players)
+        if (!missing(p, order[j])) {
+          any = true;
+          break;
+        }
+      float cx = first + (j + .5f) * step;
+      mid(headers[j], cx, any ? 494 : 479, step - 8, 23, muted);
+      if (!any) mid(t("缺报", "N/A"), cx, 508, step - 8, 20, orange);
+    }
     for (int i = page * PLAYER_ROWS;
         i < Math.min((page + 1) * PLAYER_ROWS, data.players.size());
         i++) {
@@ -169,17 +224,31 @@ final class BoxScore extends Painter {
         ring(110, y - 29, 1700, 58, 15);
       }
       mid(p.number, 144, y, 62, 23, muted);
-      playerLabel(p.en, 192, y, 393, 27, LEFT);
+      playerLabel(p.en, 192, y, first - 214, d.pick == i % PLAYER_ROWS ? 30 : 27, LEFT);
       for (int j = 0; j < headers.length; j++) {
-        String value = order[j] < p.stats.length ? p.stats[order[j]] : "–";
+        if (missing(p, order[j])) {
+          mid("—", first + (j + .5f) * step, y, step - 8, 24, blend(card, muted, .68f));
+          continue;
+        }
+        String value = shooting ? made(p.stats[order[j]]) : p.stats[order[j]];
         mid(
             value,
             first + (j + .5f) * step,
             y,
             step - 8,
             26,
-            order[j] == 0 ? (side == 0 ? orange : blue) : ink);
+            order[j] == 0 ? (side == game.sideAt(0) ? orange : blue) : ink);
       }
     }
+  }
+
+  static String made(String s) {
+    int i = s.indexOf('-');
+    return i > 0
+            && Character.isDigit(s.charAt(i - 1))
+            && i + 1 < s.length()
+            && Character.isDigit(s.charAt(i + 1))
+        ? s.replace('-', '/')
+        : s;
   }
 }

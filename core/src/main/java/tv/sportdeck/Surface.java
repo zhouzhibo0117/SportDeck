@@ -2,7 +2,23 @@ package tv.sportdeck;
 
 /** Device-independent drawing in the approved 1920 x 1080 coordinate space. */
 public interface Surface {
+  default void watchControl(String game, boolean focused, Runnable paint) {
+    paint.run();
+  }
+
+  default void brand(int ink, boolean full) {
+    Brand.draw(this, ink, full);
+  }
+
   int LEFT = -1, CENTER = 0, RIGHT = 1;
+
+  default void panel(PanelStamp stamp, Runnable draw) {
+    draw.run();
+  }
+
+  default void map(AtlasPainter atlas) {
+    atlas.draw();
+  }
 
   void box(float x, float y, float w, float h, float radius, int color);
 
@@ -13,8 +29,8 @@ public interface Surface {
   /** Fixed bounds for shape-only plots in the shared 1920 x 1080 layout. */
   enum Chart {
     LEAD(124, 559, 780, 254),
-    HOME_SHOTS(289, 524, 452, 424),
-    AWAY_SHOTS(1178, 524, 452, 424);
+    HOME_SHOTS(1178, 524, 452, 424),
+    AWAY_SHOTS(289, 524, 452, 424);
     final int x, y, width, height;
 
     Chart(int x, int y, int width, int height) {
@@ -45,6 +61,10 @@ public interface Surface {
       float rotation);
 
   /** Live marks keep the same text layout even when the device animates them separately. */
+  default void liveEmphasis(boolean primary) {}
+
+  default void focusRail(float x, float y, float width, float height) {}
+
   default void live(Icon icon, float x, float y, float size, int tint) {
     icon.draw(this, x, y, size, tint);
   }
@@ -56,12 +76,34 @@ public interface Surface {
 
   void polygon(float[] points, int color);
 
+  /** A single team-color backdrop stays fixed while the viewer changes detail tabs. */
+  default void matchBackdrop(int home, int base, int away) {
+    gradient(0, 0, 1920, 512, true, new int[] {home, base, away}, new float[] {0, .5f, 1});
+    gradient(0, 0, 1920, 512, false, new int[] {base & 0xffffff, base}, new float[] {0, 1});
+  }
+
   void gradient(
       float x, float y, float w, float h, boolean horizontal, int[] colors, float[] stops);
 
   /** The device paints focus in an independent layer. Static renderers draw it in place. */
   default void focus(float x, float y, float w, float h, float radius, int color) {
     border(x, y, w, h, radius, 4, color);
+  }
+
+  default void scoreboard(Match game, float y, float size, float width, int tint) {
+    new ScoreMotion().bind(this, game, y, size, width, tint, 0);
+  }
+
+  default void directorPreview(float x, float y, boolean dark, boolean animate) {
+    DirectorSample.draw(this, x, y, dark, 0);
+  }
+
+  default float stadiumLight() {
+    return .5f;
+  }
+
+  default boolean compactDisplay() {
+    return false;
   }
 
   default boolean beginStadium(Match game, boolean dark) {
@@ -78,7 +120,12 @@ public interface Surface {
     note.draw(this, 255);
   }
 
-  default void beginFrame() {}
+  /** Background symbols remain below the menu. */
+  default void beginFrame(boolean menuOpen) {}
+
+  default void beginMatch(Match game) {}
+
+  default void endMatch() {}
 
   default void beginContent() {}
 
@@ -94,11 +141,18 @@ public interface Surface {
 
   void label(String text, float x, float centerY, float size, boolean bold, int align, int color);
 
-  /** The only image request boundary. Calls must not block the frame. */
-  /** A pending image must not trigger parallel requests to other providers. */
+  /** Wait for the active request before trying a fallback. */
   default boolean failed(String url) {
     return false;
   }
 
-  boolean image(String url, float x, float y, float w, float h, boolean cover, boolean round);
+  enum ImageFit {
+    CONTAIN,
+    PORTRAIT,
+    BACKDROP,
+    CREST
+  }
+
+  /** Non-blocking image lookup during drawing. */
+  boolean image(String url, float x, float y, float w, float h, ImageFit fit);
 }

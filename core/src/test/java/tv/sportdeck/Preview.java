@@ -74,6 +74,7 @@ public final class Preview {
     rankings("18-world-cup", League.WORLD, Rankings.Metric.TABLE, "standings-world", 0);
     d.input(BACK, data.now);
     d.input(BACK, data.now);
+    d.input(BACK, data.now);
     data.choose("401910132");
     show("19-nba-team-stats", OK, LEFT);
     show("20-nba-box-score", DOWN, DOWN);
@@ -133,12 +134,12 @@ public final class Preview {
     show("37-goalkeeper", OK);
     show("38-squad-return", BACK);
     show("39-box-pick", BACK, DOWN, LEFT, DOWN, DOWN, OK, DOWN);
-    show("49-lineup-pick", BACK, RIGHT, RIGHT, OK, RIGHT, DOWN);
+    show("49-lineup-pick", BACK, RIGHT, RIGHT, DOWN, OK, RIGHT, DOWN);
     show("50-lineup-away", RIGHT);
     d.input(BACK, data.now);
     d.input(BACK, data.now);
     data.choose("401910132");
-    for (Deck.Key k : new Deck.Key[] {OK, RIGHT, RIGHT, OK, OK}) d.input(k, data.now);
+    for (Deck.Key k : new Deck.Key[] {OK, RIGHT, RIGHT, OK, RIGHT, OK}) d.input(k, data.now);
     Directory.Entry player = d.directory.current;
     d.profileCache.put(
         player.key,
@@ -151,6 +152,7 @@ public final class Preview {
     d.english = true;
     d.appearance = 1;
     show("40-nba-player");
+    show("40a-team-history", RIGHT);
     show("41-nba-seasons", RIGHT);
     show("42-nba-awards", RIGHT);
     for (int i = 0; i < 3; i++) d.input(BACK, data.now);
@@ -191,8 +193,19 @@ public final class Preview {
           Archive.career(Archive.json(TestData.bytes(file)), League.EURO, data.names));
     Collections.sort(player.history, (a, b) -> Integer.compare(b.year, a.year));
     show("46-football-profile");
+    show("46a-club", RIGHT);
+    show("46b-country", RIGHT);
     show("47-football-seasons", RIGHT);
     show("48-football-honours", RIGHT);
+    d.directory.open(
+        League.LIGA,
+        Subject.team("83", "Barcelona", "巴塞罗那", "BAR", ""),
+        new Match.Player("231828", "Rodri", "Rodri", "16", "M", "", new String[0]));
+    Directory.Entry rodri = d.directory.current;
+    PlayerHonours.merge(rodri, PlayerHonours.read(data.names, rodri.league, rodri.athlete.id));
+    show("48a-medals", LEFT);
+    show("48b-medals", DOWN);
+    show("48c-timeline", OK, DOWN, OK);
   }
 
   private void center() throws Exception {
@@ -268,6 +281,75 @@ public final class Preview {
     show("62-search");
   }
 
+  private void upgrade() throws Exception {
+    data.choose("401884700");
+    show("59-goal", OK, DOWN);
+    d.extra = 0;
+    show("60-pitch-focus", RIGHT, OK, RIGHT, DOWN);
+    d.detailControls.revealAt = 0;
+    show("61-pitch-name");
+    d.input(BACK, data.now);
+    d.input(BACK, data.now);
+    data.choose("401910132");
+    show("62-quarter", OK, NEXT);
+    d.english = true;
+    d.appearance = 1;
+    show("63-shooting", LEFT, DOWN, DOWN, OK, RIGHT);
+    show("64-basic", LEFT);
+    d.input(BACK, data.now);
+    d.input(BACK, data.now);
+    surface.compact = true;
+    show("65-compact-en");
+    d.english = false;
+    d.appearance = 2;
+    show("66-compact-zh");
+    d.options(Deck.Page.HOME_FILTER);
+    d.home.cursor = HomeCompetitions.CLEAR;
+    show("67-undo", OK);
+    show("68-restored", OK);
+    show("69-apply", BACK, MENU, RIGHT);
+    d.input(BACK, data.now);
+    data.choose("401884700");
+    d.boards.put(
+        new SummaryParser(data.names)
+            .parse(d.hero(), TestData.bytes("detail-" + d.hero().id), data.now - 90000));
+    d.boards.detailError = d.hero().key;
+    show("70-delayed", OK);
+    d.input(BACK, data.now);
+    d.boards.detailError = "";
+    d.options(Deck.Page.SETTINGS);
+    d.row = 4;
+    d.col = 0;
+    show("71-live-reset", OK, DOWN, DOWN, OK);
+    d.input(BACK, data.now);
+    d.video.service.state.verified = data.now - 7200000;
+    d.video.service.state.finish(null, false, data.now);
+    show("72-last-check");
+    d.english = true;
+    show("73-compact-live");
+    d.english = false;
+    d.input(BACK, data.now);
+    d.input(BACK, data.now);
+    d.options(Deck.Page.HOME_LAYOUT);
+    d.col = 2;
+    show("74-director-choice");
+    d.input(BACK, data.now);
+    d.mode = 2;
+    d.paused = true;
+    d.frozenElapsed = 5000;
+    show("75-paused-director");
+    d.mode = 0;
+    d.paused = false;
+    d.options(Deck.Page.SETTINGS);
+    show("76-compact-settings");
+    d.row = ViewerOptions.rows(d).length - 1;
+    d.col = 0;
+    show("about-overview", OK);
+    show("about-service", DOWN);
+    show("about-guide", DOWN);
+    show("about-feedback", DOWN, DOWN, DOWN);
+  }
+
   public static void main(String[] args) throws Exception {
     TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
     Preview p = new Preview();
@@ -291,31 +373,102 @@ public final class Preview {
     p.d.input(BACK, p.data.now);
     p.data.choose("401910133");
     p.show("08-long-name");
-    p.show("09-schedule", UP, RIGHT, OK);
+    p.show("08a-tab", UP, RIGHT);
+    p.show("09-schedule", DOWN);
     p.show("09a-munich", RIGHT);
     p.d.input(LEFT, p.data.now);
     p.d.english = false;
     p.d.appearance = 2;
+    p.show("09b-filtered", DOWN, DOWN);
     p.show("10-settings", BACK, MENU);
+    p.show("10-live-tv", DOWN, DOWN, DOWN, DOWN, OK);
+    p.d.english = true;
+    p.d.appearance = 1;
+    p.d.video.service.state.checked = p.data.now;
+    p.d.video.service.state.result = RuleState.Result.OFFLINE;
+    p.show("10-live-tv-en", DOWN, DOWN, OK);
+    p.d.input(BACK, p.data.now);
+    p.d.input(BACK, p.data.now);
+    p.d.english = false;
+    p.d.appearance = 2;
+    if (p.d.page == Deck.Page.SETTINGS) p.d.input(BACK, p.data.now);
     p.show("10-filter", BACK, UP, LEFT);
-    p.show("10-filter-active", OK, OK, BACK, UP, LEFT);
+    p.show("10-filter-active", OK, OK, BACK);
     p.d.input(OK, p.data.now);
     p.d.input(OK, p.data.now);
     p.d.input(BACK, p.data.now);
-    p.d.input(UP, p.data.now);
-    p.d.input(LEFT, p.data.now);
     p.show("10a-home-competitions", OK, OK, RIGHT, RIGHT, RIGHT, DOWN, OK);
+    if (p.d.page != Deck.Page.HOME_FILTER) throw new AssertionError("filter preview");
     p.d.english = true;
     p.d.appearance = 1;
     p.show("10b-home-competitions-en", DOWN, RIGHT);
     p.d.english = false;
     p.d.appearance = 2;
-    p.show("10c-layout", UP, UP, UP, LEFT, LEFT, OK, BACK, UP, LEFT, LEFT, OK);
-    p.show("11-multiview", RIGHT, OK, BACK);
-    p.show("12-director", UP, UP, LEFT, LEFT, OK, RIGHT, OK, BACK);
+    p.show("10c-layout", UP, UP, UP, LEFT, LEFT, OK, BACK, LEFT, OK);
+    if (p.d.page != Deck.Page.HOME_LAYOUT) throw new AssertionError("layout preview");
+    p.show("11-multiview", RIGHT, OK, BACK, DOWN);
+    p.show("12-director", UP, UP, LEFT, LEFT, OK, RIGHT, OK, BACK, DOWN);
     p.show("12a-following", UP, RIGHT, RIGHT, RIGHT, RIGHT, OK, UP);
     new Preview().additions();
     new Preview().directory();
     new Preview().center();
+    new Preview().upgrade();
+    new Preview().explore();
+  }
+
+  private void explore() throws Exception {
+    data.choose("401910132");
+    Studio u = d.studio;
+    u.match(d.hero());
+    show("77-snapshot", OK, DOWN);
+    u.close();
+    show("78-board-menu", OK, LEFT, OK);
+    show("79-away-roster", DOWN, DOWN, OK);
+    d.input(BACK, data.now);
+    d.tab = 1;
+    d.extra = 0;
+    d.pick = -1;
+    d.menu.close();
+    show("80-shot-filter", OK);
+    if (d.menu.active()) d.menu.choose(d.menu.items.size() - 1);
+    show("81-shot-sample");
+    d.input(BACK, data.now);
+    d.english = true;
+    d.appearance = 1;
+    rankings("82-regular-table", League.NBA, Rankings.Metric.TABLE, "standings-nba", 0);
+    d.largeRankings(true);
+    d.browse.focus = Browse.Focus.RESULTS;
+    show("83-six-rows");
+    d.browse.more = true;
+    show("84-more-columns");
+    d.browse.more = false;
+    d.pick = 5;
+    show("85-cross-page", DOWN);
+    show("86-neighbors", RIGHT);
+    d.menu.close();
+    d.pick = -1;
+    d.appearance = 2;
+    d.english = false;
+    d.options(Deck.Page.SETTINGS);
+    d.row = 1;
+    d.col = 1;
+    show("87-preview-light");
+    d.row = 2;
+    d.col = 2;
+    show("88-preview-contrast");
+    d.input(BACK, data.now);
+    d.go(0, data.now);
+    new DatePicker(d, false, data.now).year();
+    show("91-month-grid", OK);
+    show("92-day-grid", OK);
+    d.input(BACK, data.now);
+    Match game = d.hero();
+    u.match(game);
+    u.open(Studio.View.PREVIEW);
+    show("89-preview");
+    if (!d.boards.details(game).analysis.availability.isEmpty()) {
+      u.open(Studio.View.AVAILABILITY);
+      show("90-availability");
+    }
   }
 }

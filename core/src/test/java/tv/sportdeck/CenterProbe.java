@@ -64,6 +64,12 @@ public final class CenterProbe {
       require(detail.analysis.plays.size() == detail.lead.size(), "Point count " + m.key);
       for (int i = 1; i < detail.lead.size(); i++)
         require(detail.lead.get(i)[0] >= detail.lead.get(i - 1)[0], "Non-monotonic clock");
+      int verified = 0, located = 0;
+      for (Match.Side side : detail.sides)
+        for (Match.Shot shot : side.shots) {
+          located++;
+          if (!shot.player.isEmpty()) verified++;
+        }
       total += detail.lead.size();
       checked++;
       System.out.println(
@@ -71,7 +77,13 @@ public final class CenterProbe {
               + " scores="
               + detail.lead.size()
               + " verified units="
-              + detail.analysis.units.size());
+              + detail.analysis.units.size()
+              + " FG with athlete IDs="
+              + verified
+              + "/"
+              + located
+              + " reports="
+              + detail.analysis.availability.size());
     }
     require(checked == 3 && total == 345, "NBA play count changed");
     tournament(League.CHAMPIONS, "20260530", "401862897");

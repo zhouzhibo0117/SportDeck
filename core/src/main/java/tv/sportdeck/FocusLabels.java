@@ -15,6 +15,10 @@ final class FocusLabels {
   };
 
   static String focusLabel(Deck d) {
+    if (d.menu.active())
+      return d.menu.title + "  " + d.menu.items.get(d.menu.cursor).spoken(d.english);
+    if (d.about.isOpen()) return d.about.focus(d);
+    if (d.video.lost()) return d.tr("直播入口已关闭", "Live feed unavailable");
     if (d.studio.screen != null && !(d.studio.atRoot() && d.navigation)) return d.studio.focus();
     if (d.directory.current != null) return d.directory.current.focus(d);
     if (d.pick >= 0 && d.page == RANKINGS && d.browse.page < d.browse.pages()) {
@@ -27,7 +31,11 @@ final class FocusLabels {
     if (d.page == HOME_FILTER) return d.home.focus(d);
     if (ViewerOptions.active(d.page)) {
       ViewerOptions item = ViewerOptions.at(d);
-      return item.title(d) + "  " + item.value(d, d.col);
+      String label = item.title(d) + "  " + item.value(d, d.col);
+      if (!d.video.service.open) return label;
+      if (item == ViewerOptions.CHECK)
+        label += "  " + d.video.service.version(d) + "  " + d.video.service.status(d);
+      return label + "  " + item.note(d);
     }
     if (d.navigation) {
       if (d.nav == Deck.FILTER)
@@ -37,22 +45,28 @@ final class FocusLabels {
       if (d.nav == Deck.ALERTS) return d.tr("比赛提醒", "Game alerts");
       return (d.english ? NAV_EN : NAV_ZH)[d.nav];
     }
+    if (d.page == FOLLOWING && d.list().isEmpty())
+      return d.library.following.isEmpty()
+          ? d.tr("查找球队或球员", "Find a team or player")
+          : d.tr("管理关注", "Manage follows");
     if (d.filteredEmpty()) return d.tr("调整首页赛事", "Edit home competitions");
     if (d.page == DETAIL) {
       Match.Detail detail = d.boards.details(d.current());
       if (!d.tools && detail != null) {
-        if (d.profiles && detail.player(d.playerSide, d.extra) != null)
-          return detail.player(d.playerSide, d.extra).en;
+        if (d.profiles && d.choices.player(detail, d.playerSide, d.extra) != null)
+          return d.choices.player(detail, d.playerSide, d.extra).en;
         if (d.pick >= 0) {
           List<Match.Player> rows =
               d.tab == 1
                   ? detail.sides[d.playerSide].starters
-                  : BoxScore.visible(detail, d.extra % BoxScore.pages(detail));
+                  : BoxScore.visible(d.current(), detail, d.extra % BoxScore.pages(detail));
           if (d.pick < rows.size()) return rows.get(d.pick).en;
         }
       }
+      if (d.detailControls.periods)
+        return d.leadPeriod == 0 ? d.tr("全场", "Full game") : LeadPlot.label(d.leadPeriod);
       if (!d.tools) return tabLabel(d, d.tab);
-      if (d.col == 1 || d.col == 2) return d.current().team(d.col - 1).name(d.english);
+      if (d.col == 1 || d.col == 2) return d.current().teamAt(d.col - 1).name(d.english);
       if (d.col == Deck.DEFAULT_TOOL)
         return (d.defaultTab == d.tab ? d.tr("默认页", "Default tab") : d.tr("设为默认", "Set default"))
             + "  "
