@@ -331,14 +331,14 @@ public final class Scenarios {
     Deck ui = sample.deck;
     Match playing = ui.hero();
     Match expected = ui.others().get(1);
-    check(playing.live() && expected.nba(), "Q9L sample pairs football with the first NBA fixture");
-    for (Deck.Key k : new Deck.Key[] {DOWN, RIGHT, OK}) check(ui.input(k, now), "TCL remote " + k);
+    check(playing.live() && expected.nba(), "Live game with an NBA game in the score strip");
+    for (Deck.Key k : new Deck.Key[] {DOWN, RIGHT, OK}) check(ui.input(k, now), "Remote " + k);
     check(
         ui.page == DETAIL && ui.current().key.equals(expected.key),
         "D-pad opens the selected game");
     check(
         ui.input(BACK, now) && ui.inRail() && ui.current().key.equals(expected.key),
-        "TCL Back restores rail selection");
+        "Back restores the selected game in the score strip");
     check(ui.input(UP, now) && ui.hero().key.equals(playing.key), "return to featured game");
     check(Refresh.nextPaint(ui, now) == now + 45001, "live expiry precedes the minute clock");
     check(Refresh.nextPaint(ui, now + 45001) == now + 60000, "expired boards wait for the clock");

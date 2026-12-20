@@ -69,7 +69,7 @@ While SportDeck [checks feeds](SOURCES.md#live-video), **Right** moves from **Ga
 - Press **Down** with the picker closed to see this game's score and data time for three seconds. Scores can arrive ahead of video.
 - With the picker open, use **Left** and **Right** to move the panel. Resolutions belong to the current game and appear after a decoded frame. When a feed is missing, the focused row counts down to the next retry. **OK** leaves the picture and the list in place until the countdown expires. **Back** closes the list. A long pause reduces the overlay.
 
-Labels such as **Chinese HD Q⑤** and **Chinese HD M⑥** identify individual feeds. The numbers can change between games. If a new feed fails its initial check, the player keeps the current feed. [TCL playback results](VERIFICATION.md#tcl-live-playback)
+Labels such as **Chinese HD Q⑤** and **Chinese HD M⑥** identify individual feeds. The numbers can change between games. If a new feed fails its initial check, the player keeps the current feed. [Live playback tests](VERIFICATION.md#081-checks)
 
 ## Find a game or player
 

@@ -116,7 +116,7 @@ Android version code 29 · 2026-12-20 · [Download APK](../../releases/download/
 
 - Restored **Watch live** for affected NBA games. SportDeck now accepts a child playlist on one additional HTTPS host when a trusted master playlist names it.
 - Added numbered Chinese HD Q feeds to the picker alongside M feeds. Presenter channels and ambiguous labels remain excluded.
-- [Tested on a TCL Q9L Pro](docs/VERIFICATION.md#tcl-live-playback) with Denver vs Los Angeles. Both Chinese feeds played at 720p.
+- Both Chinese feeds played at 720p in the [Denver vs Los Angeles playback test](docs/VERIFICATION.md#081-checks).
 
 ## [0.8.0](../../releases/tag/v0.8.0)
 

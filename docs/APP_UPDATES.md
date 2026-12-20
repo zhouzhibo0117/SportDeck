@@ -16,7 +16,7 @@ On 0.12.1 or earlier, install the [0.13.1 release](../../../releases/tag/v0.13.1
 | Newer version installed | Keep the local build. The stable channel has an older version code. |
 | Update service unavailable | Check connectivity and try again. |
 | Update verification failed | Check again. If it persists, verify the release files on another device. |
-| Installation blocked | Check the TV's install policy. Use a USB drive or the TV transfer tool if available. |
+| Installation blocked | Check whether the device allows SportDeck to install apps. |
 | Not enough storage | Free storage for the downloaded file and Android's installation session. |
 
 ## Checks

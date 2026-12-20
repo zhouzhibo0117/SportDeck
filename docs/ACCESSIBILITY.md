@@ -23,6 +23,6 @@ On a keyboard, use the arrow keys, **Enter** and **Escape**. **Space** maps to P
 
 **About SportDeck** exposes each topic, page content and Back as virtual controls. Multi-page topics also expose Next. The QR label reads “GitHub. SportDeck.” **Settings → Ranking text → Large** displays six rows. Standard displays eight.
 
-The [TCL Q9L Pro checks](VERIFICATION.md#tcl-q9l-pro) covered navigation and both themes. TalkBack and switch access have not been verified on a TV.
+The [physical TV checks](VERIFICATION.md#functional-checks) covered navigation and both themes. TalkBack and switch access have not been verified on a TV.
 
 [Report an accessibility problem](../../../issues/new?template=bug_report.yml) in English or Chinese. Include the screen, key sequence, display settings and any assistive technology involved.

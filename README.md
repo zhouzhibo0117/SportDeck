@@ -20,10 +20,12 @@ Follow six games at once, explore shot charts and watch live video.</p>
 
 **0.13.1** · Android TV 6.0+ · 481 KiB · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0131-checks)
 
+**Compatible devices** · Android TV and Google TV sets, boxes and streaming sticks that allow APK installation. Use the directional pad, OK and Back. Live video also requires a working system WebView and support for the stream’s audio and video codecs.
+
 **Already on 0.13.0?** Open **Settings → About SportDeck → Updates & feedback** and press **OK** to [check for updates](#check-for-updates).
 
 1. Download the [signed APK](../../releases/download/v0.13.1/SportDeck-0.13.1.apk) and [SHA-256 file](../../releases/download/v0.13.1/SportDeck-0.13.1.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Open `SportDeck-0.13.1.apk` on the TV from a USB drive, or send it with TCL Multi-Screen Interaction. Confirm the installation.
+2. Transfer `SportDeck-0.13.1.apk` to the device over the network or by USB. Open the file and confirm installation.
 3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 **Upgrading from 0.12.1 or earlier?** Install the APK over your existing release to keep your follows, layouts and settings. In-app updates start with 0.13.0.
@@ -104,7 +106,7 @@ Press **Up** to see available feeds such as **Chinese HD Q⑤** and **Chinese HD
 
 During playback, press **Down** for a three-second score strip. Its timestamp comes from the score feed, which may run ahead of the video. **Playing** means the TV has shown a frame. **Verified** means the playlist passed a check. If a feed shows a countdown, **OK** keeps the current video and the list open. Choose another feed or wait to retry. **Back** cancels a pending switch.
 
-Feed numbers and picture quality vary by game. Both Chinese feeds decoded at 720p in the [Nuggets–Lakers TV test](docs/VERIFICATION.md#tcl-live-playback). Check the player overlay for the actual resolution.
+Feed numbers and picture quality vary by game. Both Chinese feeds decoded at 720p in the [Nuggets–Lakers TV test](docs/VERIFICATION.md#081-checks). Check the player overlay for the actual resolution.
 
 ## Matchday tools
 

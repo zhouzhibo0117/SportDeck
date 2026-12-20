@@ -44,7 +44,7 @@ final class SeasonScenarios {
     Match.Side visitors = late.sides[1];
     int[][] shape = Formation.positions(visitors);
     check(
-        shape != null && shape.length == 5 && shape[2].length == 5, "3-5-1-1 displayed on the TCL");
+        shape != null && shape.length == 5 && shape[2].length == 5, "Five midfielders in a 3-5-1-1");
     check(
         visitors.starters.get(shape[3][0]).en.equals("Justin Njinmah"),
         "supporting forward from live roles");

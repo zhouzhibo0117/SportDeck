@@ -4,7 +4,7 @@
 
 The [mark](images/mark.svg) uses the paths from the [Android icon](../app/src/main/res/drawable/icon.xml). The two guides show the same games in the app’s English and Simplified Chinese interfaces. The [gallery](DEVELOPMENT.md#readme-gallery) uses the 0.13.1 desktop renderer, saved match data and local media. Club crests and competition logos come from the providers listed below.
 
-The NBA sequence cycles through the lead tracker and shot charts in both themes. Each frame stays on screen for two seconds. For device timing, see [TCL measurements](VERIFICATION.md#tcl-q9l-pro).
+The NBA sequence cycles through the lead tracker and shot charts in both themes. Each frame stays on screen for two seconds. See [frame times on a physical TV](VERIFICATION.md#frame-times).
 
 Screen captures illustrate the app. The MIT license applies to SportDeck's own work. Club marks, photos, data and other third-party material retain their original rights. See [sources and credits](SOURCES.md#images-and-fixtures).
 

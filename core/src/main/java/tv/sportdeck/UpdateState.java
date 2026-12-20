@@ -162,8 +162,9 @@ final class UpdateState {
       case OFFLINE:
         return d.tr("检查网络后重试", "Check the connection and try again");
       case FAILED:
+        return d.tr("请重试或手动安装 APK", "Retry or install the APK manually");
       case BLOCKED:
-        return d.tr("可使用多屏互动或 U 盘安装", "Use TV sharing or a USB drive");
+        return d.tr("请检查系统安装权限", "Check app install permissions");
       case PERMISSION:
         return d.tr("在系统设置中允许 SportDeck 安装应用", "Allow SportDeck in system settings");
       case DOWNLOADING:

@@ -78,7 +78,7 @@ The script checks the emulator and Leanback flags before restarting SportDeck. I
 | Layout, dates, language, focus, scores and profiles | Desktop fixtures and emulator key sequences | A TV-specific crop, scaling or key mapping problem |
 | Playback and feed discovery | Simulated outages, native emulator playback, switching and Back | Chipset codecs, HDR, audio sync, hardware decoding or a failure on that network |
 | Animation, startup and memory | Repeatable desktop and AVD workloads | Actual frame pacing, prolonged heat, low-memory restarts or remote latency |
-| Signed updates | Manifest tests, local install over a previous APK and a separate test app for installer prompts | TCL source policy, firmware-specific confirmation or first production update on that device |
+| Signed updates | Manifest tests, local install over a previous APK and a separate test app for installer prompts | Device restrictions on install sources, firmware-specific confirmation or first production update on that device |
 
 Keep direct and proxied results separate. An adb replacement checks signing continuity and retained settings. An in-app update also exercises the download, source permission and Android installer. Publish the tested APK before changing the [stable channel](APP_UPDATES.md).
 

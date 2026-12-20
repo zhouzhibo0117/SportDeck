@@ -5,7 +5,7 @@ Updated 2026-12-20 · SportDeck 0.13.1 · version code 40 · `tv.sportdeck.live`
 | Target | Version |
 | --- | --- |
 | [Android TV emulator](VERIFICATION.md#0131-checks) | 0.13.1 (40), API 36 |
-| [Last TCL check](VERIFICATION.md#0130-checks) | 0.13.0 (39), in-place update from 0.12.1 |
+| [Last physical TV check](VERIFICATION.md#0130-checks) | 0.13.0 (39), in-place update from 0.12.1 |
 | [GitHub release](../../../releases/tag/v0.13.1) | 0.13.1 (40) |
 | [App update channel](APP_UPDATES.md) | 0.13.1 (40) |
 | [Signed live rules](LIVE_RULES.md) | v1 |
