@@ -4,24 +4,26 @@
 Follow six games at once, explore shot charts and watch live video.</p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.13.0"><kbd>v0.13.0</kbd></a>
+  <a href="../../releases/tag/v0.13.1"><kbd>v0.13.1</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.13.0/SportDeck-0.13.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.13.1/SportDeck-0.13.1.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four more games along the bottom](docs/images/spotlight-en.webp)
 
 ## Install
 
-**0.13.0** · Android TV 6.0+ · 477 KiB · [Release notes](CHANGELOG.md) · [TCL tests](docs/VERIFICATION.md#0130-checks)
+**0.13.1** · Android TV 6.0+ · 481 KiB · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0131-checks)
 
-1. Download the [signed APK](../../releases/download/v0.13.0/SportDeck-0.13.0.apk) and [SHA-256 file](../../releases/download/v0.13.0/SportDeck-0.13.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Open `SportDeck-0.13.0.apk` on the TV from a USB drive, or send it with TCL Multi-Screen Interaction. Confirm the installation.
+**Already on 0.13.0?** Open **Settings → About SportDeck → Updates & feedback** and press **OK** to [check for updates](#check-for-updates).
+
+1. Download the [signed APK](../../releases/download/v0.13.1/SportDeck-0.13.1.apk) and [SHA-256 file](../../releases/download/v0.13.1/SportDeck-0.13.1.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Open `SportDeck-0.13.1.apk` on the TV from a USB drive, or send it with TCL Multi-Screen Interaction. Confirm the installation.
 3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 **Upgrading from 0.12.1 or earlier?** Install the APK over your existing release to keep your follows, layouts and settings. In-app updates start with 0.13.0.
@@ -29,7 +31,7 @@ Follow six games at once, explore shot charts and watch live video.</p>
 <details>
 <summary>Alternative download and ADB installation</summary>
 
-The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. Both copies have the same SHA-256. With an authorized TV connected, run `adb install -r SportDeck-0.13.0.apk`.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. Both copies have the same SHA-256. With an authorized TV connected, run `adb install -r SportDeck-0.13.1.apk`.
 
 Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 
@@ -39,7 +41,7 @@ Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#re
 
 Open **Settings → About SportDeck → Updates & feedback** and press **OK**. When an update is available, review its size and release notes. Press **OK** again to download, or **Back** during the transfer to cancel.
 
-SportDeck checks the file before Android asks you to confirm installation. If the TV requests permission, allow installs from SportDeck and return to the app. [Verification and troubleshooting](docs/APP_UPDATES.md)
+SportDeck checks the file before Android asks you to confirm installation. If Android lists installation sources, select **SportDeck**, allow installation and return to the app. [Verification and troubleshooting](docs/APP_UPDATES.md)
 
 <details>
 <summary>Find the update button</summary>
@@ -54,6 +56,8 @@ SportDeck checks the file before Android asks you to confirm installation. If th
 2. Use **Left** and **Right** to switch tabs. **Tactics** shows formations or shot charts. **Box Score** covers team and player stats.
 3. From the main score, press **Up**. **Left** and **Right** switch pages immediately. Press **Down** or **OK** to enter a page. **Back** moves up one level.
 
+The schedule groups games by the TV’s local day. Cards show Today, Tomorrow or Yesterday for nearby games. In **Results**, select the date range and press **Left** or **Right** to change weeks. Press **OK** to pick a date.
+
 | Multiview · Six games | NBA · Shot charts |
 | --- | --- |
 | ![Six football and NBA games in Multiview](docs/images/multiview-en.webp) | ![Atlanta Hawks and Denver Nuggets shots in light mode](docs/images/nba-en.webp) |
@@ -61,6 +65,8 @@ SportDeck checks the file before Android asks you to confirm installation. If th
 | ![Bayern Munich and Werder Bremen formations](docs/images/lineup-en.webp) | ![Jamal Murray’s recent games and scoring target](docs/images/player-en.webp) |
 | **Football · Shots and corners** | **Rankings · League table** |
 | ![Charlotte and Orlando shots in five-minute intervals](docs/images/football-en.webp) | ![Premier League standings with Arsenal selected](docs/images/table-en.webp) |
+| **Schedule · Local time** | **Results · Premier League** |
+| ![Schedule with the local day above each group of games](docs/images/schedule-en.webp) | ![Weekly results with one calendar badge per matchday](docs/images/history-en.webp) |
 
 <details>
 <summary>NBA lead tracker and shot charts in both themes</summary>
@@ -142,7 +148,9 @@ Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, ima
 
 ## Build
 
-[0.13.0 source ZIP](../../releases/download/v0.13.0/SportDeck-0.13.0-source.zip) · [SHA-256 checksum](../../releases/download/v0.13.0/SportDeck-0.13.0-source.zip.sha256)
+[Android TV emulator tests](docs/DEVELOPMENT.md#android-tv-emulator)
+
+[0.13.1 source ZIP](../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip) · [SHA-256 checksum](../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 

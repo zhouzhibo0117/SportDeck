@@ -10,7 +10,8 @@ import org.json.*;
 /** An athlete's current profile is independent of the club and statistics of a historical match. */
 final class Profile {
   final String name, birthday, team, teamZh, jersey;
-  final String position, origin, originZh, birth, height, weight, draft, college, season, photo;
+  final String position, origin, originZh, height, weight, draft, college, season, photo;
+  private final String bornZh, bornEn;
   String games = "";
   final List<String[]> metrics = new ArrayList<>();
   private static final Pattern HEIGHT = Pattern.compile("(\\d+)'\\s*(\\d+)\\x22");
@@ -30,7 +31,7 @@ final class Profile {
   static String isoDate(String date) {
     if (!date.matches("[0-9]{1,2}/[0-9]{1,2}/[12][0-9]{3}")) return "";
     String[] parts = date.split("/");
-    Calendar c = new GregorianCalendar();
+    Calendar c = new GregorianCalendar(TimeZone.getTimeZone("UTC"), Locale.US);
     c.setLenient(false);
     c.clear();
     c.set(Integer.parseInt(parts[2]), Integer.parseInt(parts[1]) - 1, Integer.parseInt(parts[0]));
@@ -46,6 +47,10 @@ final class Profile {
     }
   }
 
+  String born(boolean en) {
+    return en ? bornEn : bornZh;
+  }
+
   private Profile(JSONObject a, Catalog names) {
     name = PlayerNames.full(a);
     team = obj(a, "team").optString("displayName");
@@ -58,7 +63,10 @@ final class Profile {
     originZh =
         names.get("country." + obj(a, "citizenshipCountry").optString("abbreviation"), 1, origin);
     Matcher y = YEAR.matcher(a.optString("displayDOB"));
-    birth = y.find() ? y.group() : "";
+    String year = y.find() ? y.group() : "";
+    String birth = birthday.replace("-", "");
+    bornEn = birth.isEmpty() ? year : Dates.civil(birth, true, false);
+    bornZh = birth.isEmpty() ? year : Dates.civil(birth, false, false);
     Matcher h = HEIGHT.matcher(a.optString("displayHeight"));
     height =
         h.matches()

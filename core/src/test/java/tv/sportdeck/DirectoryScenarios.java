@@ -118,6 +118,8 @@ final class DirectoryScenarios {
 
   private void identities() throws Exception {
     Profile p = Profile.parse(TestData.bytes("profile-312146"), "312146", data.names);
+    check(p.born(true).equals("Jul 12, 2002"), "English birthday");
+    check(p.born(false).equals("2002年7月12日"), "Chinese birthday");
     check(p.birthday.equals("2002-07-12"), "day-first date");
     check(
         Profile.isoDate("30/2/2025").isEmpty() && Profile.isoDate("1997").isEmpty(),

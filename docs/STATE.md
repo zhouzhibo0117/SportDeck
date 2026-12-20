@@ -1,22 +1,28 @@
 # Project state
 
-Updated 2026-12-20 · SportDeck 0.13.0 · version code 39 · `tv.sportdeck.live`
+Updated 2026-12-20 · SportDeck 0.13.1 · version code 40 · `tv.sportdeck.live`
 
 | Target | Version |
 | --- | --- |
-| [TCL Q9L Pro](VERIFICATION.md#0130-checks) | 0.13.0 (39), in-place update from 0.12.1 |
-| [GitHub release](../../../releases/tag/v0.13.0) | 0.13.0 (39) |
-| [App update channel](APP_UPDATES.md) | 0.13.0 (39) |
+| [Android TV emulator](VERIFICATION.md#0131-checks) | 0.13.1 (40), API 36 |
+| [Last TCL check](VERIFICATION.md#0130-checks) | 0.13.0 (39), in-place update from 0.12.1 |
+| [GitHub release](../../../releases/tag/v0.13.1) | 0.13.1 (40) |
+| [App update channel](APP_UPDATES.md) | 0.13.1 (40) |
 | [Signed live rules](LIVE_RULES.md) | v1 |
 
 ## Home
 
 The competition filter defaults to all 24 competitions. It applies to Home, Multiview and Auto Director. Schedule, Results and Rankings retain the full catalogue. Focusing a top tab selects the page. Back restores the previous selection.
 
+- Spotlight and Auto Director only allocate space for Watch live after verification. The action row stays centered as feeds appear or expire.
 - NBA games show visitors first. The source model stores the home side at index zero.
 - Rankings show eight rows in standard type and six in large type.
 - [Team and competition logos](MEDIA.md#competition-logos) preserve transparency. Dark mode prefers the provider’s dark-background artwork.
 - Maps follow the selected venue or team. Reduced motion disables the camera transition and live pulse.
+
+## Dates
+
+Schedule and Results group games by local calendar day. A new page repeats the day label. Game cards use relative dates near kickoff. Archives retain the year. Birthdays are civil dates. The feed keeps its own event-day keys.
 
 ## Live video
 
@@ -34,7 +40,7 @@ The TV reads the schedule, checks eligible feeds and plays HLS natively. Down sh
 - Latin player names and the same venue spelling in both languages.
 - Separate club and national records. [Individual honours](CHAMPIONS.md#player-honours) require a player record.
 - Team history loads up to five seasons per request. Missing records stay unreported.
-- **Settings → About SportDeck** reads the installed package. Its QR code identifies the project by name and topic. The six topics comprise 16 pages.
+- **Settings → About SportDeck** shows the installed version name. The updater compares numeric version codes. Its QR code identifies the project by name and topic. The six topics comprise 16 pages.
 
 ## Repository
 

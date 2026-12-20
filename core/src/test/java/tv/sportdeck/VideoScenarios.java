@@ -274,6 +274,7 @@ final class VideoScenarios {
       for (int theme : new int[] {1, 2}) {
         Boards boards = new Boards();
         boards.replace(game.league, Collections.singletonList(game), now);
+        homeActions(canvas, boards, game, english, theme);
         Deck d = new Deck(boards);
         d.english = english;
         d.appearance = theme;
@@ -374,5 +375,65 @@ final class VideoScenarios {
         check(d.action != Deck.WATCH, "Director wrap skips phantom action");
       }
     return count;
+  }
+
+  private void homeActions(
+      DesktopSurface canvas, Boards boards, Match game, boolean english, int theme) {
+    for (int mode : new int[] {0, 2}) {
+      Deck d = new Deck(boards);
+      d.mode = mode;
+      d.english = english;
+      d.appearance = theme;
+      d.reduceMotion = theme == 1;
+      d.reconcile(now);
+      actionRow(canvas, d, game, now, false);
+      d.video.available("another event");
+      actionRow(canvas, d, game, now + 5000, false);
+      d.focusHero(0);
+      d.input(RIGHT, now);
+      d.video.available(game.key);
+      check(d.action == 1, "late offer keeps Star focused");
+      actionRow(canvas, d, game, now, true);
+      d.focusHero(1);
+      d.input(LEFT, now);
+      check(d.action == Deck.WATCH, "ready offer reachable from Star");
+      d.video.available("");
+      d.input(OK, now);
+      check(d.page == Deck.Page.HOME && !d.video.consume(game.key), "expired offer consumes OK");
+      actionRow(canvas, d, game, now, false);
+      d.video.available(game.key);
+      actionRow(canvas, d, game, now + 50000, false);
+    }
+  }
+
+  private void actionRow(DesktopSurface surface, Deck d, Match game, long at, boolean ready) {
+    List<SpokenControls.Item> buttons = new ArrayList<>();
+    for (SpokenControls.Item item : new SpokenControls(d, at).items)
+      if (item.identity.startsWith(game.key + "/")) buttons.add(item);
+    List<String> expected = new ArrayList<>();
+    expected.add("open");
+    if (ready) expected.add("watch");
+    expected.add("star");
+    if (d.auto()) expected.add("rotation");
+    check(buttons.size() == expected.size(), "only visible Home actions");
+    int left = buttons.get(0).x, end = left;
+    for (int i = 0; i < buttons.size(); i++) {
+      SpokenControls.Item item = buttons.get(i);
+      check(item.identity.equals(game.key + "/" + expected.get(i)), "Home action order");
+      if (i > 0) check(item.x - end == 18, "no reserved space for a missing feed");
+      end = item.x + item.w;
+      item.focus.run();
+      surface.labels.clear();
+      new DeckPainter(surface, d, at).draw();
+      check(surface.labels.contains(d.tr("看直播", "Watch live")) == ready, "feed visibility");
+      check(
+          surface.focusCount == 1
+              && surface.focusBounds.x == item.x - 6
+              && surface.focusBounds.y == item.y - 6
+              && surface.focusBounds.width == item.w + 12
+              && surface.focusBounds.height == item.h + 12,
+          "painted focus matches spoken control " + item.identity);
+    }
+    check(left + end == 1920, "center the visible row");
   }
 }

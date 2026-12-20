@@ -104,6 +104,17 @@ public final class Match {
     return team(sideAt(slot));
   }
 
+  public String spoken(boolean en) {
+    return teamAt(0).name(en)
+        + (scored() ? "  " + displayScore() : "")
+        + "  "
+        + teamAt(1).name(en)
+        + "  "
+        + status(en)
+        + "  "
+        + Dates.stamp(start, en);
+  }
+
   public String displayScore() {
     return scored() ? teamAt(0).score + " – " + teamAt(1).score : "–";
   }

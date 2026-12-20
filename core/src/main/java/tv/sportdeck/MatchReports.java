@@ -145,7 +145,7 @@ final class MatchReports {
               });
         }
         for (Analysis.Record r : a.meetings)
-          info(Icon.HISTORY, r.title, Dates.format(r.date, "yyyy/MM/dd"), r.detail);
+          info(Icon.HISTORY, r.title, Dates.full(r.date, d.english), r.detail);
         if (a.meetings.isEmpty())
           info(Icon.INFO, t("暂无交锋记录", "No head-to-head record"), "ESPN", "");
         if (!a.availability.isEmpty()) {

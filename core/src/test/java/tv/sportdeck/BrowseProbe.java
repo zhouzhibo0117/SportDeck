@@ -78,7 +78,7 @@ public final class BrowseProbe {
       System.out.println(
           l
               + " "
-              + deck.browse.week.label()
+              + deck.browse.week.label(deck.english)
               + " results="
               + deck.list().size()
               + " failed dates="

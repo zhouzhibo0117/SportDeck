@@ -368,7 +368,8 @@ abstract class Painter {
   }
 
   String phase(Match m, boolean full) {
-    if (m.state == Match.State.PRE) return Dates.format(m.start, full ? "MM/dd  HH:mm" : "HH:mm");
+    if (m.state == Match.State.PRE)
+      return full ? Dates.kickoff(m.start, now, en) : Dates.format(m.start, "HH:mm");
     if (d.boards.stale(m, now) && (m.live() || m.state == Match.State.PAUSED))
       return t("待更新", "Stale");
     return m.status(en);
@@ -388,8 +389,7 @@ abstract class Painter {
   }
 
   String sync(Match m) {
-    if (d.archived())
-      return t("历史赛果  ·  ", "Result  ·  ") + Dates.format(m.start, "yyyy/MM/dd  HH:mm");
+    if (d.archived()) return t("历史赛果  ·  ", "Result  ·  ") + Dates.stamp(m.start, en);
     if (d.page == Deck.Page.HISTORY || d.page == Deck.Page.RANKINGS) {
       Browse b = d.browse;
       if (b.pending > 0) return t("正在更新", "Updating");
@@ -404,7 +404,7 @@ abstract class Painter {
     if (m != null && d.boards.stale(m, now))
       return at <= 0
           ? t("等待更新", "Waiting")
-          : t("上次更新  ", "Last sync  ") + Dates.format(at, "MM/dd HH:mm");
+          : t("上次更新  ", "Last sync  ") + Dates.kickoff(at, now, en);
     if (at == 0) return updatePending() ? t("正在连接", "Connecting") : t("连接失败", "Offline");
     return updateFailed()
         ? t("部分赛事延迟  ", "Partial data  ") + Dates.format(at, "HH:mm:ss")

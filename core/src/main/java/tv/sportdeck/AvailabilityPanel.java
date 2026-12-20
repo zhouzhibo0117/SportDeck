@@ -38,7 +38,7 @@ final class AvailabilityPanel extends Painter {
   }
 
   static String stamp(Deck d, Analysis.Record r) {
-    return r.date <= 0 ? d.tr("时间待定", "Time unknown") : Dates.format(r.date, "yyyy/MM/dd   HH:mm");
+    return r.date <= 0 ? d.tr("时间待定", "Time unknown") : Dates.stamp(r.date, d.english);
   }
 
   private static String status(String value, Deck d) {

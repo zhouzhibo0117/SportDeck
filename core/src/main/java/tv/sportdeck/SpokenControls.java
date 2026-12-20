@@ -204,13 +204,7 @@ final class SpokenControls {
         Match m = games.get(i);
         WallLayout box = new WallLayout(n, i - start);
         button(
-            m.teamAt(0).name(d.english)
-                + " "
-                + m.displayScore()
-                + " "
-                + m.teamAt(1).name(d.english)
-                + " "
-                + m.status(d.english),
+            m.spoken(d.english),
             grid ? box.x : 493,
             grid ? box.y : 274 + 115 * (i - start),
             grid ? box.width : 1339,
@@ -227,31 +221,48 @@ final class SpokenControls {
         && d.mode != 1
         && d.hero() != null) {
       Match m = d.hero();
-      String game =
-          m.teamAt(0).name(d.english) + " " + m.displayScore() + " " + m.teamAt(1).name(d.english);
-      button(game + " " + m.status(d.english), 400, 200, 1120, 362, false, null);
-      button(d.tr("比赛详情", "Game details"), 638, 576, 302, 88, d.action == 0, () -> d.focusHero(0));
+      button(m.spoken(d.english), 400, 200, 1120, 362, false, null);
+      HeroActions row = new HeroActions(d, m, now);
+      button(
+          d.tr("比赛详情", "Game details"),
+          row.detailsX,
+          row.top(),
+          row.detailsWidth,
+          HeroActions.HEIGHT,
+          d.action == 0,
+          () -> d.focusHero(0));
       identify(m.key + "/open");
-      if (d.video.watchable(m, now)) {
+      if (row.watch) {
         button(
             d.tr("看直播", "Watch live"),
-            952,
-            576,
-            246,
-            88,
+            row.watchX,
+            row.top(),
+            row.watchWidth,
+            HeroActions.HEIGHT,
             d.action == WATCH,
             () -> d.focusHero(WATCH));
         identify(m.key + "/watch");
       }
       button(
           d.tr("收藏", "Star"),
-          m.live() ? 1201 : 1090,
-          576,
-          80,
-          88,
+          row.starX,
+          row.iconTop(),
+          HeroActions.ICON,
+          HeroActions.ICON,
           d.favorite(m),
           () -> d.focusHero(1));
       identify(m.key + "/star");
+      if (row.rotation) {
+        button(
+            d.paused ? d.tr("继续轮播", "Resume rotation") : d.tr("暂停轮播", "Pause rotation"),
+            row.rotationX,
+            row.iconTop(),
+            HeroActions.ICON,
+            HeroActions.ICON,
+            d.action == 2,
+            () -> d.focusHero(2));
+        identify(m.key + "/rotation");
+      }
     } else button(FocusLabels.focusLabel(d), 90, 190, 1740, 730, true, () -> {});
     if (u.screen != null || d.directory.current != null || !SECTIONS.contains(d.page))
       button(d.tr("返回", "Back"), 78, 34, 131, 81, false, BACK);

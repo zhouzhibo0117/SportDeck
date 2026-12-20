@@ -74,9 +74,7 @@ final class OptionsPainter extends Painter {
       heading(Icon.SHIELD, service.version(d), 139, 319, 754, 34, ink);
       left(
           t("最近验证成功  ", "Last verified  ")
-              + (service.state.verified > 0
-                  ? Dates.format(service.state.verified, "yyyy-MM-dd HH:mm")
-                  : "—"),
+              + (service.state.verified > 0 ? Dates.stamp(service.state.verified, en) : "—"),
           139,
           371,
           788,

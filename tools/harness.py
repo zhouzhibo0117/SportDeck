@@ -53,8 +53,7 @@ def suite(work, mode, rounds, selected=None):
     name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "preview": "Preview", "gallery": "ReadmeGallery", "bench": "NavigationBench"}[mode]
     extra = [rounds] if mode == "live" else ([selected] if selected is not None else [])
     if mode == "gallery":
-        app = app_config()
-        extra = [app["versionName"], app["versionCode"]]
+        extra = [app_config()["versionName"]]
     run("java", "-Djava.awt.headless=true", "-cp", os.pathsep.join([str(out), str(jar)]),
         "tv.sportdeck." + name, *extra)
 

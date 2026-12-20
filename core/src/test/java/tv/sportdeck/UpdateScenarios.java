@@ -143,7 +143,7 @@ final class UpdateScenarios {
         d.english = english;
         d.appearance = theme;
         d.reduceMotion = true;
-        d.about.installed("0.13.0-very-long-local-development-version", 39);
+        d.about.installed("0.13.0-very-long-local-development-version");
         d.about.open();
         for (int i = 1; i < About.TOPICS.length; i++) d.input(DOWN, 0);
         UpdateState u = d.about.update;
@@ -175,6 +175,11 @@ final class UpdateScenarios {
                 surface.focusCount == 1 && surface.labels.contains(u.title(d)),
                 "update view " + phase);
             check(AboutContent.current(d).spoken().contains(u.detail(d)), "update speech");
+            if (phase == CURRENT || phase == AHEAD) {
+              String value = d.tr("公开版 ", "Public release ") + r.name;
+              check(u.detail(d).equals(value) && surface.labels.contains(value), "public version name");
+              check(!AboutContent.current(d).spoken().contains("(40)"), "no spoken build code");
+            }
           }
         } finally {
           surface.g.dispose();

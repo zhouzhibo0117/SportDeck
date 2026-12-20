@@ -63,15 +63,16 @@ final class MatchCards extends Painter {
     String label =
         m.live() || m.state == Match.State.PRE
             ? phase(m, true)
-            : Dates.format(m.start, "MM/dd") + "  " + phase(m, false);
+            : Dates.compact(m.start, now, en) + "  " + phase(m, false);
     boolean finish = live && GameClock.late(m);
     if (finish && large)
       label = (m.nba() ? t("最后两分钟", "Final 2′") : t("补时", "Added time")) + "  " + label;
     float budget = w - pad * 2 - 64 - ((large || live) ? 31 : 0) - (d.favorite(m) ? 26 : 0);
-    float phaseW =
-        Math.min(
-            Math.min(w * .46f, budget - s.measure(m.league.tile(en), 20, true) - 2),
-            s.measure(label, large ? 26 : 23, true) + 4);
+    float limit = Math.min(w * .46f, budget - s.measure(m.league.tile(en), 20, true) - 2);
+    int phaseSize = large ? 26 : 23;
+    if (en && !m.live() && m.start > 0 && s.measure(label, phaseSize, true) + 4 > limit)
+      label = Dates.shortDate(m.start, true) + "  " + phase(m, false);
+    float phaseW = Math.min(limit, s.measure(label, phaseSize, true) + 4);
     float leagueW = w - pad * 2 - phaseW - 64 - ((large || live) ? 31 : 0);
     String comp = m.league.compact(en);
     float available = leagueW - (d.favorite(m) ? 26 : 0);
@@ -293,7 +294,7 @@ final class MatchCards extends Painter {
     String notes = game.context.seriesLabel(game, en);
     mid(
         notes.isEmpty()
-            ? Dates.format(game.start, "MM/dd  HH:mm")
+            ? Dates.kickoff(game.start, now, en)
                 + (game.venue.isEmpty() ? "" : "   ·   " + game.venue)
             : notes,
         x + w / 2,
@@ -341,9 +342,14 @@ final class MatchCards extends Painter {
       if (all) left(m.league.compact(en), 521, y + 34, 175, 23, muted);
       if (i == start
           || !Dates.format(m.start, "yyyyMMdd")
-              .equals(Dates.format(list.get(i - 1).start, "yyyyMMdd")))
-        left(Dates.relative(m.start, now, en), 521, y + (all ? 69 : 52), 182, all ? 22 : 25, blue);
-      else s.line(546, y + (all ? 60 : 30), 546, y + (all ? 78 : 74), 2, soft);
+              .equals(Dates.format(list.get(i - 1).start, "yyyyMMdd"))) {
+        String date = Dates.relative(m.start, now, en);
+        if (all) left(date, 521, y + 69, 180, 22, blue);
+        else {
+          if (en && s.measure(date, 20, true) > 154) date = date.replace("  ", " ");
+          heading(Icon.CALENDAR, date, 510, y + 52, 190, 23, blue);
+        }
+      } else s.line(546, y + (all ? 60 : 30), 546, y + (all ? 78 : 74), 2, soft);
       right(m.teamAt(0).name(en), 1032, y + 52, 325, 29, ink);
       badge(m.teamAt(0), 1080, y + 52, 72, 60);
       mid(
@@ -385,7 +391,7 @@ final class MatchCards extends Painter {
       if (m.start > now && d.library.match(m) && (next == null || next.start > m.start)) next = m;
     return next == null
         ? d.boards.pending() ? t("正在更新赛程", "Schedule updating") : t("暂无赛程", "No scheduled games")
-        : Dates.format(next.start, "MM/dd HH:mm")
+        : Dates.kickoff(next.start, now, en)
             + "    "
             + next.teamAt(0).name(en)
             + " – "

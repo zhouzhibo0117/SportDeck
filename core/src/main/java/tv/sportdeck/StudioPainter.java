@@ -287,7 +287,7 @@ final class StudioPainter extends Painter {
       mid(m.scored() ? m.displayScore() : Dates.format(m.start, "HH:mm"), 413, 770, 563, 62, ink);
       String series = m.context.seriesLabel(m, en);
       mid(
-          series.isEmpty() ? Dates.format(m.start, "MM/dd") + "   ·   " + m.status(en) : series,
+          series.isEmpty() ? Dates.full(m.start, en) + "   ·   " + m.status(en) : series,
           413,
           859,
           572,
@@ -430,7 +430,7 @@ final class StudioPainter extends Painter {
         panelBox(x, y, 852, 292, 32);
         String clock = day.displayClock(track, en);
         left(m.league.label(en) + "   ·   " + clock, x + 37, y + 44, 495, 26, muted);
-        right(Dates.format(m.start, "yyyy/MM/dd"), x + 813, y + 44, 250, 25, muted);
+        right(Dates.full(m.start, en), x + 813, y + 44, 250, 25, muted);
         for (int side = 0; side < 2; side++) {
           float cy = y + 123 + side * 99;
           badge(m.teamAt(side), x + 79, cy, 88, 72);

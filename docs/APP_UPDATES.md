@@ -1,12 +1,12 @@
 # App updates
 
-On 0.12.1 or earlier, install the [0.13.0 release](../../../releases/tag/v0.13.0) over the existing app using a USB drive or the TV’s transfer tool. From 0.13.0 onward, use the remote to check for updates. [Live playback rules](LIVE_RULES.md) update independently.
+On 0.12.1 or earlier, install the [0.13.1 release](../../../releases/tag/v0.13.1) over the existing app using a USB drive or the TV’s transfer tool. From 0.13.0 onward, use the remote to check for updates. [Live playback rules](LIVE_RULES.md) update independently.
 
 ## On the TV
 
 1. Select **Settings → About SportDeck → Updates & feedback** and press **OK**.
 2. Review the version, size and release notes. Select **Download & install**.
-3. If prompted, allow installs from SportDeck and return to the app. Confirm the update in Android.
+3. If prompted, select **SportDeck** in the list of installation sources, allow it and return to the app. Check the selected name before pressing OK. Confirm the update in Android.
 
 **Back** or **OK** cancels a check or transfer. Leaving the page or switching apps cancels an active transfer. App updates never run on a timer. An in-place install keeps settings and follows.
 

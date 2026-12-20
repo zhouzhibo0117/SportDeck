@@ -230,12 +230,13 @@ final class InsightsPainter extends Painter {
         continue;
       }
       String role = p.position.isEmpty() ? athlete.position : p.position;
-      String[] facts = {role, p.birth, p.height, p.weight};
-      String[] fields = t("位置|出生年份|身高|体重", "Position|Born|Height|Weight").split("[|]");
+      String[] facts = {role, p.born(en), p.height, p.weight};
+      String[] fields = t("位置|出生日期|身高|体重", "Position|Born|Height|Weight").split("[|]");
       for (int j = 0; j < 4; j++) {
-        float cx = x + 125 + j * 201;
-        centered(PROFILE[j], fields[j], cx, 657, 185, 22, muted);
-        mid(facts[j].isEmpty() ? "–" : facts[j], cx, 698, 185, 29, ink);
+        float cx = x + (j == 0 ? 108 : j == 1 ? 332 : j == 2 ? 556 : 741);
+        float width = j == 1 ? 252 : 168;
+        centered(PROFILE[j], fields[j], cx, 657, width, 22, muted);
+        mid(facts[j].isEmpty() ? "–" : facts[j], cx, 698, width, 29, ink);
       }
       String origin = en ? p.origin : p.originZh;
       String info =

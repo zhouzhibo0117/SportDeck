@@ -50,7 +50,7 @@ final class CenterPainter extends Painter {
     String status =
         game.live()
             ? phase(game, false)
-            : Dates.format(game.start, "MM/dd")
+            : Dates.compact(game.start, now, en)
                 + "   "
                 + (game.state == Match.State.PRE ? t("未开始", "Upcoming") : phase(game, false));
     centered(statusIcon(game), status, 960, 320, 445, 25, game.live() ? red : muted);

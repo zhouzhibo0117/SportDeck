@@ -195,11 +195,7 @@ final class DirectoryPainter extends Painter {
           t("位置", "Position"),
           p != null && !p.position.isEmpty() ? p.position : e.athlete.position);
       fact(1, Icon.LOCATION, t("国籍 / 出生地", "Origin"), p == null ? "" : en ? p.origin : p.originZh);
-      fact(
-          2,
-          Icon.CALENDAR,
-          t("出生日期", "Born"),
-          p == null ? "" : p.birthday.isEmpty() ? p.birth : p.birthday);
+      fact(2, Icon.CALENDAR, t("出生日期", "Born"), p == null ? "" : p.born(en));
       fact(3, Icon.HEIGHT, t("身高", "Height"), p == null ? "" : p.height);
       fact(4, Icon.WEIGHT, t("体重", "Weight"), p == null ? "" : p.weight);
       fact(5, Icon.SHIELD, t("当前球队", "Current team"), p == null ? "" : en ? p.team : p.teamZh);

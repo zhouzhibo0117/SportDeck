@@ -150,7 +150,7 @@ final class CenterTools {
                     ui.pair(m),
                     from >= 0
                         ? ui.t("已固定在 ", "Pinned in ") + (from + 1)
-                        : m.league.label(d.english) + "   " + Dates.format(m.start, "MM/dd HH:mm"),
+                        : m.league.label(d.english) + "   " + Dates.stamp(m.start, d.english),
                     m.displayScore(),
                     () -> {
                       Runnable assign =

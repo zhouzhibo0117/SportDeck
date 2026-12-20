@@ -48,17 +48,17 @@ final class AboutContent {
               .add(Icon.SHIELD, d.tr("直播规则", "Live rules"), d.video.service.version(d));
         return new AboutContent(d.tr("本版更新", "What’s new"))
             .add(
+                Icon.WATCH,
+                d.tr("首页直播", "Watch live"),
+                d.tr("找到可播线路后显示入口", "Appears when a feed is ready"))
+            .add(
+                Icon.CALENDAR,
+                d.tr("比赛日期", "Dates"),
+                d.tr("赛程按天分组，历史赛果标注月日", "Daily schedules and calendar badges for results"))
+            .add(
                 Icon.PACKAGE,
                 d.tr("应用更新", "App updates"),
-                d.tr("关于 → 更新与反馈 → 检查应用更新", "About → Updates & feedback → Check for updates"))
-            .add(
-                Icon.CHECK,
-                d.tr("安装", "Installation"),
-                d.tr("下载后校验安装包，确认后安装", "Verify the APK, then confirm on TV"))
-            .add(
-                Icon.SHIELD,
-                d.tr("直播规则", "Live rules"),
-                d.tr("独立更新 · 设置 → 直播服务", "Settings → Live TV"));
+                d.tr("关于 → 更新与反馈 → 检查应用更新", "About → Updates & feedback → Check for updates"));
       case STATUS:
         return status(d, page);
       case REMOTE:
@@ -98,7 +98,9 @@ final class AboutContent {
               b.lastSuccess == 0
                   ? d.tr("等待首次同步", "Awaiting first sync")
                   : d.tr("最近同步  ", "Last sync  ")
-                      + Dates.format(b.lastSuccess, "yyyy-MM-dd HH:mm:ss"))
+                      + Dates.full(b.lastSuccess, d.english)
+                      + "  "
+                      + Dates.format(b.lastSuccess, "HH:mm:ss"))
           .add(
               Icon.WATCH,
               live.version(d),
@@ -117,7 +119,10 @@ final class AboutContent {
           failed
               ? d.tr("更新失败", "Failed")
               : waiting ? d.tr("等待同步", "Waiting") : d.tr("已同步", "Synced");
-      String stamp = fetched <= 0 ? "—" : Dates.format(fetched, "MM/dd HH:mm:ss");
+      String stamp =
+          fetched <= 0
+              ? "—"
+              : Dates.shortDate(fetched, d.english) + "  " + Dates.format(fetched, "HH:mm:ss");
       if ((waiting || failed) && fetched > 0) stamp = d.tr("缓存  ", "Cached  ") + stamp;
       result.add(
           failed ? Icon.WARNING : waiting ? Icon.CLOCK : Icon.CHECK,

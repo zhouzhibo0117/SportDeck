@@ -15,7 +15,8 @@ final class Explorer {
     final List<Match> games = new ArrayList<>();
     final List<Appearance> logs = new ArrayList<>();
     Rankings table;
-    String next = "", nextName = "", nextKey = "";
+    long nextStart;
+    String nextName = "", nextKey = "";
     Match.Detail detail;
 
     final Map<String, Integer> rest = new HashMap<>();
@@ -195,7 +196,7 @@ final class Explorer {
         && next.optString("id").matches("[0-9]{1,16}"))
       data.nextKey = nextLeague.key + ":" + next.optString("id");
     if (when > 0) {
-      data.next = Dates.format(when, "MM/dd  HH:mm");
+      data.nextStart = when;
       data.nextName = next.optString("shortName", next.optString("name"));
     }
     return data;

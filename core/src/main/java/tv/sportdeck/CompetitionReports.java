@@ -209,7 +209,7 @@ final class CompetitionReports {
                   ui.pair(m),
                   m.context.label(d.english)
                       + "    "
-                      + Dates.format(m.start, "MM/dd")
+                      + Dates.shortDate(m.start, d.english)
                       + "   "
                       + m.status(d.english),
                   label.isEmpty() ? m.displayScore() : label,

@@ -308,7 +308,8 @@ final class StudioScenarios {
         canvas.labels.clear();
         new DeckPainter(canvas, d, data.now).draw();
         check(
-            canvas.labels.contains("193 cm") && canvas.labels.contains("1997"),
+            canvas.labels.contains("193 cm")
+                && canvas.labels.contains(en ? "Feb 23, 1997" : "1997年2月23日"),
             "biographical facts");
         check(
             canvas.labels.stream().noneMatch(text -> text.contains("…")),

@@ -452,16 +452,7 @@ public final class MainActivity extends Activity {
 
     void updateDescription(Match m) {
       String label =
-          m == null || deck.about.isOpen()
-              ? "SportDeck"
-              : "SportDeck  "
-                  + m.teamAt(0).name(deck.english)
-                  + "  "
-                  + (m.scored() ? m.displayScore() : Dates.format(m.start, "MM/dd HH:mm"))
-                  + "  "
-                  + m.teamAt(1).name(deck.english)
-                  + "  "
-                  + m.status(deck.english);
+          m == null || deck.about.isOpen() ? "SportDeck" : "SportDeck  " + m.spoken(deck.english);
       String action = FocusLabels.focusLabel(deck);
       if (!action.isEmpty()) label = action + "  ·  " + label;
       if (!label.contentEquals(getContentDescription() == null ? "" : getContentDescription()))

@@ -22,7 +22,7 @@ GITHUB_ROUTE = re.compile(
 )
 GALLERY = (
     "spotlight", "multiview", "lineup", "football", "nba", "nba-tabs",
-    "player", "table", "filter", "center", "updates",
+    "player", "table", "schedule", "history", "filter", "center", "updates",
 )
 LOCALES = {"README.md": "en", "README.zh-CN.md": "zh"}
 
@@ -46,7 +46,7 @@ FILES = (
     "gradle/wrapper/gradle-wrapper.properties", "gradle/wrapper/gradle-wrapper.jar",
     "app/src/main/AndroidManifest.xml", "app/src/main/assets/names.tsv",
     "app/src/main/res/drawable/icon.xml", "app/src/main/res/drawable-xhdpi/banner.png",
-    "app/src/main/res/values/styles.xml", "tools/harness.py", "tools/live_rules.py", "tools/app_updates.py", "tools/atlas.py", "tools/portrait_index.py", "tools/source_archive.py",
+    "app/src/main/res/values/styles.xml", "tools/harness.py", "tools/emulator_smoke.py", "tools/live_rules.py", "tools/app_updates.py", "tools/atlas.py", "tools/portrait_index.py", "tools/source_archive.py",
 )
 PATTERNS = ("app/src/main/java/**/*.java", "core/src/**/*.java", "tests/fixtures/*.json")
 

@@ -42,7 +42,7 @@ final class AboutScenarios {
     d.english = english;
     d.appearance = theme;
     d.effects = effects;
-    d.about.installed("0.12.0-candidate-with-a-long-build-name", 37);
+    d.about.installed("0.12.0-candidate-with-a-long-build-name");
     d.about.platform = "Android 14  ·  API 34";
     d.go(1, now);
     open(d);
@@ -109,12 +109,14 @@ final class AboutScenarios {
   private void accessibility() {
     Deck d = new Deck(new Boards());
     d.english = true;
-    d.about.installed(null, 0);
+    d.about.installed(null);
     check(d.about.build(d).equals("Version unavailable"), "no guessed build");
-    d.about.installed("0.12.0-v36", 36);
+    d.about.installed("0.12.0-v36");
     open(d);
     check(
-        AboutContent.current(d).spoken().contains("0.12.0-v36 (36)"),
+        AboutContent.current(d).rows.get(0).value.equals("0.12.0-v36")
+            && AboutContent.current(d).spoken().contains("0.12.0-v36")
+            && d.about.build(d).equals("Version 0.12.0-v36"),
         "read the installed build including trial suffix");
     SpokenIds ids = new SpokenIds();
     Map<Integer, SpokenControls.Item> visible = ids.update(d, now);

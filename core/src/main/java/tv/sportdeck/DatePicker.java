@@ -4,7 +4,7 @@ import java.util.*;
 
 /** Calendar-based day selection. All date arithmetic uses the viewer's zone. */
 final class DatePicker {
-  final Calendar date = Calendar.getInstance();
+  final Calendar date = Calendar.getInstance(TimeZone.getDefault(), Locale.US);
   final Deck d;
   final QuickMenu q;
   final long now;
@@ -26,7 +26,7 @@ final class DatePicker {
     for (int i = history ? 0 : 1; i >= -40; i--) {
       int y = thisYear + i;
       q.add(
-          "" + y,
+          y + d.tr("年", ""),
           () -> {
             date.set(Calendar.YEAR, y);
             month();
@@ -36,12 +36,13 @@ final class DatePicker {
   }
 
   void month() {
-    q.start(Icon.CALENDAR, d.tr("月份", "Month") + "   " + date.get(Calendar.YEAR));
+    q.start(Icon.CALENDAR, d.tr("月份", "Month") + "   " + date.get(Calendar.YEAR) + d.tr("年", ""));
     q.columns = 4;
+    String[] months = new java.text.DateFormatSymbols(Locale.US).getMonths();
     for (int i = 0; i < 12; i++) {
       int m = i;
       q.add(
-          d.english ? new java.text.DateFormatSymbols(Locale.US).getMonths()[i] : (i + 1) + " 月",
+          d.english ? months[i] : (i + 1) + "月",
           () -> {
             date.set(Calendar.MONTH, m);
             days();

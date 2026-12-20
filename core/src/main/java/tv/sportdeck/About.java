@@ -35,8 +35,8 @@ final class About {
   String platform = "Android";
   private String installed = "";
 
-  void installed(String name, long code) {
-    installed = name == null || name.trim().isEmpty() ? "" : name.trim() + " (" + code + ")";
+  void installed(String name) {
+    installed = name == null ? "" : name.trim();
   }
 
   String version() {

@@ -155,7 +155,7 @@ final class BrowsePainter extends Painter {
     s.box(493, 173, 578, 69, 35, hot ? ink : card);
     if (hot) ring(493, 173, 578, 69, 35);
     arrow(533, 207, -1, .86f, hot ? bg : ink);
-    centered(Icon.CALENDAR, b.week.label(), 780, 207, 449, 29, hot ? bg : ink);
+    centered(Icon.CALENDAR, b.week.label(en), 780, 207, 449, 29, hot ? bg : ink);
     if (b.weeksAgo > 0) arrow(1030, 207, 1, .86f, hot ? bg : ink);
     if (!area.isEmpty() && b.focus == RESULTS && !b.results.isEmpty())
       heading(Icon.LOCATION, area, 1104, 207, 325, 27, muted);
@@ -188,10 +188,12 @@ final class BrowsePainter extends Painter {
       boolean chosen = active && b.focus == RESULTS && i == j;
       mapRow(493, y, 1339, 102, 24, chosen);
       if (chosen) ring(493, y, 1339, 102, 24);
-      String day = Dates.format(m.start, "MM/dd");
-      if (j == start || !day.equals(Dates.format(b.results.get(j - 1).start, "MM/dd")))
-        left(day, 517, y + 51, 94, 25, blue);
-      else s.line(562, y - 27, 562, y + 27, 2, alpha(muted, 85));
+      String day = Dates.format(m.start, "yyyyMMdd");
+      if (j == start || !day.equals(Dates.format(b.results.get(j - 1).start, "yyyyMMdd"))) {
+        s.box(523, y + 12, 78, 78, 16, dark ? 0xff25344b : 0xffe4eefb);
+        mid(Dates.format(m.start, en ? "MMM" : "M月"), 562, y + 33, 75, 22, blue);
+        mid(Dates.format(m.start, "d"), 562, y + 65, 72, 34, ink);
+      } else s.line(562, y + 19, 562, y + 83, 3, alpha(blue, 95));
       String local = Dates.format(m.start, "HH:mm");
       for (int k = 0; k < local.length(); k++)
         mid(local.substring(k, k + 1), 627 + 21 * k, y + 51, 21, 31, ink);

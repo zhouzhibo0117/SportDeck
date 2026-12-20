@@ -33,6 +33,7 @@ final class BrowseScenarios {
     try {
       TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
       dates();
+      count += new CalendarScenarios().run(canvas);
       historyHeader();
       rankingRefresh();
       tables();
@@ -175,7 +176,7 @@ final class BrowseScenarios {
         week.days.size() == 7 && week.days.contains("20261212") && week.days.contains("20261218"),
         "provider date translation");
     check(
-        week.label().startsWith("2026/12/13") && week.label().endsWith("2026/12/19"),
+        week.label(false).equals("2026年12月13日 – 19日") && week.label(true).equals("Dec 13–19, 2026"),
         "dates follow TV");
     int finals = 0;
     for (Match m : data.feed.parse(League.PREMIER, TestData.bytes("results-eng")))
@@ -194,7 +195,7 @@ final class BrowseScenarios {
     cup.suggestWeek(data.boards.games(), now);
     check(cup.week.start == picked, "explicit date survives league change");
     for (Match m : data.feed.parse(League.NBA, TestData.bytes("results-nba")))
-      check(week.contains(m) && Dates.format(m.start, "MM/dd").equals("12/16"), "NBA local day");
+      check(week.contains(m) && Dates.shortDate(m.start, true).equals("Dec 16"), "NBA local day");
     TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
     HistoryWeek dst = new HistoryWeek(Dates.parse("2026-03-10T17:30Z"), 0);
     check(dst.end - dst.start == 167L * 3600000, "week survives DST");

@@ -13,8 +13,7 @@ final class InstalledBuild {
     about.platform = "Android " + Build.VERSION.RELEASE + "  ·  API " + Build.VERSION.SDK_INT;
     try {
       PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-      long code = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
-      about.installed(info.versionName, code);
+      about.installed(info.versionName);
     } catch (PackageManager.NameNotFoundException ignored) {
       // The version field defaults to an em dash.
     }

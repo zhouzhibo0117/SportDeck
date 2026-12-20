@@ -81,6 +81,8 @@ final class FocusLabels {
         return d.paused ? d.tr("继续轮播", "Resume rotation") : d.tr("暂停轮播", "Pause rotation");
     } else if (d.page == RANKINGS || d.page == HISTORY) {
       Browse b = d.browse;
+      if (d.page == HISTORY && b.focus == Browse.Focus.OPTIONS && b.week != null)
+        return b.league.label(d.english) + "  " + b.week.label(d.english);
       return b.league.label(d.english)
           + (d.page == RANKINGS ? "  " + b.metric().title(d.english, b.league) : "");
     } else if (d.page == SCHEDULE && d.filterFocus) {

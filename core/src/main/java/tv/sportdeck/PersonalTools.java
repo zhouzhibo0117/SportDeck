@@ -186,7 +186,13 @@ final class PersonalTools {
     u.title = t("今晚至明早", "Tonight");
     long[] range = evening(System.currentTimeMillis());
     u.caption =
-        Dates.format(range[0], "MM/dd HH:mm") + "   –   " + Dates.format(range[1], "MM/dd HH:mm");
+        Dates.shortDate(range[0], d.english)
+            + "  "
+            + Dates.format(range[0], "HH:mm")
+            + "   –   "
+            + Dates.shortDate(range[1], d.english)
+            + "  "
+            + Dates.format(range[1], "HH:mm");
     List<Match> slate = new ArrayList<>(d.boards.games());
     Collections.sort(slate, (a, b) -> Long.compare(a.start, b.start));
     for (Match m : slate) if (m.start >= range[0] && m.start < range[1]) u.game(m);

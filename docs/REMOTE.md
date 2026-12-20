@@ -59,7 +59,7 @@ Open the last row in **Settings**.
 
 **Settings → Live TV** shows the rule version, verification time and latest attempt. **Check for rule updates** works with automatic checks off. Confirm **Restore** twice to load the built-in rules and disable automatic updates. Back cancels a pending confirmation.
 
-On a live game, allow a few seconds for [feed discovery](SOURCES.md#live-video). If no compatible feed is found, the score controls stay unchanged.
+While SportDeck [checks feeds](SOURCES.md#live-video), **Right** moves from **Game Details** to **Star**. **Watch live** appears between them when a feed is ready. If you already selected **Star**, focus stays there.
 
 - In Spotlight or Auto Director, move **Right** from **Game Details** to **Watch live**. From a score tile, open the game and use the toolbar above the teams.
 - Press **OK** to watch. SportDeck checks Chinese feeds first and looks for 1080p. The overlay reports the decoded frame size. An HD label alone does not establish resolution.
@@ -72,6 +72,8 @@ On a live game, allow a few seconds for [feed discovery](SOURCES.md#live-video).
 Labels such as **Chinese HD Q⑤** and **Chinese HD M⑥** identify individual feeds. The numbers can change between games. If a new feed fails its initial check, the player keeps the current feed. [TCL playback results](VERIFICATION.md#tcl-live-playback)
 
 ## Find a game or player
+
+Kickoff times follow the TV’s time zone. Schedule shows the weekday at the start of each day. A calendar badge marks the first result of each day and repeats at the top of a new page. The week selector shows both years when a week spans New Year’s Day.
 
 Press **Left** on a competition list to jump to a group. In Results, press **Right** on a game for the latest seven days or the date grid. On the week selector, **OK** opens the date menu and **Down** moves to the games. If a request failed, **OK** retries it.
 

@@ -25,19 +25,9 @@ final class DirectoryReports {
       ui.rebuild();
     }
     if (q.matches("(19|20)[0-9]{2}(0[1-9]|1[012])(0[1-9]|[12][0-9]|3[01])?")) {
-      if (q.length() == 8) {
-        Calendar date = Calendar.getInstance();
-        date.set(
-            Integer.parseInt(q.substring(0, 4)),
-            Integer.parseInt(q.substring(4, 6)) - 1,
-            Integer.parseInt(q.substring(6)),
-            12,
-            0,
-            0);
-        if (!Dates.format(date.getTimeInMillis(), "yyyyMMdd").equals(q)) {
-          d.message(ui.t("日期无效", "Invalid date"), System.currentTimeMillis());
-          return;
-        }
+      if (Dates.pretty(q, d.english).isEmpty()) {
+        d.message(ui.t("日期无效", "Invalid date"), System.currentTimeMillis());
+        return;
       }
       ui.open(View.LEAGUES);
       ui.screen.text = q;
@@ -301,13 +291,13 @@ final class DirectoryReports {
       }
     }
     if (s.data != null) {
-      if (!s.data.next.isEmpty()) {
+      if (s.data.nextStart > 0) {
         Match next = d.boards.match(s.data.nextKey);
         ui.row(
                     Icon.CALENDAR,
                     ui.t("下一战", "Next game"),
                     s.data.nextName,
-                    s.data.next,
+                    Dates.stamp(s.data.nextStart, d.english),
                     next == null ? null : () -> d.visit(next))
                 .game =
             next;
@@ -317,7 +307,7 @@ final class DirectoryReports {
         String competition =
             item.league == null ? item.competition : item.league.compact(d.english);
         String label =
-            Dates.format(item.start, "yyyy/MM/dd")
+            Dates.full(item.start, d.english)
                 + "   "
                 + item.team
                 + "  ·  "

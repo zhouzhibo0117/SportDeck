@@ -228,7 +228,7 @@ final class Studio {
         row(
             m.nba() ? Icon.BASKETBALL : Icon.BALL,
             pair(m),
-            Dates.format(m.start, "yyyy/MM/dd  HH:mm")
+            Dates.stamp(m.start, d.english)
                 + "   ·   "
                 + m.league.label(d.english)
                 + "   ·   "

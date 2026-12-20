@@ -1,5 +1,17 @@
 # Release history
 
+## [0.13.1](../../releases/tag/v0.13.1)
+
+Android version code 40 · 2026-12-20 · [Download APK](../../releases/download/v0.13.1/SportDeck-0.13.1.apk)
+
+- Group games by local day. Results show a calendar badge for each date and repeat it on a new page. Week labels include both months or years when the range crosses a boundary.
+- Localize dates in game cards, details, profiles, availability reports, search, service status and spoken labels. Birthdays keep the same day in every time zone.
+- Keep Game Details and Star together until a verified video feed is ready. Spotlight and Auto Director share button positions with the screen reader.
+- Show the installed and public version names in Settings and About. Android still uses the internal build number to compare releases.
+- Add an [Android TV emulator check](docs/DEVELOPMENT.md#android-tv-emulator) for Home, About, update status and Back.
+
+On 0.13.0, open **Settings → About SportDeck → Updates & feedback** and press **OK**. [Update guide](docs/APP_UPDATES.md)
+
 ## [0.13.0](../../releases/tag/v0.13.0)
 
 Android version code 39 · 2026-12-20 · [Download APK](../../releases/download/v0.13.0/SportDeck-0.13.0.apk)

@@ -33,7 +33,15 @@ final class HistoryWeek {
     return m.state == Match.State.FINAL && m.start >= start && m.start < end;
   }
 
-  String label() {
-    return Dates.format(start, "yyyy/MM/dd") + "  –  " + Dates.format(end - 1, "yyyy/MM/dd");
+  String label(boolean en) {
+    long last = end - 1;
+    if (!Dates.format(start, "yyyy").equals(Dates.format(last, "yyyy")))
+      return Dates.full(start, en) + " – " + Dates.full(last, en);
+    boolean same = Dates.format(start, "M").equals(Dates.format(last, "M"));
+    if (en)
+      return Dates.shortDate(start, true)
+          + (same ? "–" : " – ")
+          + Dates.format(last, same ? "d, yyyy" : "MMM d, yyyy");
+    return Dates.full(start, false) + " – " + Dates.format(last, same ? "d日" : "M月d日");
   }
 }

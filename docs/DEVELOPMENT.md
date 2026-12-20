@@ -30,7 +30,7 @@ See [Live TV rules](LIVE_RULES.md) for signing, offline verification, mirror che
 
 ## Checks
 
-Run these commands at the repository root. For a small change, lint first and run the nearest suite. Before a release, run the full check. Only the four network probes contact data providers.
+Run these commands at the repository root. For a small change, lint first and run the nearest suite. Before a release, run the full check. The desktop checks run offline. Network probes and the running Android app contact their configured services.
 
 ```sh
 python3 tools/source_archive.py --lint
@@ -62,11 +62,31 @@ For a comparable run, keep the JDK, fonts, fixture media and display size fixed.
 
 On Android trace the sections named SportDeck.input and SportDeck.paint. On API 29 or later SportDeck.inputToDrawMs measures the latest key to the start of the next board or focus draw. Repeated input may share a draw. Use frame timeline data for presentation time. The panel cache takes immutable snapshots and excludes live badges, focus rings and changing names.
 
+### Android TV emulator
+
+Use a dedicated Android TV AVD for routine APK tests. Boot it with a D-pad, a 1920 × 1080 display and an empty profile on the first run. Reuse the profile for upgrade tests. Set `ANDROID_SERIAL` to its emulator serial from `adb devices`.
+
+```sh
+adb -s "$ANDROID_SERIAL" install -r "$APK"
+python3 tools/emulator_smoke.py --serial "$ANDROID_SERIAL" --screens dist/emulator
+```
+
+The script checks the emulator and Leanback flags before restarting SportDeck. It reads Home control bounds, visits Overview and Updates & feedback, checks the installed version and presses Back twice. A wall or an empty board can skip the Home row. Use Spotlight with a live game to check delayed video. Pass `--check-update` to query the public channel once. The script never accepts an update. Use `--adb` for a platform-tools executable or a wrapper that sets a separate adb server port.
+
+| Change | Start with | When to use the target TV |
+| --- | --- | --- |
+| Layout, dates, language, focus, scores and profiles | Desktop fixtures and emulator key sequences | A TV-specific crop, scaling or key mapping problem |
+| Playback and feed discovery | Simulated outages, native emulator playback, switching and Back | Chipset codecs, HDR, audio sync, hardware decoding or a failure on that network |
+| Animation, startup and memory | Repeatable desktop and AVD workloads | Actual frame pacing, prolonged heat, low-memory restarts or remote latency |
+| Signed updates | Manifest tests, local install over a previous APK and a separate test app for installer prompts | TCL source policy, firmware-specific confirmation or first production update on that device |
+
+Keep direct and proxied results separate. An adb replacement checks signing continuity and retained settings. An in-app update also exercises the download, source permission and Android installer. Publish the tested APK before changing the [stable channel](APP_UPDATES.md).
+
 ### README gallery
 
 Run `python3 tools/harness.py gallery` from the project root. The renderer uses the app version in Gradle and the same navigation paths in both languages. Use the font and media settings above. Optional `SD_GALLERY_FEEDS` points to a directory of scoreboard responses named by competition key, such as `eng.1.json`. These supply current competition artwork. The featured games retain their fixture IDs, scores and dates.
 
-Export both languages to WebP. Use a width of 1600 px for Spotlight and 1200 px for the other stills. For each NBA animation, combine `lead`, `shot-dark`, `nba` and `lead-light` in that order at 960 × 540 with a two-second delay. Keep the animation inside the expandable section.
+Render Schedule and Results in the same time zone in both languages. Check the first day on each page and the week selector. Export both languages to WebP. Use a width of 1600 px for Spotlight and 1200 px for the other stills. For each NBA animation, combine `lead`, `shot-dark`, `nba` and `lead-light` in that order at 960 × 540 with a two-second delay. Keep the animation inside the expandable section.
 
 Review both guides with the images loaded. The source check requires the complete `-en.webp` and `-zh.webp` sets in the corresponding guides.
 
@@ -98,7 +118,7 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 4. Stage the reviewed files. Run `git diff --cached --check` and `python3 tools/source_archive.py --check-git --tag v<versionName> --output-dir dist/check` with the actual tag name. Build the extracted ZIP in a clean directory and compare its APK payload with the signed build.
 5. Commit, create an annotated tag and regenerate the ZIP from a clean checkout of that tag. Push the branch and tag, check CI and upload the signed APK, the named source ZIP and their two SHA-256 files to a draft release.
 6. Compare all four digests before publication. After publishing, verify both pairs without signing in. Keep the ZIP digest in its companion file and release notes. Embedding it in the source archive would change the digest.
-7. [Sign and publish the stable manifest](APP_UPDATES.md#publish-an-update) after verifying the release files. Check the descriptor and APK from the TV.
+7. [Sign and publish the stable manifest](APP_UPDATES.md#publish-an-update) after verifying the release files. Check both APK routes and run an update check on Android TV. Use an emulator for routine releases.
 
 ## Code structure
 

@@ -152,7 +152,7 @@ final class UpdateState {
         return size() + "   ·   " + d.tr("系统确认后安装", "Confirm on TV to install");
       case CURRENT:
       case AHEAD:
-        return d.tr("公开版 ", "Public release ") + release.name + " (" + release.code + ")";
+        return d.tr("公开版 ", "Public release ") + release.name;
       case INCOMPATIBLE:
         return d.tr("最低要求 ", "Requires ") + "Android API " + release.sdk;
       case SPACE:

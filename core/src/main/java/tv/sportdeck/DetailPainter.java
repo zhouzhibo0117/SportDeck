@@ -35,7 +35,8 @@ final class DetailPainter extends Painter {
     String where = m.venue;
     caption(
         where.isEmpty() ? Icon.CALENDAR : Icon.LOCATION,
-        Dates.format(m.start, "MM/dd") + (where.isEmpty() ? "" : "   ·   " + where),
+        (d.archived() ? Dates.full(m.start, en) : Dates.compact(m.start, now, en))
+            + (where.isEmpty() ? "" : "   ·   " + where),
         liveVideo ? 1115 : 1385,
         87,
         liveVideo ? 378 : 648,

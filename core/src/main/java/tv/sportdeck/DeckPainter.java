@@ -256,21 +256,19 @@ public final class DeckPainter extends Painter {
       s.scoreboard(m, 347, m.nba() ? 144 : 188, 570, ink);
     else mid(score, 960, 347, 570, 144, ink);
     boolean live = m.live() && !d.boards.stale(m, now);
-    String status = (live ? "" : Dates.format(m.start, "MM/dd") + "   ") + phaseLabel(m);
+    String status = (live ? "" : Dates.compact(m.start, now, en) + "   ") + phaseLabel(m);
     float statusW = Math.min(510, s.measure(status, 27, true) + 84);
     s.box(960 - statusW / 2, 469, statusW, 54, 27, live ? 0xffbe1639 : card);
     centered(statusIcon(m), status, 960, 496, statusW - 34, 27, live ? WHITE : ink);
-    float cy = d.auto() ? 644 : 610;
-    boolean video = d.video.watchable(m, now);
-    float slot = m.live() ? (en ? 258 : 216) : 0;
-    float c = (d.auto() ? 866 : 915) - slot / 2;
-    boolean hot = !d.video.lost() && !d.navigation && !d.inRail() && d.action == 0;
+    HeroActions row = new HeroActions(d, m, now);
+    int cy = row.centerY, bw = row.detailsWidth, c = row.detailsX + bw / 2;
+    boolean active = !d.navigation && !d.inRail();
+    boolean hot = !d.video.lost() && active && d.action == 0;
     if (d.video.lost()) ring(714, 268, 492, 180, 32);
-    float bw = en ? 324 : 262;
-    control(c - bw / 2, cy - 37, bw, 74, 37, true);
+    control(row.detailsX, row.top(), bw, HeroActions.HEIGHT, 37, true);
     if (hot) {
-      s.box(c - bw / 2, cy - 37, bw, 74, 37, ink);
-      ring(c - bw / 2, cy - 37, bw, 74, 37);
+      s.box(row.detailsX, row.top(), bw, HeroActions.HEIGHT, 37, ink);
+      ring(row.detailsX, row.top(), bw, HeroActions.HEIGHT, 37);
     }
     caption(
         Icon.PULSE,
@@ -284,26 +282,21 @@ public final class DeckPainter extends Painter {
         true,
         hot);
     arrow(c + bw / 2 - 32, cy, 1, .78f, hot ? bg : ink);
-    if (video) {
+    if (row.watch)
       watchButton(
-          c + bw / 2 + slot / 2 + 8,
-          cy,
-          slot - 16,
-          !d.navigation && !d.inRail() && d.action == Deck.WATCH);
-    }
-    c += slot;
+          row.watchX + row.watchWidth / 2, cy, row.watchWidth, active && d.action == Deck.WATCH);
     symbol(
-        c + bw / 2 + 54,
+        row.starX + HeroActions.ICON / 2,
         cy,
         d.favorite(m) ? Icon.STARRED : Icon.STAR,
-        !d.navigation && !d.inRail() && d.action == 1,
+        active && d.action == 1,
         true);
-    if (d.auto()) {
+    if (row.rotation) {
       symbol(
-          c + bw / 2 + 141,
+          row.rotationX + HeroActions.ICON / 2,
           cy,
           d.paused ? Icon.PLAY : Icon.PAUSE,
-          !d.navigation && d.action == 2,
+          active && d.action == 2,
           true);
       director(m);
     } else new MatchCards(s, d, now).rail();

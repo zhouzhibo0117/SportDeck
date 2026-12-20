@@ -14,6 +14,7 @@ final class DesktopSurface implements Surface {
   Graphics2D g = frame.createGraphics();
   final ListBounds textBounds = new ListBounds();
   int focusCount;
+  final Rectangle2D.Float focusBounds = new Rectangle2D.Float();
 
   /** Check foreground text in a single, unobscured band of the current frame. */
   static final class ListBounds {
@@ -156,6 +157,7 @@ final class DesktopSurface implements Surface {
   @Override
   public void focus(float x, float y, float w, float h, float r, int color) {
     focusCount++;
+    focusBounds.setRect(x, y, w, h);
     Surface.super.focus(x, y, w, h, r, color);
   }
 

@@ -55,6 +55,6 @@ final class LiveSettings {
   String lastCheck(Deck d) {
     return state.checked == 0
         ? d.tr("尚未检查", "Not yet checked")
-        : d.tr("上次尝试  ", "Last attempt  ") + Dates.format(state.checked, "yyyy-MM-dd HH:mm");
+        : d.tr("上次尝试  ", "Last attempt  ") + Dates.stamp(state.checked, d.english);
   }
 }

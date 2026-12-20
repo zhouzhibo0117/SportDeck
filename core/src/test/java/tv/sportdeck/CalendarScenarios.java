@@ -1,0 +1,116 @@
+package tv.sportdeck;
+
+import static tv.sportdeck.Deck.Key.*;
+import static tv.sportdeck.Deck.Page.*;
+
+import java.util.*;
+
+final class CalendarScenarios {
+  private int count;
+
+  private void check(boolean condition, String message) {
+    count++;
+    if (!condition) throw new AssertionError(message);
+  }
+
+  int run(DesktopSurface canvas) throws Exception {
+    TimeZone home = TimeZone.getDefault();
+    try {
+      TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
+      TestData sample = new TestData();
+      calendarLabels(sample.now);
+      pages(sample, canvas);
+      return count;
+    } finally {
+      TimeZone.setDefault(home);
+    }
+  }
+
+  private void calendarLabels(long now) {
+    long midnight = Dates.parse("2026-12-31T16:00Z");
+    check(Dates.kickoff(midnight, midnight - 1, false).equals("明天  00:00"), "midnight");
+    check(Dates.relative(midnight, midnight, true).equals("Today  Fri"), "new year");
+    check(Dates.compact(midnight - 1, midnight, false).equals("昨天"), "yesterday");
+    check(Dates.compact(midnight, now, true).equals("Jan 1"), "upcoming");
+    check(Dates.stamp(0, false).equals("—"), "unknown kickoff");
+    check(Dates.pretty("20240229", false).equals("2024年2月29日  周四"), "leap day");
+    check(Dates.pretty("20270229", true).isEmpty(), "invalid day");
+    check(Dates.pretty("202407", true).equals("July 2024"), "month");
+    HistoryWeek year = new HistoryWeek(midnight, 0);
+    check(year.label(true).equals("Dec 26, 2026 – Jan 1, 2027"), "new year range");
+    check(year.label(false).equals("2026年12月26日 – 2027年1月1日"), "cross-year range");
+    HistoryWeek month = new HistoryWeek(Dates.parse("2026-06-03T07:00Z"), 0);
+    check(month.label(true).equals("May 28 – Jun 3, 2026"), "cross-month range");
+    check(month.label(false).equals("2026年5月28日 – 6月3日"), "month range");
+    TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+    check(Dates.full(midnight, true).equals("Dec 31, 2026"), "TV zone change");
+    check(Dates.civil("19960622", true, false).equals("Jun 22, 1996"), "civil date");
+    long spring = Dates.parse("2026-03-08T05:00Z"), fall = Dates.parse("2026-11-01T04:00Z");
+    long hour = 3600000;
+    check(Dates.compact(spring + 23 * hour, spring, true).equals("Tomorrow"), "short day");
+    check(Dates.compact(fall + 24 * hour, fall, true).equals("Today"), "long day");
+    TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
+  }
+
+  private void pages(TestData sample, DesktopSurface canvas) {
+    Deck deck = sample.deck;
+    Browse b = deck.browse;
+    deck.navigation = false;
+    deck.page = HISTORY;
+    long now = Dates.parse("2027-01-01T12:00Z");
+    Match ref = sample.boards.games().get(0);
+    List<Match> results = new ArrayList<>();
+    for (int i = 0; i < 9; i++) {
+      results.add(
+          new Match(
+              ref.league,
+              "77" + i,
+              now - i * 3600000,
+              Match.State.FINAL,
+              "",
+              "",
+              0,
+              ref.home,
+              ref.away,
+              ref.venue,
+              "",
+              ""));
+    }
+    for (boolean en : new boolean[] {false, true}) {
+      deck.english = en;
+      for (int theme : new int[] {1, 2}) {
+        deck.appearance = theme;
+        b.enter(ref.league, now, true);
+        b.publish(results, now);
+        b.focus = Browse.Focus.OPTIONS;
+        check(FocusLabels.focusLabel(deck).contains(b.week.label(en)), "spoken week");
+        deck.input(DOWN, now);
+        for (int page = 0; page < 2; page++) {
+          if (page == 1) deck.input(NEXT, now);
+          check(b.index() == page * 6, "first game on each results page");
+          new DeckPainter(canvas, deck, now).draw();
+          canvas.textBounds.check(171, 968);
+          List<String> text = canvas.textBounds.text;
+          check(text.contains(b.week.label(en)), "complete cross-year header");
+          check(Collections.frequency(text, en ? "Jan" : "1月") == 1, "one date per page");
+          Match selected = deck.current();
+          check(selected.spoken(en).contains(Dates.stamp(selected.start, en)), "spoken result");
+          deck.input(OK, now);
+          check(deck.archived(), "archive opened");
+          deck.input(BACK, now);
+          check(
+              deck.page == HISTORY && deck.current().key.equals(selected.key), "return to result");
+        }
+      }
+    }
+    deck.page = SCHEDULE;
+    deck.filter = League.NBA.position() + 1;
+    for (boolean en : new boolean[] {false, true}) {
+      deck.english = en;
+      long time = deck.list().get(0).start;
+      long previous = time - 86400000;
+      new DeckPainter(canvas, deck, previous).draw();
+      check(canvas.textBounds.text.contains(Dates.relative(time, previous, en)), "weekday fits");
+    }
+  }
+}

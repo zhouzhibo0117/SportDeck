@@ -17,9 +17,9 @@ public final class ReadmeGallery {
   private final String suffix;
   private final Path folder = Paths.get("dist", "gallery");
 
-  private ReadmeGallery(boolean english, String version, long code) throws Exception {
+  private ReadmeGallery(boolean english, String version) throws Exception {
     deck.english = english;
-    deck.about.installed(version, code);
+    deck.about.installed(version);
     suffix = english ? "-en" : "-zh";
     Files.createDirectories(folder);
   }
@@ -65,6 +65,7 @@ public final class ReadmeGallery {
       home();
       games();
       updates();
+      calendar();
       competitions();
     } finally {
       surface.g.dispose();
@@ -118,6 +119,24 @@ public final class ReadmeGallery {
     keys(BACK);
   }
 
+  private void calendar() throws Exception {
+    deck.navigation = false;
+    deck.page = Deck.Page.SCHEDULE;
+    deck.filter = 0;
+    deck.filterFocus = true;
+    capture("schedule");
+    deck.page = Deck.Page.HISTORY;
+    Browse b = deck.browse;
+    b.enter(League.PREMIER, data.now, true);
+    List<Match> results =
+        new ArrayList<>(data.feed.parse(League.PREMIER, TestData.bytes("results-eng")));
+    results.removeIf(game -> !b.week.contains(game));
+    results.sort((a, z) -> Long.compare(z.start, a.start));
+    b.publish(results, data.now);
+    b.focus = Browse.Focus.OPTIONS;
+    capture("history");
+  }
+
   private void competitions() throws Exception {
     boards.forEach((league, games) -> data.boards.replace(league, games, data.now));
     deck.reconcile(data.now);
@@ -143,6 +162,6 @@ public final class ReadmeGallery {
   public static void main(String[] args) throws Exception {
     TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
     for (boolean english : new boolean[] {true, false})
-      new ReadmeGallery(english, args[0], Long.parseLong(args[1])).render();
+      new ReadmeGallery(english, args[0]).render();
   }
 }

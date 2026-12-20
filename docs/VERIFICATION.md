@@ -1,27 +1,46 @@
 # Release verification
 
-2026-12-20 · SportDeck 0.13.0 · version code 39 · `tv.sportdeck.live`
+2026-12-20 · SportDeck 0.13.1 · version code 40 · `tv.sportdeck.live`
 
 ## Release files
 
-Release links target `0.13.0`.
+Release links target `0.13.1`.
 
-[0.13.0 release](../../../releases/tag/v0.13.0) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[0.13.1 release](../../../releases/tag/v0.13.1) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.13.0.apk](../../../releases/download/v0.13.0/SportDeck-0.13.0.apk) · 488,034 bytes | [SHA-256](../../../releases/download/v0.13.0/SportDeck-0.13.0.apk.sha256) · `9519015374624effa5a67674694d4eb67a0291af74c307c2f3b08de01b7c61c4` |
-| [SportDeck-0.13.0-source.zip](../../../releases/download/v0.13.0/SportDeck-0.13.0-source.zip) | [SHA-256](../../../releases/download/v0.13.0/SportDeck-0.13.0-source.zip.sha256) · generated from the tag |
+| [SportDeck-0.13.1.apk](../../../releases/download/v0.13.1/SportDeck-0.13.1.apk) · 492,130 bytes | [SHA-256](../../../releases/download/v0.13.1/SportDeck-0.13.1.apk.sha256) · `86dc5ec719c727bc9e81815284fb136aae42b0a3be4e9eb71d0b1e373473010d` |
+| [SportDeck-0.13.1-source.zip](../../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip) | [SHA-256](../../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-0.13.0.apk.sha256
-sha256sum -c SportDeck-0.13.0-source.zip.sha256
-apksigner verify --print-certs SportDeck-0.13.0.apk
+sha256sum -c SportDeck-0.13.1.apk.sha256
+sha256sum -c SportDeck-0.13.1-source.zip.sha256
+apksigner verify --print-certs SportDeck-0.13.1.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-0.13.0.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-0.13.1.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
+
+## 0.13.1 checks
+
+Android TV 16 emulator, API 36, 1920 × 1080. The last physical TCL check used [0.13.0](#0130-checks).
+
+| Area | Coverage |
+| --- | --- |
+| Desktop | 5,277 checks, including day changes, leap dates, daylight saving transitions, time zone changes, civil birthdays, spoken dates, cross-year headers and pagination. |
+| Schedule and Results | English and Chinese, light and dark themes, reduced motion, NBA and football. Selected December 1 in the grid, checked the November–December range and browsed a previous year. Opened a game on page two and returned to the selected row. |
+| Live data | Service status showed 24 of 24 competitions synced. Checked local timestamps for scores and live rules. |
+| Home and About | The favourite control stays next to Game Details while feeds load. The installed and public versions omit the Android build code. |
+
+### Earlier emulator trials
+
+- Reproduced the empty space on 0.13.0. Installed the signed 0.13.1 candidate with adb over 0.13.0. The Chinese language setting survived.
+- Fiorentina vs Bologna showed an 18 px gap between Game Details and Star during discovery. The same match gained Watch live with 18 px on each side. The native player reported 1920 × 1080 AVC and returned to Home.
+- The original build reported **Up to date**. The candidate reported **Newer version installed** and public release 0.13.0. Both checks used the host proxy on the AVD. The initial direct request failed. No proxy is bundled.
+- A separate QA package used a signed local fixture with a test identity. Denying the install source and cancelling the installer each kept 0.0.1. After retry and system confirmation, the package reported 0.0.2 and retained Chinese. Source access was reset and the QA app removed. This test did not use the public download endpoint.
+- [Emulator smoke test](DEVELOPMENT.md#android-tv-emulator) passed in English and Chinese. Physical remote latency, TV frame pacing and audio output were outside this run.
 
 ## 0.13.0 checks
 
@@ -35,6 +54,8 @@ The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29
 | Pre-release download test | The release asset host timed out on the TV. With the contents API, the TV verified the complete 475,746-byte public 0.12.1 APK and its signing certificate. |
 | Cancellation and integrity | In v40, Back cancelled a check and a download. A second file with one byte changed failed verification before installation. |
 | Production | TCL transfer installed 0.13.0 over 0.12.1. Three package reads agreed. Before publication, the viewer confirmed that the TV correctly identified 0.12.1 as an older release. |
+
+After publication the TCL viewer confirmed **Up to date** with public version 0.13.0. Both APK routes matched the signed manifest.
 
 The trial already had installation access. The first-time permission prompt and device policy denial remain untested on this TV. A production-to-production update through SportDeck requires a later public build. [Update channel](APP_UPDATES.md)
 
