@@ -4,14 +4,14 @@
 Follow six games at once, open a shot chart or watch a live feed when available.</p>
 
 <p align="center">
-  <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.0"><kbd>v0.8.0</kbd></a>
+  <a href="https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.1"><kbd>v0.8.1</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml"><img src="https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml/badge.svg?branch=main" alt="Build and tests" align="absmiddle"></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk"><strong>Get APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1.apk"><strong>Get APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four other scores along the bottom](docs/images/spotlight-en.webp)
@@ -20,20 +20,20 @@ Follow six games at once, open a shot chart or watch a live feed when available.
 
 You need Android TV 6.0 or later, a directional remote and an internet connection.
 
-**New since 0.5.0** · [Live video](#live-video), a Home competition filter, club maps and a redesigned Game Center. [Release notes](CHANGELOG.md)
+**0.8.1** restores [Watch live](#live-video) for some NBA games and recognizes numbered Chinese HD Q feeds. [Release notes](CHANGELOG.md)
 
-1. Download the [signed APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk) (337 KiB) and its [SHA-256 file](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Open `SportDeck-0.8.0.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.
+1. Download the [signed APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1.apk) (337 KiB) and its [SHA-256 file](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Open `SportDeck-0.8.1.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.
 3. Open **SportDeck** in the TV's app list. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 <details>
 <summary>Updating SportDeck or installing with ADB</summary>
 
-Install over a signed 0.5.0–0.7.3 build to keep your follows, layouts and settings. Uninstalling clears them. Debug builds use a different key.
+Install over a signed 0.5.0–0.8.0 release to keep your follows, layouts and settings. Uninstalling clears them. Debug builds use a different key.
 
-With an authorized device connected, run `adb install -r SportDeck-0.8.0.apk`.
+With an authorized device connected, run `adb install -r SportDeck-0.8.1.apk`.
 
-[Signing fingerprint](docs/VERIFICATION.md#release-files) · [Previous TCL tests](docs/VERIFICATION.md#maps-and-timed-captions) · [All releases](https://github.com/zhouzhibo0117/SportDeck/releases)
+[Signing fingerprint](docs/VERIFICATION.md#release-files) · [TCL playback tests](docs/VERIFICATION.md#tcl-live-playback) · [All releases](https://github.com/zhouzhibo0117/SportDeck/releases)
 
 </details>
 
@@ -60,11 +60,11 @@ Four TCL Q9L Pro captures, two seconds each. [Screenshot sources](docs/MEDIA.md#
 
 ## Live video
 
-When **Watch live** appears beside **Game Details**, press **Right → OK**. SportDeck plays the feed on the TV, prefers Chinese commentary and checks for 1080p. The player shows the actual decoded resolution.
+When **Watch live** appears beside **Game Details**, press **Right → OK**. SportDeck plays video directly on the TV, prefers Chinese commentary and checks for 1080p.
 
-Press **Up** for other feeds, **OK** to switch and **Back** to close the list. With the list closed, **OK** pauses or resumes and **Back** returns to scores.
+Press **Up** to see available feeds such as **Chinese HD Q⑤** and **Chinese HD M⑥**. Choose a feed and press **OK** to switch. **Back** closes the list. With the list closed, **OK** pauses or resumes and **Back** returns to scores.
 
-Video depends on the match, region, Android System WebView and [third-party feeds](docs/SOURCES.md#live-video). The button stays hidden when no feed passes the check.
+Feed numbers and picture quality vary by game. Both Chinese feeds decoded at 720p in the [Nuggets–Lakers TV test](docs/VERIFICATION.md#tcl-live-playback). Check the player overlay for the actual resolution.
 
 ## Matchday tools
 
@@ -92,6 +92,8 @@ All 24 competitions have score feeds. Standings, player records, injuries and sh
 
 ## Common questions
 
+**Why can I see a live score but no video?** Leave the game selected for a few seconds. The TV uses Android System WebView to look up [third-party feeds](docs/SOURCES.md#live-video). The button stays hidden if no available feed in your region passes the check.
+
 **Is the score current?** Active feeds normally refresh every 15 seconds in the foreground. Check the last update time for delays. If the board fails to load, press **OK** to retry. Alerts work while the app is open.
 
 **Where are older games?** Browse **Results** by week. For a local date, enter `YYYYMMDD` or `YYYYMM` in **Center → Search → Find a name or date**, then select the competition.
@@ -108,7 +110,7 @@ Still stuck? [Report an app issue](https://github.com/zhouzhibo0117/SportDeck/is
 
 ## Build
 
-[0.8.0 source ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip) · [SHA-256 checksum](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip.sha256)
+[0.8.1 source ZIP](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1-source.zip) · [SHA-256 checksum](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 

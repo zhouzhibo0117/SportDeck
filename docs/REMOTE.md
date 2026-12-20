@@ -32,8 +32,10 @@ On a live game, allow a few seconds for [feed discovery](SOURCES.md#live-video).
 
 - In Spotlight or Auto Director, move **Right** from **Game Details** to **Watch live**. From a score tile, open the game and use the toolbar above the teams.
 - Press **OK** to watch. SportDeck checks Chinese feeds first and looks for 1080p. The overlay reports the decoded frame size. An HD label alone does not establish resolution.
-- During playback, press **Up**, choose a feed and press **OK**. A check marks the playing feed. Manual selection takes precedence over automatic quality selection.
+- During playback, press **Up** to open the feed list. Use **Up** or **Down** to choose a feed, then **OK** to switch. A check marks the playing feed. Your choice takes precedence over automatic quality selection.
 - **Back** closes the picker or cancels a pending lookup. With the picker closed, **OK** pauses or resumes, and **Back** returns to scores. Losing audio focus cancels a pending switch and pauses playback. Press **OK** to resume. Leaving the app ends playback.
+
+Labels such as **Chinese HD Q⑤** and **Chinese HD M⑥** identify individual feeds. The numbers can change between games. If a new feed fails its initial check, the player keeps the current feed. [TCL playback results](VERIFICATION.md#tcl-live-playback)
 
 ## Find a game or player
 

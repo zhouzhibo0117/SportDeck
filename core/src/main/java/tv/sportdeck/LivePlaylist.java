@@ -18,7 +18,7 @@ final class LivePlaylist {
   }
 
   static Set<String> parse(String address, String text) {
-    if (!LiveSources.playlist(address) || text == null) return null;
+    if (!LiveSources.playlist(address, true) || text == null) return null;
     try {
       LivePlaylist list = new LivePlaylist(address);
       return list.valid(text) ? list.children : null;
@@ -91,9 +91,10 @@ final class LivePlaylist {
     URI reference = URI.create(value);
     if (reference.getRawPath() == null || reference.getRawPath().isEmpty()) return false;
     URI resolved = base.resolve(reference);
-    if (!LiveSources.mediaHost(resolved)) return false;
-    if (!playlist) return !resolved.getRawPath().endsWith(".m3u8");
-    if (!LiveSources.playlist(resolved.toString())) return false;
+    if (!playlist)
+      return LiveSources.mediaHost(resolved, base.getHost().equals(resolved.getHost()))
+          && !resolved.getRawPath().endsWith(".m3u8");
+    if (!LiveSources.playlist(resolved.toString(), true)) return false;
     children.add(resolved.toString());
     return children.size() <= MAX_CHILDREN;
   }

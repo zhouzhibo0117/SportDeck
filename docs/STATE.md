@@ -1,8 +1,8 @@
 # Project state
 
-Updated 2026-12-20 · SportDeck 0.8.0 · version code 28 · `tv.sportdeck.live`
+Updated 2026-12-20 · SportDeck 0.8.1 · version code 29 · `tv.sportdeck.live`
 
-The [0.8.0 release checks](VERIFICATION.md#release-files) cover the signed APK, live data, offline scenarios and the desktop renderer. The last [TCL device check](VERIFICATION.md#maps-and-timed-captions) used 0.7.3. On the next TV run, verify audio interruption while changing feeds, resuming playback and the return to scores.
+The [0.8.1 release](VERIFICATION.md#release-files) restores live video for affected NBA games. The [TCL Q9L Pro test](VERIFICATION.md#tcl-live-playback) covered both Chinese feeds, audio interruption, switching and the return to scores.
 
 ## Home
 
@@ -18,7 +18,7 @@ Lower-right tips use a one-second hold and a 250 ms fade on the motion layer. Ke
 
 The TV reads the [JRS address bulletin](SOURCES.md#live-video) and handles [listing discovery and playback](REMOTE.md#live-video) without a companion device. Start the first working feed, then check the native dimensions of another Chinese feed if needed. A remote selection takes priority. Keep temporary addresses out of persistent storage, logs, intents and release files.
 
-The viewer verified Chinese sound and picture, opened the player from the scoreboard and switched feeds with the physical remote in the 0.5.0-v5 trial. In the later 0.6.0-v7 run, feed ⑦ carried 1080p and feed ⑥ carried 720p. Never infer resolution from a channel number. The 0.7.0-v8 trial matched a Serie A game through JRS39 and reached a 1080p first frame. NBA video still needs a live hardware check.
+The 0.8.1 trial decoded both Q⑤ and M⑥ at 720p during Nuggets–Lakers. The 0.7.0 trial reached 1080p for a Serie A game. Use the decoded dimensions for the quality label. Channel numbers and HD labels alone cannot establish resolution.
 
 ## Product decisions
 
@@ -30,7 +30,7 @@ The viewer verified Chinese sound and picture, opened the player from the scoreb
 
 ## Repository
 
-[GitHub](https://github.com/zhouzhibo0117/SportDeck) · [0.8.0 assets](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.0) · [Builds](https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml)
+[GitHub](https://github.com/zhouzhibo0117/SportDeck) · [0.8.1 assets](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.1) · [Builds](https://github.com/zhouzhibo0117/SportDeck/actions/workflows/check.yml)
 
 - Keep the Android version in [app/build.gradle.kts](../app/build.gradle.kts). Use `v<versionName>` for a release tag. Update the [changelog](../CHANGELOG.md) and both READMEs with each release.
 - Keep one copy of shared contributor guidance in [AGENTS.md](../AGENTS.md). The Claude and Gemini entry files point there.

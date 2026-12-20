@@ -58,6 +58,49 @@ final class PlaylistScenarios {
     check(
         requested.equals(Arrays.asList(ADDRESS, "https://demo.njscwh.com/live/video/index.m3u8")),
         "Only manifests, never media");
+    String edge = "https://v4-3c05bb0d3292d24d38cd557f07a641ef.livehwc4.com/channel/main.m3u8";
+    String routed =
+        master
+            .replace("BANDWIDTH=2000000", "PROGRAM-ID=1,BANDWIDTH=2560000")
+            .replace("video/index.m3u8", edge);
+    check(
+        StreamCheck.validate(ADDRESS, url -> url.equals(ADDRESS) ? routed : MEDIA) == READY,
+        "The verified distribution host serves a child playlist with relative segments");
+    check(!LiveSources.playlist(edge), "The distribution host cannot supply an initial feed");
+    check(
+        StreamCheck.validate(edge, ignored -> MEDIA) == UNAVAILABLE,
+        "A distribution URL alone cannot authorize playback");
+    for (String invalid :
+        Arrays.asList(
+            edge.replace("v4-", "v5-"),
+            edge.replace("v4-", "another.v4-"),
+            edge.replace(".com/", ".com.example/"),
+            edge.replace("https:", "http:"),
+            edge.replace("https://", "https://name@"),
+            edge.replace(".com/", ".com:443/"),
+            edge + "#fragment")) {
+      String other = routed.replace(edge, invalid);
+      check(
+          StreamCheck.validate(ADDRESS, url -> url.equals(ADDRESS) ? other : MEDIA) == UNAVAILABLE,
+          "No other tenant, authority or protocol");
+    }
+    check(
+        StreamCheck.validate(
+                ADDRESS,
+                url ->
+                    url.equals(ADDRESS)
+                        ? routed
+                        : MEDIA.replace("part.ts", "https://other.livehwc4.com/part.ts"))
+            == UNAVAILABLE,
+        "The distribution host cannot delegate segments to other tenants");
+    String edgeSegment = edge.replace("main.m3u8", "part.ts");
+    check(
+        LivePlaylist.parse(ADDRESS, MEDIA.replace("part.ts", edgeSegment)) == null,
+        "A media playlist cannot switch to the distribution host for a segment");
+    check(
+        LivePlaylist.parse(ADDRESS, "#EXTM3U\n#EXT-X-MAP:URI=\"" + edgeSegment + "\"\n" + SEGMENT)
+            == null,
+        "An initialization segment cannot introduce a distribution host");
     check(StreamCheck.validate(ADDRESS, url -> master) == UNAVAILABLE, "No recursion");
     check(
         StreamCheck.validate(

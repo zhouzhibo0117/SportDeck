@@ -1,5 +1,13 @@
 # Release history
 
+## [0.8.1](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.1)
+
+Android version code 29 · 2026-12-20 · [Download APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1.apk)
+
+- Restored **Watch live** for affected NBA games. SportDeck now accepts a child playlist on one additional HTTPS host when a trusted master playlist names it.
+- Added numbered Chinese HD Q feeds to the picker alongside M feeds. Presenter channels and ambiguous labels remain excluded.
+- [Tested on a TCL Q9L Pro](docs/VERIFICATION.md#tcl-live-playback) with Denver vs Los Angeles. Both Chinese feeds played at 720p.
+
 ## [0.8.0](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.0)
 
 Android version code 28 · 2026-12-20 · [Download APK](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk)

@@ -142,6 +142,13 @@ final class VideoScenarios {
             .equals("中文高清1080P③"),
         "Chinese full HD");
     check(LiveSources.display("中文高清⑥", true).equals("Chinese HD ⑥"), "Bilingual picker");
+    check(
+        LiveSources.labels(
+                new JSONArray(
+                    Arrays.asList(
+                        "中文高清 Q ⑤", "中文高清 M⑥", "高清直播⑦", "主播中文高清 Q ④", "中文高清 VIP", "中文高清 QQ①")))
+            .equals(Arrays.asList("中文高清Q⑤", "中文高清M⑥", "高清直播⑦")),
+        "Numbered Q and M commentary feeds exclude presenter and unknown labels");
     String media = "https://demo.njscwh.com/example.m3u8";
     check(LiveSources.playlist(media), "Supported HTTPS playlist");
     for (String invalid :

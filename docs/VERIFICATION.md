@@ -1,32 +1,62 @@
 # Release verification
 
-2026-12-20 · SportDeck 0.8.0 · version code 28 · `tv.sportdeck.live`
+2026-12-20 · SportDeck 0.8.1 · version code 29 · `tv.sportdeck.live`
 
 ## Release files
 
-Release links target `0.8.0`.
+Release links target `0.8.1`.
 
-Download the [0.8.0 release](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.0) and the matching checksum for each file. The named source ZIP contains the reviewed tree, including the Gradle wrapper. GitHub’s automatic source archives use different filenames and checksums.
+Download the [0.8.1 release](https://github.com/zhouzhibo0117/SportDeck/releases/tag/v0.8.1) and the matching checksum for each file. Use the named source ZIP below for checksum verification. It includes the Gradle wrapper. GitHub generates separate source archives with different checksums.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.8.0.apk](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk) · 344,674 bytes | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0.apk.sha256) · `67235e9a687419e2e2f4094af53cec512cb17c4c6c675cd906669010ece3fba8` |
-| [SportDeck-0.8.0-source.zip](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip) | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.0/SportDeck-0.8.0-source.zip.sha256) · generated from the tag |
+| [SportDeck-0.8.1.apk](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1.apk) · 344,674 bytes | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1.apk.sha256) · `5c5e3d7f897273e108a9f7a24056ac78e2bfb4d2bc681426a399636b385d2e0a` |
+| [SportDeck-0.8.1-source.zip](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1-source.zip) | [SHA-256](https://github.com/zhouzhibo0117/SportDeck/releases/download/v0.8.1/SportDeck-0.8.1-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-0.8.0.apk.sha256
-sha256sum -c SportDeck-0.8.0-source.zip.sha256
-apksigner verify --print-certs SportDeck-0.8.0.apk
+sha256sum -c SportDeck-0.8.1.apk.sha256
+sha256sum -c SportDeck-0.8.1-source.zip.sha256
+apksigner verify --print-certs SportDeck-0.8.1.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-0.8.0.apk -Algorithm SHA256`. The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. It declares a TV launcher and requests only internet access.
+In PowerShell, use `Get-FileHash .\SportDeck-0.8.1.apk -Algorithm SHA256`.
 
-### 0.8.0 checks
+The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. It declares a TV launcher and requests only internet access.
+
+## 0.8.1 checks
+
+The offline suite passed 1,858 checks across eight groups, including 241 video checks. New cases cover Q labels, child playlists and rejection of unrecognized hosts. The signed APK matches the code and assets of a clean build without test instrumentation.
+
+## TCL live playback
+
+**Signed release.** A TCL Q9L Pro reported 0.8.1 (29) after updating from 0.7.3 (27) and again after launch. With the test receiver off, the viewer confirmed live playback on the TV.
+
+**Instrumented trial.** During Denver Nuggets vs Los Angeles Lakers, 0.8.0 missed the Q feed and rejected the M feed’s child playlist. Version 0.8.1 recognized both and played them directly on the TV. Two other HD feeds returned HTTP 404 in a separate desktop check.
+
+| Operation | Result |
+| --- | --- |
+| Open Watch live | 833 ms to first frame, 583 ms on re-entry |
+| Switch Q⑤ → M⑥ → Q⑤ | 637 ms and 861 ms from OK to first frame with both feeds already checked |
+| Video and audio | 1280 × 720 and one audio track on each feed. The viewer confirmed Chinese commentary and smooth switching and pausing. |
+| Lose audio focus during a switch | The player cancelled the lookup and paused the original feed. OK resumed playback. |
+| Return to scores | Back closed the picker. Leaving playback restored focus to Watch live on the same game. |
+
+The trial sent Android key events through the regular app handlers. Android reported the following window frame times.
+
+| Operation | Window frames | 95th percentile |
+| --- | ---: | ---: |
+| 32 NBA tab changes | 221 | 21.4 ms |
+| 22 score-strip moves | 134 | 10.5 ms |
+| Feed picker navigation | 14 | 16.4 ms |
+
+The first 0.8.0 run recorded 36.5 ms at the 95th percentile on the strip. Content and redraw counts differed between runs, so these readings cannot establish a frame-rate improvement. Releasing the native player took 106–121 ms. Window timings do not measure video frame rate or panel latency.
+
+## 0.8.0 checks
 
 - The offline suite passed 1,844 assertions and remote transitions across eight groups. It covers interrupted reads, refused playlists, malformed variants and stale callbacks.
 - All 77 desktop previews and their visible image request counts matched 0.7.3 with the same fixtures, fonts and media.
 - The network probe read all 24 competition boards, football and NBA details, and nine image responses. The JRS address bulletin returned two accepted schedule hosts. A desktop browser using the TV schedule policy read 73 rows. The same page redirected an Android-labelled client to a phone layout with no matching rows. These checks do not establish live video availability.
-- This build has no new TV measurements. Physical remote interaction, mid-switch audio focus loss and playback on the device remain to be checked. Earlier device results are identified by version below.
+- The later [NBA trial](#tcl-live-playback) reproduced the missing playback button on 0.8.0 and verified the fix on 0.8.1.
 
 ## 0.7.3
 
