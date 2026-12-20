@@ -47,11 +47,13 @@ Open the last row in **Settings**.
 | Up or Down | Select a topic and open its first page |
 | Left or Right | Cycle through pages in the topic |
 | OK | Advance within a multi-page topic |
+| OK in Updates & feedback | Check for a release, download an offered update or cancel a transfer |
+| Back during a check or download | Cancel and stay on the update page |
 | Back | Return to page one, the About row, then the previous screen |
 
 **Overview** lists the installed version, Android version and live rules. **Service status** shows eight competitions per page in local time. A cached timestamp marks the last successful update.
 
-**Remote guide**, **Privacy & storage** and **Credits & licence** work offline. In **Updates & feedback**, scan the project code, select SportDeck and open **Releases** or **Issues**.
+**Remote guide**, **Privacy & storage** and **Credits & licence** work offline. In **Updates & feedback**, press OK to [check for an app update](APP_UPDATES.md). Scan the project code for **Releases** or **Issues**.
 
 ## Live video
 

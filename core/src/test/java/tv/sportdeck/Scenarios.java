@@ -477,6 +477,7 @@ public final class Scenarios {
                 + new NoteScenarios().run(t.canvas)
                 + new VisualUpgradeScenarios().run(t.canvas)
                 + new AboutScenarios().run()
+                + new UpdateScenarios().run()
                 + new ExperienceScenarios().run());
     suites.put("logos", () -> new LogoScenarios().run());
     suites.put(

@@ -1,5 +1,15 @@
 # Release history
 
+## 0.13.0 (local build, 2026-12-20)
+
+Android version code 39
+
+- Check for a stable release in **About SportDeck → Updates & feedback**.
+- Show version, size and release notes before download. Cancel with Back.
+- Verify the signed manifest and APK before opening the TV installer.
+- Serve the same release from the update branch and GitHub Releases.
+
+
 ## [0.12.1](../../releases/tag/v0.12.1)
 
 Android version code 38 · 2026-12-20 · [Download APK](../../releases/download/v0.12.1/SportDeck-0.12.1.apk)

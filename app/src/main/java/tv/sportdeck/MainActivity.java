@@ -23,6 +23,7 @@ public final class MainActivity extends Activity {
   private BoardView stage;
   private AtlasView atlas;
   private ViewerPreferences settings;
+  private AppUpdates updates;
   private boolean foreground;
   private long lastPoll;
   private MotionView motion;
@@ -102,6 +103,7 @@ public final class MainActivity extends Activity {
     pictures = new Pictures(getCacheDir(), getFilesDir(), () -> stage.invalidate());
     deck.directory.images = pictures::failed;
     stage = new BoardView(this, pictures);
+    updates = new AppUpdates(this, deck.about, stage::update);
     FrameLayout screen = new FrameLayout(this);
     screen.setBackgroundColor(Color.BLACK);
     atlas = new AtlasView(this, stage.surface);
@@ -132,6 +134,7 @@ public final class MainActivity extends Activity {
   protected void onResume() {
     super.onResume();
     foreground = true;
+    updates.resume();
     video.start();
     appearance();
     if (deck.reduceMotion) deck.paused = true;
@@ -147,6 +150,7 @@ public final class MainActivity extends Activity {
   @Override
   protected void onPause() {
     foreground = false;
+    updates.pause();
     main.removeCallbacks(tick);
     main.removeCallbacks(publish);
     queued = false;
@@ -170,6 +174,7 @@ public final class MainActivity extends Activity {
 
   @Override
   protected void onDestroy() {
+    updates.destroy();
     pictures.destroy();
     super.onDestroy();
   }
@@ -250,6 +255,7 @@ public final class MainActivity extends Activity {
       finish();
       return;
     }
+    updates.input();
     if (deck.page == Deck.Page.SETTINGS && beforePage != deck.page)
       pictures.measure(deck, stage::invalidate);
     if (k == Key.OK && video.open()) return;

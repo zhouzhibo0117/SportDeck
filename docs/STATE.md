@@ -1,11 +1,12 @@
 # Project state
 
-Updated 2026-12-20 · SportDeck 0.12.1 · version code 38 · `tv.sportdeck.live`
+Updated 2026-12-20 · SportDeck 0.13.0 · version code 39 · `tv.sportdeck.live`
 
 | Target | Version |
 | --- | --- |
-| [TCL Q9L Pro](VERIFICATION.md#0121-checks) | 0.12.1 (38), in-place update from 0.12.0 |
+| [TCL Q9L Pro](VERIFICATION.md#0130-checks) | 0.13.0 (39), in-place update from 0.12.1 |
 | [GitHub release](../../../releases/tag/v0.12.1) | 0.12.1 (38) |
+| [App update channel](APP_UPDATES.md) | 0.12.1 (38) |
 | [Signed live rules](LIVE_RULES.md) | v1 |
 
 ## Home
@@ -21,7 +22,7 @@ The competition filter defaults to all 24 competitions. It applies to Home, Mult
 
 The TV reads the schedule, checks eligible feeds and plays HLS natively. Down shows the score for three seconds. The score and video use independent clocks.
 
-[Live rules](LIVE_RULES.md) use a numeric repository ID. The public key, rule format and revision checks are unchanged. The TV retains the last accepted rules after a failed check. APK installation runs outside SportDeck.
+[Live rules](LIVE_RULES.md) use a numeric repository ID. The public key, rule format and revision checks are unchanged. The TV retains the last accepted rules after a failed check. [Application updates](APP_UPDATES.md) use a separate signing key and the stable release manifest. Checks run on request. Android handles installation and confirmation.
 
 ## Product decisions
 

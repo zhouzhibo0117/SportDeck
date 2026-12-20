@@ -78,6 +78,8 @@ final class AboutScenarios {
         if (topic.count == 1) {
           d.input(OK, now);
           check(d.about.page() == 0, "single-page topic");
+          check(d.about.update.phase() == UpdateState.Phase.CHECKING, "OK starts a manual check");
+          d.input(OK, now);
           continue;
         }
         d.input(BACK, now);
@@ -133,8 +135,7 @@ final class AboutScenarios {
         help.spoken().contains("GitHub") && !help.spoken().contains("https://"),
         "read project name");
     check(
-        ids.update(d, now).size() == About.TOPICS.length + 2,
-        "no Next action on a single-page topic");
+        ids.update(d, now).size() == About.TOPICS.length + 3, "update action on the project page");
     d.input(MENU, now);
     check(
         !d.about.isOpen() && ViewerOptions.at(d) == ViewerOptions.ABOUT,

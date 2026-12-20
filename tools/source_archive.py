@@ -18,7 +18,7 @@ PROJECT_LINK = re.compile(
 GITHUB_ROUTE = re.compile(
     r"(?:releases/(?:tag|download)/v[0-9.]+(?:/SportDeck-[a-zA-Z0-9.-]+)?"
     r"|actions/workflows/check\.yml|issues(?:/new(?:/choose)?)?(?:\?[a-zA-Z0-9_%.=:-]+)?"
-    r"|releases|security/advisories/new|tree/(?:live-rules|v[0-9.]+|[0-9a-f]{40})|blob/live-rules/rules\.txt)"
+    r"|releases|security/advisories/new|tree/(?:app-updates|live-rules|v[0-9.]+|[0-9a-f]{40})|blob/live-rules/rules\.txt)"
 )
 FILES = (
     ".gitattributes", ".gitignore", ".github/workflows/check.yml", ".github/dependabot.yml",
@@ -32,14 +32,14 @@ FILES = (
     "docs/images/player.webp", "docs/images/nba-tabs.webp",
     "docs/images/filter-en.webp", "docs/images/filter-zh.webp",
     "docs/images/center-en.webp", "docs/images/center-zh.webp",
-    "docs/STATE.md", "docs/DEVELOPMENT.md", "docs/SOURCES.md", "docs/VERIFICATION.md", "docs/LIVE_RULES.md",
+    "docs/STATE.md", "docs/DEVELOPMENT.md", "docs/SOURCES.md", "docs/VERIFICATION.md", "docs/LIVE_RULES.md", "docs/APP_UPDATES.md",
     "docs/MEDIA.md", "docs/CHAMPIONS.md", "docs/ACCESSIBILITY.md",
     "README.md", "build.gradle.kts", "settings.gradle.kts", "app/build.gradle.kts",
     "core/build.gradle.kts", "gradlew", "gradlew.bat", "gradle/wrapper/LICENSE",
     "gradle/wrapper/gradle-wrapper.properties", "gradle/wrapper/gradle-wrapper.jar",
     "app/src/main/AndroidManifest.xml", "app/src/main/assets/names.tsv",
     "app/src/main/res/drawable/icon.xml", "app/src/main/res/drawable-xhdpi/banner.png",
-    "app/src/main/res/values/styles.xml", "tools/harness.py", "tools/live_rules.py", "tools/atlas.py", "tools/portrait_index.py", "tools/source_archive.py",
+    "app/src/main/res/values/styles.xml", "tools/harness.py", "tools/live_rules.py", "tools/app_updates.py", "tools/atlas.py", "tools/portrait_index.py", "tools/source_archive.py",
 )
 PATTERNS = ("app/src/main/java/**/*.java", "core/src/**/*.java", "tests/fixtures/*.json")
 

@@ -11,18 +11,24 @@ final class RuleFeed {
   static final String GITHUB = PROJECT + "/contents/rules-v1.txt?ref=live-rules";
 
   /** Resolve the CDN path from the repository ID. Hosts and file paths stay fixed. */
-  static String[] mirrors(byte[] metadata) {
-    if (metadata == null || metadata.length > RuleFile.LIMIT) return new String[0];
+  static String slug(byte[] metadata) {
+    if (metadata == null || metadata.length > RuleFile.LIMIT) return null;
     try {
       JSONObject repo = new JSONObject(new String(metadata, StandardCharsets.UTF_8));
       String slug = repo.optString("full_name", "");
       if (repo.optLong("id", -1) != REPO_ID
-          || !slug.matches("[A-Za-z0-9][A-Za-z0-9-]{0,38}/SportDeck")) return new String[0];
-      String path = "/gh/" + slug + "@live-rules/rules-v1.txt";
-      return new String[] {"https://cdn.jsdelivr.net" + path, "https://fastly.jsdelivr.net" + path};
+          || !slug.matches("[A-Za-z0-9][A-Za-z0-9-]{0,38}/SportDeck")) return null;
+      return slug;
     } catch (JSONException invalid) {
-      return new String[0];
+      return null;
     }
+  }
+
+  static String[] mirrors(byte[] metadata) {
+    String slug = slug(metadata);
+    if (slug == null) return new String[0];
+    String path = "/gh/" + slug + "@live-rules/rules-v1.txt";
+    return new String[] {"https://cdn.jsdelivr.net" + path, "https://fastly.jsdelivr.net" + path};
   }
 
   interface Reader {

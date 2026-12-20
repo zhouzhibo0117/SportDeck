@@ -48,13 +48,13 @@ final class AboutContent {
               .add(Icon.SHIELD, d.tr("直播规则", "Live rules"), d.video.service.version(d));
         return new AboutContent(d.tr("本版更新", "What’s new"))
             .add(
-                Icon.DPAD,
-                d.tr("界面文字", "Interface"),
-                d.tr("简化中英文菜单和状态提示", "Shorter menus and status messages"))
+                Icon.PACKAGE,
+                d.tr("应用更新", "App updates"),
+                d.tr("关于 → 更新与反馈 → 检查应用更新", "About → Updates & feedback → Check for updates"))
             .add(
-                Icon.FEEDBACK,
-                d.tr("项目二维码", "Project QR code"),
-                d.tr("统一版本下载与问题反馈入口", "One link for releases and issues"))
+                Icon.CHECK,
+                d.tr("安装", "Installation"),
+                d.tr("下载后校验安装包，确认后安装", "Verify the APK, then confirm on TV"))
             .add(
                 Icon.SHIELD,
                 d.tr("直播规则", "Live rules"),
@@ -202,8 +202,8 @@ final class AboutContent {
               Icon.WATCH,
               d.tr("网络服务", "Network services"),
               d.tr(
-                  "直播 · 第三方平台　　规则 · GitHub、jsDelivr",
-                  "Feeds · Streaming providers     Rules · GitHub, jsDelivr"));
+                  "直播 · 第三方平台　　更新 · GitHub、jsDelivr",
+                  "Video · Providers     Updates · GitHub, jsDelivr"));
     return new AboutContent(d.tr("数据管理", "Manage data"))
         .add(
             Icon.PHOTO,
@@ -251,10 +251,12 @@ final class AboutContent {
   private static AboutContent help(Deck d) {
     AboutContent info = new AboutContent(d.tr("更新与反馈", "Updates & feedback"));
     info.link = AboutLink.CODE;
-    return info.add(Icon.PACKAGE, d.tr("应用版本", "App version"), d.about.version())
+    UpdateState update = d.about.update;
+    return info.add(update.icon(), update.title(d), update.detail(d))
+        .add(Icon.INFO, update.note(d), update.command(d))
         .add(
             Icon.FEEDBACK,
             d.tr("项目主页", "Project page"),
-            d.tr("Releases  下载版本　·　Issues  反馈问题", "Releases  Downloads   ·   Issues  Bug reports"));
+            d.tr("扫码下载与反馈", "Scan for releases and issues"));
   }
 }

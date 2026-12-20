@@ -52,7 +52,13 @@ final class AboutPainter extends Painter {
       else rows(content);
     }
     if (count == 1) {
-      footer(Icon.INFO, "", hint(Icon.UPDOWN, "栏目", "Sections"), hint(Icon.RETURN, "返回", "Back"));
+      footer(
+          Icon.INFO,
+          "",
+          hint(Icon.UPDOWN, "栏目", "Sections"),
+          about.update.busy()
+              ? hint(Icon.RETURN, "取消", "Cancel")
+              : hint(Icon.RETURN, "返回", "Back"));
       return;
     }
     footer(
@@ -109,15 +115,33 @@ final class AboutPainter extends Painter {
   }
 
   private void link(AboutContent content) {
-    int i = 0;
-    for (AboutContent.Row row : content.rows) {
-      float y = 470 + 164 * i++;
-      heading(row.icon, row.name, INSET, y, 669, 32, ink);
-      text(row.value, INSET, y + 63, 682, 27, false, LEFT, muted);
+    UpdateState update = about.update;
+    AboutContent.Row status = content.rows.get(0), action = content.rows.get(1);
+    heading(status.icon, status.name, INSET, 438, 686, 37, update.error() ? orange : ink);
+    left(status.value, INSET, 505, 698, 28, muted);
+    if (update.phase() == UpdateState.Phase.DOWNLOADING) {
+      s.box(INSET, 586, 655, 12, 6, soft);
+      if (update.progress() > 0) s.box(INSET, 586, 655 * update.progress() / 100f, 12, 6, blue);
+    } else if (update.phase() == UpdateState.Phase.AVAILABLE) {
+      String note = action.name;
+      int split = en ? 40 : 22;
+      if (note.length() > split && en) {
+        int space = note.lastIndexOf(' ', split);
+        if (space >= 30) split = space;
+      }
+      if (split < note.length() && Character.isLowSurrogate(note.charAt(split))) split--;
+      left(note.substring(0, Math.min(note.length(), split)), INSET, 570, 695, 28, ink);
+      if (note.length() > split) left(note.substring(split).trim(), INSET, 616, 695, 28, ink);
+    } else left(action.name, INSET, 588, 690, 29, ink);
+    if (!action.value.isEmpty()) {
+      int tint = dark ? BLACK : WHITE;
+      s.box(INSET, 684, 655, 86, 26, blue);
+      Icon.OK.draw(s, INSET + 52, 727, 38, tint);
+      left(action.value, INSET + 99, 727, 536, 32, tint);
     }
     content.link.draw(s, 1395, 399);
     s.line(INSET, 816, RIGHT_EDGE, 816, 2, soft);
-    left(t("扫码选择 SportDeck", "Scan and select SportDeck"), INSET, 879, 550, 28, blue);
+    heading(Icon.FEEDBACK, content.rows.get(2).value, INSET, 879, 680, 28, blue);
     right("GitHub  /  SportDeck", RIGHT_EDGE, 879, 820, 28, ink);
   }
 

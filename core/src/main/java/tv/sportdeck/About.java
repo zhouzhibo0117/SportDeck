@@ -29,6 +29,7 @@ final class About {
   }
 
   static final Topic[] TOPICS = Topic.values();
+  final UpdateState update = new UpdateState();
   private Topic topic, activation;
   private int page;
   String platform = "Android";
@@ -53,6 +54,7 @@ final class About {
   }
 
   private void select(Topic target) {
+    if (topic == Topic.HELP && target != topic) update.leave();
     topic = target;
     activation = null;
     page = 0;
@@ -75,6 +77,10 @@ final class About {
   }
 
   boolean input(Deck.Key key) {
+    if (topic == Topic.HELP && key == BACK && update.busy()) {
+      update.cancel();
+      return true;
+    }
     if (key == BACK || key == MENU) {
       if (page > 0) page = 0;
       else select(null);
@@ -82,12 +88,15 @@ final class About {
       int i = topic.ordinal() + (key == DOWN ? 1 : -1);
       if (i >= 0 && i < TOPICS.length) select(TOPICS[i]);
     } else if (key == OK && activation != null) select(activation);
+    else if (key == OK && topic == Topic.HELP) update.press();
     else if (key == RIGHT || key == NEXT || key == OK) page = (page + 1) % topic.count;
     else if (key == LEFT || key == PREV) page = (page + topic.count - 1) % topic.count;
     return true;
   }
 
   String focus(Deck d) {
+    if (topic == Topic.HELP)
+      return topic.title(d) + "  " + update.title(d) + "  " + update.command(d);
     if (topic.count == 1) return topic.title(d);
     return topic.title(d)
         + "  "
@@ -120,6 +129,10 @@ final class About {
         false,
         null);
     controls.identify("about/read/" + topic.name() + "/" + page);
+    if (topic == Topic.HELP && !update.command(d).isEmpty()) {
+      controls.button(update.command(d), 650, 684, 655, 86, false, () -> activation = null);
+      controls.identify("about/update/" + update.phase());
+    }
     if (topic.count == 1) return;
     controls.button(d.tr("下一页", "Next page"), 1590, 161, 240, 84, false, () -> {});
     controls.identify("about/next/" + topic.name() + "/" + page);

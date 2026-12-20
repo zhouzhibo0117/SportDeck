@@ -37,6 +37,12 @@ With an authorized device connected, run `adb install -r SportDeck-0.12.1.apk`.
 
 </details>
 
+## App updates in 0.13.0
+
+The public download above is **0.12.1**. The [0.13.0 build](docs/VERIFICATION.md#0130-checks) adds **Settings → About SportDeck → Updates & feedback**. Press **OK** to check. A newer release shows its size and release notes. Press **OK** again to download and open the TV installer. **Back** cancels the transfer.
+
+The TV may ask to allow installs from SportDeck. Confirm the update on screen. [Package checks and troubleshooting](docs/APP_UPDATES.md)
+
 ## Upgrading from 0.8.1
 
 - Pick a date with Right in Results. Back restores the previous selection in Schedule, Rankings and profiles.

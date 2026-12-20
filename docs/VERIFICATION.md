@@ -1,6 +1,6 @@
 # Release verification
 
-2026-12-20 · SportDeck 0.12.1 · version code 38 · `tv.sportdeck.live`
+2026-12-20 · SportDeck 0.13.0 · version code 39 · `tv.sportdeck.live`
 
 ## Release files
 
@@ -21,7 +21,22 @@ apksigner verify --print-certs SportDeck-0.12.1.apk
 
 In PowerShell, use `Get-FileHash .\SportDeck-0.12.1.apk -Algorithm SHA256`.
 
-The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. It declares a TV launcher and requests only internet access.
+The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The public 0.12.1 APK declares a TV launcher and requests only internet access.
+
+## 0.13.0 checks
+
+| Test | Result |
+| --- | --- |
+| Signed APK | 488,034 bytes · version code 39 · v1, v2, v3 · same signing certificate as 0.12.1 |
+| SHA-256 | `9519015374624effa5a67674694d4eb67a0291af74c307c2f3b08de01b7c61c4` |
+| Desktop | 4,683 scenarios, assertions and remote transitions. Both themes and languages. Signature, package, version ordering, redirects, damaged transfers, cancellation and stale callbacks. |
+| Publishing tool | Reproduced the public signature. Rejected a draft, a prerelease, a mismatched tag, a missing asset and a bad digest. |
+| TCL Q9L Pro · Android 14 | The independent test app updated itself from v38 to v39 via Android's confirmation screen. A separate local HTTPS endpoint served the signed trial. A theme and a test follow survived the update. Rechecking reported the current version. |
+| Public download | The release asset host timed out on the TV. With the contents API, the TV verified the complete 475,746-byte public 0.12.1 APK and its signing certificate. |
+| Cancellation and integrity | In v40, Back cancelled a check and a download. A second file with one byte changed failed verification before installation. |
+| Production | TCL transfer installed 0.13.0 over 0.12.1. Three package reads agreed. The viewer confirmed that the stable channel reported 0.12.1 and the local build was newer. |
+
+The trial already had installation access. The first-time permission prompt and device policy denial remain untested on this TV. A production-to-production update through SportDeck requires a later public build. [Update channel](APP_UPDATES.md)
 
 ## 0.12.1 checks
 
