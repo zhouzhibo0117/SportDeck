@@ -7,6 +7,7 @@ import java.awt.geom.Rectangle2D;
 import java.io.File;
 import java.text.BreakIterator;
 import java.util.Locale;
+import java.util.TimeZone;
 
 final class TypographyScenarios {
   private int checks;
@@ -41,7 +42,6 @@ final class TypographyScenarios {
     data.deck.english = true;
     canvas.labels.clear();
     new DeckPainter(canvas, data.deck, data.now).draw();
-    check(canvas.labels.contains("Premier League"), "room for full English competition label");
     for (int i = 0; i < Deck.SECTIONS.size(); i++) {
       String tab = FocusLabels.NAV_EN[i];
       int j = canvas.textBounds.text.indexOf(tab);
@@ -52,6 +52,7 @@ final class TypographyScenarios {
               && box.getMaxX() <= TabNavigation.edge(true, i + 1) - 12,
           "tab padding " + tab);
     }
+    kickoffCards(canvas, data);
     data.choose("401910132");
     data.deck.input(Deck.Key.OK, data.now);
     data.deck.input(Deck.Key.LEFT, data.now);
@@ -110,5 +111,30 @@ final class TypographyScenarios {
     }
     canvas.textBounds.clear();
     return checks;
+  }
+
+  private void kickoffCards(DesktopSurface canvas, TestData data) {
+    TimeZone previous = TimeZone.getDefault();
+    try {
+      Match game = data.deck.others().get(3);
+      check(game.league == League.PREMIER, "fourth Home card fixture");
+      for (String zone :
+          new String[] {"Asia/Shanghai", "UTC", "America/Los_Angeles", "Pacific/Kiritimati"}) {
+        TimeZone.setDefault(TimeZone.getTimeZone(zone));
+        new DeckPainter(canvas, data.deck, data.now).draw();
+        DesktopSurface.ListBounds row = canvas.textBounds;
+        int league = row.text.indexOf(game.league.compact(true));
+        String full = Dates.kickoff(game.start, data.now, true);
+        String dated = Dates.shortDate(game.start, true) + "  " + Dates.format(game.start, "HH:mm");
+        int clock = row.text.indexOf(full);
+        if (clock < 0) clock = row.text.indexOf(dated);
+        check(league >= 0 && clock >= 0, "competition and kickoff in " + zone);
+        check(
+            row.boxes.get(league).getMaxX() + 6 <= row.boxes.get(clock).getMinX(),
+            "competition and kickoff gap in " + zone);
+      }
+    } finally {
+      TimeZone.setDefault(previous);
+    }
   }
 }

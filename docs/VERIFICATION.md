@@ -10,7 +10,7 @@ Release links target `0.13.2`.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.13.2.apk](../../../releases/download/v0.13.2/SportDeck-0.13.2.apk) · 902,343 bytes | [SHA-256](../../../releases/download/v0.13.2/SportDeck-0.13.2.apk.sha256) · `4b7ad766652b518ddf2ac49c048f5f24244f0376b46aa10ead14f2448b5db9ba` |
+| [SportDeck-0.13.2.apk](../../../releases/download/v0.13.2/SportDeck-0.13.2.apk) · 902,343 bytes | [SHA-256](../../../releases/download/v0.13.2/SportDeck-0.13.2.apk.sha256) · `45f05454ca1a9c8a70d74bec192bb3e6760558781cf2696f95a35beb6d1e0fc1` |
 | [SportDeck-0.13.2-source.zip](../../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip) | [SHA-256](../../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip.sha256) · generated from the tag |
 
 ```sh
@@ -35,7 +35,7 @@ Android TV 16 emulator, API 36. The last physical TV check used [0.13.0](#0130-c
 
 ### Typography and navigation
 
-- The SDK release build passed 5,728 checks. The APK contains six Latin font files and two licence notices. None of the fonts includes Han characters. Gradle also passed with a separate host font for Chinese.
+- The SDK release build passed 5,735 checks in UTC. Home card checks cover Shanghai, UTC, Los Angeles and Kiritimati. The APK contains six Latin font files and two licence notices. None of the fonts includes Han characters. Gradle also passed with a separate host font for Chinese.
 - A fixture build on Android TV 16 rendered 66 states in both languages and both themes at 1920 × 1080. The light runs used reduced motion. Of 12,214 text runs, none extended outside the viewport or overlapped another label in the same layer. The cache counters use an explicit ellipsis while loading.
 - Sixteen player overlay captures covered feed selection, docking, the score strip and pause. Android reported no ellipsized lines. These checks used a blank video surface. Live decoding and TCL rendering remain untested for this change.
 - At 1280 × 720 the search dialog hid its duplicate heading. Both languages kept the full name and both action buttons above the keyboard.

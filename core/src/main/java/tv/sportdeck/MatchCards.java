@@ -67,17 +67,26 @@ final class MatchCards extends Painter {
     boolean finish = live && GameClock.late(m);
     if (finish && large)
       label = (m.nba() ? t("最后两分钟", "Final 2′") : t("补时", "Added time")) + "  " + label;
-    float budget = w - pad * 2 - 64 - ((large || live) ? 31 : 0) - (d.favorite(m) ? 26 : 0);
-    float limit = Math.min(w * .46f, budget - s.measure(m.league.tile(en), 20, true) - 2);
-    int phaseSize = large ? 26 : 23;
-    if (en && !m.live() && m.start > 0 && s.measure(label, phaseSize, true) + 4 > limit)
-      label = Dates.shortDate(m.start, true) + "  " + phase(m, false);
-    float phaseW = Math.min(limit, s.measure(label, phaseSize, true) + 4);
-    float leagueW = w - pad * 2 - phaseW - 64 - ((large || live) ? 31 : 0);
+    boolean starred = d.favorite(m);
     String comp = m.league.compact(en);
-    float available = leagueW + 6 - (d.favorite(m) ? 26 : 0);
-    if (s.measure(comp, large ? 23 : 20, true) > available) comp = m.league.tile(en);
-    if (d.favorite(m)) {
+    float minName = s.measure(comp, large ? 23 : 20, true);
+    float budget = w - pad * 2 - 58 - ((large || live) ? 31 : 0) - (starred ? 26 : 0);
+    float limit = Math.min(w * .46f, budget - s.measure(m.league.tile(en), 20, true) - 8);
+    int phaseSize = large ? 26 : 23;
+    if (en && !m.live() && m.start > 0) {
+      // A local day change can turn "Today" into "Tomorrow" on the same fixture.
+      float withName = Math.min(limit, budget - minName - 1);
+      float inset = large ? 4 : 0;
+      if (s.measure(label, 20, true) + inset > withName) {
+        String dated = Dates.shortDate(m.start, true) + "  " + phase(m, false);
+        if (s.measure(dated, 20, true) < s.measure(label, 20, true)) label = dated;
+      }
+      if (s.measure(label, 20, true) + inset <= withName) limit = withName;
+    }
+    float phaseW = Math.min(limit, s.measure(label, phaseSize, true) + 4);
+    float available = budget - phaseW;
+    if (minName > available) comp = m.league.tile(en);
+    if (starred) {
       star(x + pad + 55, top, 12, true, orange);
       left(comp, x + pad + 78, top, available, 23, muted);
     } else left(comp, x + pad + 48, top, available, large ? 26 : 23, muted);
