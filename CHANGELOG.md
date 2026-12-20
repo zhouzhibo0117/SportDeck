@@ -1,14 +1,15 @@
 # Release history
 
-## 0.13.0 (local build, 2026-12-20)
+## [0.13.0](../../releases/tag/v0.13.0)
 
-Android version code 39
+Android version code 39 · 2026-12-20 · [Download APK](../../releases/download/v0.13.0/SportDeck-0.13.0.apk)
 
-- Check for a stable release in **About SportDeck → Updates & feedback**.
-- Show version, size and release notes before download. Cancel with Back.
-- Verify the signed manifest and APK before opening the TV installer.
-- Serve the same release from the update branch and GitHub Releases.
+- Check for a stable release in **Settings → About SportDeck → Updates & feedback**. View its size and release notes before downloading.
+- Cancel a check or download with Back. Android asks for confirmation before installation.
+- Verify the signed manifest, package name, version, file size, SHA-256 and signing certificate. The update branch and GitHub Releases serve identical APKs.
+- Refresh the English and Chinese guides with localized previews of the new controls, football formations, standings and NBA charts.
 
+Install 0.13.0 over earlier releases using a USB drive or the TV transfer tool. Future updates are available [in the app](docs/APP_UPDATES.md).
 
 ## [0.12.1](../../releases/tag/v0.12.1)
 

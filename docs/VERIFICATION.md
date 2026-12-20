@@ -4,24 +4,24 @@
 
 ## Release files
 
-Release links target `0.12.1`.
+Release links target `0.13.0`.
 
-[0.12.1 release](../../../releases/tag/v0.12.1) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[0.13.0 release](../../../releases/tag/v0.13.0) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.12.1.apk](../../../releases/download/v0.12.1/SportDeck-0.12.1.apk) · 475,746 bytes | [SHA-256](../../../releases/download/v0.12.1/SportDeck-0.12.1.apk.sha256) · `e996264642f1a62910ff964d6b29ca832048116de0e844bdd022bd146e70ae03` |
-| [SportDeck-0.12.1-source.zip](../../../releases/download/v0.12.1/SportDeck-0.12.1-source.zip) | [SHA-256](../../../releases/download/v0.12.1/SportDeck-0.12.1-source.zip.sha256) · generated from the tag |
+| [SportDeck-0.13.0.apk](../../../releases/download/v0.13.0/SportDeck-0.13.0.apk) · 488,034 bytes | [SHA-256](../../../releases/download/v0.13.0/SportDeck-0.13.0.apk.sha256) · `9519015374624effa5a67674694d4eb67a0291af74c307c2f3b08de01b7c61c4` |
+| [SportDeck-0.13.0-source.zip](../../../releases/download/v0.13.0/SportDeck-0.13.0-source.zip) | [SHA-256](../../../releases/download/v0.13.0/SportDeck-0.13.0-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-0.12.1.apk.sha256
-sha256sum -c SportDeck-0.12.1-source.zip.sha256
-apksigner verify --print-certs SportDeck-0.12.1.apk
+sha256sum -c SportDeck-0.13.0.apk.sha256
+sha256sum -c SportDeck-0.13.0-source.zip.sha256
+apksigner verify --print-certs SportDeck-0.13.0.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-0.12.1.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-0.13.0.apk -Algorithm SHA256`.
 
-The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The public 0.12.1 APK declares a TV launcher and requests only internet access.
+The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
 
 ## 0.13.0 checks
 
@@ -32,9 +32,9 @@ The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29
 | Desktop | 4,683 scenarios, assertions and remote transitions. Both themes and languages. Signature, package, version ordering, redirects, damaged transfers, cancellation and stale callbacks. |
 | Publishing tool | Reproduced the public signature. Rejected a draft, a prerelease, a mismatched tag, a missing asset and a bad digest. |
 | TCL Q9L Pro · Android 14 | The independent test app updated itself from v38 to v39 via Android's confirmation screen. A separate local HTTPS endpoint served the signed trial. A theme and a test follow survived the update. Rechecking reported the current version. |
-| Public download | The release asset host timed out on the TV. With the contents API, the TV verified the complete 475,746-byte public 0.12.1 APK and its signing certificate. |
+| Pre-release download test | The release asset host timed out on the TV. With the contents API, the TV verified the complete 475,746-byte public 0.12.1 APK and its signing certificate. |
 | Cancellation and integrity | In v40, Back cancelled a check and a download. A second file with one byte changed failed verification before installation. |
-| Production | TCL transfer installed 0.13.0 over 0.12.1. Three package reads agreed. The viewer confirmed that the stable channel reported 0.12.1 and the local build was newer. |
+| Production | TCL transfer installed 0.13.0 over 0.12.1. Three package reads agreed. Before publication, the viewer confirmed that the TV correctly identified 0.12.1 as an older release. |
 
 The trial already had installation access. The first-time permission prompt and device policy denial remain untested on this TV. A production-to-production update through SportDeck requires a later public build. [Update channel](APP_UPDATES.md)
 

@@ -4,6 +4,7 @@ from pathlib import Path
 import argparse
 import hashlib
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -38,6 +39,10 @@ def require(*items):
         if not item.is_file():
             raise SystemExit(f"Missing {item}. See docs/DEVELOPMENT.md")
 
+def app_config():
+    text = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
+    return dict(re.findall(r'\b(applicationId|versionName|versionCode|minSdk|targetSdk)\s*=\s*"?([.\w-]+)', text))
+
 def suite(work, mode, rounds, selected=None):
     jar = Path(os.environ.get("JSON_JAR", ROOT / ".gradle/json-20250107.jar")).resolve()
     require(jar)
@@ -45,21 +50,21 @@ def suite(work, mode, rounds, selected=None):
     out.mkdir()
     run("javac", "--release", 8, "-encoding", "UTF-8", "-cp", jar, "-d", out,
         *java_files(CORE), *java_files(TEST))
-    name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "preview": "Preview", "bench": "NavigationBench"}[mode]
+    name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "preview": "Preview", "gallery": "ReadmeGallery", "bench": "NavigationBench"}[mode]
     extra = [rounds] if mode == "live" else ([selected] if selected is not None else [])
+    if mode == "gallery":
+        app = app_config()
+        extra = [app["versionName"], app["versionCode"]]
     run("java", "-Djava.awt.headless=true", "-cp", os.pathsep.join([str(out), str(jar)]),
         "tv.sportdeck." + name, *extra)
 
 def build(work, live_test=None):
     require(ANDROID, STUBS, D8, AAPT, ALIGN, SIGN)
-    config = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
-    import re
-    def get(name):
-        return re.search(r"\b" + name + r'\s*=\s*"?([.\w-]+)', config).group(1)
-    version = get("versionName")
-    appid = get("applicationId")
+    config = app_config()
+    version = config["versionName"]
+    appid = config["applicationId"]
     manifest = (APP / "AndroidManifest.xml").read_text(encoding="utf-8")
-    version_code = get("versionCode")
+    version_code = config["versionCode"]
     output = DIST
     signing_prefix = "SPORTDECK_"
     if live_test is not None:
@@ -75,7 +80,7 @@ def build(work, live_test=None):
     run(AAPT, "compile", "--dir", APP / "res", "-o", work / "res.zip")
     unsigned = work / "unsigned.apk"
     run(AAPT, "link", "-I", ANDROID, "--manifest", work / "AndroidManifest.xml", "--min-sdk-version",
-        get("minSdk"), "--target-sdk-version", get("targetSdk"), "--version-code", version_code,
+        config["minSdk"], "--target-sdk-version", config["targetSdk"], "--version-code", version_code,
         "--version-name", version, "-A", APP / "assets", "-o", unsigned, work / "res.zip")
     classes = work / "classes"
     classes.mkdir()
@@ -84,7 +89,7 @@ def build(work, live_test=None):
     run("jar", "cf", work / "classes.jar", "-C", classes, ".")
     dex = work / "dex"
     dex.mkdir()
-    run("java", "-cp", D8, "com.android.tools.r8.D8", "--release", "--min-api", get("minSdk"),
+    run("java", "-cp", D8, "com.android.tools.r8.D8", "--release", "--min-api", config["minSdk"],
         "--lib", ANDROID, "--output", dex, work / "classes.jar")
     with zipfile.ZipFile(unsigned, "a") as apk:
         for src in sorted(dex.glob("*.dex")):
@@ -136,7 +141,7 @@ def build(work, live_test=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["test", "live", "browse", "archive", "center", "preview", "bench", "apk", "check"])
+    parser.add_argument("mode", choices=["test", "live", "browse", "archive", "center", "preview", "gallery", "bench", "apk", "check"])
     parser.add_argument("--suite", metavar="NAME", help="Run one offline group (test only)")
     parser.add_argument("--rounds", type=int, default=1, choices=range(1,11))
     parser.add_argument("--live-test", type=int, metavar="BUILD",

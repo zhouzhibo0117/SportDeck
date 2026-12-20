@@ -2,7 +2,9 @@
 
 ## README images
 
-The [mark](images/mark.svg) uses the paths from the [Android icon](../app/src/main/res/drawable/icon.xml). The Spotlight, Multiview, Game Center and competition filter images use the shared 0.8.0 desktop renderer with fixture data. The football and player images come from the 0.5.0 TCL Q9L Pro test build t12. The NBA image and four-frame sequence come from t15. The sequence advances every two seconds for readability. See [device measurements](VERIFICATION.md#tcl-q9l-pro) for timing.
+The [mark](images/mark.svg) uses the paths from the [Android icon](../app/src/main/res/drawable/icon.xml). The two guides show the same games in the app’s English and Simplified Chinese interfaces. The [gallery](DEVELOPMENT.md#readme-gallery) uses the 0.13.0 desktop renderer, saved match data and local media. Club crests and competition logos come from the providers listed below.
+
+The NBA sequence cycles through the lead tracker and shot charts in both themes. Each frame stays on screen for two seconds. For device timing, see [TCL measurements](VERIFICATION.md#tcl-q9l-pro).
 
 Screen captures illustrate the app. The MIT license applies to SportDeck's own work. Club marks, photos, data and other third-party material retain their original rights. See [sources and credits](SOURCES.md#images-and-fixtures).
 

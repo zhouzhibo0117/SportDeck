@@ -45,6 +45,7 @@ The offline groups are `scores`, `home`, `visuals`, `logos`, `video`, `browse`, 
 | `python3 tools/harness.py test` | Offline fixtures, calculations, cache behavior, asynchronous transitions and remote navigation |
 | `python3 tools/harness.py check` | Offline suite, APK build, alignment, signature, TV launcher, size and asset checks |
 | `python3 tools/harness.py apk` | APK build and verification only |
+| `python3 tools/harness.py gallery` | Render both README galleries at 1920 × 1080 in `dist/gallery` |
 | `python3 tools/harness.py bench` | Five measured passes after two warm-ups. Reports desktop input and Java2D drawing time for settings, NBA tabs and lineup navigation. |
 | `python3 tools/harness.py preview` | Shared layouts rendered at 1920 × 1080 in `dist/preview` |
 | `python3 tools/harness.py live --rounds 2` | Current schedules, detail, image responses and a second refresh |
@@ -60,6 +61,14 @@ For previews, `SD_MEDIA` may point to a UTF-8 TSV mapping URLs to local files. `
 For a comparable run, keep the JDK, fonts, fixture media and display size fixed. The benchmark advances a simulated clock by 100 or 68 ms per input. Each interval has two warm-ups and five measured passes. It checks the expected tab after every input, reports p50, p95, p99 and maximum time, and counts samples over 16.67 ms. The Java2D work includes input dispatch and drawing. Measure presented frames on hardware separately.
 
 On Android trace the sections named SportDeck.input and SportDeck.paint. On API 29 or later SportDeck.inputToDrawMs measures the latest key to the start of the next board or focus draw. Repeated input may share a draw. Use frame timeline data for presentation time. The panel cache takes immutable snapshots and excludes live badges, focus rings and changing names.
+
+### README gallery
+
+Run `python3 tools/harness.py gallery` from the project root. The renderer uses the app version in Gradle and the same navigation paths in both languages. Use the font and media settings above. Optional `SD_GALLERY_FEEDS` points to a directory of scoreboard responses named by competition key, such as `eng.1.json`. These supply current competition artwork. The featured games retain their fixture IDs, scores and dates.
+
+Export both languages to WebP. Use a width of 1600 px for Spotlight and 1200 px for the other stills. For each NBA animation, combine `lead`, `shot-dark`, `nba` and `lead-light` in that order at 960 × 540 with a two-second delay. Keep the animation inside the expandable section.
+
+Review both guides with the images loaded. The source check requires the complete `-en.webp` and `-zh.webp` sets in the corresponding guides.
 
 ### Continuous integration
 
@@ -85,7 +94,7 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 
 1. Set `versionName` and increment `versionCode` in [the app module](../app/build.gradle.kts). Keep the Android version unchanged for documentation-only commits.
 2. Run the SDK checks with the release signing configuration. Verify the package name, version, signing fingerprint and APK checksum. Record the results in [verification](VERIFICATION.md).
-3. Update both READMEs, the changelog and project state. For a public release, set the release target in `docs/VERIFICATION.md` and point both guides at the new assets **before tagging**. Local builds may still link to the last public version.
+3. Refresh the [README gallery](#readme-gallery), both guides, the changelog and project state. For a public release, set the release target in `docs/VERIFICATION.md` and point both guides at the new assets **before tagging**. Local builds may still link to the last public version.
 4. Stage the reviewed files. Run `git diff --cached --check` and `python3 tools/source_archive.py --check-git --tag v<versionName> --output-dir dist/check` with the actual tag name. Build the extracted ZIP in a clean directory and compare its APK payload with the signed build.
 5. Commit, create an annotated tag and regenerate the ZIP from a clean checkout of that tag. Push the branch and tag, check CI and upload the signed APK, the named source ZIP and their two SHA-256 files to a draft release.
 6. Compare all four digests before publication. After publishing, verify both pairs without signing in. Keep the ZIP digest in its companion file and release notes. Embedding it in the source archive would change the digest.

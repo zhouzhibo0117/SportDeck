@@ -20,6 +20,17 @@ GITHUB_ROUTE = re.compile(
     r"|actions/workflows/check\.yml|issues(?:/new(?:/choose)?)?(?:\?[a-zA-Z0-9_%.=:-]+)?"
     r"|releases|security/advisories/new|tree/(?:app-updates|live-rules|v[0-9.]+|[0-9a-f]{40})|blob/live-rules/rules\.txt)"
 )
+GALLERY = (
+    "spotlight", "multiview", "lineup", "football", "nba", "nba-tabs",
+    "player", "table", "filter", "center", "updates",
+)
+LOCALES = {"README.md": "en", "README.zh-CN.md": "zh"}
+
+
+def screenshots(language):
+    return tuple(f"docs/images/{view}-{language}.webp" for view in GALLERY)
+
+
 FILES = (
     ".gitattributes", ".gitignore", ".github/workflows/check.yml", ".github/dependabot.yml",
     ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/feature_request.yml",
@@ -27,11 +38,7 @@ FILES = (
     ".github/pull_request_template.md", "CODE_OF_CONDUCT.md",
     "AGENTS.md", "CLAUDE.md", "GEMINI.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md",
     "README.zh-CN.md", "CHANGELOG.md", "docs/REMOTE.md",
-    "docs/images/mark.svg", "docs/images/spotlight-en.webp", "docs/images/spotlight-zh.webp",
-    "docs/images/multiview.webp", "docs/images/football.webp", "docs/images/nba.webp",
-    "docs/images/player.webp", "docs/images/nba-tabs.webp",
-    "docs/images/filter-en.webp", "docs/images/filter-zh.webp",
-    "docs/images/center-en.webp", "docs/images/center-zh.webp",
+    "docs/images/mark.svg", *screenshots("en"), *screenshots("zh"),
     "docs/STATE.md", "docs/DEVELOPMENT.md", "docs/SOURCES.md", "docs/VERIFICATION.md", "docs/LIVE_RULES.md", "docs/APP_UPDATES.md",
     "docs/MEDIA.md", "docs/CHAMPIONS.md", "docs/ACCESSIBILITY.md",
     "README.md", "build.gradle.kts", "settings.gradle.kts", "app/build.gradle.kts",
@@ -68,6 +75,10 @@ def headings(path):
 
 def check_guide(path, version):
     targets = set(links(path.read_text(encoding="utf-8")))
+    expected = set(screenshots(LOCALES[path.name]))
+    actual = {target for target in targets if target.endswith(".webp")}
+    if expected != actual:
+        raise SystemExit(f"Wrong gallery in {path.name}: {sorted(expected ^ actual)}")
     prefix = f"{REPO}/releases/download/"
     assets = {f"{prefix}v{version}/SportDeck-{version}{suffix}"
               for suffix in (".apk", ".apk.sha256", "-source.zip", "-source.zip.sha256")}
@@ -171,7 +182,7 @@ def main():
     target = re.search(r"^Release links target `(\d+\.\d+\.\d+)`\.$", verification, re.M)
     if not target or f"../{REPO}/releases/tag/v{target[1]}" not in links(verification):
         raise SystemExit("Missing release target in docs/VERIFICATION.md")
-    for name in ("README.md", "README.zh-CN.md"):
+    for name in LOCALES:
         guide = ROOT / name
         if version not in guide.read_text(encoding="utf-8"):
             raise SystemExit(f"Missing source version {version} in {name}")

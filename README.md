@@ -1,54 +1,52 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
 <p align="center"><strong>Football &amp; NBA scores on Android TV</strong><br>
-Six-game multiview, shot charts and live video.</p>
+Follow six games at once, explore shot charts and watch live video.</p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.12.1"><kbd>v0.12.1</kbd></a>
+  <a href="../../releases/tag/v0.13.0"><kbd>v0.13.0</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.12.1/SportDeck-0.12.1.apk"><strong>Get APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.13.0/SportDeck-0.13.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
-![Spotlight on Bayern Munich vs Werder Bremen, with four other scores along the bottom](docs/images/spotlight-en.webp)
+![Spotlight on Bayern Munich vs Werder Bremen, with four more games along the bottom](docs/images/spotlight-en.webp)
 
 ## Install
 
-Android TV 6.0 or later · Directional remote · Internet connection
+**0.13.0** · Android TV 6.0+ · 477 KiB · [Release notes](CHANGELOG.md) · [TCL tests](docs/VERIFICATION.md#0130-checks)
 
-**0.12.1** · [Release history](CHANGELOG.md) · [TCL verification](docs/VERIFICATION.md#0121-checks)
+1. Download the [signed APK](../../releases/download/v0.13.0/SportDeck-0.13.0.apk) and [SHA-256 file](../../releases/download/v0.13.0/SportDeck-0.13.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Open `SportDeck-0.13.0.apk` on the TV from a USB drive, or send it with TCL Multi-Screen Interaction. Confirm the installation.
+3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
-1. Download the [signed APK](../../releases/download/v0.12.1/SportDeck-0.12.1.apk) (465 KiB) and its [SHA-256 file](../../releases/download/v0.12.1/SportDeck-0.12.1.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Open `SportDeck-0.12.1.apk` from a USB drive and confirm on the TV. On supported TCL models you can also send it via Multi-Screen Interaction.
-3. Open **SportDeck** in the TV's app list. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
+**Upgrading from 0.12.1 or earlier?** Install the APK over your existing release to keep your follows, layouts and settings. In-app updates start with 0.13.0.
 
 <details>
-<summary>Updating SportDeck or installing with ADB</summary>
+<summary>Alternative download and ADB installation</summary>
 
-Install over a 0.5.0–0.12.0 release signed with the same key to keep your follows, layouts and settings. Uninstalling clears them. Debug builds use a different key.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. Both copies have the same SHA-256. With an authorized TV connected, run `adb install -r SportDeck-0.13.0.apk`.
 
-With an authorized device connected, run `adb install -r SportDeck-0.12.1.apk`.
-
-[Signing fingerprint](docs/VERIFICATION.md#release-files) · [TCL playback tests](docs/VERIFICATION.md#tcl-live-playback) · [All releases](../../releases)
+Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 
 </details>
 
-## App updates in 0.13.0
+## Check for updates
 
-The public download above is **0.12.1**. The [0.13.0 build](docs/VERIFICATION.md#0130-checks) adds **Settings → About SportDeck → Updates & feedback**. Press **OK** to check. A newer release shows its size and release notes. Press **OK** again to download and open the TV installer. **Back** cancels the transfer.
+Open **Settings → About SportDeck → Updates & feedback** and press **OK**. When an update is available, review its size and release notes. Press **OK** again to download, or **Back** during the transfer to cancel.
 
-The TV may ask to allow installs from SportDeck. Confirm the update on screen. [Package checks and troubleshooting](docs/APP_UPDATES.md)
+SportDeck checks the file before Android asks you to confirm installation. If the TV requests permission, allow installs from SportDeck and return to the app. [Verification and troubleshooting](docs/APP_UPDATES.md)
 
-## Upgrading from 0.8.1
+<details>
+<summary>Find the update button</summary>
 
-- Pick a date with Right in Results. Back restores the previous selection in Schedule, Rankings and profiles.
-- NBA visitors appear first. Browse team records by year and separate club and international careers in player profiles.
-- **About SportDeck** includes sync times for 24 competitions, remote shortcuts and a project QR code.
-- Live rules update independently. Install app releases through the TV installer.
+![Updates and feedback with the installed version and Check for updates button](docs/images/updates-en.webp)
+
+</details>
 
 ## Follow a game
 
@@ -56,26 +54,26 @@ The TV may ask to allow installs from SportDeck. Confirm the update on screen. [
 2. Use **Left** and **Right** to switch tabs. **Tactics** shows formations or shot charts. **Box Score** covers team and player stats.
 3. From the main score, press **Up**. **Left** and **Right** switch pages immediately. Press **Down** or **OK** to enter a page. **Back** moves up one level.
 
-| Multiview · Six games on one screen | NBA · Shot charts for both teams |
+| Multiview · Six games | NBA · Shot charts |
 | --- | --- |
-| ![Football and NBA games in a six-tile layout](docs/images/multiview.webp) | ![Denver and Atlanta shot locations in light mode](docs/images/nba.webp) |
-| **Football · Shots by five-minute interval** | **Player focus · Recent games and targets** |
-| ![Charlotte and Orlando shots and corners by interval](docs/images/football.webp) | ![Jamal Murray's recent games, next fixture and scoring target](docs/images/player.webp) |
+| ![Six football and NBA games in Multiview](docs/images/multiview-en.webp) | ![Atlanta Hawks and Denver Nuggets shots in light mode](docs/images/nba-en.webp) |
+| **Football · Starting lineups** | **Player focus · Recent games** |
+| ![Bayern Munich and Werder Bremen formations](docs/images/lineup-en.webp) | ![Jamal Murray’s recent games and scoring target](docs/images/player-en.webp) |
+| **Football · Shots and corners** | **Rankings · League table** |
+| ![Charlotte and Orlando shots in five-minute intervals](docs/images/football-en.webp) | ![Premier League standings with Arsenal selected](docs/images/table-en.webp) |
 
 <details>
-<summary>See the NBA lead tracker and shot charts in both themes</summary>
+<summary>NBA lead tracker and shot charts in both themes</summary>
 
-![A sequence of four TCL captures switching between the lead tracker and shot charts](docs/images/nba-tabs.webp)
+![Atlanta at Denver, alternating between the lead tracker and shot charts](docs/images/nba-tabs-en.webp)
 
-Four TCL Q9L Pro captures, two seconds each. [Screenshot sources](docs/MEDIA.md#readme-images)
+Four [desktop previews](docs/MEDIA.md#readme-images), two seconds per frame.
 
 </details>
 
-NBA games put the visitor on the left or on top. Football keeps the home team first. Both languages use the venue’s Latin spelling. The team and player pickers show crests, portraits and the active choice when available.
-
-**[0.11.2 on TCL](docs/VERIFICATION.md#0112-checks)** · Choose one competition in Schedule to see dates and fixtures without repeated league names. From a player’s **Overview**, press **Right** for team history, **Up/Down** to select a team and **OK** to open a linked profile. **Back** restores the selected team. See [player honour sources](docs/CHAMPIONS.md#player-honours).
-
-Step through a scoring run and see the score after each basket. In the NBA overview, press **OK** to pick a quarter. For larger standings, select **Settings → Ranking text → Large**. Six teams fit on a page. [Remote guide](docs/REMOTE.md#inside-a-game)
+- **NBA** shows visitors first. In **Overview**, press **OK** to choose a quarter. In **Tactics**, filter shots by period or player.
+- **Football** shows the home team first. In **Tactics**, press **OK** to move between starters and **OK** again to open a profile.
+- **Player history** opens with **Right** on a profile’s **Overview**. Select a team and press **OK** to open its records. **Back** returns to the same row. [Honours](docs/CHAMPIONS.md#player-honours) · [Remote guide](docs/REMOTE.md#inside-a-game)
 
 ## Version and help
 
@@ -88,11 +86,11 @@ Open **Settings → About SportDeck**. Up and Down select a topic. Left and Righ
 | Remote guide | Home, live feeds, schedule, results and player profiles |
 | Privacy & storage | Network requests, local records and cache controls |
 | Credits & licence | Media, data and map sources, full MIT licence |
-| Updates & feedback | Scan the code, select SportDeck and open Releases or Issues |
+| Updates & feedback | Check for app updates or scan the QR code for releases and issues |
 
 ## Live video
 
-**Settings → Live TV → Check for rule updates** refreshes the [signed feed rules](docs/LIVE_RULES.md) independently of the app. Automatic checks run every six hours in the foreground. Restoring built-in rules disables automatic checks.
+SportDeck checks [playback rules](docs/LIVE_RULES.md) separately every six hours in the foreground. To check now, open **Settings → Live TV → Check for rule updates**.
 
 When **Watch live** appears beside **Game Details**, press **Right → OK**. SportDeck plays video directly on the TV, prefers Chinese commentary and checks for 1080p.
 
@@ -108,11 +106,11 @@ Feed numbers and picture quality vary by game. Both Chinese feeds decoded at 720
 | --- | --- |
 | ![Competition picker in light mode](docs/images/filter-en.webp) | ![Game Center with the current score and quick actions](docs/images/center-en.webp) |
 
-- **Home competitions** · From the main score, press **Up → Left → OK** to open the filter. All 24 competitions start enabled. The strip, Multiview and Auto Director share your selection. Schedule keeps every game.
+- **Home competitions** · From the main score, press **Up → Left → OK** to open the filter. All 24 competitions start enabled. The score strip, Multiview and Auto Director share your selection. Schedule keeps every game.
 - **Layout** · Open the layout icon beside the filter. Pin games to a wall, change the rotation interval or enable smart rotation for close finishes.
-- **Player profiles** · Use **Center → Search** to find past seasons and honours. Set a game target in **Player focus**. The star on a matchup saves just that game.
+- **Player profiles** · Use **Center → Search** to find past seasons and honours. Set a game target in **Player focus**. The star on a matchup saves that game.
 - **Match analysis** · Choose **Match center** beside the star in the game toolbar. Set your preferred tab with the pin. Review shootouts, scoring runs or five-player lineups. **Insights** adds true shooting and estimated points per 100 possessions for NBA games.
-- **Score replay** · Add two to four completed games to **Parallel matchday**. Replay scoring events on a shared clock. A temporary table ranks just the selected football games.
+- **Score replay** · Add two to four completed games to **Parallel matchday**. Replay scoring events on a shared clock. With only football games selected, a temporary table shows the standings for those games.
 
 ## Competitions
 
@@ -138,13 +136,13 @@ All 24 competitions have score feeds. Standings, player records, injuries and sh
 | Shirt icon | The portrait is missing or the player identity is unconfirmed. |
 | Image storage | Logos and other images each have a 32 MiB disk budget. Use Settings → Image cache to clear them. |
 
-Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, images, feeds and rules. Preferences, follows and recent items stay on the TV.
+Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, images, video and updates. Preferences, follows and recent items stay on the TV.
 
 [App issues](../../issues/new?template=bug_report.yml) · [Data corrections](../../issues/new?template=data.yml)
 
 ## Build
 
-[0.12.1 source ZIP](../../releases/download/v0.12.1/SportDeck-0.12.1-source.zip) · [SHA-256 checksum](../../releases/download/v0.12.1/SportDeck-0.12.1-source.zip.sha256)
+[0.13.0 source ZIP](../../releases/download/v0.13.0/SportDeck-0.13.0-source.zip) · [SHA-256 checksum](../../releases/download/v0.13.0/SportDeck-0.13.0-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 
