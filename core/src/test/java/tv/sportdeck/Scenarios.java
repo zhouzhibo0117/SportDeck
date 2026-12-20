@@ -10,9 +10,7 @@ import java.util.concurrent.*;
 import java.util.function.BooleanSupplier;
 import org.json.*;
 
-/**
- * Deliberately runs without a simulator, network, production credentials or external test runner.
- */
+/** Offline regression suite. */
 public final class Scenarios {
   private int assertions;
   private final TestData data;
@@ -475,6 +473,7 @@ public final class Scenarios {
         () ->
             new AtlasScenarios().run(t.canvas)
                 + new NoteScenarios().run(t.canvas)
+                + new TypographyScenarios().run(t.canvas)
                 + new VisualUpgradeScenarios().run(t.canvas)
                 + new AboutScenarios().run()
                 + new UpdateScenarios().run()

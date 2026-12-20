@@ -332,7 +332,7 @@ public final class MainActivity extends Activity {
 
     BoardView(Context context, Pictures images) {
       super(context);
-      surface = new AndroidSurface(images);
+      surface = new AndroidSurface(images, BoardFonts.get(context.getAssets()));
       nodes = new BoardNodes(this, deck, MainActivity.this::handle);
       setFocusable(true);
       setFocusableInTouchMode(true);

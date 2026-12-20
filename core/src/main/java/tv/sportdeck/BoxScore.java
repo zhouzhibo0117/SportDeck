@@ -181,7 +181,7 @@ final class BoxScore extends Painter {
             : new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8};
     s.box(88, 443, 1744, 512, 30, card);
     badge(team, 139, 494, 48);
-    left(team.name(en), 180, 494, 390, 29, ink);
+    teamLabel(team.name(en), 180, 494, nba ? 370 : 543, 29, ink);
     int used = 0;
     for (int j = 0; j < order.length; j++)
       for (Player player : data.players)

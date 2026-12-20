@@ -56,11 +56,17 @@ The offline groups are `scores`, `home`, `visuals`, `logos`, `video`, `browse`, 
 | `python3 tools/source_archive.py --output-dir dist/check` | Check allowlisted files, local links, headings and both guides' release URLs. Write a ZIP and SHA-256 under `dist/check/`. |
 | `python3 tools/source_archive.py --check-git --output-dir dist/check` | Also require a matching Git index and no unstaged tracked changes |
 
-For previews, `SD_MEDIA` may point to a UTF-8 TSV mapping URLs to local files. `SD_FONT` and `SD_BOLD` accept local fonts with Latin and Chinese glyphs. The renderer falls back to placeholders without a media library. Keep these inputs outside the project.
+For previews, `SD_MEDIA` may point to a UTF-8 TSV mapping URLs to local files. `SD_FONT` and `SD_BOLD` set the regular and bold fallback fonts for Chinese and other glyphs absent from the packaged faces. The renderer falls back to placeholders without a media library. Keep these inputs outside the project.
 
 For a comparable run, keep the JDK, fonts, fixture media and display size fixed. The benchmark advances a simulated clock by 100 or 68 ms per input. Each interval has two warm-ups and five measured passes. It checks the expected tab after every input, reports p50, p95, p99 and maximum time, and counts samples over 16.67 ms. The Java2D work includes input dispatch and drawing. Measure presented frames on hardware separately.
 
 On Android trace the sections named SportDeck.input and SportDeck.paint. On API 29 or later SportDeck.inputToDrawMs measures the latest key to the start of the next board or focus draw. Repeated input may share a draw. Use frame timeline data for presentation time. The panel cache takes immutable snapshots and excludes live badges, focus rings and changing names.
+
+### Typography
+
+[TypeStyle](../core/src/main/java/tv/sportdeck/TypeStyle.java) selects faces in design units. [TextFit](../core/src/main/java/tv/sportdeck/TextFit.java) measures each candidate at its final size, including a change of face when a number crosses the emphasis threshold. The Android renderer requests tabular figures. Use the emulator to verify exact digit widths and system fallback. Java2D uses the same font files with host-specific shaping.
+
+The [font assets](SOURCES.md#typefaces) are static TrueType files for API 23 and later. Barlow Condensed Bold and ExtraBold match the upstream files. Inter uses four Latin subsets from the Google Fonts variable file (SHA-256 `29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031`). The instances use optical size 14 and weights 400, 500, 600 and 700. Retain Latin Extended, combining marks, punctuation, numeric symbols and the `tnum` feature when refreshing the subsets. Keep the notices with the fonts and update the asset list in `tools/harness.py`.
 
 ### Android TV emulator
 
@@ -86,7 +92,7 @@ Keep direct and proxied results separate. An adb replacement checks signing cont
 
 Run `python3 tools/harness.py gallery` from the project root. The renderer uses the app version in Gradle and the same navigation paths in both languages. Use the font and media settings above. Optional `SD_GALLERY_FEEDS` points to a directory of scoreboard responses named by competition key, such as `eng.1.json`. These supply current competition artwork. The featured games retain their fixture IDs, scores and dates.
 
-Render Schedule and Results in the same time zone in both languages. Check the first day on each page and the week selector. Export both languages to WebP. Use a width of 1600 px for Spotlight and 1200 px for the other stills. For each NBA animation, combine `lead`, `shot-dark`, `nba` and `lead-light` in that order at 960 × 540 with a two-second delay. Keep the animation inside the expandable section.
+Use the same match and metric for the two languages. Check the NBA scoring leaders for long names and the advanced stats for percentage alignment. Render Schedule and Results in the same time zone in both languages. Check the first day on each page and the week selector. Export both languages to WebP. Use a width of 1600 px for Spotlight and 1200 px for the other stills. For each NBA animation, combine `lead`, `shot-dark`, `nba` and `lead-light` in that order at 960 × 540 with a two-second delay. Keep the animation inside the expandable section.
 
 Review both guides with the images loaded. The source check requires the complete `-en.webp` and `-zh.webp` sets in the corresponding guides.
 

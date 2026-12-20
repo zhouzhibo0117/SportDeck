@@ -89,6 +89,8 @@ public final class ReadmeGallery {
     deck.appearance = 2;
     capture("lead", OK);
     capture("shot-dark", RIGHT);
+    capture("insights", RIGHT, RIGHT);
+    keys(LEFT, LEFT);
     deck.appearance = 1;
     capture("nba");
     capture("lead-light", LEFT);
@@ -148,15 +150,22 @@ public final class ReadmeGallery {
     deck.appearance = 2;
     deck.page = Deck.Page.RANKINGS;
     Browse b = deck.browse;
-    b.enter(League.PREMIER, data.now, false);
-    b.metricIndex = Rankings.Metric.forLeague(League.PREMIER).indexOf(Rankings.Metric.TABLE);
-    b.ranking =
-        new RankingParser(data.names)
-            .parse(League.PREMIER, Rankings.Metric.TABLE, TestData.bytes("standings-eng"));
+    ranking(b, League.PREMIER, Rankings.Metric.TABLE, "standings-eng", "table");
+    keys(BACK);
+    deck.appearance = 1;
+    ranking(b, League.NBA, Rankings.Metric.PTS, "leaders-nba", "leaders");
+  }
+
+  private void ranking(
+      Browse b, League league, Rankings.Metric metric, String fixture, String view)
+      throws Exception {
+    b.enter(league, data.now, false);
+    b.metricIndex = Rankings.Metric.forLeague(league).indexOf(metric);
+    b.replaceRanking(
+        deck, new RankingParser(data.names).parse(league, metric, TestData.bytes(fixture)), data.now);
     b.page = 0;
     b.focus = Browse.Focus.OPTIONS;
-    b.received = data.now;
-    capture("table", DOWN, OK);
+    capture(view, DOWN, OK);
   }
 
   public static void main(String[] args) throws Exception {

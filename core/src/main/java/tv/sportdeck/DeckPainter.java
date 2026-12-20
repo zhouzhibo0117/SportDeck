@@ -83,7 +83,7 @@ public final class DeckPainter extends Painter {
   };
 
   private float navWidth() {
-    return en ? 1068 : 914;
+    return 2 * (960 - TabNavigation.edge(en, 0)) + 12;
   }
 
   private void header(boolean over) {
@@ -100,11 +100,12 @@ public final class DeckPainter extends Painter {
       if (d.navigation) s.movable(Icon.FILTER, 293, 89, 35, filtered ? bg : ink);
       else Icon.FILTER.draw(s, 293, 89, 35, filtered ? bg : ink);
     }
-    float width = navWidth(), step = (width - 12) / Deck.SECTIONS.size();
+    float width = navWidth();
     control(960 - width / 2, 50, width, 78, 39, over);
     String[] names = en ? NAV_EN : NAV_ZH;
     for (int i = 0; i < NAV.length; i++) {
-      float x = 960 + (i - (NAV.length - 1) / 2f) * step;
+      float step = TabNavigation.width(en, i);
+      float x = TabNavigation.edge(en, i) + step / 2;
       boolean chosen = (center ? STUDIO : d.page) == Deck.SECTIONS.get(i);
       if (chosen) s.box(x - step / 2, 56, step, 66, 33, ink);
       caption(
@@ -112,7 +113,7 @@ public final class DeckPainter extends Painter {
           names[i],
           x,
           89,
-          step - 15,
+          step - 26,
           27,
           chosen ? bg : ink,
           CENTER,
@@ -157,10 +158,7 @@ public final class DeckPainter extends Painter {
     else if (d.nav == Deck.MANAGE_FOLLOWS) ring(1050, 176, 306, 66, 33);
     else if (d.nav == Deck.ALERTS) ring(1376, 176, 260, 66, 33);
     else if (d.nav == Deck.SECTIONS.size()) ring(1764, 55, 68, 68, 34);
-    else {
-      float step = (navWidth() - 12) / Deck.SECTIONS.size();
-      ring(960 + (d.nav - NAV.length / 2f) * step, 56, step, 66, 33);
-    }
+    else ring(TabNavigation.edge(en, d.nav), 56, TabNavigation.width(en, d.nav), 66, 33);
   }
 
   void moveRailFocus(int index) {
@@ -231,7 +229,7 @@ public final class DeckPainter extends Painter {
       Match.Team team = m.teamAt(i);
       float x = i == 0 ? 410 : 1510;
       badge(team, x, 358, 248, 184);
-      mid(team.name(en), x, 500, 522, 45, ink);
+      teamLabel(team.name(en), x, 500, 522, 45, CENTER, ink);
       if (!d.auto())
         caption(
             m.scored() ? Icon.INSIGHTS : Icon.PODIUM,

@@ -89,10 +89,12 @@ final class AboutPainter extends Painter {
   }
 
   private void rows(AboutContent content) {
-    int i = 0;
-    for (AboutContent.Row row : content.rows) {
-      float y = 467 + 176 * i++;
-      if (i > 1) s.line(INSET, y - 84, RIGHT_EDGE, y - 84, 2, soft);
+    boolean compact = content.rows.size() == 4;
+    float step = compact ? 142 : 176;
+    for (int i = 0; i < content.rows.size(); i++) {
+      AboutContent.Row row = content.rows.get(i);
+      float y = (compact ? 435 : 467) + step * i;
+      if (i > 0) s.line(INSET, y - step / 2, RIGHT_EDGE, y - step / 2, 2, soft);
       int tint = row.icon == Icon.WARNING ? orange : blue;
       disc(INSET + 40, y, 40, blend(card, tint, .12f));
       row.icon.draw(s, INSET + 40, y, 42, tint);
@@ -123,15 +125,7 @@ final class AboutPainter extends Painter {
       s.box(INSET, 586, 655, 12, 6, soft);
       if (update.progress() > 0) s.box(INSET, 586, 655 * update.progress() / 100f, 12, 6, blue);
     } else if (update.phase() == UpdateState.Phase.AVAILABLE) {
-      String note = action.name;
-      int split = en ? 40 : 22;
-      if (note.length() > split && en) {
-        int space = note.lastIndexOf(' ', split);
-        if (space >= 30) split = space;
-      }
-      if (split < note.length() && Character.isLowSurrogate(note.charAt(split))) split--;
-      left(note.substring(0, Math.min(note.length(), split)), INSET, 570, 695, 28, ink);
-      if (note.length() > split) left(note.substring(split).trim(), INSET, 616, 695, 28, ink);
+      TextFit.twoLines(s, action.name, INSET, 590, 695, 28, LEFT, ink, 26);
     } else left(action.name, INSET, 588, 690, 29, ink);
     if (!action.value.isEmpty()) {
       int tint = dark ? BLACK : WHITE;

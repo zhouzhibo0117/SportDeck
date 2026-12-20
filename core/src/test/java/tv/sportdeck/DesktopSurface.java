@@ -124,18 +124,9 @@ final class DesktopSurface implements Surface {
 
   private final Map<String, Artwork> measurements = new HashMap<>();
   private final Map<String, BufferedImage> decoded = new HashMap<>();
-  private final Font normal, bold;
-
-  private static Font type(String key, int style) throws Exception {
-    String path = System.getenv(key);
-    return path == null
-        ? new Font("SansSerif", style, 24)
-        : Font.createFont(Font.TRUETYPE_FONT, new File(path));
-  }
+  private final DesktopText type = new DesktopText();
 
   DesktopSurface() throws Exception {
-    normal = type("SD_FONT", Font.PLAIN);
-    bold = type("SD_BOLD", Font.BOLD);
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setRenderingHint(
         RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
@@ -274,13 +265,11 @@ final class DesktopSurface implements Surface {
     g.fill(new RoundRectangle2D.Float(x, y, w, h, r * 2, r * 2));
   }
 
-  private Font font(float size, boolean strong) {
-    return (strong ? bold : normal).deriveFont(size);
-  }
-
   @Override
   public float measure(String text, float size, boolean strong) {
-    return (float) font(size, strong).getStringBounds(text, g.getFontRenderContext()).getWidth();
+    return text.isEmpty()
+        ? 0
+        : type.layout(text, size, strong, g.getFontRenderContext()).getAdvance();
   }
 
   @Override
@@ -295,17 +284,17 @@ final class DesktopSurface implements Surface {
     labels.add(text);
     if (recording != null) recording.add(text);
     paint(c, 0);
-    g.setFont(font(size, strong));
-    FontMetrics fm = g.getFontMetrics();
-    float pos = x - measure(text, size, strong) * (align + 1) * .5f;
-    if (pos < -.1 || pos + measure(text, size, strong) > 1920.1 || y < 0 || y > 1080)
+    if (text.isEmpty()) return;
+    java.awt.font.TextLayout layout = type.layout(text, size, strong, g.getFontRenderContext());
+    float width = layout.getAdvance();
+    float pos = x - width * (align + 1) * .5f;
+    if (pos < -.1 || pos + width > 1920.1 || y < 0 || y > 1080)
       throw new AssertionError("Out of frame: " + text);
     if (!text.trim().isEmpty() && (c >>> 24) > 70) {
-      textBounds.boxes.add(
-          new Rectangle2D.Float(pos, y - .38f * size, measure(text, size, strong), .76f * size));
+      textBounds.boxes.add(new Rectangle2D.Float(pos, y - .38f * size, width, .76f * size));
       textBounds.text.add(text);
     }
-    g.drawString(text, pos, y + (fm.getAscent() - fm.getDescent()) / 2f);
+    layout.draw(g, pos, y + (layout.getAscent() - layout.getDescent()) / 2f);
   }
 
   void supply(String url, BufferedImage image) {

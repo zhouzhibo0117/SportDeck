@@ -4,28 +4,28 @@
 Follow six games at once, explore shot charts and watch live video.</p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.13.1"><kbd>v0.13.1</kbd></a>
+  <a href="../../releases/tag/v0.13.2"><kbd>v0.13.2</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.13.1/SportDeck-0.13.1.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.13.2/SportDeck-0.13.2.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four more games along the bottom](docs/images/spotlight-en.webp)
 
 ## Install
 
-**0.13.1** · Android TV 6.0+ · 481 KiB · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0131-checks)
+**0.13.2** · Android TV 6.0+ · 881 KiB · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0132-checks)
 
 **Compatible devices** · Android TV and Google TV sets, boxes and streaming sticks that allow APK installation. Use the directional pad, OK and Back. Live video also requires a working system WebView and support for the stream’s audio and video codecs.
 
-**Already on 0.13.0?** Open **Settings → About SportDeck → Updates & feedback** and press **OK** to [check for updates](#check-for-updates).
+**Running 0.13.0 or later?** Open **Settings → About SportDeck → Updates & feedback** and press **OK** to [check for updates](#check-for-updates).
 
-1. Download the [signed APK](../../releases/download/v0.13.1/SportDeck-0.13.1.apk) and [SHA-256 file](../../releases/download/v0.13.1/SportDeck-0.13.1.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Transfer `SportDeck-0.13.1.apk` to the device over the network or by USB. Open the file and confirm installation.
+1. Download the [signed APK](../../releases/download/v0.13.2/SportDeck-0.13.2.apk) and [SHA-256 file](../../releases/download/v0.13.2/SportDeck-0.13.2.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Transfer `SportDeck-0.13.2.apk` to the device over the network or by USB. Open the file and confirm installation.
 3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 **Upgrading from 0.12.1 or earlier?** Install the APK over your existing release to keep your follows, layouts and settings. In-app updates start with 0.13.0.
@@ -33,7 +33,7 @@ Follow six games at once, explore shot charts and watch live video.</p>
 <details>
 <summary>Alternative download and ADB installation</summary>
 
-The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-0.13.1.apk`.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-0.13.2.apk`.
 
 Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 
@@ -42,6 +42,8 @@ Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#re
 ## Check for updates
 
 Open **Settings → About SportDeck → Updates & feedback** and press **OK**. When an update is available, review its size and release notes. Press **OK** again to download, or **Back** during the transfer to cancel.
+
+If **Update syncing** appears, the signed update and the latest release differ. Check again in a few minutes.
 
 SportDeck checks the file before Android asks you to confirm installation. If Android lists installation sources, select **SportDeck**, allow installation and return to the app. [Verification and troubleshooting](docs/APP_UPDATES.md)
 
@@ -58,11 +60,15 @@ SportDeck checks the file before Android asks you to confirm installation. If An
 2. Use **Left** and **Right** to switch tabs. **Tactics** shows formations or shot charts. **Box Score** covers team and player stats.
 3. From the main score, press **Up**. **Left** and **Right** switch pages immediately. Press **Down** or **OK** to enter a page. **Back** moves up one level.
 
+Scores and stats use fixed-width digits. Long player names can wrap onto a second line. Choose **Settings → Ranking text → Large** for six rows per page instead of eight.
+
 The schedule groups games by the TV’s local day. Cards show Today, Tomorrow or Yesterday for nearby games. In **Results**, select the date range and press **Left** or **Right** to change weeks. Press **OK** to pick a date.
 
 | Multiview · Six games | NBA · Shot charts |
 | --- | --- |
 | ![Six football and NBA games in Multiview](docs/images/multiview-en.webp) | ![Atlanta Hawks and Denver Nuggets shots in light mode](docs/images/nba-en.webp) |
+| **NBA · Scoring leaders** | **NBA · Advanced stats** |
+| ![NBA scoring leaders with player names, teams and per-game averages](docs/images/leaders-en.webp) | ![Atlanta and Denver compared by shooting efficiency, rebounding and possessions](docs/images/insights-en.webp) |
 | **Football · Starting lineups** | **Player focus · Recent games** |
 | ![Bayern Munich and Werder Bremen formations](docs/images/lineup-en.webp) | ![Jamal Murray’s recent games and scoring target](docs/images/player-en.webp) |
 | **Football · Shots and corners** | **Rankings · League table** |
@@ -93,7 +99,7 @@ Open **Settings → About SportDeck**. Up and Down select a topic. Left and Righ
 | Service status | Last sync, failures and cached scores for each of the 24 competitions |
 | Remote guide | Home, live feeds, schedule, results and player profiles |
 | Privacy & storage | Network requests, local records and cache controls |
-| Credits & licence | Media, data and map sources, full MIT licence |
+| Credits & licence | Data, artwork, maps, fonts and the MIT licence |
 | Updates & feedback | Check for app updates or scan the QR code for releases and issues |
 
 ## Live video
@@ -152,7 +158,7 @@ Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, ima
 
 [Android TV emulator tests](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[0.13.1 source ZIP](../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip) · [SHA-256 checksum](../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip.sha256)
+[0.13.2 source ZIP](../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip) · [SHA-256 checksum](../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 
@@ -166,4 +172,4 @@ The [SDK harness](docs/DEVELOPMENT.md#sdk-harness) uses Python 3.9+, JSON-java 2
 
 [Contribute](CONTRIBUTING.md) · [Issues](../../issues) · [Security](SECURITY.md) · [Release history](CHANGELOG.md) · [CI workflow](.github/workflows/check.yml)
 
-SportDeck code is licensed under [MIT](LICENSE). Third-party data, logos, photos and test extracts retain their original rights. [Credits and terms](docs/SOURCES.md#images-and-fixtures)
+SportDeck code is licensed under [MIT](LICENSE). The bundled [fonts](docs/SOURCES.md#typefaces) use the SIL Open Font License. Third-party data, logos, photos and test extracts retain their original rights. [Credits and terms](docs/SOURCES.md#images-and-fixtures)

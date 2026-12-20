@@ -1,27 +1,46 @@
 # Release verification
 
-2026-12-20 · SportDeck 0.13.1 · version code 40 · `tv.sportdeck.live`
+2026-12-20 · SportDeck 0.13.2 · version code 41 · `tv.sportdeck.live`
 
 ## Release files
 
-Release links target `0.13.1`.
+Release links target `0.13.2`.
 
-[0.13.1 release](../../../releases/tag/v0.13.1) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[0.13.2 release](../../../releases/tag/v0.13.2) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.13.1.apk](../../../releases/download/v0.13.1/SportDeck-0.13.1.apk) · 492,130 bytes | [SHA-256](../../../releases/download/v0.13.1/SportDeck-0.13.1.apk.sha256) · `f6f9de1916b2aece7ad41fcf54772a1486f37e826f9fcb6aa83b081cb718cedf` |
-| [SportDeck-0.13.1-source.zip](../../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip) | [SHA-256](../../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip.sha256) · generated from the tag |
+| [SportDeck-0.13.2.apk](../../../releases/download/v0.13.2/SportDeck-0.13.2.apk) · 902,343 bytes | [SHA-256](../../../releases/download/v0.13.2/SportDeck-0.13.2.apk.sha256) · `4b7ad766652b518ddf2ac49c048f5f24244f0376b46aa10ead14f2448b5db9ba` |
+| [SportDeck-0.13.2-source.zip](../../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip) | [SHA-256](../../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-0.13.1.apk.sha256
-sha256sum -c SportDeck-0.13.1-source.zip.sha256
-apksigner verify --print-certs SportDeck-0.13.1.apk
+sha256sum -c SportDeck-0.13.2.apk.sha256
+sha256sum -c SportDeck-0.13.2-source.zip.sha256
+apksigner verify --print-certs SportDeck-0.13.2.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-0.13.1.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-0.13.2.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
+
+## 0.13.2 checks
+
+Android TV 16 emulator, API 36. The last physical TV check used [0.13.0](#0130-checks).
+
+### Release build
+
+- Installed the signed 0.13.1 APK on a dedicated Android TV emulator and selected Simplified Chinese and Light. An in-place ADB install of 0.13.2 retained both preferences. The installed APK matched the release file by SHA-256.
+- Checked Home, Overview, What’s new, Updates & feedback and Back in Chinese Light and English Dark. The crash buffer was empty. This run covered installation and navigation. Public channel checks run [after publication](APP_UPDATES.md#channel-checks).
+- Rebuilt the application from the source ZIP. The contents of all 17 APK entries matched the tested release. The two APK containers have different hashes. Use the published checksum for the download.
+
+### Typography and navigation
+
+- The SDK release build passed 5,728 checks. The APK contains six Latin font files and two licence notices. None of the fonts includes Han characters. Gradle also passed with a separate host font for Chinese.
+- A fixture build on Android TV 16 rendered 66 states in both languages and both themes at 1920 × 1080. The light runs used reduced motion. Of 12,214 text runs, none extended outside the viewport or overlapped another label in the same layer. The cache counters use an explicit ellipsis while loading.
+- Sixteen player overlay captures covered feed selection, docking, the score strip and pause. Android reported no ellipsized lines. These checks used a blank video surface. Live decoding and TCL rendering remain untested for this change.
+- At 1280 × 720 the search dialog hid its duplicate heading. Both languages kept the full name and both action buttons above the keyboard.
+- The pre-release test build passed Home, About, updates and Back. At 1280 × 720 the large NBA points table kept Shai Gilgeous-Alexander and Giannis Antetokounmpo on one line.
+- Both 65-key runs kept the same process. After warm-up, a separate 60-key run on SwiftShader measured 85 ms median / 129 ms p95 with system fonts and 85 ms / 109 ms with the new fonts. Both builds missed frame deadlines. Timings varied with host load.
 
 ## 0.13.1 checks
 

@@ -9,6 +9,8 @@ import subprocess
 from urllib.parse import unquote
 import zipfile
 
+from harness import FONT_ASSETS
+
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "../.."
 PROJECT_LINK = re.compile(
@@ -22,7 +24,7 @@ GITHUB_ROUTE = re.compile(
 )
 GALLERY = (
     "spotlight", "multiview", "lineup", "football", "nba", "nba-tabs",
-    "player", "table", "schedule", "history", "filter", "center", "updates",
+    "player", "table", "leaders", "insights", "schedule", "history", "filter", "center", "updates",
 )
 LOCALES = {"README.md": "en", "README.zh-CN.md": "zh"}
 
@@ -44,6 +46,7 @@ FILES = (
     "README.md", "build.gradle.kts", "settings.gradle.kts", "app/build.gradle.kts",
     "core/build.gradle.kts", "gradlew", "gradlew.bat", "gradle/wrapper/LICENSE",
     "gradle/wrapper/gradle-wrapper.properties", "gradle/wrapper/gradle-wrapper.jar",
+    *("app/src/main/assets/fonts/" + name for name in FONT_ASSETS),
     "app/src/main/AndroidManifest.xml", "app/src/main/assets/names.tsv",
     "app/src/main/res/drawable/icon.xml", "app/src/main/res/drawable-xhdpi/banner.png",
     "app/src/main/res/values/styles.xml", "tools/harness.py", "tools/emulator_smoke.py", "tools/live_rules.py", "tools/app_updates.py", "tools/atlas.py", "tools/portrait_index.py", "tools/source_archive.py",
@@ -116,6 +119,10 @@ def inspect(path, files):
         metadata = data[12:16] == b"VP8X" and len(data) >= 21 and data[20] & 0x0C
         if data[:4] != b"RIFF" or data[8:12] != b"WEBP" or metadata:
             raise SystemExit(f"Expected a WebP screenshot without metadata: {path.name}")
+        return
+    if path.suffix == ".ttf":
+        if path.read_bytes()[:4] != b"\0\1\0\0":
+            raise SystemExit(f"Invalid TrueType font: {path.name}")
         return
     if path.suffix in {".jar", ".png"}:
         return

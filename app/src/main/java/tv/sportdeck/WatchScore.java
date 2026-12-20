@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.*;
+import android.text.*;
+import android.text.style.MetricAffectingSpan;
 import android.view.*;
 import android.widget.*;
 import java.io.*;
@@ -12,6 +14,7 @@ import java.util.concurrent.*;
 /** Score overlay with the provider clock. */
 final class WatchScore {
   private final TextView strip;
+  private final MetricAffectingSpan scoreFace;
   private final Activity owner;
   private final boolean en;
   private final Handler ui = new Handler(Looper.getMainLooper());
@@ -27,12 +30,16 @@ final class WatchScore {
     owner = context;
     en = english;
     strip = new TextView(context);
+    BoardFonts fonts = BoardFonts.get(context.getAssets());
+    fonts.apply(strip, TypeStyle.BODY);
+    scoreFace = fonts.span(TypeStyle.STAT);
     int h = context.getResources().getDisplayMetrics().heightPixels;
     int w = context.getResources().getDisplayMetrics().widthPixels;
     strip.setTextColor(Color.WHITE);
     strip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * .026f);
     strip.setGravity(Gravity.CENTER);
-    strip.setMaxLines(2);
+    strip.setMaxLines(3);
+    strip.setEllipsize(TextUtils.TruncateAt.END);
     strip.setPadding(h / 24, h / 60, h / 24, h / 60);
     strip.setMaxWidth((int) (w * .82f));
     GradientDrawable background = new GradientDrawable();
@@ -92,18 +99,26 @@ final class WatchScore {
 
   void paint() {
     if (stopped || SystemClock.elapsedRealtime() >= until) return;
-    strip.setText(
-        match.teamAt(0).abbr
-            + "   "
-            + match.displayScore()
-            + "   "
-            + match.teamAt(1).abbr
-            + "      "
-            + match.status(en)
-            + "\n"
-            + (en ? "Data  " : "数据  ")
-            + (fetched > 0 ? Dates.format(fetched, "HH:mm:ss") : "—")
-            + (en ? "    ·    May be ahead of video" : "    ·    比分可能领先画面"));
+    String prefix = match.teamAt(0).abbr + "   ";
+    String score = match.displayScore();
+    SpannableString text =
+        new SpannableString(
+            prefix
+                + score
+                + "   "
+                + match.teamAt(1).abbr
+                + "      "
+                + match.status(en)
+                + "\n"
+                + (en ? "Data  " : "数据  ")
+                + (fetched > 0 ? Dates.format(fetched, "HH:mm:ss") : "—")
+                + (en ? "    ·    May be ahead of video" : "    ·    比分可能领先画面"));
+    text.setSpan(
+        scoreFace,
+        prefix.length(),
+        prefix.length() + score.length(),
+        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    strip.setText(text);
     strip.setVisibility(View.VISIBLE);
   }
 

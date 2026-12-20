@@ -76,7 +76,7 @@ final class DetailPainter extends Painter {
           true,
           false);
     }
-    right(m.teamAt(0).name(en), 553, 230, 461, 42, ink);
+    teamLabel(m.teamAt(0).name(en), 553, 230, 461, 42, RIGHT, ink);
     s.beginMatch(m);
     badge(m.teamAt(0), 646, 230, 146, 126);
     if (m.scored() && m.state != State.PRE) s.scoreboard(m, 208, 88, 446, ink);
@@ -99,7 +99,7 @@ final class DetailPainter extends Painter {
         26,
         m.live() ? red : muted);
 
-    left(m.teamAt(1).name(en), 1367, 230, 463, 42, ink);
+    teamLabel(m.teamAt(1).name(en), 1367, 230, 463, 42, ink);
     control(389, 327, 1142, 78, 39, false);
     for (int i = 0; i < Deck.DETAIL_TABS; i++)
       pill(

@@ -4,28 +4,28 @@
 六场比分同屏，查看阵型、投篮图和球员档案。支持多线路直播。</p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.13.1"><kbd>v0.13.1</kbd></a>
+  <a href="../../releases/tag/v0.13.2"><kbd>v0.13.2</kbd></a>
   <a href="#安装"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="../../releases/download/v0.13.1/SportDeck-0.13.1.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
+  <a href="README.md">English</a> · <a href="../../releases/download/v0.13.2/SportDeck-0.13.2.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
 </p>
 
 ![主赛场显示拜仁慕尼黑对云达不来梅的比分，下方列出另外四场比赛](docs/images/spotlight-zh.webp)
 
 ## 安装
 
-**0.13.1** · Android TV 6.0 及以上 · 481 KiB · [版本记录](CHANGELOG.md) · [测试记录](docs/VERIFICATION.md#0131-checks)
+**0.13.2** · Android TV 6.0 及以上 · 881 KiB · [版本记录](CHANGELOG.md) · [测试记录](docs/VERIFICATION.md#0132-checks)
 
 **适用设备** · 支持安装 APK 的 Android TV 和 Google TV 电视、电视盒子及电视棒。日常操作只需方向键、确认键和返回键。直播还需要可用的系统 WebView 和相应的音视频解码能力。
 
-**已经安装 0.13.0？** 打开「设置 → 关于 SportDeck → 更新与反馈」，按**确认**[检查更新](#检查更新)。
+**已安装 0.13.0 或更高版本？** 打开「设置 → 关于 SportDeck → 更新与反馈」，按**确认**[检查更新](#检查更新)。
 
-1. 下载[正式版 APK](../../releases/download/v0.13.1/SportDeck-0.13.1.apk) 和 [SHA-256 校验文件](../../releases/download/v0.13.1/SportDeck-0.13.1.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
-2. 通过局域网或 U 盘将 `SportDeck-0.13.1.apk` 传到设备，打开文件并确认安装。
+1. 下载[正式版 APK](../../releases/download/v0.13.2/SportDeck-0.13.2.apk) 和 [SHA-256 校验文件](../../releases/download/v0.13.2/SportDeck-0.13.2.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
+2. 通过局域网或 U 盘将 `SportDeck-0.13.2.apk` 传到设备，打开文件并确认安装。
 3. 联网后打开 **SportDeck**。从右上角齿轮进入设置，可调整语言、主题、[动态效果与对比度](docs/ACCESSIBILITY.md#adjust-the-display)。
 
 从 0.12.1 或更早版本升级时，直接覆盖安装即可保留关注、布局和设置。
@@ -33,7 +33,7 @@
 <details>
 <summary>备用下载与 ADB 安装</summary>
 
-[更新分支](../../tree/app-updates)提供相同的正式版 APK。发布后会[自动检查](docs/APP_UPDATES.md#channel-checks)各条清单地址，并用签名清单中的 SHA-256 核对两份 APK。电视已授权 ADB 时，可运行 `adb install -r SportDeck-0.13.1.apk`。
+[更新分支](../../tree/app-updates)提供相同的正式版 APK。发布后会[自动检查](docs/APP_UPDATES.md#channel-checks)各条清单地址，并用签名清单中的 SHA-256 核对两份 APK。电视已授权 ADB 时，可运行 `adb install -r SportDeck-0.13.2.apk`。
 
 自 0.5.0 起，正式版使用同一份[签名证书](docs/VERIFICATION.md#release-files)。调试版使用独立签名。卸载会清除本机数据。
 
@@ -42,6 +42,8 @@
 ## 检查更新
 
 进入「设置 → 关于 SportDeck → 更新与反馈」，按**确认**检查更新。有新版本时，先查看安装包大小和更新说明，再按**确认**下载。下载中按**返回**可取消。
+
+若显示「更新同步中」，说明签名清单与最新发布的安装包尚未同步。稍后再检查一次。
 
 校验通过后，按电视提示确认安装。若系统列出安装来源，选中 **SportDeck**，允许安装后返回。[校验与故障排查](docs/APP_UPDATES.md)
 
@@ -58,11 +60,15 @@
 2. 进入详情后，**左右**切页。「战术」看足球阵型或 NBA 投篮图，「技术统计」看球队和球员数据。
 3. 从主比分区按**上**进入顶栏。按**左、右**直接切页，按**下**或**确认**进入页面，按**返回**退一层。
 
+比分和技术统计采用等宽数字，长姓名可分两行显示。需要放大榜单时，进入「设置 → 榜单字号 → 大字」，每页从八行改为六行。
+
 赛程按电视所在时区分组。比赛卡片用「今天」「明天」「昨天」标注临近场次。查看往期赛果时，在「历史」选中日期栏，按**左右**切周，按**确认**选日期。
 
 | 多场同屏 · 六场比赛 | NBA · 投篮分布 |
 | --- | --- |
 | ![六格同屏展示足球和 NBA 比赛](docs/images/multiview-zh.webp) | ![亮色模式下，老鹰和掘金的投篮位置](docs/images/nba-zh.webp) |
+| **NBA · 得分榜** | **NBA · 进阶数据** |
+| ![NBA 得分榜中的球员姓名、球队和场均数据](docs/images/leaders-zh.webp) | ![老鹰与掘金的投篮效率、篮板率和回合数对比](docs/images/insights-zh.webp) |
 | **足球 · 首发阵型** | **球员专注 · 近期表现** |
 | ![拜仁慕尼黑与云达不来梅的首发阵型](docs/images/lineup-zh.webp) | ![Jamal Murray 的近期比赛和本场目标](docs/images/player-zh.webp) |
 | **足球 · 射门与角球** | **排行 · 联赛积分榜** |
@@ -93,7 +99,7 @@
 | 服务状态 | 24 项赛事的同步时间、失败状态和缓存 |
 | 遥控器指南 | 赛场、直播、赛程、历史、球员档案 |
 | 隐私与存储 | 网络请求、本机记录和清理路径 |
-| 来源与许可 | 图片、赛事数据、地图来源、MIT 原文 |
+| 来源与许可 | 数据、图片、地图、字体来源与 MIT 许可原文 |
 | 更新与反馈 | 检查应用更新，扫码查看正式版或反馈问题 |
 
 ## 视频直播
@@ -175,7 +181,7 @@
 
 [Android TV 模拟器回归测试](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[0.13.1 源码 ZIP](../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip) · [SHA-256 校验文件](../../releases/download/v0.13.1/SportDeck-0.13.1-source.zip.sha256)
+[0.13.2 源码 ZIP](../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip) · [SHA-256 校验文件](../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip.sha256)
 
 安装 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0，设置 `ANDROID_HOME`，在仓库根目录运行 Gradle Wrapper。
 
@@ -189,4 +195,4 @@ Windows 使用 `gradlew.bat :app:assembleDebug`。调试包生成在 `app/build/
 
 [参与贡献](CONTRIBUTING.md) · [问题列表](../../issues) · [安全反馈](SECURITY.md) · [版本记录](CHANGELOG.md) · [持续集成](.github/workflows/check.yml)
 
-SportDeck 自有代码采用 [MIT 许可证](LICENSE)。第三方数据、标志、照片和测试样本的权利归原权利人所有。[来源与许可](docs/SOURCES.md#images-and-fixtures)
+SportDeck 自有代码采用 [MIT 许可证](LICENSE)。内置的[西文字体](docs/SOURCES.md#typefaces)采用 SIL 开源字体许可证。第三方数据、标志、照片和测试样本的权利归原权利人所有。[来源与许可](docs/SOURCES.md#images-and-fixtures)

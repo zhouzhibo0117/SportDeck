@@ -11,6 +11,8 @@ SportDeck supports Android TV 6.0 and later. Use the directional pad, **OK** and
 | Brightness of the interface | **Appearance → Light**, **Dark** or **System** |
 | Automatic game changes | In **Auto Director**, select the pause control or press **Play/Pause**. Select **Spotlight** under **Home layout** to stay on one game. |
 
+Select **Settings → Ranking text → Large** to show six rows per page. Standard shows eight. The [Latin fonts](SOURCES.md#typefaces) ship with the app. Chinese uses the system font. Names can wrap to two lines, keeping accented letters together. On short displays, the search dialog drops its heading to keep both buttons above the keyboard.
+
 In Full mode the live status and Watch live icons pulse together every 2.8 seconds. Scores and clock text stay still. Stale games use a warning mark. Less Motion and Solid keep the icons static. Pause Auto Director separately to stop rotation. If Android's animator duration scale is zero, SportDeck also suppresses animations and pauses automatic rotation on resume.
 
 The Home filter uses a funnel icon. Its fill changes with the filter state. The picker lists the selected competitions. Maps center on a known city without a fixed marker. Less Motion, Solid and a zero Android animation scale skip camera movement. Solid keeps cards opaque.
@@ -21,7 +23,7 @@ The icon and caption at the lower right fade together after one second. With ani
 
 On a keyboard, use the arrow keys, **Enter** and **Escape**. **Space** maps to Play/Pause. The [remote guide](REMOTE.md) lists shortcuts for results, rankings and game details.
 
-**About SportDeck** exposes each topic, page content and Back as virtual controls. Multi-page topics also expose Next. The QR label reads “GitHub. SportDeck.” **Settings → Ranking text → Large** displays six rows. Standard displays eight.
+**About SportDeck** exposes each topic, page content and Back as virtual controls. Multi-page topics also expose Next. The QR label reads “GitHub. SportDeck.”
 
 The [physical TV checks](VERIFICATION.md#functional-checks) covered navigation and both themes. TalkBack and switch access have not been verified on a TV.
 

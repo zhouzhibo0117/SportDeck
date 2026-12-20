@@ -48,17 +48,17 @@ final class AboutContent {
               .add(Icon.SHIELD, d.tr("直播规则", "Live rules"), d.video.service.version(d));
         return new AboutContent(d.tr("本版更新", "What’s new"))
             .add(
-                Icon.WATCH,
-                d.tr("首页直播", "Watch live"),
-                d.tr("找到可播线路后显示入口", "Appears when a feed is ready"))
+                Icon.TABLE,
+                d.tr("比分与统计", "Scores and stats"),
+                d.tr("比分和关键数据使用新字体，数字等宽对齐", "New typefaces and aligned digits"))
             .add(
-                Icon.CALENDAR,
-                d.tr("比赛日期", "Dates"),
-                d.tr("赛程按天分组，历史赛果标注月日", "Daily schedules and calendar badges for results"))
+                Icon.PEOPLE,
+                d.tr("长姓名", "Long names"),
+                d.tr("按列宽调整字号，必要时分两行显示", "Names fit the column or wrap to a second line"))
             .add(
-                Icon.PACKAGE,
+                Icon.SYNC,
                 d.tr("应用更新", "App updates"),
-                d.tr("关于 → 更新与反馈 → 检查应用更新", "About → Updates & feedback → Check for updates"));
+                d.tr("清单与发布版本不一致时显示“更新同步中”", "Update syncing appears while versions differ"));
       case STATUS:
         return status(d, page);
       case REMOTE:
@@ -245,6 +245,7 @@ final class AboutContent {
             d.tr(
                 "Natural Earth  ·  GeoNames（CC BY 4.0，坐标经取整）",
                 "Natural Earth  ·  GeoNames (CC BY 4.0, coordinates rounded)"))
+        .add(Icon.LANGUAGE, d.tr("字体", "Typefaces"), "Inter  ·  Barlow Condensed  ·  SIL OFL 1.1")
         .add(
             Icon.SHIELD,
             d.tr("SportDeck 代码 · MIT", "SportDeck code · MIT"),

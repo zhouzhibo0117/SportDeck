@@ -6,8 +6,7 @@ final class AndroidSurface implements Surface {
   private final Paint p =
       new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
   private final Paint.FontMetrics metrics = new Paint.FontMetrics();
-  private final Typeface regular = Typeface.create("sans-serif", Typeface.NORMAL);
-  private final Typeface bold = Typeface.create("sans-serif", Typeface.BOLD);
+  private final BoardFonts fonts;
   private final RectF rect = new RectF();
   private final Path path = new Path();
   private final Pictures images;
@@ -165,7 +164,8 @@ final class AndroidSurface implements Surface {
     p.setShader(null);
   }
 
-  AndroidSurface(Pictures images) {
+  AndroidSurface(Pictures images, BoardFonts fonts) {
+    this.fonts = fonts;
     this.images = images;
   }
 
@@ -362,11 +362,23 @@ final class AndroidSurface implements Surface {
   }
 
   private float previousSize;
-  private boolean previousBold;
+  private Paint previousBrush;
+  private final Paint[] brushes = new Paint[TypeStyle.values().length * 2];
 
-  private void font(float size, boolean strong) {
-    p.setTextSize(size);
-    p.setTypeface(strong ? bold : regular);
+  /** Retain one paint per face and number style. Mixed tables alternate them on every cell. */
+  private Paint font(String text, float size, boolean strong) {
+    TypeStyle role = TypeStyle.of(text, size, strong);
+    boolean tabular = role.tabular(text);
+    int key = role.ordinal() * 2 + (tabular ? 1 : 0);
+    Paint brush = brushes[key];
+    if (brush == null) {
+      brush = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+      brush.setTypeface(fonts.face(role));
+      if (tabular) brush.setFontFeatureSettings(BoardFonts.TABULAR);
+      brushes[key] = brush;
+    }
+    brush.setTextSize(size);
+    return brush;
   }
 
   @Override
@@ -375,30 +387,28 @@ final class AndroidSurface implements Surface {
       String key = (char) (((int) size << 1) + (strong ? 1 : 0)) + text;
       Float cached = measures.get(key);
       if (cached != null) return cached;
-      font(size, strong);
-      float result = p.measureText(text);
+      float result = font(text, size, strong).measureText(text);
       measures.put(key, result);
       return result;
     }
-    font(size, strong);
-    return p.measureText(text);
+    return font(text, size, strong).measureText(text);
   }
 
   @Override
   public void label(
       String text, float x, float y, float size, boolean strong, int align, int color) {
-    paint(color, 0);
-    font(size, strong);
-    if (size != previousSize || previousBold != strong) {
-      p.getFontMetrics(metrics);
+    Paint brush = font(text, size, strong);
+    brush.setColor(color);
+    if (size != previousSize || brush != previousBrush) {
+      brush.getFontMetrics(metrics);
       previousSize = size;
-      previousBold = strong;
+      previousBrush = brush;
     }
-    p.setTextAlign(
+    brush.setTextAlign(
         align == CENTER
             ? Paint.Align.CENTER
             : align == LEFT ? Paint.Align.LEFT : Paint.Align.RIGHT);
-    canvas.drawText(text, x, y - (metrics.ascent + metrics.descent) / 2, p);
+    canvas.drawText(text, x, y - (metrics.ascent + metrics.descent) / 2, brush);
   }
 
   @Override

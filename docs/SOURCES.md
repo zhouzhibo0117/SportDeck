@@ -107,7 +107,7 @@ See the [media index](MEDIA.md) for identity checks and trophy links. ESPN suppl
 - Formation examples use [Bayern vs Bremen](https://www.espn.com/soccer/match/_/gameId/401884700) · [Fixture](../tests/fixtures/formation-401884700.json) · [Lecce vs Inter](https://www.espn.com/soccer/match/_/gameId/401874996).
 - Other reviewed sources include [Bara Ndiaye](https://www.fotmob.com/players/1798782/bara-ndiaye) · [Noah Codjo-Evora](https://www.fotmob.com/players/1845066/noah-codjo-evora) · [Olaf Gorter](https://www.fotmob.com/players/1414124/olaf-gorter) · [Konan N’Dri](https://www.fotmob.com/players/1027594/konan-ndri) · [Tiago Gabriel](https://www.fotmob.com/players/1574492/tiago-gabriel) · [Marcus Thuram](https://www.fotmob.com/players/621562/marcus-thuram) · [Curtis Jones](https://www.fotmob.com/players/933768/curtis-jones) · [Paul Erevbenagie](https://www.fotmob.com/players/2155106/paul-erevbenagie).
 
-The app uses system fonts. Test fixtures are compact response extracts. Source links identify provenance. Rights to logos, data and portraits remain with their owners. See also [Gradle Wrapper license](../gradle/wrapper/LICENSE) · [JSON-java](https://github.com/stleary/JSON-java).
+Test fixtures are compact response extracts. Source links identify provenance. Rights to logos, data and portraits remain with their owners. See also [Gradle Wrapper license](../gradle/wrapper/LICENSE) · [JSON-java](https://github.com/stleary/JSON-java).
 
 ### Venue photos and maps
 
@@ -120,6 +120,17 @@ Offline maps use public-domain [Natural Earth](https://www.naturalearthdata.com/
 Run `python3 tools/atlas.py ne_50m_land.zip ne_50m_admin_0_countries.zip ne_50m_rivers_lake_centerlines.zip` with the original [land](https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_land.zip), [country](https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_0_countries.zip) and [river](https://naturalearth.s3.amazonaws.com/50m_physical/ne_50m_rivers_lake_centerlines.zip) archives to regenerate `Land.java`.
 
 City coordinates in `names.tsv` are approximate. Sources include [Natural Earth populated places](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) and [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The club index rounds coordinates to two decimals and adds provider IDs and bilingual names.
+
+## Typefaces
+
+SportDeck includes two font families under the SIL Open Font License 1.1. The APK carries both notices in its fonts directory.
+
+| Family | Use | Source and licence |
+| --- | --- | --- |
+| Inter 4.001 | Latin text, player names and small numbers | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/inter) · [Inter licence](../app/src/main/assets/fonts/OFL-inter.txt) |
+| Barlow Condensed 1.408 | Bold figures and ExtraBold scores | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) · [Barlow licence](../app/src/main/assets/fonts/OFL-barlowcondensed.txt) |
+
+Android supplies Chinese glyphs. Neither family requires a network request. The [build guide](DEVELOPMENT.md#typography) describes the bundled files.
 
 ## Local storage
 

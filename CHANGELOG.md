@@ -1,7 +1,12 @@
 # Release history
 
-## Unreleased
+## [0.13.2](../../releases/tag/v0.13.2)
 
+Android version code 41 · 2026-12-20 · [Download APK](../../releases/download/v0.13.2/SportDeck-0.13.2.apk)
+
+- Use Inter for Latin text and Barlow Condensed for scores and key figures. Chinese follows the TV’s system font.
+- Fit long names across two lines and keep accents together. Reserve space for kickoff times, advancement markers and stat labels.
+- Keep the search field and both actions above the keyboard on compact TV displays.
 - Check the signed update against the latest stable APK. If the primary manifest is stale, try mirrors pinned to the channel commit. Show **Update syncing** while versions disagree.
 - [Verify each update route](docs/APP_UPDATES.md#channel-checks) after publication and again after the shared cache interval. Report legacy Fastly issues as warnings.
 

@@ -38,7 +38,7 @@ final class CenterPainter extends Painter {
       float x = side == 0 ? 490 : 1430;
       Match.Team team = game.teamAt(side);
       badge(team, x, 267, 168, 126);
-      mid(team.name(en), x, 371, 594, 38, ink);
+      teamLabel(team.name(en), x, 371, 594, 38, CENTER, ink);
     }
     mid(
         game.state == Match.State.PRE ? Dates.format(game.start, "HH:mm") : game.displayScore(),

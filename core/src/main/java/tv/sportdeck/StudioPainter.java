@@ -181,7 +181,7 @@ final class StudioPainter extends Painter {
         Match.Team team = screen.game.teamAt(i);
         float x = 260 + 310 * i;
         badge(team, x, 469, 104);
-        mid(team.name(en), x, 563, 286, 29, ink);
+        teamLabel(team.name(en), x, 563, 286, 29, CENTER, ink);
         Integer rest = screen.data == null ? null : screen.data.rest.get(team.id);
         mid(rest == null ? "—" : rest + t(" 天休息", " rest days"), x, 679, 260, 29, blue);
         mid(

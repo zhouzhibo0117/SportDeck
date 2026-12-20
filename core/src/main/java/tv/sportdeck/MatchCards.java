@@ -75,12 +75,12 @@ final class MatchCards extends Painter {
     float phaseW = Math.min(limit, s.measure(label, phaseSize, true) + 4);
     float leagueW = w - pad * 2 - phaseW - 64 - ((large || live) ? 31 : 0);
     String comp = m.league.compact(en);
-    float available = leagueW - (d.favorite(m) ? 26 : 0);
-    if (s.measure(comp, large ? 26 : 23, true) > available) comp = m.league.tile(en);
+    float available = leagueW + 6 - (d.favorite(m) ? 26 : 0);
+    if (s.measure(comp, large ? 23 : 20, true) > available) comp = m.league.tile(en);
     if (d.favorite(m)) {
       star(x + pad + 55, top, 12, true, orange);
-      left(comp, x + pad + 78, top, leagueW - 26, 23, muted);
-    } else left(comp, x + pad + 48, top, leagueW + 3, large ? 26 : 23, muted);
+      left(comp, x + pad + 78, top, available, 23, muted);
+    } else left(comp, x + pad + 48, top, available, large ? 26 : 23, muted);
     if (finish)
       s.border(x + w - pad - phaseW - 44, top - 24, phaseW + 57, 48, 24, 2, alpha(red, 191));
     if (live) s.liveEmphasis(active);
@@ -109,12 +109,10 @@ final class MatchCards extends Painter {
       float nameWidth = w - pad * 2 - size - 18 - scoreW;
       String labelName = team.name(en);
       if (en
-          && team.en.equals("Portland Trail Blazers")
-          && s.measure(labelName, large ? 30 : 26, true) > nameWidth) labelName = "Trail Blazers";
-      if (en
-          && team.shortEn.length() < labelName.length()
-          && s.measure(labelName, large ? 30 : 26, true) > nameWidth) labelName = team.shortEn;
-      left(labelName, x + pad + size + 17, cy, nameWidth, large ? 38 : 31, ink);
+          && s.measure(labelName, 20, true) > 2 * nameWidth
+          && s.measure(team.shortEn, 20, true) < s.measure(labelName, 20, true))
+        labelName = team.shortEn;
+      teamLabel(labelName, x + pad + size + 17, cy, nameWidth, large ? 38 : 31, ink);
       right(
           score,
           x + w - pad,
@@ -352,7 +350,7 @@ final class MatchCards extends Painter {
         else heading(Icon.CALENDAR, date, x, y + 52, width, 23, blue);
         teamWidth = Math.min(teamWidth, 1032 - x - width - 10);
       } else s.line(546, y + (all ? 60 : 30), 546, y + (all ? 78 : 74), 2, soft);
-      right(m.teamAt(0).name(en), 1032, y + 52, teamWidth, 29, ink);
+      teamLabel(m.teamAt(0).name(en), 1032, y + 52, teamWidth, 29, RIGHT, ink);
       badge(m.teamAt(0), 1080, y + 52, 72, 60);
       mid(
           m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore(),
@@ -363,7 +361,7 @@ final class MatchCards extends Painter {
           ink);
       centered(statusIcon(m), phaseLabel(m), 1220, y + 75, 195, 21, m.live() ? red : muted);
       badge(m.teamAt(1), 1361, y + 52, 72, 60);
-      left(m.teamAt(1).name(en), 1410, y + 52, 336, 29, ink);
+      teamLabel(m.teamAt(1).name(en), 1410, y + 52, 336, 29, ink);
       if (d.favorite(m)) star(1785, y + 52, 16, true, orange);
       else arrow(1785, y + 52, 1, .83f, muted);
     }

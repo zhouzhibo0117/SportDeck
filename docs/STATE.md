@@ -1,13 +1,13 @@
 # Project state
 
-Updated 2026-12-20 · SportDeck 0.13.1 · version code 40 · `tv.sportdeck.live`
+Updated 2026-12-20 · SportDeck 0.13.2 · version code 41 · `tv.sportdeck.live`
 
 | Target | Version |
 | --- | --- |
-| [Android TV emulator](VERIFICATION.md#0131-checks) | 0.13.1 (40), API 36 |
+| [Android TV emulator](VERIFICATION.md#0132-checks) | 0.13.2 (41), API 36 |
 | [Last physical TV check](VERIFICATION.md#0130-checks) | 0.13.0 (39), in-place update from 0.12.1 |
-| [GitHub release](../../../releases/tag/v0.13.1) | 0.13.1 (40) |
-| [App update channel](APP_UPDATES.md) | 0.13.1 (40) |
+| [GitHub release](../../../releases/tag/v0.13.2) | 0.13.2 (41) |
+| [App update channel](APP_UPDATES.md) | 0.13.2 (41) |
 | [Signed live rules](LIVE_RULES.md) | v1 |
 
 ## Home
@@ -19,6 +19,10 @@ The competition filter defaults to all 24 competitions. It applies to Home, Mult
 - Rankings show eight rows in standard type and six in large type.
 - [Team and competition logos](MEDIA.md#competition-logos) preserve transparency. Dark mode prefers the provider’s dark-background artwork.
 - Maps follow the selected venue or team. Reduced motion disables the camera transition and live pulse.
+
+## Typography
+
+The board, search dialog and player share local [typefaces](SOURCES.md#typefaces). Inter covers Latin text and small numbers. Barlow Condensed carries scores and highlighted stats. Android supplies Chinese and other missing glyphs. Long names can wrap to two lines. The renderer measures the final text at each size before it shortens a label.
 
 ## Dates
 
@@ -36,7 +40,7 @@ The TV reads the schedule, checks eligible feeds and plays HLS natively. Down sh
 
 The [release workflow](APP_UPDATES.md#channel-checks) checks the signed manifest, both APK routes and the URLs used by older clients. Only the legacy Fastly branch URL can raise a warning without failing the route checks. Results reflect the runner’s network.
 
-**Unreleased client.** Match the signed descriptor to the latest stable release. Read fallback manifests by commit ID. Versions 0.13.0 and 0.13.1 still read branch URLs and can receive an older cached descriptor.
+Version 0.13.2 matches the signed descriptor to the latest stable release and reads fallback manifests by commit ID. Versions 0.13.0 and 0.13.1 still read branch URLs and can receive an older cached descriptor.
 
 ## Product decisions
 

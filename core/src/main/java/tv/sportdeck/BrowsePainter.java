@@ -194,10 +194,10 @@ final class BrowsePainter extends Painter {
         mid(Dates.format(m.start, en ? "MMM" : "M月"), 562, y + 33, 75, 22, blue);
         mid(Dates.format(m.start, "d"), 562, y + 65, 72, 34, ink);
       } else s.line(562, y + 19, 562, y + 83, 3, alpha(blue, 95));
-      String local = Dates.format(m.start, "HH:mm");
-      for (int k = 0; k < local.length(); k++)
-        mid(local.substring(k, k + 1), 627 + 21 * k, y + 51, 21, 31, ink);
-      right(m.teamAt(0).name(en), 1018, y + 51, 280, 29, ink);
+      mid(Dates.format(m.start, "HH:mm"), 669, y + 51, 105, 31, ink);
+      boolean advanced = m.context.confirmed(m);
+      int inset = advanced && m.teamAt(0).id.equals(m.context.advancing) ? 30 : 0;
+      teamLabel(m.teamAt(0).name(en), 1018 - inset, y + 51, 280 - inset, 29, RIGHT, ink);
       badge(m.teamAt(0), 1067, y + 51, 70, 59);
       mid(m.displayScore(), 1210, y + 38, 201, 38, ink);
       mid(
@@ -209,12 +209,10 @@ final class BrowsePainter extends Painter {
           213,
           21,
           muted);
-      if (m.context.confirmed(m)) {
-        float x = m.teamAt(0).id.equals(m.context.advancing) ? 1018 : 1402;
-        Icon.UP.draw(s, x, y + 81, 22, blue);
-      }
+      if (advanced) Icon.UP.draw(s, inset > 0 ? 1018 : 1402, y + 51, 22, blue);
       badge(m.teamAt(1), 1353, y + 51, 70, 59);
-      left(m.teamAt(1).name(en), 1402, y + 51, 341, 29, ink);
+      int other = advanced && inset == 0 ? 30 : 0;
+      teamLabel(m.teamAt(1).name(en), 1402 + other, y + 51, 341 - other, 29, ink);
       if (d.favorite(m)) star(1786, y + 51, 16, true, orange);
       else arrow(1786, y + 51, 1, .82f, muted);
     }

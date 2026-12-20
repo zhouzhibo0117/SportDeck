@@ -1,6 +1,6 @@
 # App updates
 
-On 0.12.1 or earlier, install the [0.13.1 release](../../../releases/tag/v0.13.1) over the existing app using a USB drive or the TV’s transfer tool. From 0.13.0 onward, use the remote to check for updates. [Live playback rules](LIVE_RULES.md) update independently.
+On 0.12.1 or earlier, install the [0.13.2 release](../../../releases/tag/v0.13.2) over the existing app using a USB drive or the TV’s transfer tool. From 0.13.0 onward, use the remote to check for updates. [Live playback rules](LIVE_RULES.md) update independently.
 
 ## On the TV
 
@@ -13,7 +13,7 @@ On 0.12.1 or earlier, install the [0.13.1 release](../../../releases/tag/v0.13.1
 | Status | What to do |
 | --- | --- |
 | Up to date | The installed version code matches the signed release. |
-| Update syncing (next client) | A signed manifest differs from the published APK. Wait a moment and check again. |
+| Update syncing | A signed manifest differs from the published APK. Wait a moment and check again. |
 | Newer version installed | Keep the local build. The stable channel has an older version code. |
 | Update service unavailable | Check connectivity and try again. |
 | Update verification failed | Check again. If it persists, verify the release files on another device. |
@@ -26,7 +26,7 @@ The [stable channel](../../../tree/app-updates) holds a signed descriptor and a 
 
 Versions 0.13.0 and 0.13.1 can fall back to jsDelivr branch URLs. A cached copy may still describe the previous release. If the TV and the [latest release](../../../releases/latest) disagree, check again later or use the release APK.
 
-**Next client.** The TV checks the latest stable tag and the APK asset ID, size and SHA-256. A missing or outdated primary descriptor triggers a lookup of the `app-updates` commit. Both fallback URLs include that commit ID. A valid older manifest cannot confirm **Up to date**. A signature failure stops the check.
+Starting with **0.13.2**, the TV checks the latest stable tag and the APK asset ID, size and SHA-256. A missing or outdated primary descriptor triggers a lookup of the `app-updates` commit. Both fallback URLs include that commit ID. A valid older manifest cannot confirm **Up to date**. A signature failure stops the check.
 
 The first line is a hex RSA signature over the exact remaining UTF-8 bytes, including the final LF. The signed lines contain the format identifier, package, version code, version name, minimum SDK, byte count, SHA-256, GitHub asset ID and two release notes. The signing key is separate from both the Android signing key and the playback rule key.
 

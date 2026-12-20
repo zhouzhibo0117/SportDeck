@@ -12,6 +12,7 @@ import android.widget.*;
 final class PlayerHud {
   final FrameLayout screen;
   final SurfaceView surface;
+  private final BoardFonts fonts;
   private final VideoSelection selection;
   private final boolean en, dark;
   private final int w, h;
@@ -37,6 +38,7 @@ final class PlayerHud {
       LiveTuning tuning,
       boolean english,
       boolean dark) {
+    fonts = BoardFonts.get(activity.getAssets());
     this.tuning = tuning;
     this.selection = selection;
     en = english;
@@ -56,6 +58,8 @@ final class PlayerHud {
     card.setBackground(fade);
     heading = text(.038f, Color.WHITE, true);
     subtitle = text(.026f, 0xffd5e3f7, false);
+    heading.setMaxLines(2);
+    subtitle.setMaxLines(2);
     heading.setPadding(0, h / 24, 0, h / 98);
     card.addView(heading);
     card.addView(subtitle);
@@ -92,6 +96,7 @@ final class PlayerHud {
       rows[i] = row;
     }
     hint = text(.0205f, dark ? 0xffc3d3eb : 0xff42546b, false);
+    hint.setMaxLines(2);
     hint.setPadding(w / 95, h / 64, 0, 0);
     picker.addView(hint);
     FrameLayout.LayoutParams box =
@@ -123,10 +128,10 @@ final class PlayerHud {
     TextView t = new TextView(screen.getContext());
     t.setTextColor(color);
     t.setTextSize(TypedValue.COMPLEX_UNIT_PX, h * scale);
-    t.setSingleLine(true);
+    t.setMaxLines(1);
     t.setEllipsize(TextUtils.TruncateAt.END);
     t.setGravity(Gravity.CENTER_VERTICAL);
-    if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+    fonts.apply(t, TypeStyle.of("", scale * 1080, bold));
     return t;
   }
 
@@ -282,7 +287,7 @@ final class PlayerHud {
       boolean missing = selection.unavailable(index, now);
       details[i].setText(
           selection.rowStatus(tuning, index, current, pauseStart >= 0, en, now, focus));
-      row.setTypeface(Typeface.DEFAULT, focus ? Typeface.BOLD : Typeface.NORMAL);
+      row.setTypeface(fonts.face(focus ? TypeStyle.LABEL : TypeStyle.BODY));
       row.setTextColor(focus == dark ? 0xff101c2e : 0xfff7faff);
       details[i].setTextColor(row.getCurrentTextColor());
       row.setAlpha(missing && !focus ? .72f : 1f);
@@ -317,6 +322,7 @@ final class PlayerHud {
     box.gravity = Gravity.BOTTOM | Gravity.END;
     card.setLayoutParams(box);
     subtitle.setVisibility(small ? View.GONE : View.VISIBLE);
+    heading.setTypeface(fonts.face(small ? TypeStyle.LABEL : TypeStyle.TITLE));
     heading.setTextSize(TypedValue.COMPLEX_UNIT_PX, h * (small ? .026f : .038f));
   }
 

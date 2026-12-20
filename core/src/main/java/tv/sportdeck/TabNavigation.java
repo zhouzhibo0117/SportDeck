@@ -13,6 +13,17 @@ final class TabNavigation {
   private boolean seenHistory, seenRankings, returnToBar;
   private Match context;
 
+  // Allow the longer English labels the same clearance from the moving focus ring.
+  private static final int[] ENGLISH_EDGES = {432, 578, 772, 940, 1132, 1328, 1488};
+
+  static int edge(boolean english, int index) {
+    return english ? ENGLISH_EDGES[index] : 510 + 150 * index;
+  }
+
+  static int width(boolean english, int index) {
+    return edge(english, index + 1) - edge(english, index);
+  }
+
   TabNavigation(Deck deck) {
     d = deck;
   }

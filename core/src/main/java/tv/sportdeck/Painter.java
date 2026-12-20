@@ -56,74 +56,19 @@ abstract class Painter {
 
   void text(
       String msg, float x, float y, float max, float size, boolean bold, int align, int color) {
-    if (msg == null || msg.isEmpty() || max <= 0) return;
-    float width = s.measure(msg, size, bold);
-    if (width > max) {
-      float old = size;
-      size = Math.max(Math.min(size, 20), size * max / width * .993f);
-      if (size != old) width = s.measure(msg, size, bold);
-    }
-    if (width > max + 1) {
-      int low = 0, high = msg.length();
-      while (low < high) {
-        int n = (low + high + 1) / 2;
-        if (s.measure(msg.substring(0, n) + "…", size, bold) > max) high = n - 1;
-        else low = n;
-      }
-      if (low > 0 && Character.isHighSurrogate(msg.charAt(low - 1))) low--;
-      msg = msg.substring(0, low) + "…";
-    }
-    s.label(msg, x, y, size, bold, align, color);
+    TextFit.line(s, msg, x, y, max, size, bold, align, color);
   }
 
-  /** Balance names across up to two lines at word boundaries. */
   void playerLabel(String name, float x, float y, float width, float size, int align) {
-    nameLabel(name, x, y, width, size, align, ink, size);
+    TextFit.twoLines(s, name, x, y, width, size, align, ink, size * .9f);
   }
 
   void teamLabel(String name, float x, float y, float width, float size, int color) {
-    nameLabel(name, x, y, width, size, LEFT, color, 22);
+    teamLabel(name, x, y, width, size, LEFT, color);
   }
 
-  private void nameLabel(
-      String name,
-      float x,
-      float y,
-      float width,
-      float size,
-      int align,
-      int color,
-      float minSingleLine) {
-    if (s.measure(name, minSingleLine, true) <= width) {
-      text(name, x, y, width, size, true, align, color);
-      return;
-    }
-    float font = size > 31 ? 35 : 23;
-    float best = Float.MAX_VALUE;
-    int split = -1;
-    for (int i = 1; i < name.length() - 1; i++) {
-      if (name.charAt(i) != ' ' && name.charAt(i) != '-') continue;
-      int pos = name.charAt(i) == '-' ? i + 1 : i;
-      float widest =
-          Math.max(
-              s.measure(name.substring(0, pos).trim(), font, true),
-              s.measure(name.substring(pos).trim(), font, true));
-      if (widest < best) {
-        split = pos;
-        best = widest;
-      }
-    }
-    if (split < 0 && s.measure(name, 20, true) > width) {
-      // A long, single surname still gets a second line. Keep surrogate pairs intact.
-      split = name.offsetByCodePoints(0, name.codePointCount(0, name.length()) / 2);
-    }
-    if (split <= 0) {
-      text(name, x, y, width, size, true, align, color);
-      return;
-    }
-    float delta = font > 30 ? 21 : 14;
-    text(name.substring(0, split).trim(), x, y - delta, width, font, true, align, color);
-    text(name.substring(split).trim(), x, y + delta, width, font, true, align, color);
+  void teamLabel(String name, float x, float y, float width, float size, int align, int color) {
+    TextFit.twoLines(s, name, x, y, width, size, align, color, Math.max(22, size * .72f));
   }
 
   void mid(String v, float x, float y, float w, float size, int color) {

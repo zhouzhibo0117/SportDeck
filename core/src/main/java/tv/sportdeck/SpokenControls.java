@@ -62,14 +62,13 @@ final class SpokenControls {
         && d.directory.current == null
         && SECTIONS.contains(d.page)) {
       String[] nav = d.english ? FocusLabels.NAV_EN : FocusLabels.NAV_ZH;
-      int step = d.english ? 176 : 150;
       for (int i = 0; i < nav.length; i++) {
         final int j = i;
         button(
             nav[i],
-            i == 6 ? 1750 : 960 + (i - 3) * step,
+            i == 6 ? 1750 : TabNavigation.edge(d.english, i),
             48,
-            i == 6 ? 80 : step,
+            i == 6 ? 80 : TabNavigation.width(d.english, i),
             82,
             (u.atRoot() ? STUDIO : d.page) == (i == 6 ? SETTINGS : SECTIONS.get(i)),
             () -> {

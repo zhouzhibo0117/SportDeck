@@ -26,6 +26,13 @@ ALIGN = Path(os.getenv("ZIPALIGN", BT / ("zipalign" + EXE)))
 D8 = Path(os.getenv("D8_JAR", BT / "lib/d8.jar"))
 SIGN = Path(os.getenv("APK_SIGNER", BT / "lib/apksigner.jar"))
 
+FONT_ASSETS = (
+    "Inter-400.ttf", "Inter-500.ttf", "Inter-600.ttf", "Inter-700.ttf",
+    "BarlowCondensed-Bold.ttf", "BarlowCondensed-ExtraBold.ttf",
+    "OFL-inter.txt", "OFL-barlowcondensed.txt",
+)
+
+
 def run(*cmd, capture=False):
     result = subprocess.run([str(p) for p in cmd], cwd=ROOT, check=True, text=True,
                             stdout=subprocess.PIPE if capture else None)
@@ -129,7 +136,8 @@ def build(work, live_test=None):
         if apk.testzip() or "classes.dex" not in apk.namelist():
             raise SystemExit("Broken APK")
         assets = [n for n in apk.namelist() if n.startswith("assets/")]
-        if assets != ["assets/names.tsv"] or target.stat().st_size > 1024*1024:
+        expected = ["assets/names.tsv", *("assets/fonts/" + name for name in FONT_ASSETS)]
+        if sorted(assets) != sorted(expected) or target.stat().st_size > 1024*1024:
             raise SystemExit("Unexpected packaged data or APK size regression")
     output.mkdir(parents=True, exist_ok=True)
     release = output / f"SportDeck-{version}{suffix}.apk"

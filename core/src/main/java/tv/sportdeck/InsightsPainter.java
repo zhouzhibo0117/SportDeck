@@ -42,8 +42,8 @@ final class InsightsPainter extends Painter {
                 ? t(
                     "(命中 + 0.5 × 三分命中) / 出手|得分 / [2 × (出手 + 0.44 × 罚球出手)]|占可争抢前场篮板|罚球出手 / 投篮出手|投篮 +"
                         + " 0.44 × 罚球 − 前场篮板 + 失误|本场得分 / 估算回合 × 100",
-                    "(FGM + 0.5 × 3PM) / FGA|PTS / [2 × (FGA + 0.44 × FTA)]|Share of available"
-                        + " offensive rebounds|FTA / FGA|FGA + 0.44 × FTA − OREB + TO|Points /"
+                    "(FGM + 0.5 × 3PM) / FGA|PTS / [2 × (FGA + 0.44 × FTA)]|OREB / (OREB"
+                        + " + opp. DREB)|FTA / FGA|FGA + 0.44 × FTA − OREB + TO|Points /"
                         + " estimated possessions × 100")
                 : t(
                     "射正 / 射门|进球 / 射门|成功传球 / 尝试|成功长传 / 尝试|成功传中 / 尝试|成功抢断 / 尝试",
@@ -76,12 +76,16 @@ final class InsightsPainter extends Painter {
               4,
               side == 0 ? firstColor : secondColor);
       }
-      boolean counted = a.samples[m.sideAt(0)][i] != null;
-      if (counted) {
-        left(a.samples[m.sideAt(0)][i], x + 31, y + 202, 125, 23, firstColor);
-        right(a.samples[m.sideAt(1)][i], x + 538, y + 202, 125, 23, secondColor);
+      String first = a.samples[m.sideAt(0)][i], second = a.samples[m.sideAt(1)][i];
+      float room = 532;
+      if (first != null) {
+        float edge =
+            Math.min(125, Math.max(s.measure(first, 23, true), s.measure(second, 23, true)));
+        left(first, x + 31, y + 202, edge, 23, firstColor);
+        right(second, x + 538, y + 202, edge, 23, secondColor);
+        room = 506 - 2 * (edge + 12);
       }
-      text(note[i], x + 284, y + 202, counted ? 250 : 532, 22, false, CENTER, muted);
+      text(note[i], x + 284, y + 202, room, 22, false, CENTER, muted);
     }
   }
 

@@ -53,7 +53,7 @@ Open the last row in **Settings**.
 
 **Overview** lists the installed version, Android version and live rules. **Service status** shows eight competitions per page in local time. A cached timestamp marks the last successful update.
 
-**Remote guide**, **Privacy & storage** and **Credits & licence** work offline. In **Updates & feedback**, press OK to [check for an app update](APP_UPDATES.md). Scan the project code for **Releases** or **Issues**.
+**Remote guide**, **Privacy & storage** and **Credits & licence** work offline. In **Updates & feedback**, press OK to [check for an app update](APP_UPDATES.md). If **Update syncing** appears, wait a few minutes and check again. Scan the project code for **Releases** or **Issues**.
 
 ## Live video
 
