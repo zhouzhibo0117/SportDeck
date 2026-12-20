@@ -7,7 +7,7 @@ import javax.net.ssl.HttpsURLConnection;
 
 /** Foreground-only update transport. Every mirror must pass the same signature and size checks. */
 final class UpdateFeed {
-  private static final String RAW = "application/vnd.github.raw+json";
+  static final String RAW = "application/vnd.github.raw+json";
   static final String MANIFEST = RuleFeed.PROJECT + "/contents/stable-v1.txt?ref=app-updates";
 
   static final class Invalid extends IOException {}
@@ -42,15 +42,14 @@ final class UpdateFeed {
       case "release-assets.githubusercontent.com":
       case "objects.githubusercontent.com":
       case "cdn.jsdelivr.net":
-      case "fastly.jsdelivr.net":
+      case "raw.githubusercontent.com":
         return true;
       default:
         return false;
     }
   }
 
-  private void fetch(
-      String address, String accept, OutputStream out, AppRelease release, Progress progress)
+  void fetch(String address, String accept, OutputStream out, AppRelease release, Progress progress)
       throws IOException {
     URL url = new URL(address);
     for (int step = 0; step < 4; step++) {
@@ -64,6 +63,8 @@ final class UpdateFeed {
         c.setConnectTimeout(5000);
         c.setReadTimeout(release == null ? 5500 : 12000);
         c.setUseCaches(false);
+        if (release == null && address.startsWith(RuleFeed.PROJECT + "/"))
+          c.setRequestProperty("Cache-Control", "no-cache");
         c.setRequestProperty("Accept", accept);
         c.setRequestProperty("Accept-Encoding", "identity");
         c.setRequestProperty("User-Agent", "SportDeck-AndroidTV/1");
@@ -80,7 +81,7 @@ final class UpdateFeed {
         int limit =
             release != null
                 ? release.bytes
-                : RuleFeed.PROJECT.equals(address) ? RuleFile.LIMIT : AppRelease.LIMIT;
+                : UpdateChannel.LATEST.equals(address) ? 65536 : AppRelease.LIMIT;
         if (length > limit) throw new Invalid();
         try (InputStream in = c.getInputStream()) {
           copy(in, out, limit, release == null ? null : release.sha256, progress);
@@ -126,38 +127,16 @@ final class UpdateFeed {
       throw new Invalid();
   }
 
-  private byte[] read(String url, String accept) throws IOException {
+  byte[] read(String url, String accept) throws IOException {
     ByteArrayOutputStream buffer = new ByteArrayOutputStream();
     fetch(url, accept, buffer, null, null);
     return buffer.toByteArray();
   }
 
-  private String project() throws IOException {
-    String slug = RuleFeed.slug(read(RuleFeed.PROJECT, "application/vnd.github+json"));
-    if (slug == null) throw new Invalid();
-    return slug;
-  }
-
   AppRelease latest() throws IOException {
     deadline = System.nanoTime() + 20000000000L;
-    byte[] bytes;
-    try {
-      bytes = read(MANIFEST, RAW);
-    } catch (Invalid bad) {
-      throw bad;
-    } catch (IOException network) {
-      String path = "/gh/" + project() + "@app-updates/stable-v1.txt";
-      try {
-        bytes = read("https://cdn.jsdelivr.net" + path, "text/plain");
-      } catch (Invalid bad) {
-        throw bad;
-      } catch (IOException unavailable) {
-        bytes = read("https://fastly.jsdelivr.net" + path, "text/plain");
-      }
-    }
-    AppRelease release = AppRelease.verify(bytes);
-    if (release == null) throw new Invalid();
-    return release;
+    UpdateChannel current = UpdateChannel.parse(read(UpdateChannel.LATEST, UpdateChannel.JSON));
+    return current.resolve(this::read, AppRelease::verify);
   }
 
   static String mirror(AppRelease release) {

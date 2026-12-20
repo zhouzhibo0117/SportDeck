@@ -33,7 +33,7 @@ Follow six games at once, explore shot charts and watch live video.</p>
 <details>
 <summary>Alternative download and ADB installation</summary>
 
-The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. Both copies have the same SHA-256. With an authorized TV connected, run `adb install -r SportDeck-0.13.1.apk`.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-0.13.1.apk`.
 
 Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 

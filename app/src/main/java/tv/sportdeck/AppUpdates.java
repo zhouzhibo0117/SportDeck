@@ -128,6 +128,8 @@ final class AppUpdates implements TvInstaller.Result {
             else download(id, task, item);
           } catch (UpdateFeed.Invalid | PackageManager.NameNotFoundException invalid) {
             post(id, INVALID);
+          } catch (UpdateChannel.Pending syncing) {
+            post(id, SYNCING);
           } catch (IOException error) {
             post(id, OFFLINE);
           } catch (SecurityException denied) {

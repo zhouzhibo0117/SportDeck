@@ -33,7 +33,7 @@
 <details>
 <summary>备用下载与 ADB 安装</summary>
 
-[更新分支](../../tree/app-updates)提供相同的正式版 APK，两个下载渠道共用同一份 SHA-256 校验值。电视已授权 ADB 时，可运行 `adb install -r SportDeck-0.13.1.apk`。
+[更新分支](../../tree/app-updates)提供相同的正式版 APK。发布后会[自动检查](docs/APP_UPDATES.md#channel-checks)各条清单地址，并用签名清单中的 SHA-256 核对两份 APK。电视已授权 ADB 时，可运行 `adb install -r SportDeck-0.13.1.apk`。
 
 自 0.5.0 起，正式版使用同一份[签名证书](docs/VERIFICATION.md#release-files)。调试版使用独立签名。卸载会清除本机数据。
 

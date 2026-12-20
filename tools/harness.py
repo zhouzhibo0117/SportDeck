@@ -50,7 +50,7 @@ def suite(work, mode, rounds, selected=None):
     out.mkdir()
     run("javac", "--release", 8, "-encoding", "UTF-8", "-cp", jar, "-d", out,
         *java_files(CORE), *java_files(TEST))
-    name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "preview": "Preview", "gallery": "ReadmeGallery", "bench": "NavigationBench"}[mode]
+    name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "preview": "Preview", "gallery": "ReadmeGallery", "bench": "NavigationBench", "updates": "UpdateProbe"}[mode]
     extra = [rounds] if mode == "live" else ([selected] if selected is not None else [])
     if mode == "gallery":
         extra = [app_config()["versionName"]]
@@ -140,12 +140,16 @@ def build(work, live_test=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["test", "live", "browse", "archive", "center", "preview", "gallery", "bench", "apk", "check"])
+    parser.add_argument("mode", choices=["test", "live", "browse", "archive", "center", "preview", "gallery", "bench", "updates", "apk", "check"])
     parser.add_argument("--suite", metavar="NAME", help="Run one offline group (test only)")
     parser.add_argument("--rounds", type=int, default=1, choices=range(1,11))
     parser.add_argument("--live-test", type=int, metavar="BUILD",
                         help="Build SportDeck Live Test alongside the release using a separate app ID")
+    parser.add_argument("--refresh", action="store_true",
+                        help="Purge the stable manifest and retry failed routes (updates only)")
     args = parser.parse_args()
+    if args.refresh and args.mode != "updates":
+        parser.error("--refresh requires updates")
     if args.suite is not None and args.mode != "test":
         parser.error("--suite requires test. The release check always runs every suite.")
     if args.live_test is not None and (args.mode not in ("apk", "check") or not 1 <= args.live_test <= 2100000000):
@@ -153,6 +157,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="sportdeck-") as temp:
         folder = Path(temp)
         if args.mode != "apk":
-            suite(folder, "test" if args.mode == "check" else args.mode, args.rounds, args.suite)
+            suite(folder, "test" if args.mode == "check" else args.mode, args.rounds,
+                  "--refresh" if args.refresh else args.suite)
         if args.mode in ("check", "apk"):
             build(folder, args.live_test)

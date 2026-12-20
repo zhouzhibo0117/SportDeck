@@ -13,6 +13,7 @@ On 0.12.1 or earlier, install the [0.13.1 release](../../../releases/tag/v0.13.1
 | Status | What to do |
 | --- | --- |
 | Up to date | The installed version code matches the signed release. |
+| Update syncing (next client) | A signed manifest differs from the published APK. Wait a moment and check again. |
 | Newer version installed | Keep the local build. The stable channel has an older version code. |
 | Update service unavailable | Check connectivity and try again. |
 | Update verification failed | Check again. If it persists, verify the release files on another device. |
@@ -21,7 +22,11 @@ On 0.12.1 or earlier, install the [0.13.1 release](../../../releases/tag/v0.13.1
 
 ## Checks
 
-The [stable channel](../../../tree/app-updates) holds a signed descriptor and a copy of the published APK. The app requests the descriptor from GitHub by repository ID. It can also resolve jsDelivr paths using GitHub repository metadata. Both paths require the same pinned public key.
+The [stable channel](../../../tree/app-updates) holds a signed descriptor and a copy of the published APK. The TV requests the descriptor from GitHub by repository ID. All copies must verify with the same pinned public key.
+
+Versions 0.13.0 and 0.13.1 can fall back to jsDelivr branch URLs. A cached copy may still describe the previous release. If the TV and the [latest release](../../../releases/latest) disagree, check again later or use the release APK.
+
+**Next client.** The TV checks the latest stable tag and the APK asset ID, size and SHA-256. A missing or outdated primary descriptor triggers a lookup of the `app-updates` commit. Both fallback URLs include that commit ID. A valid older manifest cannot confirm **Up to date**. A signature failure stops the check.
 
 The first line is a hex RSA signature over the exact remaining UTF-8 bytes, including the final LF. The signed lines contain the format identifier, package, version code, version name, minimum SDK, byte count, SHA-256, GitHub asset ID and two release notes. The signing key is separate from both the Android signing key and the playback rule key.
 
@@ -43,6 +48,25 @@ cp "dist/SportDeck-$VERSION.apk" "$CHANNEL/packages/"
 ```
 
 3. Check the version code, both release notes, the asset ID and the package digest. Update the download link in the branch README and publish it with the descriptor and package in one commit. Keep the public verification key unchanged.
-4. Fetch the published descriptor and APK anonymously. Verify the signature and compare the APK to the release byte for byte. On a TV with the same version installed, check for **Up to date**. A previous compatible version should show **Download & install**.
+4. Review the [channel checks](#channel-checks) and test on the Android TV emulator. The published version should show **Up to date**. A previous compatible version should show **Download & install**.
 
 The signing tool checks the APK certificate, release status, tag, asset name, size and digest. A release becomes available in the app when its descriptor is published.
+
+## Channel checks
+
+[Update channel](../../../actions/workflows/updates.yml) runs when a stable GitHub release is published. It waits up to about 15 minutes for the signed channel commit to match the release. It reads public files without credentials and uses the TV's verifier. Signing keys stay off the runner.
+
+| Route | Required result |
+| --- | --- |
+| GitHub Contents, `app-updates` branch | Exact signed bytes from the verified commit |
+| jsDelivr and Fastly branch URLs used by 0.13.0 and 0.13.1 | Same bytes at both original URLs |
+| jsDelivr and GitHub Raw by commit | Same bytes at both pinned URLs |
+| Update branch APK and GitHub release asset | Each download matches the signed size and SHA-256 |
+
+The workflow requests a [jsDelivr purge](https://www.jsdelivr.com/tools/purge) for the branch manifest only. It checks the original URLs without cache-busting parameters and retries failed routes after 10, 30, 60 and 120 seconds. A stale or unavailable route fails the job. The final check confirms that the release and branch still point to the verified files.
+
+A daily window check at 01:37 UTC runs a read-only follow-up for the latest release when it is 12–36 hours old. The follow-up samples the runner's network. Other regions may see different cache entries.
+
+- Run `python3 tools/harness.py updates` to sample the public routes from another network. Use the [desktop setup](DEVELOPMENT.md#sdk-harness).
+- To refresh and recheck after a late channel push, select **Actions → Update channel → Run workflow** on `main`, or run `python3 tools/harness.py updates --refresh`.
+- If only the old Fastly alias lags, keep the signed files in place. [jsDelivr identifies this host as a test endpoint](https://github.com/jsdelivr/jsdelivr/issues/18656). Current playback rules have their own update path.

@@ -118,14 +118,15 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 4. Stage the reviewed files. Run `git diff --cached --check` and `python3 tools/source_archive.py --check-git --tag v<versionName> --output-dir dist/check` with the actual tag name. Build the extracted ZIP in a clean directory and compare its APK payload with the signed build.
 5. Commit, create an annotated tag and regenerate the ZIP from a clean checkout of that tag. Push the branch and tag, check CI and upload the signed APK, the named source ZIP and their two SHA-256 files to a draft release.
 6. Compare all four digests before publication. After publishing, verify both pairs without signing in. Keep the ZIP digest in its companion file and release notes. Embedding it in the source archive would change the digest.
-7. [Sign and publish the stable manifest](APP_UPDATES.md#publish-an-update) after verifying the release files. Check both APK routes and run an update check on Android TV. Use an emulator for routine releases.
+7. [Sign and publish the stable manifest](APP_UPDATES.md#publish-an-update) after verifying the release files. Check the [Update channel](../.github/workflows/updates.yml) run for the release tag. If the manifest arrives after the waiting period, run the workflow again on `main`.
+8. [Probe the same URLs](APP_UPDATES.md#channel-checks) from the release network with `python3 tools/harness.py updates`. Record any regional differences. Run an in-app check on the Android TV emulator.
 
 ## Code structure
 
 | Component | Responsibility |
 | --- | --- |
 | `Feed`, `EspnFeed`, `Explorer` | Provider requests, schema translation and read-only searches |
-| `AppRelease`, `UpdateFeed`, `UpdateState` | Signed app descriptors, bounded downloads and remote actions |
+| `AppRelease`, `UpdateChannel`, `UpdateFeed`, `UpdateState` | Signed app descriptors, bounded downloads and remote actions |
 | `AppUpdates`, `TvInstaller` | Android lifecycle, archive checks and installer sessions |
 | `Boards`, `LiveEngine`, `Refresh` | Competition snapshots, polling, freshness and detail cache |
 | `BrowseEngine`, `DirectoryEngine`, `ProfileEngine` | On-demand history, rankings, profiles, roster and awards |

@@ -8,6 +8,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.util.*;
+import org.json.*;
 
 final class UpdateScenarios {
   private final String pkg = "tv.sportdeck.live";
@@ -91,9 +92,177 @@ final class UpdateScenarios {
         UpdateFeed.mirror(r)
             .equals(RuleFeed.PROJECT + "/contents/packages/SportDeck-0.14.0.apk?ref=app-updates"),
         "versioned package mirror");
+    channels(sign(body), sign(body.replace("0.14.0", "0.13.0")), hash);
+    probe();
     transfer(r);
     navigation(r);
     return count;
+  }
+
+  private void channels(byte[] signed, byte[] old, String hash) throws Exception {
+    String sha = "1234567890123456789012345678901234567890";
+    String slug = "Example/SportDeck";
+    JSONObject apk =
+        new JSONObject()
+            .put("name", "SportDeck-0.14.0.apk")
+            .put("state", "uploaded")
+            .put("id", 23456)
+            .put("size", 4)
+            .put("digest", "sha256:" + hash);
+    JSONObject published =
+        new JSONObject()
+            .put("draft", false)
+            .put("prerelease", false)
+            .put("tag_name", "v0.14.0")
+            .put("assets", new JSONArray().put(apk));
+    String metadata = published.toString();
+    UpdateChannel channel = UpdateChannel.parse(metadata.getBytes(StandardCharsets.UTF_8));
+    AppRelease current = AppRelease.verify(signed, pair.getPublic());
+    check(channel.matches(current), "published asset matches the signed release");
+    for (String other :
+        new String[] {
+          metadata.replace("23456", "34567"),
+          metadata.replace(hash, String.join("", Collections.nCopies(64, "0"))),
+          metadata.replace("\"size\":4", "\"size\":8")
+        })
+      check(
+          !UpdateChannel.parse(other.getBytes(StandardCharsets.UTF_8)).matches(current),
+          "reject stale asset metadata");
+    for (String invalid :
+        new String[] {
+          "{}",
+          metadata.replace("false", "true"),
+          metadata.replace("uploaded", "missing"),
+          metadata.replace(".apk", ".zip"),
+          metadata.replace("sha256:", "md5:"),
+          published.put("assets", new JSONArray().put(apk).put(apk)).toString()
+        }) {
+      try {
+        UpdateChannel.parse(invalid.getBytes(StandardCharsets.UTF_8));
+        throw new AssertionError("invalid release metadata");
+      } catch (UpdateFeed.Invalid expected) {
+        count++;
+      }
+    }
+    String reference =
+        new JSONObject()
+            .put("ref", "refs/heads/app-updates")
+            .put("url", "https://api.github.com/repos/" + slug + "/git/refs/heads/app-updates")
+            .put("object", new JSONObject().put("type", "commit").put("sha", sha))
+            .toString();
+    for (String invalid :
+        new String[] {
+          reference.replace(sha, "main"),
+          reference.replace("commit", "tag"),
+          reference.replace("app-updates", "another"),
+          reference.replace("api.github.com", "api.github.com.invalid"),
+          reference.replace(slug, "../SportDeck")
+        }) {
+      try {
+        new UpdateChannel.Snapshot(invalid.getBytes(StandardCharsets.UTF_8));
+        throw new AssertionError("invalid update reference");
+      } catch (UpdateFeed.Invalid expected) {
+        count++;
+      }
+    }
+    byte[] ref = reference.getBytes(StandardCharsets.UTF_8);
+    String[] urls = new UpdateChannel.Snapshot(ref).mirrors();
+    check(
+        urls[0].equals("https://cdn.jsdelivr.net/gh/" + slug + "@" + sha + "/stable-v1.txt")
+            && urls[1].equals(
+                "https://raw.githubusercontent.com/" + slug + "/" + sha + "/stable-v1.txt")
+            && UpdateFeed.allowed(new URL(urls[0]))
+            && UpdateFeed.allowed(new URL(urls[1])),
+        "both mirrors use the same immutable revision");
+    Map<String, byte[]> replies = new HashMap<>();
+    List<String> requests = new ArrayList<>();
+    UpdateChannel.Reader reader =
+        (url, accept) -> {
+          requests.add(url);
+          if (!replies.containsKey(url)) throw new IOException("timeout");
+          return replies.get(url);
+        };
+    UpdateChannel.Verifier verifier = bytes -> AppRelease.verify(bytes, pair.getPublic());
+    replies.put(UpdateFeed.MANIFEST, signed);
+    check(channel.resolve(reader, verifier).code == 40 && requests.size() == 1, "fresh primary");
+    replies.put(UpdateFeed.MANIFEST, old);
+    replies.put(UpdateChannel.REF, ref);
+    replies.put(urls[0], signed);
+    check(channel.resolve(reader, verifier).name.equals("0.14.0"), "retry a stale primary");
+    replies.remove(UpdateFeed.MANIFEST);
+    replies.put(urls[0], old);
+    replies.put(urls[1], signed);
+    check(channel.resolve(reader, verifier).name.equals("0.14.0"), "skip an older signed mirror");
+    replies.put(urls[0], new byte[] {0});
+    requests.clear();
+    try {
+      channel.resolve(reader, verifier);
+      throw new AssertionError("invalid signature");
+    } catch (UpdateFeed.Invalid expected) {
+      check(!requests.contains(urls[1]), "never bypass an invalid signature");
+    }
+    replies.put(urls[0], old);
+    replies.remove(urls[1]);
+    for (boolean missingRef : new boolean[] {false, true}) {
+      if (missingRef) {
+        replies.put(UpdateFeed.MANIFEST, old);
+        replies.remove(UpdateChannel.REF);
+      }
+      try {
+        channel.resolve(reader, verifier);
+        throw new AssertionError("old descriptor cannot confirm a current install");
+      } catch (UpdateChannel.Pending expected) {
+        count++;
+      }
+    }
+    replies.clear();
+    try {
+      channel.resolve(reader, verifier);
+      throw new AssertionError("offline");
+    } catch (IOException expected) {
+      check(
+          !(expected instanceof UpdateChannel.Pending) && !(expected instanceof UpdateFeed.Invalid),
+          "network failure stays distinct from a pending release");
+    }
+  }
+
+  private void probe() throws Exception {
+    String path = "/gh/fixture@app-updates/stable-v1.txt";
+    String result =
+        new JSONObject()
+            .put("status", "finished")
+            .put(
+                "paths",
+                new JSONObject()
+                    .put(
+                        path,
+                        new JSONObject()
+                            .put("throttled", false)
+                            .put("providers", new JSONObject().put("A", true))))
+            .toString();
+    check(UpdateProbe.accepted(result.getBytes(StandardCharsets.UTF_8), path), "purge response");
+    for (String value :
+        new String[] {
+          result.replace("finished", "waiting"),
+          result.replace("false", "true"),
+          result.replace("true", "false")
+        }) {
+      check(
+          !UpdateProbe.accepted(value.getBytes(StandardCharsets.UTF_8), path),
+          "pending, throttled or partial purge");
+    }
+    Map<String, UpdateProbe.Check> routes = new LinkedHashMap<>();
+    routes.put(
+        "unavailable",
+        () -> {
+          throw new IOException();
+        });
+    routes.put("stale", () -> UpdateProbe.compare(bytes, new byte[] {9}));
+    routes.put("current", () -> UpdateProbe.compare(bytes, bytes.clone()));
+    check(
+        UpdateProbe.check(routes, line -> {})
+            .equals(new HashSet<>(Arrays.asList("unavailable", "stale"))),
+        "probe every route independently even when the purge was accepted");
   }
 
   private void transfer(AppRelease r) throws Exception {
@@ -177,7 +346,9 @@ final class UpdateScenarios {
             check(AboutContent.current(d).spoken().contains(u.detail(d)), "update speech");
             if (phase == CURRENT || phase == AHEAD) {
               String value = d.tr("公开版 ", "Public release ") + r.name;
-              check(u.detail(d).equals(value) && surface.labels.contains(value), "public version name");
+              check(
+                  u.detail(d).equals(value) && surface.labels.contains(value),
+                  "public version name");
               check(!AboutContent.current(d).spoken().contains("(40)"), "no spoken build code");
             }
           }

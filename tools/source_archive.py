@@ -17,8 +17,8 @@ PROJECT_LINK = re.compile(
 )
 GITHUB_ROUTE = re.compile(
     r"(?:releases/(?:tag|download)/v[0-9.]+(?:/SportDeck-[a-zA-Z0-9.-]+)?"
-    r"|actions/workflows/check\.yml|issues(?:/new(?:/choose)?)?(?:\?[a-zA-Z0-9_%.=:-]+)?"
-    r"|releases|security/advisories/new|tree/(?:app-updates|live-rules|v[0-9.]+|[0-9a-f]{40})|blob/live-rules/rules\.txt)"
+    r"|actions/workflows/(?:check|updates)\.yml|issues(?:/new(?:/choose)?)?(?:\?[a-zA-Z0-9_%.=:-]+)?"
+    r"|releases(?:/latest)?|security/advisories/new|tree/(?:app-updates|live-rules|v[0-9.]+|[0-9a-f]{40})|blob/live-rules/rules\.txt)"
 )
 GALLERY = (
     "spotlight", "multiview", "lineup", "football", "nba", "nba-tabs",
@@ -32,7 +32,7 @@ def screenshots(language):
 
 
 FILES = (
-    ".gitattributes", ".gitignore", ".github/workflows/check.yml", ".github/dependabot.yml",
+    ".gitattributes", ".gitignore", ".github/workflows/check.yml", ".github/workflows/updates.yml", ".github/dependabot.yml",
     ".github/ISSUE_TEMPLATE/bug_report.yml", ".github/ISSUE_TEMPLATE/feature_request.yml",
     ".github/ISSUE_TEMPLATE/data.yml", ".github/ISSUE_TEMPLATE/config.yml",
     ".github/pull_request_template.md", "CODE_OF_CONDUCT.md",

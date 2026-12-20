@@ -17,6 +17,7 @@ final class UpdateState {
     VERIFYING("正在校验安装包…", "Verifying package…"),
     INSTALLING("请在系统中确认安装", "Confirm installation on TV"),
     CANCELLED("已取消", "Cancelled"),
+    SYNCING("更新同步中", "Update syncing"),
     OFFLINE("无法连接更新服务", "Update service unavailable"),
     INVALID("更新校验失败", "Update verification failed"),
     INCOMPATIBLE("系统版本过低", "Android update required"),
@@ -159,6 +160,8 @@ final class UpdateState {
         return d.tr("清理存储空间后重试", "Free up space and try again");
       case INVALID:
         return d.tr("请重新检查更新", "Check again before installing");
+      case SYNCING:
+        return d.tr("请稍后重试", "Try again shortly");
       case OFFLINE:
         return d.tr("检查网络后重试", "Check the connection and try again");
       case FAILED:

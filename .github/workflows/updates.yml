@@ -1,0 +1,70 @@
+name: Update channel
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  schedule:
+    - cron: '37 1 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sportdeck-stable-channel
+  cancel-in-progress: false
+
+jobs:
+  window:
+    if: github.event.repository.id == 1503335811 && (github.event_name != 'release' || !github.event.release.prerelease)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      verify: ${{ steps.window.outputs.verify }}
+    steps:
+      - id: window
+        name: Check the release window
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            published=$(curl -fsSL --retry 2 https://api.github.com/repositories/1503335811/releases/latest | jq -er .published_at)
+            age=$(( $(date -u +%s) - $(date -u -d "$published" +%s) ))
+            if (( age < 43200 || age >= 129600 )); then
+              echo "No release in the 12–36 hour follow-up window." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          echo "verify=true" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: window
+    if: needs.window.outputs.verify == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify JSON-java
+        run: |
+          mkdir -p .gradle
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/json/json/20250107/json-20250107.jar -o .gradle/json-20250107.jar
+          echo '85d4c1ab192d3117fd02c7fff1ec0fe63ade45cf56def7fe950ef060cf06e99f  .gradle/json-20250107.jar' | sha256sum -c -
+      - name: Check signed manifests and APK downloads
+        env:
+          SPORTDECK_RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -o pipefail
+          flags=()
+          if [[ "$GITHUB_EVENT_NAME" != schedule ]]; then flags+=(--refresh); fi
+          python3 tools/harness.py updates "${flags[@]}" | tee channel.log
+      - name: Report results
+        if: always()
+        run: |
+          if [[ -f channel.log ]]; then
+            sed 's/^/    /' channel.log >> "$GITHUB_STEP_SUMMARY"
+          fi

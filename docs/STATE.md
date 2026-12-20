@@ -34,6 +34,10 @@ The TV reads the schedule, checks eligible feeds and plays HLS natively. Down sh
 
 [Application updates](APP_UPDATES.md) use a separate signing key and the stable release manifest. Checks run on request. The TV downloads the versioned APK from [app-updates](../../../tree/app-updates) and can retry through GitHub Releases. Android handles installation and confirmation.
 
+The [release workflow](APP_UPDATES.md#channel-checks) checks the signed manifest, both APK routes and the URLs used by older clients. A successful run covers the endpoints reached from that runner.
+
+**Unreleased client.** Match the signed descriptor to the latest stable release. Read fallback manifests by commit ID. Versions 0.13.0 and 0.13.1 still read branch URLs and can receive an older cached descriptor.
+
 ## Product decisions
 
 - Football and NBA scores, personal TV use, English and Simplified Chinese.
