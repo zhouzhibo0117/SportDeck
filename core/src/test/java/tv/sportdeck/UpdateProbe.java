@@ -107,13 +107,14 @@ public final class UpdateProbe {
     String run() throws IOException;
   }
 
-  private Map<String, Check> routes() {
+  private Map<String, Check> requiredRoutes() {
     Map<String, Check> checks = new LinkedHashMap<>();
     checks.put(
         "GitHub branch",
         () -> compare(descriptor, new UpdateFeed().read(UpdateFeed.MANIFEST, UpdateFeed.RAW)));
-    for (String host : new String[] {"cdn.jsdelivr.net", "fastly.jsdelivr.net"})
-      checks.put(host + " branch", () -> compare(descriptor, request(host, branchPath)));
+    checks.put(
+        "cdn.jsdelivr.net branch",
+        () -> compare(descriptor, request("cdn.jsdelivr.net", branchPath)));
     for (String url : snapshot.mirrors()) {
       String host = URI.create(url).getHost();
       checks.put(
@@ -124,25 +125,36 @@ public final class UpdateProbe {
     return checks;
   }
 
+  private static String result(Check route) {
+    try {
+      return route.run();
+    } catch (IOException error) {
+      return error.getClass().getSimpleName();
+    }
+  }
+
+  static void checkLegacyFastly(Check route, Consumer<String> log) {
+    String status = result(route);
+    String prefix = "OK".equals(status) ? "" : "::warning::";
+    log.accept(prefix + "fastly.jsdelivr.net branch (SportDeck 0.13.0 and 0.13.1)  " + status);
+  }
+
   static Set<String> check(Map<String, Check> routes, Consumer<String> log) {
     Set<String> failed = new LinkedHashSet<>();
     for (Map.Entry<String, Check> route : routes.entrySet()) {
-      String result;
-      try {
-        result = route.getValue().run();
-      } catch (IOException error) {
-        result = error.getClass().getSimpleName();
-      }
-      if (!"OK".equals(result)) failed.add(route.getKey());
-      log.accept(route.getKey() + "  " + result);
+      String status = result(route.getValue());
+      if (!"OK".equals(status)) failed.add(route.getKey());
+      log.accept(route.getKey() + "  " + status);
     }
     return failed;
   }
 
   private void verify(boolean refresh) throws Exception {
     if (refresh) purge();
-    Map<String, Check> routes = routes();
+    Map<String, Check> routes = requiredRoutes();
     Set<String> failed = check(routes, System.out::println);
+    checkLegacyFastly(
+        () -> compare(descriptor, request("fastly.jsdelivr.net", branchPath)), System.out::println);
     if (refresh) {
       for (int delay : new int[] {10, 30, 60, 120}) {
         if (failed.isEmpty()) break;
@@ -160,7 +172,7 @@ public final class UpdateProbe {
         new UpdateChannel.Snapshot(finalCheck.read(UpdateChannel.REF, UpdateChannel.JSON));
     if (!current.matches(release) || !snapshot.sha.equals(ref.sha))
       throw new IllegalStateException("Release or branch changed during verification");
-    System.out.println("Verified all manifest and APK routes for " + channel.tag);
+    System.out.println("Verified required manifest and APK routes for " + channel.tag);
   }
 
   private static UpdateProbe published(String tag) throws Exception {

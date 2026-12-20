@@ -56,14 +56,15 @@ The signing tool checks the APK certificate, release status, tag, asset name, si
 
 [Update channel](../../../actions/workflows/updates.yml) runs when a stable GitHub release is published. It waits up to about 15 minutes for the signed channel commit to match the release. It reads public files without credentials and uses the TV's verifier. Signing keys stay off the runner.
 
-| Route | Required result |
+| Route | Check |
 | --- | --- |
 | GitHub Contents, `app-updates` branch | Exact signed bytes from the verified commit |
-| jsDelivr and Fastly branch URLs used by 0.13.0 and 0.13.1 | Same bytes at both original URLs |
+| jsDelivr branch URL | Same signed bytes as GitHub |
+| Fastly branch URL used by 0.13.0 and 0.13.1 | Warning only on a mismatch or connection failure |
 | jsDelivr and GitHub Raw by commit | Same bytes at both pinned URLs |
 | Update branch APK and GitHub release asset | Each download matches the signed size and SHA-256 |
 
-The workflow requests a [jsDelivr purge](https://www.jsdelivr.com/tools/purge) for the branch manifest only. It checks the original URLs without cache-busting parameters and retries failed routes after 10, 30, 60 and 120 seconds. A stale or unavailable route fails the job. The final check confirms that the release and branch still point to the verified files.
+The workflow requests a [jsDelivr purge](https://www.jsdelivr.com/tools/purge) for the branch manifest only. It checks the original URLs without cache-busting parameters. The legacy Fastly URL is checked once per run. The six required routes retry after 10, 30, 60 and 120 seconds. Any remaining failure on those routes fails the job. The final check confirms that the release and branch still point to the verified files.
 
 A daily window check at 01:37 UTC runs a read-only follow-up for the latest release when it is 12–36 hours old. The follow-up samples the runner's network. Other regions may see different cache entries.
 

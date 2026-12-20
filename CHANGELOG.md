@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Check the signed update against the latest stable APK. If the primary manifest is stale, try mirrors pinned to the channel commit. Show **Update syncing** while versions disagree.
-- [Verify each update route](docs/APP_UPDATES.md#channel-checks) after publication and again after the shared cache interval.
+- [Verify each update route](docs/APP_UPDATES.md#channel-checks) after publication and again after the shared cache interval. Report legacy Fastly issues as warnings.
 
 ## [0.13.1](../../releases/tag/v0.13.1)
 

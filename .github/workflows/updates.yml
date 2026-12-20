@@ -66,5 +66,5 @@ jobs:
         if: always()
         run: |
           if [[ -f channel.log ]]; then
-            sed 's/^/    /' channel.log >> "$GITHUB_STEP_SUMMARY"
+            sed -e 's/^::warning::/WARNING  /' -e 's/^/    /' channel.log >> "$GITHUB_STEP_SUMMARY"
           fi

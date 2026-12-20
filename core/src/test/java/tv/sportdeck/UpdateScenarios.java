@@ -263,6 +263,21 @@ final class UpdateScenarios {
         UpdateProbe.check(routes, line -> {})
             .equals(new HashSet<>(Arrays.asList("unavailable", "stale"))),
         "probe every route independently even when the purge was accepted");
+    routes.put("old version", () -> "different signed descriptor 0.13.0");
+    for (Map.Entry<String, UpdateProbe.Check> sample : routes.entrySet()) {
+      List<String> lines = new ArrayList<>();
+      UpdateProbe.checkLegacyFastly(sample.getValue(), lines::add);
+      boolean fresh = sample.getKey().equals("current");
+      check(
+          lines.size() == 1
+              && lines.get(0).contains("fastly.jsdelivr.net")
+              && lines.get(0).startsWith("::warning::") == !fresh,
+          "legacy Fastly status: " + sample.getKey());
+      Set<String> failed =
+          UpdateProbe.check(
+              Collections.singletonMap("cdn.jsdelivr.net branch", sample.getValue()), line -> {});
+      check(failed.isEmpty() == fresh, "required mirror status: " + sample.getKey());
+    }
   }
 
   private void transfer(AppRelease r) throws Exception {
