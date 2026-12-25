@@ -29,10 +29,17 @@ This release includes the motion changes and the 0.14.1 corrections. The two rou
 
 ### Desktop and emulator
 
-- `python3 tools/harness.py check` passed 6,150 scenarios, assertions and remote transitions, including 122 logo checks. Coverage includes malformed metadata, expiry, disk bounds, rewrites, equal timestamps, independent budgets, clears and time zone changes.
+- `python3 tools/harness.py check` passed 6,150 scenarios, assertions and remote transitions before the release documentation refresh, including 122 logo checks. Coverage includes malformed metadata, expiry, disk bounds, rewrites, equal timestamps, independent budgets, clears and time zone changes.
 - The signed APK is 931,015 bytes. SHA-256 is `6f437ceaca77764b477a2a1a02247ac00d30442fc9d7b3618055cd0e62f8f548`. The v1, v2 and v3 signatures passed verification.
 - The desktop logo workload wrote 768 synthetic files of 52 KiB each, then opened a new reader. The counts increased from 629 to 768 warm hits. The median of three write p95 results fell from 12.076 to 0.579 ms. These figures measure local files with no network, image decoding or TV rendering.
 - The dedicated Android TV emulator (API 36) accepted the signed 0.14.2 upgrade. The installed file matched the candidate digest. Launch, home actions and spacing, About, Updates and Back passed. The Windows emulator process exited during three separate attempts at longer runs. The remaining scenarios used host OpenGL with Vulkan disabled. Emulator timing is excluded from TV results.
+
+### Public release checks
+
+- The tagged source ZIP reproduced byte for byte. The extracted release tree passed 6,161 checks. Its rebuilt APK matched the tested app across all 17 file entries. Use the published APK checksum to verify the download.
+- GitHub Actions passed the source, SDK and Gradle checks for the release commit on both the main branch and the tag. All four assets were downloaded without signing in and matched the local SHA-256 values.
+- The release workstation verified the signed [update descriptor](../../../tree/app-updates), both APK routes, the branch and commit mirrors, and the legacy Fastly URL. The two APK routes served the same bytes. Results can vary across networks and caches.
+- On a fresh Android TV emulator (API 36) using the host proxy, 0.13.2 offered **Download & install** for 0.14.2. After an in-place ADB install of the public APK, the app reported **Up to date**. Home, About, Updates and Back passed. The system installer confirmation screen was outside this run.
 
 ### Physical TV · Android 14, 1920 × 1080 at 60 Hz
 
@@ -113,7 +120,7 @@ Still open are a live provider stream and recovery, audio sync, hardware key lat
 
 ## 0.14.0 checks
 
-Local Android TV candidate. The public release and the app update channel still point to 0.13.2.
+Local test build. The public release and app update channel were at 0.13.2 during these checks.
 
 ### Signed package
 
