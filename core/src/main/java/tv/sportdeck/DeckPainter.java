@@ -20,6 +20,7 @@ public final class DeckPainter extends Painter {
   }
 
   public void draw() {
+    d.motion.begin(d, now);
     s.beginFrame(d.menu.active());
     boolean center = d.studio.atRoot();
     Match main = center ? d.studio.screen.game : d.hero();
@@ -70,12 +71,17 @@ public final class DeckPainter extends Painter {
       else if (main != null) hero(main);
       else new MatchCards(s, d, now).noGames(960, 515);
     }
+    if (d.studio.screen != null && d.studio.screen.view == Studio.View.LEAGUES)
+      new BoardEffects(s, d, now).calendar(false);
+    else if (d.page == HISTORY && !d.browse.day.isEmpty())
+      new BoardEffects(s, d, now).calendar(true);
     if (d.toastUntil > now) {
       s.box(642, 918, 636, 78, 39, ink);
       mid(d.toast, 960, 957, 588, 29, bg);
     }
     if (d.menu.active()) new MenuSheet(s, d, now).draw();
     s.endContent();
+    d.motion.end();
   }
 
   private static final Icon[] NAV = {
@@ -225,6 +231,8 @@ public final class DeckPainter extends Painter {
       s.line(start + w + 96, 193, start + w + 96, 219, 2, alpha(ink, 170));
       caption(Icon.LOCATION, venue, start + w + 118, 206, v + 46, 28, ink, LEFT, false, false);
     }
+    BoardEffects fx = new BoardEffects(s, d, now);
+    fx.net(m, false);
     for (int i = 0; i < 2; i++) {
       Match.Team team = m.teamAt(i);
       float x = i == 0 ? 410 : 1510;
@@ -256,17 +264,21 @@ public final class DeckPainter extends Painter {
     boolean live = m.live() && !d.boards.stale(m, now);
     String status = (live ? "" : Dates.compact(m.start, now, en) + "   ") + phaseLabel(m);
     float statusW = Math.min(510, s.measure(status, 27, true) + 84);
-    s.box(960 - statusW / 2, 469, statusW, 54, 27, live ? 0xffbe1639 : card);
-    centered(statusIcon(m), status, 960, 496, statusW - 34, 27, live ? WHITE : ink);
+    fx.status(m, status, statusW, live);
     HeroActions row = new HeroActions(d, m, now);
-    int cy = row.centerY, bw = row.detailsWidth, c = row.detailsX + bw / 2;
+    MotionTimeline.Step entrance = d.motion.change("watch/" + m.key, row.watch, 180);
+    float open = row.watch && Boolean.FALSE.equals(entrance.prior) ? entrance.ease() : 1;
+    int shift = Math.round((1 - open) * (row.watchWidth + 18) / 2);
+    int detailX = row.detailsX + shift;
+    if (shift > 0) s.lockFocus();
+    int cy = row.centerY, bw = row.detailsWidth, c = detailX + bw / 2;
     boolean active = !d.navigation && !d.inRail();
     boolean hot = !d.video.lost() && active && d.action == 0;
     if (d.video.lost()) ring(714, 268, 492, 180, 32);
-    control(row.detailsX, row.top(), bw, HeroActions.HEIGHT, 37, true);
+    control(detailX, row.top(), bw, HeroActions.HEIGHT, 37, true);
     if (hot) {
-      s.box(row.detailsX, row.top(), bw, HeroActions.HEIGHT, 37, ink);
-      ring(row.detailsX, row.top(), bw, HeroActions.HEIGHT, 37);
+      s.box(detailX, row.top(), bw, HeroActions.HEIGHT, 37, ink);
+      ring(detailX, row.top(), bw, HeroActions.HEIGHT, 37);
     }
     caption(
         Icon.PULSE,
@@ -280,18 +292,24 @@ public final class DeckPainter extends Painter {
         true,
         hot);
     arrow(c + bw / 2 - 32, cy, 1, .78f, hot ? bg : ink);
-    if (row.watch)
-      watchButton(
-          row.watchX + row.watchWidth / 2, cy, row.watchWidth, active && d.action == Deck.WATCH);
+    if (row.watch) {
+      float watchX = row.watchX + row.watchWidth * .5f;
+      if (open < 1) {
+        float width = row.watchWidth * open;
+        s.clip(watchX - width / 2, cy - 38, width, 76);
+        watchButton(watchX, cy, row.watchWidth, false);
+        s.restoreClip();
+      } else watchButton(watchX, cy, row.watchWidth, active && d.action == Deck.WATCH);
+    }
     symbol(
-        row.starX + HeroActions.ICON / 2,
+        row.starX - shift + HeroActions.ICON / 2,
         cy,
         d.favorite(m) ? Icon.STARRED : Icon.STAR,
         active && d.action == 1,
         true);
     if (row.rotation) {
       symbol(
-          row.rotationX + HeroActions.ICON / 2,
+          row.rotationX - shift + HeroActions.ICON / 2,
           cy,
           d.paused ? Icon.PLAY : Icon.PAUSE,
           active && d.action == 2,
@@ -305,11 +323,19 @@ public final class DeckPainter extends Painter {
   }
 
   String timerLabel(int seconds) {
+    if (seconds == -1) return t("决胜时刻 · 停留", "Close finish · Holding");
     return (d.paused ? t("已暂停  ", "Paused  ") : "") + seconds + t(" 秒", " s");
   }
 
   void countdown(String label) {
-    heading(d.paused ? Icon.PAUSE : Icon.TIMER, label, 90, 961, 360, 24, muted);
+    heading(
+        d.paused || label.equals(timerLabel(-1)) ? Icon.PAUSE : Icon.TIMER,
+        label,
+        90,
+        961,
+        360,
+        24,
+        muted);
   }
 
   private void director(Match m) {
@@ -346,8 +372,10 @@ public final class DeckPainter extends Painter {
           33,
           ink);
     }
-    if (!separateProgress) countdown(timerLabel(remaining(d, now)));
+    boolean hold = d.motion.holding(d, now);
+    if (!separateProgress) countdown(timerLabel(hold ? -1 : remaining(d, now)));
     s.box(90, 996, 1740, 8, 4, soft);
-    if (!separateProgress) s.box(90, 996, (float) (1740 * d.progress(now)), 8, 4, ink);
+    if (!separateProgress)
+      s.box(90, 996, (float) (1740 * (hold ? d.motion.heldProgress : d.progress(now))), 8, 4, ink);
   }
 }

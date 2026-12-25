@@ -58,6 +58,22 @@ final class Advanced {
     }
   }
 
+  /** Scoring components, in display order. Never draw a partial or unreconciled split. */
+  static int[][] breakdown(Match m, Detail detail) {
+    if (!m.nba() || !m.scored() || !m.key.equals(detail.key) || m.state == State.PRE) return null;
+    int[][] out = new int[2][3];
+    for (int i = 0; i < 2; i++) {
+      Map<String, String> stats = detail.sides[m.sideAt(i)].stats;
+      double fg = part(stats, "fieldGoals", 0),
+          three = part(stats, "threePointFieldGoals", 0),
+          ft = part(stats, "freeThrows", 0);
+      if (!(fg >= three && three >= 0 && ft >= 0 && 2 * fg + three + ft == m.teamAt(i).score))
+        return null;
+      out[i] = new int[] {(int) (fg - three) * 2, (int) three * 3, (int) ft};
+    }
+    return out;
+  }
+
   private static double percent(double n, double denominator) {
     return denominator > 0 && n >= 0 ? n * 100 / denominator : Double.NaN;
   }
@@ -84,7 +100,7 @@ final class Advanced {
     String text = stats.get(category + "Made-" + category + "Attempted");
     if (text == null) return Double.NaN;
     String[] parts = text.split("[-/]");
-    if (parts.length != 2 || number(parts[0]) > number(parts[1])) return Double.NaN;
+    if (parts.length != 2 || !(number(parts[0]) <= number(parts[1]))) return Double.NaN;
     return number(parts[i]);
   }
 

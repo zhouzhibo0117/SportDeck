@@ -37,8 +37,7 @@ final class GameClock {
   }
 
   static boolean close(Match m) {
-    if (!m.live() || !m.scored() || m.phase.contains("HALF") || m.phase.contains("END_PERIOD"))
-      return false;
+    if (!m.live() || !m.scored() || m.halftime() || m.phase.contains("END_PERIOD")) return false;
     if (m.nba()) {
       int left = remaining(m.clock, m.period);
       return m.period >= 4

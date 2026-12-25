@@ -15,6 +15,20 @@ final class BoardCursor {
   private String heroKey = "", rowKey = "", railKey = "";
   private boolean rail;
 
+  void filters(boolean ok, int dx, int dy, long now) {
+    if (!ok) {
+      d.home.move(dx, dy);
+      return;
+    }
+    d.home.toggle(now);
+    if (d.home.cursor == HomeCompetitions.ALL) {
+      selectHero("");
+      leaveRail();
+    }
+    d.changed = true;
+    d.reconcile(now);
+  }
+
   List<Match> homeList() {
     List<Match> games = d.homeGames();
     if (d.mode != 1) return games;
@@ -175,6 +189,11 @@ final class BoardCursor {
               Icon.SWAP,
               d.tr("交换主画面", "Swap with main game"),
               () -> {
+                List<Match> latest = homeList();
+                if (i >= latest.size()
+                    || !latest.get(i).key.equals(second.key)
+                    || !latest.get(i - slot).key.equals(main.key)) return;
+                d.motion.swap(main.key, second.key);
                 swaps.add(new String[] {main.key, second.key});
                 if (swaps.size() > 24) swaps.remove(0);
                 heroKey = second.key;

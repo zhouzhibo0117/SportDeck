@@ -14,6 +14,7 @@ public final class Dates {
   // loop.
   private static final class Formats {
     final Map<String, SimpleDateFormat> display = new HashMap<>();
+    final Map<Long, String> clocks = new HashMap<>(), days = new HashMap<>();
     final SimpleDateFormat source = make("yyyy-MM-dd'T'HH:mm", UTC);
     final Map<String, SimpleDateFormat> civil = new HashMap<>();
     final SimpleDateFormat day = make("yyyyMMdd", EAST);
@@ -86,6 +87,8 @@ public final class Dates {
     if (!formats.zone.getID().equals(current.getID())) {
       formats.zone = current;
       formats.display.clear();
+      formats.clocks.clear();
+      formats.days.clear();
       formats.local.setTimeZone(current);
       formats.today = formats.tomorrow = 0;
     }
@@ -94,6 +97,15 @@ public final class Dates {
 
   public static String format(long ms, String pattern) {
     Formats formats = formats();
+    // Visible schedule rows repeat the same kickoff times throughout a focus transition.
+    Map<Long, String> cache =
+        "HH:mm".equals(pattern) ? formats.clocks : "yyyyMMdd".equals(pattern) ? formats.days : null;
+    Long key = null;
+    if (cache != null) {
+      key = ms >= 0 ? ms - ms % 60000 : ms;
+      String text = cache.get(key);
+      if (text != null) return text;
+    }
     SimpleDateFormat f = formats.display.get(pattern);
     if (f == null) {
       f = Formats.make(pattern, formats.zone);
@@ -101,7 +113,12 @@ public final class Dates {
       formats.display.put(pattern, f);
     }
     formats.scratch.setTime(ms);
-    return f.format(formats.scratch);
+    String text = f.format(formats.scratch);
+    if (cache != null) {
+      if (cache.size() >= 128) cache.clear();
+      cache.put(key, text);
+    }
+    return text;
   }
 
   public static String eventDate(long ms, int dayOffset) {

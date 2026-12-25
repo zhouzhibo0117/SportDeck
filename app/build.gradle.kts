@@ -6,8 +6,8 @@ android {
         applicationId = "tv.sportdeck.live"
         minSdk = 23
         targetSdk = 35
-        versionCode = 41
-        versionName = "0.13.2"
+        versionCode = 44
+        versionName = "0.14.2"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8

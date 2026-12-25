@@ -29,6 +29,7 @@ final class MenuSheet extends Painter {
     menu.symbol.draw(s, 476, y + 61, 38, accent);
     left(menu.title, 531, y + 61, 784, 36, ink);
     counter(y + 61);
+    MotionTimeline.Step reveal = menu.yearAwards ? d.motion.awards(menu.revision) : null;
     for (int k = 0; k < bounds.count; k++) {
       int index = bounds.first + k;
       QuickMenu.Choice item = menu.items.get(index);
@@ -43,7 +44,12 @@ final class MenuSheet extends Painter {
         focusRing(x, top, w, height, r);
       } else s.box(x, top, w, height, r, alpha(dark ? WHITE : BLACK, dark ? 10 : 9));
       if (bounds.grid) mid(item.label, x + w / 2, cy, w - 22, 31, active ? blue : ink);
-      else row(item, x, cy, w, active, c);
+      else if (reveal != null && reveal.part < 1) {
+        float p = item.icon == Icon.MEDAL ? reveal.portion(0, .72f) : reveal.portion(.25f, 1);
+        s.clip(x, top, w * p, height);
+        row(item, x, cy, w, active, c);
+        s.restoreClip();
+      } else row(item, x, cy, w, active, c);
     }
     keys(bounds.bottom - 49);
   }

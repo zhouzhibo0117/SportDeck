@@ -37,7 +37,7 @@ python3 tools/source_archive.py --lint
 python3 tools/harness.py test --suite video
 ```
 
-The offline groups are `scores`, `home`, `visuals`, `logos`, `video`, `browse`, `studio` and `center`. The runner rejects unknown groups. Only `test` accepts `--suite`. Omit it to run all groups.
+The offline groups are `scores`, `home`, `visuals`, `motion`, `logos`, `video`, `browse`, `studio` and `center`. The runner rejects unknown groups. Only `test` accepts `--suite`. Omit it to run all groups.
 
 | Command | Scope |
 | --- | --- |
@@ -46,7 +46,7 @@ The offline groups are `scores`, `home`, `visuals`, `logos`, `video`, `browse`, 
 | `python3 tools/harness.py check` | Offline suite, APK build, alignment, signature, TV launcher, size and asset checks |
 | `python3 tools/harness.py apk` | APK build and verification only |
 | `python3 tools/harness.py gallery` | Render both README galleries at 1920 × 1080 in `dist/gallery` |
-| `python3 tools/harness.py bench` | Five measured passes after two warm-ups. Reports desktop input and Java2D drawing time for settings, NBA tabs and lineup navigation. |
+| `python3 tools/harness.py bench` | Writes 768 synthetic league, team and flag files (52 KiB each), then reopens the store and counts hits. Separately measures desktop input and Java2D drawing for settings, NBA tabs and lineups over five passes after two warm-ups. |
 | `python3 tools/harness.py preview` | Shared layouts rendered at 1920 × 1080 in `dist/preview` |
 | `python3 tools/harness.py live --rounds 2` | Current schedules, detail, image responses and a second refresh |
 | `python3 tools/harness.py browse` | Ranking categories, two weeks of historical results and game statistics |

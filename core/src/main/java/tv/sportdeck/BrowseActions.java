@@ -24,6 +24,10 @@ final class BrowseActions {
   boolean input(Key key, long now) {
     if (d.navigation || d.directory.current != null || d.studio.screen != null) return false;
     boolean schedule = d.page == SCHEDULE, results = d.page == HISTORY, table = d.page == RANKINGS;
+    if (results && key == Key.BACK && !b.day.isEmpty() && b.focus == OPTIONS) {
+      b.changeWeek(0, now);
+      return true;
+    }
     if (key == Key.LEFT
         && ((schedule && d.filterFocus) || ((results || table) && b.focus == LEAGUE))) {
       menu.start(Icon.GRID, t("赛事分类", "Competition groups"));
@@ -86,8 +90,14 @@ final class BrowseActions {
       menu.add(Icon.HISTORY, t("最近七天", "Latest seven days"), () -> b.changeWeek(-b.weeksAgo, now));
       menu.add(Icon.CALENDAR, t("选择日期", "Choose date"), () -> new DatePicker(d, true, now).year());
       if (b.weeksAgo == 0) menu.cursor = 1;
-      if (!b.results.isEmpty())
-        menu.add(Icon.PLAY, t("查看本周", "This week"), () -> b.focus = RESULTS);
+      if (b.day.isEmpty()) {
+        if (!b.results.isEmpty())
+          menu.add(Icon.PLAY, t("查看本周", "This week"), () -> b.focus = RESULTS);
+      } else {
+        if (!b.results.isEmpty())
+          menu.add(Icon.PLAY, t("查看当天", "View day"), () -> b.focus = RESULTS);
+        menu.add(Icon.CALENDAR, t("查看整周", "Whole week"), () -> b.changeWeek(0, now));
+      }
       return true;
     }
     if (table

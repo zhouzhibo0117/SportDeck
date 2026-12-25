@@ -78,11 +78,11 @@ final class DetailPanels extends Painter {
       missing(0, t("暂未记录关键事件", "No key events recorded"));
       return;
     }
-    for (int i = page * 5; i < Math.min((page + 1) * 5, shown.size()); i++) {
+    ReportEffects events = new ReportEffects(s, d, now);
+    int first = page * 5;
+    for (int i = first; i < Math.min(first + 5, shown.size()); i++) {
       Moment e = shown.get(i);
-      float y = 577 + i % 5 * 76;
-      if (i % 5 > 0) s.line(122, y - 38, 905, y - 38, 1, soft);
-      left(e.time, 121, y, 113, 27, ink);
+      float y = events.time(game, shown, i, first);
       badge(game.team(e.side), 266, y, 38);
       playerLabel(e.en.isEmpty() ? game.team(e.side).name(en) : e.en, 306, y, 366, 27, LEFT);
       int color = e.kind.contains("Red") ? red : e.kind.contains("Yellow") ? orange : muted;
@@ -263,7 +263,10 @@ final class DetailPanels extends Painter {
     new LeadPlot(s, d, now).draw(game, detail);
   }
 
+  private MotionTimeline.Step view;
+
   void tactics(boolean roster) {
+    view = d.motion.change("lineup/" + game.key, roster, 260);
     for (int i = 0; i < 2; i++) pitch(i, roster);
     if (roster) return;
     new PitchLayer(s, d, now, xs).draw(game, detail);
@@ -290,16 +293,7 @@ final class DetailPanels extends Painter {
     }
     // An unrecognized formation gets a roster, never guessed coordinates.
     if (roster || formation == null || a.starters.size() != 11) {
-      for (int j = 0; j < Math.min(12, a.starters.size()); j++) {
-        Player p = a.starters.get(j);
-        float left = x + 34 + (j / 6) * 405, y = 573 + (j % 6) * 63;
-        if (d.pick == j && d.playerSide == i) {
-          s.box(left - 9, y - 27, 384, 54, 17, blend(card, blue, .14f));
-          ring(left - 9, y - 25, 384, 50, 16);
-        }
-        mid(p.number, left + 19, y, 42, 23, muted);
-        playerLabel(p.en, left + 53, y, 331, 26, LEFT);
-      }
+      new PitchLayer(s, d, now, xs).roster(game, a, i, formation, view, roster);
       return;
     }
   }
@@ -378,14 +372,27 @@ final class DetailPanels extends Painter {
       py = ny;
     }
     s.line(px, py, px, y, 1.9f, grid);
+    float p =
+        filter
+            ? d.motion
+                .reveal(
+                    "court/" + game.key + "/" + i,
+                    d.choices.athlete + "/" + d.choices.side + "/" + d.choices.period,
+                    210)
+                .ease()
+            : 1;
     for (Shot a : side.shots) {
-      if (!a.visible() || filter && !d.choices.include(game.sideAt(i), a)) continue;
+      if (!a.visible()) continue;
+      boolean selected = !filter || d.choices.include(game.sideAt(i), a);
+      if (!selected && !d.animated()) continue;
       float cx = x + (float) a.x * unit, cy = baseY + (float) a.y * unit;
       if (cy < y - 4 || cy > y + 46 * unit + 3) continue;
-      if (a.made) disc(cx, cy, 4.7f, blue);
+      float scale = !filter ? 1 : selected ? 1 + .32f * p : 1 - .2f * p;
+      int color = blend(a.made ? blue : orange, card, selected ? 0 : .79f * p);
+      if (a.made) disc(cx, cy, 4.7f * scale, color);
       else {
-        s.line(cx - 3, cy - 3, cx + 3, cy + 3, 2.4f, orange);
-        s.line(cx + 3, cy - 3, cx - 3, cy + 3, 2.4f, orange);
+        s.line(cx - 3 * scale, cy - 3 * scale, cx + 3 * scale, cy + 3 * scale, 2.4f * scale, color);
+        s.line(cx + 3 * scale, cy - 3 * scale, cx - 3 * scale, cy + 3 * scale, 2.4f * scale, color);
       }
     }
   }

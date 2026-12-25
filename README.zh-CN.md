@@ -4,28 +4,30 @@
 六场比分同屏，查看阵型、投篮图和球员档案。支持多线路直播。</p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.13.2"><kbd>v0.13.2</kbd></a>
+  <a href="../../releases/tag/v0.14.2"><kbd>v0.14.2</kbd></a>
   <a href="#安装"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="../../releases/download/v0.13.2/SportDeck-0.13.2.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
+  <a href="README.md">English</a> · <a href="../../releases/download/v0.14.2/SportDeck-0.14.2.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
 </p>
 
 ![主赛场显示拜仁慕尼黑对云达不来梅的比分，下方列出另外四场比赛](docs/images/spotlight-zh.webp)
 
 ## 安装
 
-**0.13.2** · Android TV 6.0 及以上 · 902,343 字节 · [版本记录](CHANGELOG.md) · [测试记录](docs/VERIFICATION.md#0132-checks)
+**SportDeck 0.14.2** 改进了遥控器焦点、比分变化提示和页面切换。看直播时可查看另外两场的比分。赛事、球队和国家徽标的独立磁盘缓存扩大到 96 MiB。[动效与操作说明](docs/REMOTE.md#motion-and-data)
+
+**正式版 0.14.2（44）** · Android TV 6.0 及以上 · 931,015 字节 · [版本记录](CHANGELOG.md) · [测试记录](docs/VERIFICATION.md#0142-checks)
 
 **适用设备** · 支持安装 APK 的 Android TV 和 Google TV 电视、电视盒子及电视棒。日常操作只需方向键、确认键和返回键。直播还需要可用的系统 WebView 和相应的音视频解码能力。
 
 **已安装 0.13.0 或更高版本？** 打开「设置 → 关于 SportDeck → 更新与反馈」，按**确认**[检查更新](#检查更新)。
 
-1. 下载[正式版 APK](../../releases/download/v0.13.2/SportDeck-0.13.2.apk) 和 [SHA-256 校验文件](../../releases/download/v0.13.2/SportDeck-0.13.2.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
-2. 通过局域网或 U 盘将 `SportDeck-0.13.2.apk` 传到设备，打开文件并确认安装。
+1. 下载[正式版 APK](../../releases/download/v0.14.2/SportDeck-0.14.2.apk) 和 [SHA-256 校验文件](../../releases/download/v0.14.2/SportDeck-0.14.2.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
+2. 通过局域网或 U 盘将 `SportDeck-0.14.2.apk` 传到设备，打开文件并确认安装。
 3. 联网后打开 **SportDeck**。从右上角齿轮进入设置，可调整语言、主题、[动态效果与对比度](docs/ACCESSIBILITY.md#adjust-the-display)。
 
 从 0.12.1 或更早版本升级时，直接覆盖安装即可保留关注、布局和设置。
@@ -33,7 +35,7 @@
 <details>
 <summary>备用下载与 ADB 安装</summary>
 
-[更新分支](../../tree/app-updates)提供相同的正式版 APK。发布后会[自动检查](docs/APP_UPDATES.md#channel-checks)各条清单地址，并用签名清单中的 SHA-256 核对两份 APK。电视已授权 ADB 时，可运行 `adb install -r SportDeck-0.13.2.apk`。
+[更新分支](../../tree/app-updates)提供相同的正式版 APK。发布后会[自动检查](docs/APP_UPDATES.md#channel-checks)各条清单地址，并用签名清单中的 SHA-256 核对两份 APK。电视已授权 ADB 时，可运行 `adb install -r SportDeck-0.14.2.apk`。
 
 自 0.5.0 起，正式版使用同一份[签名证书](docs/VERIFICATION.md#release-files)。调试版使用独立签名。卸载会清除本机数据。
 
@@ -112,6 +114,8 @@
 
 线路编号和清晰度随场次变化。掘金对湖人的[电视实测](docs/VERIFICATION.md#081-checks)中，两条中文线路均为 720p。实际分辨率以播放器显示为准。
 
+播放时，收起选源列表后按**左或右**打开旁场比分，最多显示两场。按**返回**先收起旁场。打开选源列表后，左右键仍用于切换停靠侧。在 NBA「深度分析」连续按两次**下键**可查看分差拆解，按**确认**切换观察方。仅在两队分项都能对上总分时显示此页。
+
 播放时按**下键**，比分条显示三秒，附数据时间。比分可能领先视频。「正在播放」表示电视已出画，「已验证」表示播放列表通过检查。线路倒计时未结束时，按**确认**会保留原画面和列表。可另选一路，或等倒计时结束后重试。换源途中按**返回**可取消。
 
 ## 比赛日
@@ -171,7 +175,7 @@
 | 查往期赛果 | 历史 → 比赛行 → 右键选日期，或在搜索中输入本地日期。 |
 | 榜单为空 | 切换统计类别。请求失败时按确认重试。 |
 | 头像显示为球衣 | 暂无照片或球员身份未匹配。 |
-| 清理图片 | 徽标与其他图片各占用最多 32 MiB。在「设置 → 图片缓存」中清理。 |
+| 清理图片 | 徽标最多占用 96 MiB，其他图片最多占用 32 MiB。在「设置 → 图片缓存」中可查看用量，也可只清理图片、保留徽标。 |
 
 搜索词发送至 ESPN。图片、比分、直播和更新由[外部服务](docs/SOURCES.md)提供。设置、关注与最近浏览保存在本机。
 
@@ -181,7 +185,7 @@
 
 [Android TV 模拟器回归测试](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[0.13.2 源码 ZIP](../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip) · [SHA-256 校验文件](../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip.sha256)
+[0.14.2 源码 ZIP](../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip) · [SHA-256 校验文件](../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip.sha256)
 
 安装 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0，设置 `ANDROID_HOME`，在仓库根目录运行 Gradle Wrapper。
 

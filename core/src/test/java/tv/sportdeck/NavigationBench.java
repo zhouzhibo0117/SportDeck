@@ -97,6 +97,7 @@ public final class NavigationBench {
   }
 
   public static void main(String[] args) throws Exception {
+    LogoBench.run();
     for (int gap : new int[] {100, 68}) {
       NavigationBench test = new NavigationBench();
       test.interval = gap;

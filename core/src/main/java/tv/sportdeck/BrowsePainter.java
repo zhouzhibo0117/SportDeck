@@ -51,7 +51,9 @@ final class BrowsePainter extends Painter {
               : b.failed > 0
                   ? t("数据暂时不可用", "Data unavailable")
                   : history
-                      ? t("本周没有已完场的比赛", "No results this week")
+                      ? b.day.isEmpty()
+                          ? t("本周没有已完场的比赛", "No results this week")
+                          : t("当天没有已完场的比赛", "No results on this date")
                       : (b.ranking == null ? "" : b.ranking.season + "   ")
                           + t("暂无排名数据", "No rankings available");
       String sub =
@@ -60,7 +62,9 @@ final class BrowsePainter extends Painter {
               : b.failed > 0
                   ? t("按确认键重试", "Press OK to retry")
                   : history
-                      ? t("在日期栏按左键查看前一周", "Press left on the dates to see the previous week")
+                      ? b.day.isEmpty()
+                          ? t("在日期栏按左键查看前一周", "Press left on the dates to see the previous week")
+                          : t("按返回查看整周", "Press Back for the whole week")
                       : t("可切换赛事或榜单", "Try a different league or category");
       empty(title, sub, 1166, 566, 1220);
     }
@@ -106,7 +110,7 @@ final class BrowsePainter extends Painter {
             hint(Icon.CALENDAR, "频道键跨四周", "CH ±  Four weeks"),
             b.failed > 0 ? hint(Icon.OK, "重试", "Retry") : hint(Icon.OK, "选日期", "Dates"),
             !b.results.isEmpty() ? hint(Icon.DOWN, "选比赛", "Games") : null,
-            hint(Icon.RETURN, "赛事", "Leagues"));
+            b.day.isEmpty() ? hint(Icon.RETURN, "赛事", "Leagues") : hint(Icon.RETURN, "整周", "Week"));
       else
         footer(
             symbol,
@@ -155,15 +159,26 @@ final class BrowsePainter extends Painter {
     s.box(493, 173, 578, 69, 35, hot ? ink : card);
     if (hot) ring(493, 173, 578, 69, 35);
     arrow(533, 207, -1, .86f, hot ? bg : ink);
-    centered(Icon.CALENDAR, b.week.label(en), 780, 207, 449, 29, hot ? bg : ink);
+    centered(
+        Icon.CALENDAR,
+        b.day.isEmpty() ? b.week.label(en) : Dates.pretty(b.day, en),
+        780,
+        207,
+        449,
+        29,
+        hot ? bg : ink);
     if (b.weeksAgo > 0) arrow(1030, 207, 1, .86f, hot ? bg : ink);
     if (!area.isEmpty() && b.focus == RESULTS && !b.results.isEmpty())
       heading(Icon.LOCATION, area, 1104, 207, 325, 27, muted);
     else
       left(
-          b.weeksAgo == 0
-              ? t("最近 7 天", "Last 7 days")
-              : t(b.weeksAgo + " 周前", b.weeksAgo + (b.weeksAgo == 1 ? " week ago" : " weeks ago")),
+          !b.day.isEmpty()
+              ? t("单日赛果", "One day")
+              : b.weeksAgo == 0
+                  ? t("最近 7 天", "Last 7 days")
+                  : t(
+                      b.weeksAgo + " 周前",
+                      b.weeksAgo + (b.weeksAgo == 1 ? " week ago" : " weeks ago")),
           1104,
           207,
           304,
@@ -188,6 +203,7 @@ final class BrowsePainter extends Painter {
       boolean chosen = active && b.focus == RESULTS && i == j;
       mapRow(493, y, 1339, 102, 24, chosen);
       if (chosen) ring(493, y, 1339, 102, 24);
+      if (chosen) new BoardEffects(s, d, now).restore(m, 506, y + 99, 1313);
       String day = Dates.format(m.start, "yyyyMMdd");
       if (j == start || !day.equals(Dates.format(b.results.get(j - 1).start, "yyyyMMdd"))) {
         s.box(523, y + 12, 78, 78, 16, dark ? 0xff25344b : 0xffe4eefb);
@@ -213,8 +229,8 @@ final class BrowsePainter extends Painter {
       badge(m.teamAt(1), 1353, y + 51, 70, 59);
       int other = advanced && inset == 0 ? 30 : 0;
       teamLabel(m.teamAt(1).name(en), 1402 + other, y + 51, 341 - other, 29, ink);
-      if (d.favorite(m)) star(1786, y + 51, 16, true, orange);
-      else arrow(1786, y + 51, 1, .82f, muted);
+      favoriteMark(m, 1786, y + 51, 16);
+      if (!d.favorite(m)) arrow(1786, y + 51, 1, .82f, muted);
     }
   }
 
@@ -285,12 +301,8 @@ final class BrowsePainter extends Painter {
     int primary = table ? (nba ? 2 : 7) : nba ? b.metricIndex : 1;
     // Keep the player column wide enough for compound names and reserve a full NBA team name.
     float first = table ? 1014 : nba ? 1306 : 1460;
-    int offset = 0;
-    if (b.large && labels.length > 4) {
-      offset = b.more ? 4 : 0;
-      labels = java.util.Arrays.copyOfRange(labels, offset, Math.min(offset + 4, labels.length));
-      primary -= offset;
-    }
+    boolean sliding = b.large && labels.length > 4;
+    TableEffects fx = new TableEffects(s, d, now, page, labels, primary, first);
     boolean grouped = table && !nba && !b.large;
     boolean small = grouped && b.league.groups() && page.rows.size() <= 4;
     float rowH = small ? 107 : b.large ? 90 : 68;
@@ -313,7 +325,7 @@ final class BrowsePainter extends Painter {
     }
     mapRow(493, 350, 1339, h, 29, false);
     if (active && b.focus == RESULTS && d.pick < 0) ring(493, 350, 1339, h, 29);
-    if (primary >= 0 && primary < labels.length)
+    if (!sliding && primary >= 0 && primary < labels.length)
       s.box(
           first + primary * stepCell + 2 + (grouped ? 66 : 0),
           360,
@@ -331,17 +343,20 @@ final class BrowsePainter extends Painter {
         24,
         muted);
     if (!table) heading(Icon.JERSEY, t("球队", "Team"), nba ? 980 : 1118, 385, 178, 24, muted);
-    for (int i = 0; i < labels.length; i++)
-      mid(
-          labels[i],
-          first + (i + .5f) * stepCell + (grouped ? (i >= 7 ? 66 : i >= 4 ? 32 : 0) : 0),
-          385,
-          stepCell - 7,
-          23,
-          i == primary ? blue : muted);
-    for (int j = 0; j < page.rows.size(); j++) {
+    if (sliding) fx.data(null, 385, h);
+    else
+      for (int i = 0; i < labels.length; i++)
+        mid(
+            labels[i],
+            first + (i + .5f) * stepCell + (grouped ? (i >= 7 ? 66 : i >= 4 ? 32 : 0) : 0),
+            385,
+            stepCell - 7,
+            23,
+            i == primary ? blue : muted);
+    for (int k = 0; k < page.rows.size(); k++) {
+      int j = fx.row(k);
       Rankings.Row row = page.rows.get(j);
-      float y = 416 + rowH * (j + .5f);
+      float y = fx.center(j, rowH);
       if (d.pick == j) {
         float teamX = nba ? 976 : 1116;
         s.box(502, y - rowH / 2 + 2, 1321, rowH - 4, 16, alpha(blue, 32));
@@ -372,16 +387,19 @@ final class BrowsePainter extends Painter {
         badge(row.team, teamX + 20, y, 40);
         teamLabel(row.team.name(en), teamX + 54, y, first - teamX - 67, b.large ? 29 : 24, muted);
       }
-      for (int i = 0; i < labels.length; i++)
-        text(
-            row.cells[i + offset],
-            first + (i + .5f) * stepCell + (grouped ? (i >= 7 ? 66 : i >= 4 ? 32 : 0) : 0),
-            y,
-            stepCell - 8,
-            b.large ? 33 : i == primary ? 29 : 25,
-            i == primary,
-            CENTER,
-            i == primary ? blue : ink);
+      if (sliding) fx.data(row, y, h);
+      else
+        for (int i = 0; i < labels.length; i++)
+          text(
+              i < row.cells.length ? row.cells[i] : "–",
+              first + (i + .5f) * stepCell + (grouped ? (i >= 7 ? 66 : i >= 4 ? 32 : 0) : 0),
+              y,
+              stepCell - 8,
+              b.large ? 33 : i == primary ? 29 : 25,
+              i == primary,
+              CENTER,
+              i == primary ? blue : ink);
+      fx.shade(j, y, rowH);
     }
   }
 }

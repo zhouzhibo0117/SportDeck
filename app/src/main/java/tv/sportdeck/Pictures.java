@@ -12,11 +12,21 @@ final class Pictures {
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Disk files;
   private final LogoCache logos;
-  private final LruCache<String, Bitmap> memory;
+  private final LruCache<String, Bitmap> memory, badges;
   // A tiny prefiltered stadium texture gives controls local colour without blurring entire frames.
   private final Map<Bitmap, Bitmap> frosted = new WeakHashMap<>();
 
   final Map<Bitmap, Artwork> art = new WeakHashMap<>();
+  private final Map<Bitmap, ImageBrush> portraits = new IdentityHashMap<>();
+
+  Paint portrait(Bitmap bitmap, RectF dst) {
+    ImageBrush brush = portraits.get(bitmap);
+    if (brush == null) {
+      brush = new ImageBrush();
+      portraits.put(bitmap, brush);
+    }
+    return brush.at(bitmap, dst);
+  }
 
   Bitmap backdrop(Bitmap source) {
     return frosted.get(source);
@@ -54,27 +64,33 @@ final class Pictures {
   private final Set<String> transientFrames = new HashSet<>();
   private final Map<String, Long> expiry = new HashMap<>();
   private final ExecutorService diskWorker = Executors.newSingleThreadExecutor();
+  private final ExecutorService badgeReader = Executors.newSingleThreadExecutor();
   private ExecutorService pool, crestPool;
   private volatile int generation;
 
   Pictures(File cache, File privateFiles, Runnable invalidate) {
-    files = new Disk(new File(cache, "art-v1"), 32L * 1024 * 1024);
+    files = new Disk(new File(cache, "art-v1"), StoragePanel.PHOTO_MIB * 1024L * 1024);
     logos = new LogoCache(new File(privateFiles, "logos-v1"));
     diskWorker.execute(files::trim);
     this.invalidate = invalidate;
-    int budget = (int) Math.min(24L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 6);
-    memory =
-        new LruCache<String, Bitmap>(budget) {
-          @Override
-          protected int sizeOf(String key, Bitmap bmp) {
-            return bmp.getAllocationByteCount();
-          }
+    long heap = Runtime.getRuntime().maxMemory();
+    memory = cache(LogoCache.decodedBudget(heap, false));
+    badges = cache(LogoCache.decodedBudget(heap, true));
+  }
 
-          @Override
-          protected void entryRemoved(boolean evicted, String key, Bitmap old, Bitmap replacement) {
-            if (replacement == null) expiry.remove(key);
-          }
-        };
+  private LruCache<String, Bitmap> cache(int budget) {
+    return new LruCache<String, Bitmap>(budget) {
+      @Override
+      protected int sizeOf(String key, Bitmap bmp) {
+        return bmp.getAllocationByteCount();
+      }
+
+      @Override
+      protected void entryRemoved(boolean evicted, String key, Bitmap old, Bitmap replacement) {
+        portraits.remove(old);
+        if (replacement == null) expiry.remove(key);
+      }
+    };
   }
 
   void resume() {
@@ -91,20 +107,31 @@ final class Pictures {
     for (Load job : requests.values()) job.cancel();
     requests.clear();
     visible.clear();
-    for (String key : transientFrames) memory.remove(key);
+    for (String key : transientFrames) forget(key);
     transientFrames.clear();
   }
 
-  void trim() {
+  private void forget(String key) {
+    memory.remove(key);
+    badges.remove(key);
+  }
+
+  void trim(boolean hiddenOnly) {
     memory.evictAll();
     frosted.clear();
-    expiry.clear();
+    if (hiddenOnly) badges.trimToSize(badges.maxSize() / 2);
+    else {
+      badges.evictAll();
+      expiry.clear();
+      art.clear();
+    }
   }
 
   void destroy() {
     stop();
-    trim();
+    trim(false);
     diskWorker.shutdown();
+    badgeReader.shutdown();
   }
 
   interface Cleanup {
@@ -113,12 +140,15 @@ final class Pictures {
 
   void clear(boolean includeLogos, Cleanup done) {
     stop();
-    trim();
+    trim(false);
     retry.clear();
     int token = generation;
     diskWorker.execute(
         () -> {
-          boolean photos = files.clear(), icons = !includeLogos || logos.clear();
+          boolean photos = files.clear(), icons;
+          synchronized (logos) {
+            icons = !includeLogos || logos.clear();
+          }
           main.post(
               () -> {
                 if (token == generation) {
@@ -147,7 +177,7 @@ final class Pictures {
     while (sessionImages.hasNext()) {
       String key = sessionImages.next();
       if (!visible.contains(key)) {
-        memory.remove(key);
+        forget(key);
         sessionImages.remove();
       }
     }
@@ -160,24 +190,31 @@ final class Pictures {
   }
 
   boolean hasBadge(String url) {
-    return !url.isEmpty() && (memory.get(url + "#128") != null || memory.get(url + "#256") != null);
+    return !url.isEmpty()
+        && (badges.get(url) != null
+            || memory.get(url + "#128") != null
+            || memory.get(url + "#256") != null);
   }
 
   Bitmap get(String url, float width) {
     if (url == null || url.isEmpty()) return null;
-    // Preserve a visible crest or portrait when the same subject opens full screen.
+    // All crest slots use the same source and working resolution, including the 208-unit profile.
+    boolean emblem = LogoCache.accepts(url);
+    LruCache<String, Bitmap> store = emblem ? badges : memory;
     int target =
-        Web.portrait(url) || (width <= 200 && LogoCache.accepts(url)) || Web.trophy(url)
-            ? 256
-            : width > 1000 ? 1440 : width > 200 ? 384 : width > 100 ? 256 : 128;
-    String key = url + "#" + target;
+        emblem
+            ? LogoCache.DECODE_SIZE
+            : Web.portrait(url)
+                ? 256
+                : width > 1000 ? 1440 : width > 200 ? 384 : width > 100 ? 256 : 128;
+    String key = emblem ? url : url + "#" + target;
     visible.add(key);
-    Bitmap cached = memory.get(key);
+    Bitmap cached = store.get(key);
     long now = SystemClock.elapsedRealtime();
     if (cached != null) {
       Long until = expiry.get(key);
       if (until == null || until > now) return cached;
-      memory.remove(key);
+      store.remove(key);
     }
     Long failed = retry.get(url);
     if (pool == null || requests.containsKey(key) || failed != null && now < failed) return null;
@@ -185,9 +222,9 @@ final class Pictures {
       retry.put(url, Long.MAX_VALUE);
       return null;
     }
-    Load job = new Load(key, url, target);
+    Load job = new Load(key, url, target, emblem);
     requests.put(key, job);
-    job.task = diskWorker.submit(job::readCache);
+    job.task = (emblem ? badgeReader : diskWorker).submit(job::readCache);
     return null;
   }
 
@@ -204,10 +241,10 @@ final class Pictures {
     final Runnable startNetwork = this::downloadIfVisible;
     Future<?> task;
 
-    Load(String key, String url, int target) {
+    Load(String key, String url, int target, boolean emblem) {
       this.key = key;
       this.url = url;
-      emblem = LogoCache.accepts(url);
+      this.emblem = emblem;
       compact = Web.compactPortrait(url);
       this.target = target;
     }
@@ -254,8 +291,11 @@ final class Pictures {
         try {
           Bitmap bmp = decode(entry.data, target);
           if (bmp != null) {
-            if (emblem && token == generation && !Thread.currentThread().isInterrupted())
-              logos.migrate(url, entry);
+            if (emblem)
+              synchronized (logos) {
+                if (token == generation && !Thread.currentThread().isInterrupted())
+                  logos.migrate(url, entry);
+              }
             complete(bmp, entry.expires - System.currentTimeMillis());
             return;
           }
@@ -282,7 +322,7 @@ final class Pictures {
                             emblem ? Web.logo(source, saved) : Web.get(source, true);
                         bmp = decode(response.bytes, target);
                         ttl = response.cacheSeconds * 1000;
-                        synchronized (files) {
+                        synchronized (emblem ? logos : files) {
                           if (token == generation && !Thread.currentThread().isInterrupted()) {
                             long now = System.currentTimeMillis();
                             if (emblem) {
@@ -332,7 +372,8 @@ final class Pictures {
           () -> {
             if (!current()) return;
             requests.remove(key);
-            if (result == null || result.getAllocationByteCount() > memory.maxSize()) {
+            LruCache<String, Bitmap> store = emblem ? badges : memory;
+            if (result == null || result.getAllocationByteCount() > store.maxSize()) {
               retry.put(url, SystemClock.elapsedRealtime() + retryAfter);
               invalidate.run();
               return;
@@ -340,7 +381,7 @@ final class Pictures {
             retry.remove(url);
             if (measured != null) art.put(result, measured);
             if (blur != null) frosted.put(result, blur);
-            memory.put(key, result);
+            store.put(key, result);
             if (lifetime <= 0) transientFrames.add(key);
             else expiry.put(key, SystemClock.elapsedRealtime() + lifetime);
             invalidate.run();

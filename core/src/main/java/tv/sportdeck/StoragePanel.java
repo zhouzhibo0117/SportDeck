@@ -3,19 +3,29 @@ package tv.sportdeck;
 import java.util.Locale;
 
 final class StoragePanel {
+  static final int PHOTO_MIB = 32;
   long photos = -1, logos = -1;
   boolean all;
 
   private static String size(long bytes) {
-    return bytes < 0 ? "…" : String.format(Locale.ROOT, "%.1f MiB", bytes / 1048576.0);
+    return bytes < 0 ? "…" : amount(bytes) + " MiB";
+  }
+
+  private static String amount(long bytes) {
+    return bytes < 0 ? "…" : String.format(Locale.ROOT, "%.1f", bytes / 1048576.0);
   }
 
   String summary(Deck d) {
     return d.tr("徽标 ", "Logos ")
-        + size(logos)
+        + amount(logos)
+        + "/"
+        + LogoCache.DISK_MIB
+        + " MiB"
         + d.tr("   图片 ", "   Photos ")
-        + size(photos)
-        + d.tr("   ·   各限 32 MiB", "   ·   32 MiB each");
+        + amount(photos)
+        + "/"
+        + PHOTO_MIB
+        + " MiB";
   }
 
   void open(Deck d) {

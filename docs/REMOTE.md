@@ -6,6 +6,16 @@ The directional pad, **OK** and **Back** cover every main task. The highlight sh
 
 Lower-right captions show for one second and fade over 250 ms. The remote guide stays at the lower left. The page count appears beside profile tabs, the playback icon beside the replay clock and **Stats delayed** beside the game tabs when an earlier snapshot is still on screen.
 
+## Motion and data
+
+The destination row responds immediately. Repeated input cancels old transitions. **Settings → Visual effects → Less Motion** or **Solid** keeps labels, numbers and focus available without motion. Disabling the system animator duration scale also suppresses these effects.
+
+- In **Results**, select a date to filter finished games by the local calendar day. **View day** enters the filtered rows. Select **Whole week** or press **Back** from the date bar to restore that same week, even on an empty day. **Latest seven days** jumps to the most recent week.
+- From a football formation, select a shirt, exit player selection with **Back** and press **Down** for the roster. In **Match center**, choose a five-minute interval for its recorded shots. With ordered penalty data, step through attempts with **Up** and **Down**.
+- In NBA **Insights**, press **Down** twice for a scoring breakdown. **OK** swaps the reference team. The page requires both box scores to reconcile with the game. The time and order of free throws are preserved.
+- During playback, **Left** or **Right** with the picker closed toggles other scores. The panel prioritizes pinned games and then live ones from Home. **Back** closes the panel before returning to the board. Opening the picker restores edge docking on the horizontal keys.
+- Feed verification can leave the current picture playing. After decoder replacement the old feed is marked previous until a new first frame arrives. **Down** shows the timed score with its data timestamp. The data may lead the video.
+
 ## Top bar
 
 **Left** and **Right** switch pages as you move between Home, Schedule, Results, Rankings, Following and Center. Focus stays on the tab. **Down** or **OK** enters the page. On Following, **Down** visits management and alerts first. **OK** goes directly to games. Layout, filter and settings wait for **OK**.
@@ -63,9 +73,8 @@ While SportDeck [checks feeds](SOURCES.md#live-video), **Right** moves from **Ga
 
 - In Spotlight or Auto Director, move **Right** from **Game Details** to **Watch live**. From a score tile, open the game and use the toolbar above the teams.
 - Press **OK** to watch. SportDeck checks Chinese feeds first and looks for 1080p. The overlay reports the decoded frame size. An HD label alone does not establish resolution.
-- During playback, press **Up** to open the feed list. Use **Up** or **Down** to choose a feed, then **OK** to switch. A check marks the current feed. Pause to see elapsed time. **Verified** means a playlist passed the check. **Unchecked** feeds are checked individually after focus settles. For more than seven feeds the scrollbar shows the visible range. Your choice takes precedence over automatic quality selection.
-- **Back** closes the picker, cancels a pending check or requests the previous feed if the new decoder is waiting for its first frame. With the picker closed, **OK** pauses or resumes, and **Back** returns to scores. Losing audio focus cancels a pending switch and pauses playback. Press **OK** to resume. Leaving the app ends playback.
-
+- During playback, press **Up** to open the feed list. Use **Up** or **Down** to choose a feed, then **OK** to switch. A play or pause symbol identifies the current feed. **Previous** marks a released feed until the new picture arrives. Pause to see elapsed time. **Verified** means a playlist passed the check. **Unchecked** feeds are checked individually after focus settles. For more than seven feeds the scrollbar shows the visible range. Your choice takes precedence over automatic quality selection.
+- **Back** closes the picker, cancels a pending check or requests the previous feed if the new decoder is waiting for its first frame. With the picker closed, **OK** pauses or resumes. **Back** closes companion scores first, then returns to the board. Losing audio focus cancels a pending switch and pauses playback. Press **OK** to resume. Leaving the app ends playback.
 - Press **Down** with the picker closed to see this game's score and data time for three seconds. Scores can arrive ahead of video.
 - With the picker open, use **Left** and **Right** to move the panel. Resolutions belong to the current game and appear after a decoded frame. When a feed is missing, the focused row counts down to the next retry. **OK** leaves the picture and the list in place until the countdown expires. **Back** closes the list. A long pause reduces the overlay.
 

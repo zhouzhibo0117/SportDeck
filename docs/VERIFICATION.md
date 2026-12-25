@@ -1,27 +1,134 @@
 # Release verification
 
-2026-12-20 · SportDeck 0.13.2 · version code 41 · `tv.sportdeck.live`
+2026-12-26 · SportDeck 0.14.2 · version code 44 · `tv.sportdeck.live`
 
 ## Release files
 
-Release links target `0.13.2`.
+Release links target `0.14.2`.
 
-[0.13.2 release](../../../releases/tag/v0.13.2) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[0.14.2 release](../../../releases/tag/v0.14.2) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.13.2.apk](../../../releases/download/v0.13.2/SportDeck-0.13.2.apk) · 902,343 bytes | [SHA-256](../../../releases/download/v0.13.2/SportDeck-0.13.2.apk.sha256) · `45f05454ca1a9c8a70d74bec192bb3e6760558781cf2696f95a35beb6d1e0fc1` |
-| [SportDeck-0.13.2-source.zip](../../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip) | [SHA-256](../../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip.sha256) · generated from the tag |
+| [SportDeck-0.14.2.apk](../../../releases/download/v0.14.2/SportDeck-0.14.2.apk) · 931,015 bytes | [SHA-256](../../../releases/download/v0.14.2/SportDeck-0.14.2.apk.sha256) · `45f05454ca1a9c8a70d74bec192bb3e6760558781cf2696f95a35beb6d1e0fc1` |
+| [SportDeck-0.14.2-source.zip](../../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip) | [SHA-256](../../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-0.13.2.apk.sha256
-sha256sum -c SportDeck-0.13.2-source.zip.sha256
-apksigner verify --print-certs SportDeck-0.13.2.apk
+sha256sum -c SportDeck-0.14.2.apk.sha256
+sha256sum -c SportDeck-0.14.2-source.zip.sha256
+apksigner verify --print-certs SportDeck-0.14.2.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-0.13.2.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-0.14.2.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
+
+## 0.14.2 checks
+
+This release includes the motion changes and the 0.14.1 corrections. The two rounds below separate the initial candidate from the final build.
+
+### Desktop and emulator
+
+- `python3 tools/harness.py check` passed 6,150 scenarios, assertions and remote transitions, including 122 logo checks. Coverage includes malformed metadata, expiry, disk bounds, rewrites, equal timestamps, independent budgets, clears and time zone changes.
+- The signed APK is 931,015 bytes. SHA-256 is `6f437ceaca77764b477a2a1a02247ac00d30442fc9d7b3618055cd0e62f8f548`. The v1, v2 and v3 signatures passed verification.
+- The desktop logo workload wrote 768 synthetic files of 52 KiB each, then opened a new reader. The counts increased from 629 to 768 warm hits. The median of three write p95 results fell from 12.076 to 0.579 ms. These figures measure local files with no network, image decoding or TV rendering.
+- The dedicated Android TV emulator (API 36) accepted the signed 0.14.2 upgrade. The installed file matched the candidate digest. Launch, home actions and spacing, About, Updates and Back passed. The Windows emulator process exited during three separate attempts at longer runs. The remaining scenarios used host OpenGL with Vulkan disabled. Emulator timing is excluded from TV results.
+
+### Physical TV · Android 14, 1920 × 1080 at 60 Hz
+
+The first separate test package exercised 44 paired sequences with the same fixtures, local images and key order. It ran the 0.14.1 baseline followed by the 0.14.2 candidate. The cases covered all top-level pages, the multi-game and director layouts, score changes, navigation and Back, history, standings, search, football, basketball, profiles, settings, reduced motion, high contrast, offline views and the local video controls. These are grouped scenarios. They do not individually time every data-dependent effect.
+
+- Android FrameMetrics reported 231 of 5,094 frames above 33.3 ms on the baseline (4.53%) and 85 of 5,099 on the first candidate (1.67%). No metric notifications were dropped during these sequences. The high baseline cost of the first stadium transition sequence accounts for much of this difference. The test order was fixed and frame counts varied.
+- Consecutive stadium switches went from a 39.2 ms p95 to 21.9 ms. The candidate had no frames above 33.3 ms in 37 of 44 scenarios. The first pass still had slow frames on competition filtering, tab changes, rankings, NBA margin analysis and playback. The worst player window frame was 222.0 ms. Local playback, side controls, channel switching, pause and resume alone cannot establish streaming reliability or audio sync.
+- For each version, the test requested 30 synthetic 500 px logos across leagues, teams and countries, first at list size and then at profile size. The baseline held 25 large copies at the polling limit, with 352 fresh-file reads across repeated polls. The candidate reused all 30 immediately with zero reads. After ten large photos the baseline reread all 30. The candidate still had all 30 in memory. Both versions recovered all 30 from files after recreating the loader.
+- A separate online pass drew 126 entries across 24 competitions. The first route recorded 32 logo source requests. A shorter repeat after recreating the activity recorded 19 fresh-file reads and 5 source requests. Repeated draws can reuse the same badge. These are call counts and the routes differ. Across four online samples, 3 of 433 frames exceeded 33.3 ms. Real feed availability, cache permissions, validation and connection speed can vary.
+
+### Follow-up on the same TV
+
+The second test package compared the first candidate with one change. The final build keeps the same directional slide and easing but holds text at its original scale. The match lift, photo reveal and remote focus animations remain. The run included repeated sequences and a stadium control. It did not repeat the entire 44-case sweep.
+
+Frames above 33.3 ms across 18 targeted sequences went from 120 of 2,756 (4.35%) to 2 of 2,758 (0.07%). The following table shows window p95 in milliseconds and the count of frames over 33.3 ms. The two runs follow the same input route.
+
+| Sequence | First candidate p95 | Final p95 | First slow / total | Final slow / total |
+| --- | ---: | ---: | ---: | ---: |
+| Competition filter | 56.4 | 14.6 | 31 / 139 | 0 / 143 |
+| Competition filter repeat | 18.3 | 12.5 | 0 / 149 | 0 / 149 |
+| Top tabs | 55.6 | 22.7 | 27 / 127 | 2 / 126 |
+| Top tabs repeat | 55.6 | 15.8 | 31 / 128 | 0 / 127 |
+| NBA tabs | 42.5 | 15.4 | 14 / 178 | 0 / 178 |
+| NBA tabs repeat | 37.4 | 13.1 | 11 / 177 | 0 / 177 |
+| Football tabs | 22.3 | 17.1 | 0 / 100 | 0 / 99 |
+| Football tabs repeat | 20.1 | 14.6 | 0 / 99 | 0 / 99 |
+| Schedule | 16.2 | 16.0 | 0 / 177 | 0 / 178 |
+| Schedule repeat | 18.6 | 15.5 | 0 / 177 | 0 / 178 |
+| Lineup | 16.6 | 15.2 | 0 / 227 | 0 / 228 |
+| Standings | 28.6 | 17.5 | 5 / 151 | 0 / 150 |
+| Standings repeat | 15.8 | 15.9 | 0 / 150 | 0 / 150 |
+| NBA margin analysis | 18.3 | 12.9 | 0 / 183 | 0 / 182 |
+| NBA margin analysis repeat | 17.8 | 12.8 | 0 / 183 | 0 / 183 |
+
+This measures Android window rendering in the isolated test app. Shared loads, first use, variable input timing and a small sample can affect the results. Remote latency and sustained 60 fps remain unverified. The launcher and updater in the signed app do not contain the fixture driver, event receiver or timed inputs.
+
+The TV package service confirmed the in-place upgrade from signed 0.14.1 (43) to signed 0.14.2 (44). A separate readback confirmed the installed version. Launch was requested. The final package did not send screenshots or frame timings.
+
+## 0.14.1 checks
+
+Local test build, 2026-12-25. Public downloads and in-app updates were at 0.13.2 (41).
+
+### Package and automated checks
+
+- The SDK build passed 6,106 desktop checks, including 219 motion checks. The 178 additions since 0.14.0 cover the Results menu (48), rapid navigation and search (114), and football phases and rotation (16).
+- The signed APK is 926,919 bytes. SHA-256 is `1c308b93020037136dfb50fb5396d716959b152992f7ed6594c527cfd0f052cd`. ZIP alignment and v1, v2 and v3 signature checks passed.
+- A dedicated Android TV emulator (API 36) accepted the in-place upgrade from 0.14.0 to 0.14.1. The installed APK matched the candidate digest. Launch, Home spacing, About, Updates and Back passed. The emulator crash buffer was empty. A separate fixture build exercised the two-game rotation cases below.
+
+### Physical TV · Android 14, 1920 × 1080 at 60 Hz
+
+The TV package service confirmed in-place installation of the signed app from 0.13.2 (41) to 0.14.0 (42), then to 0.14.1 (43). A second package query confirmed version 43. A launch request was sent. The service did not verify the foreground screen of the signed app. The 265 captured application views came from four test builds across the investigation, including intermediate and loading states.
+
+- A separately signed test app ran on this TV with its own storage. The runs combined foreground Android key events and direct setup of complex cases. Captures cover the app window. User storage in the main package was kept separate. The test runner, test video and fixtures are outside the signed candidate.
+- The network board reported 24 synchronized competitions and 126 entries. Checks covered starring and unstarring, competition filtering, 2/3/6-game layouts, swapping, pinning, rotation, Schedule page reversal, detail and Back, football and NBA previews, Results, Rankings and player and team profiles. Search included player, team and date queries. Some pages were caught during loading. The league knockout page had no records.
+- Two historical NBA games advanced together in replay and returned to the start. Real results showed a 109–114 margin split into +2, −12 and +5 for Golden State. Switching teams reversed all signs. A second game covered a player-filtered shot chart and 25 lineup entries.
+- Settings covered both languages, both themes, full effects, reduced motion, high contrast, large type, service status, help, attribution, licences, privacy and update feedback. Cache deletion was cancelled. Preference reset was left untouched. A light ranking fixture initially omitted the map layer. A separate check in the normal activity with a populated table confirmed the light map, heading and rows together.
+- Fixed inputs exercised lineup selection and roster, timed shots and penalties, scoring and correction, the final whistle, multiview score changes, same-clock free throws, scoring runs, five-player substitutions, milestones, season gaps, awards and failure placeholders. Failure was simulated inside the app.
+- Native playback used a local test clip. Two choices used that same clip and a third forced preflight failure. The panel changed scale from 1 to 0.7 and back. The score strip hid after about three seconds. The picker changed edges. The second selection became active on its first frame. Preflight failure kept the existing player and returned to the picker. Layered Back and pause/resume were exercised.
+
+### Regressions found during the TV run
+
+- The selected-day menu had a week label that still opened the day's games. The old code failed the new test. On the TV, the December 12–18 NBA week contained 44 games. December 18 narrowed this to 3. **Whole week** restored the same 44. Desktop tests also cover empty days.
+- The original stoppage-time sample kept a single live match on screen despite the late-game predicate being false. A test with an explicit second-half status reproduced the failure at 80 minutes. Active halves now use the same break detection as the scoreboard. With two simultaneous simulated games, the TV and emulator both switched from a halftime break and a normal 48th minute after the configured eight seconds. Both held a 90+3′ draw and resumed rotation on a two-goal lead.
+
+### Frame samples and limits
+
+The first 0.14.0 test build recorded Android FrameMetrics total duration during short input sequences. Samples include application rendering. They exclude the physical remote path and TV panel latency.
+
+| Sequence | Frames | Median | p95 | Max | Over 33.3 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spotlight changes | 215 | 9.6 ms | 20.1 ms | 63.5 ms | 6 |
+| Schedule navigation | 98 | 14.9 ms | 17.1 ms | 27.1 ms | 0 |
+| NBA tabs during loading | 180 | 7.5 ms | 10.1 ms | 11.6 ms | 0 |
+
+The TV retrieved the signed 0.13.2 descriptor. In a separate check of that response, the production verifier with the main application ID and code 43 returned **Newer version installed**. The test package rejected the identity mismatch as expected. The public branch reference matched the local release copy and the signed release APK digest matched. A direct desktop update probe timed out. An in-app install was outside this run.
+
+Still open are a live provider stream and recovery, audio sync, hardware key latency, prolonged playback and heat, live ranking and bracket changes, 4K/HDR and other TV models. No live score changed on the network feed during the run. The short samples include several slow Home frames.
+
+## 0.14.0 checks
+
+Local Android TV candidate. The public release and the app update channel still point to 0.13.2.
+
+### Signed package
+
+- The SDK build passed 5,928 desktop checks including 203 in the new motion suite. The suite covers interrupted transitions, game and team identity, score corrections, reconnection, missing statistics, ranking changes and reduced motion.
+- The signed APK is 926,919 bytes. SHA-256 is `01cbc349b4c423976d89b36f184c0c4756bf2fb8d141a628e11ba22713cd11e7`. APK alignment and v1, v2 and v3 signatures passed.
+- A dedicated Android TV 16 emulator (API 36, 1920 × 1080) received 0.13.2 (41) and then 0.14.0 (42) in place. The installed APK matched the candidate digest. Simplified Chinese and Light survived the update. Home, About, What’s new, Updates & feedback, a quick reversal in Schedule, details and Back passed with an empty crash buffer.
+- Additional local passes covered English Dark, starring and removing a game, Chinese Light with Less Motion and a zero system animation scale. The setting was restored after the check.
+
+### Data and playback
+
+- The live probe read 24 competitions plus selected football and NBA details and images. No live game was available for the second refresh. The browse probe read 65 populated ranking tables, four expected empty categories and Premier League and NBA results with player and team statistics.
+- The archive probe checked NBA, Bundesliga and EURO rosters, records and portraits. The match center probe passed three NBA games, five football games, two player lookups and four trophy images. One football game included 31 mapped shots. Four had none. The shootout sample contained ten attempts.
+- A separate emulator test package used fixed data for multiview swaps, a formation and roster, shot intervals, ordered penalties, free throws, five-player groups, the scoring breakdown, large ranking text and player profiles. Stepping back through penalties hides subsequent results on both sides. The 122–115 test game reconciled to −6, +9 and +4 points. Changing the reference team reversed the signs.
+- Local test video and a controlled failed preflight exercised companion scores, picker docking, first-frame confirmation, keeping the current decoder on preflight failure, the three-second strip and layered Back. Test media and fixture entry points are excluded from the candidate.
+- Physical TV input latency, frame pacing, older Android compositors, real live changes, provider failures, prolonged playback and audio sync remain open. The later physical run is recorded under [0.14.1](#0141-checks).
 
 ## 0.13.2 checks
 

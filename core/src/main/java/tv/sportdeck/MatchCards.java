@@ -86,8 +86,9 @@ final class MatchCards extends Painter {
     float phaseW = Math.min(limit, s.measure(label, phaseSize, true) + 4);
     float available = budget - phaseW;
     if (minName > available) comp = m.league.tile(en);
+    if (active && !large) new BoardEffects(s, d, now).restore(m, x + 24, y + h - 12, w - 48);
+    favoriteMark(m, x + pad + 55, top, 12);
     if (starred) {
-      star(x + pad + 55, top, 12, true, orange);
       left(comp, x + pad + 78, top, available, 23, muted);
     } else left(comp, x + pad + 48, top, available, large ? 26 : 23, muted);
     if (finish)
@@ -115,7 +116,9 @@ final class MatchCards extends Painter {
       String score = m.scored() ? String.valueOf(team.score) : "";
       float scoreW =
           score.isEmpty() ? 0 : (Math.min(w * .216f, s.measure(score, large ? 53 : 38, true)) + 14);
-      float nameWidth = w - pad * 2 - size - 18 - scoreW;
+      LiveMoments.Change pulse = large ? d.moments.recent(m, now) : null;
+      float nameWidth =
+          w - pad * 2 - size - 18 - scoreW - (pulse != null && pulse.delta(k) != 0 ? 64 : 0);
       String labelName = team.name(en);
       if (en
           && s.measure(labelName, 20, true) > 2 * nameWidth
@@ -216,11 +219,17 @@ final class MatchCards extends Painter {
           320,
           28,
           muted);
+    BoardEffects fx = new BoardEffects(s, d, now);
     for (int i = start; i < Math.min(list.size(), start + count); i++) {
+      if (count == 3 && fx.exchange(list, start, i - start)) continue;
       WallLayout box = new WallLayout(count, i - start);
       boolean active = !d.navigation && sel == i;
       if (box.height == 671) featureCard(list.get(i), box.x, box.y, box.width, active);
       else card(list.get(i), box.x, box.y, box.width, box.height, active, true);
+      Match m = list.get(i);
+      fx.corner(m, box);
+      fx.delta(m, box, active);
+      if (active) fx.restore(m, box.x + 40, box.y + box.height - 12, box.width - 80);
     }
     if (d.navigation) {
       footer(
@@ -294,7 +303,14 @@ final class MatchCards extends Painter {
       Match.Team team = game.teamAt(i);
       float cy = y + 242 + i * 217;
       badge(team, x + 112, cy, 174, 136);
-      playerLabel(team.name(en), x + 220, cy, w - 453, 44, LEFT);
+      LiveMoments.Change pulse = d.moments.recent(game, now);
+      playerLabel(
+          team.name(en),
+          x + 220,
+          cy,
+          w - 453 - (pulse != null && pulse.delta(i) != 0 ? 64 : 0),
+          44,
+          LEFT);
       right(game.scored() ? "" + team.score : "–", x + w - 44, cy, 174, 86, ink);
     }
     if (game.live()) stamp(game, x + w - 42, y + 633);
@@ -344,7 +360,10 @@ final class MatchCards extends Painter {
       Match m = list.get(i);
       float y = 269 + (i - start) * 116;
       mapRow(495, y, 1337, 103, 23, false);
-      if (i == sel && !d.filterFocus && !d.navigation) ring(495, y, 1337, 103, 23);
+      if (i == sel && !d.filterFocus && !d.navigation) {
+        ring(495, y, 1337, 103, 23);
+        new BoardEffects(s, d, now).restore(m, 528, y + 94, 1270);
+      }
       boolean all = d.filter == 0;
       float teamWidth = 325;
       if (all) left(m.league.compact(en), 521, y + 34, 175, 23, muted);
@@ -355,7 +374,17 @@ final class MatchCards extends Painter {
         float x = all ? 521 : 510;
         float minimum = s.measure(date, 20, true) + (all ? 2 : 34);
         float width = Math.min(224, Math.max(all ? 180 : 190, minimum));
-        if (all) left(date, x, y + 69, width, 22, blue);
+        if (i == start)
+          new BoardEffects(s, d, now)
+              .date(
+                  "schedule/" + d.filter + "/" + en,
+                  date,
+                  x,
+                  y + (all ? 69 : 52),
+                  width,
+                  all ? 22 : 23,
+                  !all);
+        else if (all) left(date, x, y + 69, width, 22, blue);
         else heading(Icon.CALENDAR, date, x, y + 52, width, 23, blue);
         teamWidth = Math.min(teamWidth, 1032 - x - width - 10);
       } else s.line(546, y + (all ? 60 : 30), 546, y + (all ? 78 : 74), 2, soft);
@@ -371,8 +400,8 @@ final class MatchCards extends Painter {
       centered(statusIcon(m), phaseLabel(m), 1220, y + 75, 195, 21, m.live() ? red : muted);
       badge(m.teamAt(1), 1361, y + 52, 72, 60);
       teamLabel(m.teamAt(1).name(en), 1410, y + 52, 336, 29, ink);
-      if (d.favorite(m)) star(1785, y + 52, 16, true, orange);
-      else arrow(1785, y + 52, 1, .83f, muted);
+      favoriteMark(m, 1785, y + 52, 16);
+      if (!d.favorite(m)) arrow(1785, y + 52, 1, .83f, muted);
     }
     if (d.filterFocus)
       footer(

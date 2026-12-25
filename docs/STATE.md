@@ -1,14 +1,28 @@
 # Project state
 
-Updated 2026-12-20 · SportDeck 0.13.2 · version code 41 · `tv.sportdeck.live`
+Updated 2026-12-26 · SportDeck 0.14.2 · version code 44 · `tv.sportdeck.live`
 
 | Target | Version |
 | --- | --- |
-| [Android TV emulator](VERIFICATION.md#0132-checks) | 0.13.2 (41), API 36 |
-| [Last physical TV check](VERIFICATION.md#0130-checks) | 0.13.0 (39), in-place update from 0.12.1 |
-| [GitHub release](../../../releases/tag/v0.13.2) | 0.13.2 (41) |
-| [App update channel](APP_UPDATES.md) | 0.13.2 (41) |
+| [Android TV emulator](VERIFICATION.md#0142-checks) | 0.14.2 (44), API 36 |
+| [Last physical TV check](VERIFICATION.md#0142-checks) | Signed 0.14.2 (44) over 0.14.1, API 34. Separate tests covered 44 paired sequences, 4 online samples and 18 targeted follow-ups. |
+| [GitHub release](../../../releases/tag/v0.14.2) | 0.14.2 (44) |
+| [App update channel](APP_UPDATES.md) | 0.14.2 (44) |
 | [Signed live rules](LIVE_RULES.md) | v1 |
+
+## Image cache and rendering
+
+A 96 MiB on-disk budget covers eligible competition, team and country logos. Other artwork retains 32 MiB. Source validators and cache exclusions still apply. Decoded badges use a separate memory pool and one working size across views. The cache screen shows usage and limits for both stores.
+
+Home transitions use a smaller stadium layer while the text and badges retain their original resolution. The rankings map waits for a destination during rapid input. See [release checks](VERIFICATION.md#0142-checks) for measurements.
+
+## Motion and playback
+
+Focus, scores, match analysis and player controls now animate on the TV. Parallel matchday and replay controls retain their prior behavior. Physical checks combined real competition data with controlled score changes and local video. [Coverage and remaining checks](VERIFICATION.md#0142-checks) distinguish the signed app from the instrumented build.
+
+Results can return from a single day to its original week. Auto Director uses the same halftime test as the score label. That keeps a close second half eligible for smart rotation and late-game cues.
+
+Motion state belongs to the visible board. A new key can end a transition. Current selections, event identity and recorded values remain authoritative. [Motion controls](REMOTE.md#motion-and-data) cover the new day filter, scoring breakdown and companion scores.
 
 ## Home
 
@@ -30,7 +44,7 @@ Schedule and Results group games by local calendar day. A new page repeats the d
 
 ## Live video
 
-The TV reads the schedule, checks eligible feeds and plays HLS natively. Down shows the score for three seconds. The score and video use independent clocks.
+The TV reads the schedule, checks eligible feeds and plays HLS natively. Down shows the score for three seconds. The score and video use independent clocks. The companion panel uses two timestamped scoreboard records, prioritizing pinned and live games. It reuses the player surface and requests scores only while open. Android versions below 10 use an overlay.
 
 [Live rules](LIVE_RULES.md) use a numeric repository ID. The public key, rule format and revision checks are unchanged. The TV retains the last accepted rules after a failed check.
 

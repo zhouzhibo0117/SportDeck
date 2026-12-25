@@ -165,7 +165,7 @@ abstract class Painter {
     Match match = d.page == Deck.Page.HOME ? d.hero() : d.current();
     s.watchControl(
         match == null ? "" : match.key,
-        focused,
+        focused || d.page == Deck.Page.HOME,
         () -> {
           control(x - width / 2, y - 37, width, 74, 37, true);
           pill(x, y, width, 74, Icon.WATCH, d.tr("看直播", "Watch live"), focused, focused);
@@ -211,10 +211,41 @@ abstract class Painter {
     (fill ? Icon.STARRED : Icon.STAR).draw(s, x, y, radius * 2.4f, color);
   }
 
+  void favoriteMark(Match game, float x, float y, float r) {
+    float size = r * 2.4f;
+    if (!fillStar(game, d.favorite(game), x, y, size) && d.favorite(game))
+      Icon.STARRED.draw(s, x, y, size, orange);
+  }
+
+  private boolean fillStar(Match game, boolean on, float x, float y, float size) {
+    boolean pending = d.motion.pendingStars.contains(game.key);
+    MotionTimeline.Step step = d.motion.change("star/" + game.key, on && !pending, on ? 200 : 0);
+    if (!on || !pending && !Boolean.FALSE.equals(step.prior)) return false;
+    Icon.STAR.draw(s, x, y, size, orange);
+    if (pending) return true;
+    float span = size * 1.15f, height = span * step.portion(0, .85f);
+    s.clip(x - span / 2, y + span / 2 - height, span, height);
+    Icon.STARRED.draw(s, x, y, size, orange);
+    s.restoreClip();
+    if (step.part > .65f)
+      s.line(
+          x - 2,
+          y - size * .3f,
+          x,
+          y - size * .43f,
+          2,
+          alpha(WHITE, (int) (210 * Math.sin(Math.PI * step.portion(.65f, 1)))));
+    return true;
+  }
+
   void symbol(float x, float y, Icon icon, boolean key, boolean over) {
     control(x - 34, y - 34, 68, 68, 34, over);
     if (key) ring(x - 34, y - 34, 68, 68, 34);
     int tint = icon == Icon.STARRED ? orange : ink;
+    if (icon == Icon.STAR || icon == Icon.STARRED) {
+      Match game = d.page == Deck.Page.HOME ? d.hero() : d.current();
+      if (game != null && fillStar(game, icon == Icon.STARRED, x, y, 35)) return;
+    }
     if (key || (icon == Icon.GEAR || icon == Icon.LAYOUT) && d.navigation)
       s.movable(icon, x, y, 35, tint);
     else icon.draw(s, x, y, 35, tint);

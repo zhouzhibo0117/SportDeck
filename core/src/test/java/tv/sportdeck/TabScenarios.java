@@ -338,8 +338,87 @@ final class TabScenarios {
     }
   }
 
+  /** Replay the quick reversals and page keys from a TV session with data already loaded. */
+  private void scheduleReversal(boolean english, int mode) {
+    Deck board = new Deck(data.boards);
+    board.catalog = data.names;
+    board.appearance = english ? 1 : 2;
+    board.english = english;
+    board.effects = mode;
+    long at = data.now;
+    board.reconcile(at);
+    for (Deck.Key key : new Deck.Key[] {UP, RIGHT, DOWN, RIGHT}) board.input(key, at += 250);
+    check(board.page == SCHEDULE && !board.filterFocus && !board.navigation, "Enter from tab");
+    String expected = board.list().get(2).key;
+    for (Deck.Key key : new Deck.Key[] {DOWN, DOWN, DOWN, UP, DOWN, UP, DOWN, DOWN, UP, UP}) {
+      board.input(key, at += 65);
+      new DeckPainter(surface, board, at + 32).draw();
+      check(
+          surface.focusCount == 1 && surface.balanced(), "Single usable focus after rapid " + key);
+    }
+    check(expected.equals(board.current().key), "Focus followed last input");
+    board.input(NEXT, at += 250);
+    check(board.current().key.equals(board.list().get(8).key), "Next page, same row");
+    board.input(PREV, at += 250);
+    board.input(OK, at += 100);
+    check(
+        board.page == DETAIL && expected.equals(board.current().key),
+        "Confirm after reverse paging");
+    new DeckPainter(surface, board, at + 42).draw();
+    board.input(BACK, at += 65);
+    new DeckPainter(surface, board, at + 32).draw();
+    check(
+        board.page == SCHEDULE
+            && expected.equals(board.current().key)
+            && surface.focusCount == 1
+            && surface.balanced(),
+        "Back restores match across effects modes");
+    board.input(BACK, at += 65);
+    board.input(LEFT, at += 65);
+    check(board.menu.active() && board.menu.items.size() == 6, "Group picker after quick return");
+    board.input(BACK, at += 65);
+    check(
+        board.filterFocus && !board.menu.active() && board.page == SCHEDULE,
+        "Dismiss just the group picker");
+  }
+
+  private void searchActions(boolean english) {
+    Deck board = new Deck(data.boards);
+    board.catalog = data.names;
+    board.english = english;
+    long at = data.now;
+    board.reconcile(at);
+    board.studio.root();
+    board.input(OK, at);
+    board.search("Bayern");
+    Studio s = board.studio;
+    check(
+        s.screen.view == Studio.View.SEARCH && s.rows.size() > 1, "Search contains a local record");
+    board.input(OK, at += 400);
+    check(s.wantsKeyboard && s.screen.view == Studio.View.SEARCH, "First action edits the phrase");
+    board.search("Bayern");
+    board.input(DOWN, at += 450);
+    Studio.Row row = s.selected();
+    check(!s.wantsKeyboard && row.subject != null, "Second action selects a search result");
+    String key = row.subject.key;
+    board.input(OK, at += 200);
+    check(
+        s.screen.view == Studio.View.PERSON && s.screen.subject.key.equals(key),
+        "Open the selected record");
+    board.input(BACK, at += 300);
+    check(
+        s.screen.view == Studio.View.SEARCH && s.selected().subject.key.equals(key),
+        "Back also preserves result after a recent entry was saved");
+    board.input(BACK, at += 150);
+    check(s.screen.view == Studio.View.FIND, "Return to search home");
+  }
+
   int run() throws Exception {
     gameOrder();
+    for (boolean english : new boolean[] {false, true}) {
+      for (int mode = 0; mode < 3; mode++) scheduleReversal(english, mode);
+      searchActions(english);
+    }
     for (boolean en : new boolean[] {false, true}) {
       d.english = en;
       d.appearance = en ? 1 : 2;

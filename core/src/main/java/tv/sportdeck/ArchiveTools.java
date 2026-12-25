@@ -171,6 +171,11 @@ final class ArchiveTools {
         title
             + "   ·   "
             + (e.person() ? t("球员记录", "Player records") : t("已收录年份", "Recorded years")));
+    if (e.person()) {
+      d.menu.yearAwards = true;
+      Collections.sort(
+          awards, (a, b) -> Boolean.compare(!a.competition.isEmpty(), !b.competition.isEmpty()));
+    }
     for (Archive.Award award : awards) {
       boolean personal = award.competition.isEmpty();
       QuickMenu.Choice item =
@@ -183,8 +188,10 @@ final class ArchiveTools {
                     if (i >= 0) e.cursor[2] = i;
                   })
               .award(award);
-      if (e.person()) item.value(personal ? t("个人奖项", "Individual") : award.side(d.english));
-      else {
+      if (e.person()) {
+        item.value(personal ? t("个人奖项", "Individual") : t("球队冠军", "Team title"));
+        if (!personal) item.detail(award.side(d.english));
+      } else {
         Trophy trophy = Trophy.find(award.competition);
         if (trophy != null) item.detail(trophy.title(d.english, award.years));
       }

@@ -16,7 +16,7 @@ final class Browse {
   HistoryWeek week;
   Rankings ranking;
   List<Match> results = Collections.emptyList();
-  String selected = "";
+  String selected = "", day = "";
   int pending, failed;
   long received;
   boolean retry, large, more;
@@ -108,6 +108,7 @@ final class Browse {
     weeksAgo = saved.weeksAgo;
     pickedWeek = saved.pickedWeek;
     week = saved.week;
+    day = saved.day;
     metricIndex = saved.metricIndex;
     ranking = saved.ranking;
     if (ranking != null && large != saved.large) ranking = ranking.resize(large ? 6 : 8);
@@ -120,6 +121,7 @@ final class Browse {
   }
 
   void reset() {
+    day = "";
     results = Collections.emptyList();
     more = false;
     positions.clear();
@@ -161,13 +163,21 @@ final class Browse {
   void changeWeek(int delta, long now) {
     // Calendar math avoids shifting by an hour on daylight-saving boundaries.
     int next = Math.max(0, weeksAgo + delta);
-    if (next == weeksAgo) return;
+    if (next == weeksAgo && day.isEmpty()) return;
     HistoryWeek value = new HistoryWeek(now, next);
     if (value.end <= 0) return;
     pickedWeek = true;
     weeksAgo = next;
     week = value;
     reset();
+    focus = Focus.OPTIONS;
+  }
+
+  void chooseDay(int index, long stamp, long now) {
+    changeWeek(index - weeksAgo, now);
+    reset();
+    pickedWeek = true;
+    day = Dates.format(stamp, "yyyyMMdd");
     focus = Focus.OPTIONS;
   }
 

@@ -211,7 +211,7 @@ final class WatchDiscovery {
           deck.boards.fetched(m.league),
           m.teamAt(0).name(deck.english) + "  ·  " + m.teamAt(1).name(deck.english),
           deck.english,
-          deck.dark());
+          deck);
     } else {
       reset();
       redraw.run();

@@ -298,14 +298,20 @@ final class MatchReports {
     }
     if (s.option == 1) {
       ui.caption = t("点球大战", "Shootout");
-      for (Analysis.Play p : a.shootout)
+      boolean steps = PlayPanel.ordered(a.shootout);
+      for (int k = 0; k < a.shootout.size(); k++) {
+        Analysis.Play p = a.shootout.get(k);
+        String team = m.team(p.side).name(d.english);
+        if (steps && k > s.cursor) {
+          info(Icon.BALL, team, t("第 " + (k + 1) + " 罚", "Kick " + (k + 1)), "—");
+          continue;
+        }
         info(
             Icon.BALL,
-            p.player.isEmpty() ? m.team(p.side).name(d.english) : p.player,
-            m.team(p.side).name(d.english)
-                + "  ·  "
-                + (p.points > 0 ? t("命中", "Scored") : t("未进", "Missed")),
-            m.displayScore(p));
+            p.player.isEmpty() ? team : p.player,
+            team + "  ·  " + (p.points > 0 ? t("命中", "Scored") : t("未进", "Missed")),
+            steps ? m.displayScore(p) : "");
+      }
       return;
     }
     ui.caption = t("左为主队   ·   右为客队", "Home left   ·   Away right");

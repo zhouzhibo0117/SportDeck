@@ -12,6 +12,15 @@ final class ScoreMotion {
   private float y, font, gap;
   private boolean attached;
   private boolean detail;
+  boolean english;
+  private boolean checked, allowed;
+  private final String[] previous = new String[2];
+
+  void source(LiveMoments.Change change) {
+    checked = true;
+    allowed = change != null && home == change.from.home.score && away == change.from.away.score;
+    if (change == null) delta[0] = delta[1] = 0;
+  }
 
   void reset() {
     key = "";
@@ -46,7 +55,8 @@ final class ScoreMotion {
       at = time;
       for (int side = 0; side < 2; side++) {
         int value = m.teamAt(side).score;
-        int diff = same ? value - (m.sideAt(side) == 0 ? home : away) : 0;
+        previous[side] = numbers[side];
+        int diff = same && (!checked || allowed) ? value - (m.sideAt(side) == 0 ? home : away) : 0;
         delta[side] = diff;
         numbers[side] = String.valueOf(value);
         signs[side] = (diff > 0 ? "+" : "") + diff;
@@ -83,14 +93,58 @@ final class ScoreMotion {
     long age = Math.max(0, time - at);
     for (int i = 0; i < 2; i++) {
       if (delta[i] == 0) continue;
-      float shift =
-          delta[i] > 0 && animate && age < 280 ? (float) (-10 * Math.sin(Math.PI * age / 280)) : 0;
-      number(s, i, shift);
-      if (age >= HOLD) continue;
-      int tint = delta[i] < 0 ? ink : ink == Painter.BLACK ? 0xff145b9b : 0xff93d5ff;
-      if (animate) tint = Painter.alpha(tint, (int) Math.min(255, (HOLD - age) * 1.4));
+
+      boolean correction = delta[0] < 0 || delta[1] < 0;
       float x = 960 + (i == 0 ? -1 : 1) * (gap + s.measure(numbers[i], font, true) * .5f);
-      s.label(signs[i], x, detail ? 143 : 449, detail ? 22 : 27, true, Surface.CENTER, tint);
+      if (!correction && animate && age < 180) roll(s, i, MotionTimeline.smooth(age / 180f));
+      else number(s, i, 0);
+      if (age >= HOLD) continue;
+      int tint =
+          correction
+              ? (ink == Painter.BLACK ? 0xff934500 : 0xffffbd65)
+              : ink == Painter.BLACK ? 0xff145b9b : 0xff93d5ff;
+      if (animate) tint = Painter.alpha(tint, (int) Math.min(255, (HOLD - age) * 1.4));
+      float cy = detail ? 143 : 449;
+      s.label(signs[i], x, cy, detail ? 22 : 27, true, Surface.CENTER, tint);
+      if (correction && delta[i] < 0) {
+        float labelX = x + (i == 0 ? -1 : 1) * (detail ? 96 : 125);
+        s.label(
+            english ? "Correction" : "比分更正",
+            labelX,
+            cy,
+            detail ? 19 : 23,
+            true,
+            Surface.CENTER,
+            tint);
+        if (animate && age < 260) {
+          float half = (1 - MotionTimeline.smooth(age / 260f)) * 48;
+          s.line(labelX - half, cy + 15, labelX + half, cy + 15, 3, tint);
+        }
+      } else if (!animate) s.line(x - 17, cy + 14, x + 17, cy + 14, 3, tint);
     }
+  }
+
+  private void roll(Surface s, int side, float p) {
+    String a = previous[side], b = numbers[side];
+    if (a == null || p >= 1) {
+      number(s, side, 0);
+      return;
+    }
+    int n = 0;
+    if (a.length() == b.length()) while (n < b.length() && a.charAt(n) == b.charAt(n)) n++;
+    float edge = 960 + (side == 0 ? -gap : gap);
+    float left = side == 0 ? edge - s.measure(b, font, true) : edge;
+    if (n > 0) {
+      String fixed = b.substring(0, n);
+      s.label(fixed, left, y, font, true, Surface.LEFT, ink);
+      left += s.measure(fixed, font, true);
+    }
+    float height = font * .99f;
+    int align = side == 0 ? Surface.RIGHT : Surface.LEFT;
+    float anchor = side == 0 ? edge : left;
+    s.clip(960 + (side == 0 ? -400 : 0), y - height / 2, 400, height);
+    s.label(a.substring(n), anchor, y - height * p, font, true, align, ink);
+    s.label(b.substring(n), anchor, y + height * (1 - p), font, true, align, ink);
+    s.restoreClip();
   }
 }

@@ -18,6 +18,8 @@ final class BrowseEngine {
   private ScheduledThreadPoolExecutor pool;
   private String active = "";
   private int serial;
+  private Rankings deferred;
+  private long deferredAt;
   private long due;
   private final Cache<List<Match>> days = new Cache<>(56);
   private final Cache<Rankings> tables = new Cache<>(16);
@@ -56,6 +58,7 @@ final class BrowseEngine {
 
   private void cancel() {
     serial++;
+    deferred = null;
     for (Future<?> f : jobs) f.cancel(true);
     jobs.clear();
     active = "";
@@ -86,7 +89,18 @@ final class BrowseEngine {
       browse.week = new HistoryWeek(now, 0);
       cancel();
     }
-    String key = league.key + "/" + (history ? browse.week.start : browse.metric().name());
+    String key =
+        league.key
+            + "/"
+            + (history ? browse.week.start + "/" + browse.day : browse.metric().name());
+    if (deferred != null
+        && active.equals(key)
+        && !deck.motion.settling(now)
+        && !deck.menu.active()) {
+      browse.replaceRanking(deck, deferred, deferredAt);
+      deferred = null;
+      repaint.run();
+    }
     boolean retry = browse.retry;
     if (key.equals(active) && !retry && (browse.pending > 0 || now < due)) return;
     cancel();
@@ -156,7 +170,13 @@ final class BrowseEngine {
   }
 
   private void show(Rankings rankings, long at) {
-    browse.replaceRanking(deck, rankings, at);
+    if (browse.pages() > 0 && (deck.motion.settling(at) || deck.menu.active())) {
+      deferred = rankings;
+      deferredAt = at;
+    } else {
+      deferred = null;
+      browse.replaceRanking(deck, rankings, at);
+    }
   }
 
   private void loadWeek(League league, long now) {
@@ -188,8 +208,10 @@ final class BrowseEngine {
       if (entry == null) continue;
       at = Math.max(at, entry.at);
       for (Match m : entry.value)
-        if (m.league == league && week.contains(m) && !games.containsKey(m.key))
-          games.put(m.key, m);
+        if (m.league == league
+            && week.contains(m)
+            && (browse.day.isEmpty() || browse.day.equals(Dates.format(m.start, "yyyyMMdd")))
+            && !games.containsKey(m.key)) games.put(m.key, m);
     }
     List<Match> sorted = new ArrayList<>(games.values());
     Collections.sort(

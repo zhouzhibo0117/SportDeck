@@ -7,7 +7,6 @@ import android.content.*;
 import android.content.res.Configuration;
 import android.graphics.*;
 import android.os.*;
-import android.provider.Settings;
 import android.view.*;
 import android.widget.FrameLayout;
 import java.io.*;
@@ -97,8 +96,14 @@ public final class MainActivity extends Activity {
     }
     deck.catalog = names;
     InstalledBuild.read(this, deck.about);
-    settings = new ViewerPreferences(getSharedPreferences("viewer", MODE_PRIVATE), deck);
-    appearance();
+    settings =
+        new ViewerPreferences(
+            getSharedPreferences("viewer", MODE_PRIVATE),
+            deck,
+            () -> {
+              if (foreground) stage.update();
+            });
+    settings.appearance(this);
     deck.paused = deck.reduceMotion;
     pictures = new Pictures(getCacheDir(), getFilesDir(), () -> stage.invalidate());
     deck.directory.images = pictures::failed;
@@ -122,21 +127,13 @@ public final class MainActivity extends Activity {
     live = new LiveEngine(new EspnFeed(names, scores), deck, main::post, this::dataChanged);
   }
 
-  private void appearance() {
-    int mode = getResources().getConfiguration().uiMode;
-    deck.systemDark = (mode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-    deck.reduceMotion =
-        Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1)
-            == 0;
-  }
-
   @Override
   protected void onResume() {
     super.onResume();
     foreground = true;
     updates.resume();
     video.start();
-    appearance();
+    settings.appearance(this);
     if (deck.reduceMotion) deck.paused = true;
     immersive();
     pictures.resume();
@@ -163,6 +160,7 @@ public final class MainActivity extends Activity {
     stage.releaseCharts();
     stage.surface.cursor.hide();
     stage.surface.scores.reset();
+    deck.motion.reset();
     stage.animate().cancel();
     stage.setTranslationY(0);
     stage.setAlpha(1);
@@ -183,7 +181,7 @@ public final class MainActivity extends Activity {
   public void onTrimMemory(int level) {
     super.onTrimMemory(level);
     if (pictures != null && level >= TRIM_MEMORY_RUNNING_LOW) {
-      pictures.trim();
+      pictures.trim(level == TRIM_MEMORY_UI_HIDDEN);
       stage.releaseCharts();
       if (content != null) content.clearStadium();
     }
@@ -192,7 +190,7 @@ public final class MainActivity extends Activity {
   @Override
   public void onConfigurationChanged(Configuration config) {
     super.onConfigurationChanged(config);
-    appearance();
+    settings.appearance(this);
     stage.update();
   }
 
@@ -329,6 +327,7 @@ public final class MainActivity extends Activity {
     private String frame = "";
     private long lastSwitch, slowUntil, inputAt;
     private boolean rapid;
+    private boolean deadlinesChanged = true;
 
     BoardView(Context context, Pictures images) {
       super(context);
@@ -364,6 +363,7 @@ public final class MainActivity extends Activity {
     }
 
     void update() {
+      deadlinesChanged = true;
       if (foreground) {
         video.update();
         atlas.update(
@@ -464,7 +464,11 @@ public final class MainActivity extends Activity {
       super.onDraw(canvas);
       float scale = Math.min(getWidth() / 1920f, getHeight() / 1080f);
       long now = System.currentTimeMillis();
-      nextPaint = Refresh.nextPaint(deck, now);
+      // An animation or a decoded picture cannot change a competition's next refresh deadline.
+      if (deadlinesChanged || now >= nextPaint || nextPaint > now + 60000) {
+        nextPaint = Refresh.nextPaint(deck, now);
+        deadlinesChanged = false;
+      }
       canvas.save();
       canvas.translate((getWidth() - 1920 * scale) / 2, (getHeight() - 1080 * scale) / 2);
       canvas.scale(scale, scale);
@@ -476,6 +480,7 @@ public final class MainActivity extends Activity {
       pictures.begin();
       try {
         new DeckPainter(surface, deck, now, true).draw();
+        if (foreground && deck.motion.running) postInvalidateOnAnimation();
       } finally {
         Trace.endSection();
         pictures.end();

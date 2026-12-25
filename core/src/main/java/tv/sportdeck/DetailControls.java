@@ -9,6 +9,11 @@ final class DetailControls {
   private final Deck d;
   long revealAt;
   boolean periods;
+  private String homePerspective = "";
+
+  boolean homePerspective(Match game) {
+    return homePerspective.equals(game.key);
+  }
 
   boolean period(Key key) {
     Match m = d.current();
@@ -118,10 +123,9 @@ final class DetailControls {
     if (d.tab == 2) return Math.max(1, data.pairs());
     if (d.tab == 1
         && !m.nba()
-        && m.state != Match.State.PRE
         && (Formation.positions(data.sides[0]) != null
             || Formation.positions(data.sides[1]) != null)) return 2;
-    if (d.tab == 3) return m.scored() ? 2 : 1;
+    if (d.tab == 3) return !m.scored() ? 1 : Advanced.breakdown(m, data) != null ? 3 : 2;
     if (d.tab == 4 && m.state != Match.State.PRE) return BoxScore.pages(data);
     if (d.tab != 0 || m.state == Match.State.PRE) return 1;
     return m.nba() ? 2 : Math.max(1, (events(data).size() + 4) / 5);
@@ -140,6 +144,10 @@ final class DetailControls {
         focusEvents = true;
         d.extra = 0;
       }
+      return true;
+    }
+    if (!d.tools && ok && d.tab == 3 && d.extra == 2 && infoCount(d.current()) == 3) {
+      homePerspective = homePerspective(d.current()) ? "" : d.current().key;
       return true;
     }
     if (dx != 0 && !d.tools) focusEvents = false;
@@ -185,11 +193,7 @@ final class DetailControls {
           wrap(
               d.leadPeriod + pg,
               LeadPlot.lastPeriod(d.current(), d.boards.details(d.current())) + 1);
-    } else if (ok
-        && d.tab == 1
-        && !d.current().nba()
-        && d.current().state != Match.State.PRE
-        && d.boards.details(d.current()) != null) {
+    } else if (ok && d.tab == 1 && !d.current().nba() && d.boards.details(d.current()) != null) {
       Match.Detail detail = d.boards.details(d.current());
       d.playerSide = detail.sides[0].starters.isEmpty() ? 1 : 0;
       if (!detail.sides[d.playerSide].starters.isEmpty()) {
@@ -240,6 +244,13 @@ final class DetailControls {
 
   private String lineupGame = "", starter = "", starterTeam = "";
   private Match.Detail lineup;
+
+  boolean remembered(Match m, int side, Match.Player p) {
+    return m.key.equals(lineupGame)
+        && !starter.isEmpty()
+        && starter.equals(p.id)
+        && m.team(side).id.equals(starterTeam);
+  }
 
   private boolean restoreStarter(Match.Detail detail) {
     Match game = d.current();

@@ -12,10 +12,14 @@ public final class LogoCache {
           "(?:leaguelogos/soccer/500(?:-dark)?/[0-9]{1,16}|teamlogos/leagues/500(?:-dark)?/nba)[.]png(?:&w=500&h=500&transparent=true)?");
 
   private static final int MAX_IMAGE = 512 * 1024;
+  static final int DISK_MIB = 96;
+  static final int DECODE_SIZE = 256;
+  private static final java.util.regex.Pattern TEAM =
+      java.util.regex.Pattern.compile("[0-9]{1,16}[.]png");
   private final Disk disk;
 
   public LogoCache(File folder) {
-    this(new Disk(folder, 32L * 1024 * 1024));
+    this(new Disk(folder, DISK_MIB * 1024L * 1024));
   }
 
   LogoCache(Disk disk) {
@@ -30,11 +34,17 @@ public final class LogoCache {
         && (url.startsWith("https://a.espncdn.com/i/leaguelogos/")
             || url.startsWith("https://a.espncdn.com/i/teamlogos/")
             || url.startsWith(TEAM_BASE)
-                && url.substring(TEAM_BASE.length()).matches("[0-9]{1,16}[.]png"))
+                && TEAM.matcher(url).region(TEAM_BASE.length(), url.length()).matches())
         && url.indexOf('?') < 0
         && url.indexOf('#') < 0
         && !url.contains("..")
         && url.endsWith(".png");
+  }
+
+  // Independent decoded image pools prevent a stadium photo from evicting the entire fixture list.
+  static int decodedBudget(long heap, boolean logos) {
+    long reserved = Math.min(20L << 20, heap / 12);
+    return (int) (logos ? reserved : Math.min(24L << 20, heap / 5 - reserved));
   }
 
   static String header(String s) {

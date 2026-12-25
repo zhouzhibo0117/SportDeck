@@ -117,7 +117,7 @@ final class MotionView extends View {
     if (director && deck.toastUntil <= now) {
       surface.attach(canvas);
       try {
-        int left = DeckPainter.remaining(deck, now);
+        int left = deck.motion.holding(deck, now) ? -1 : DeckPainter.remaining(deck, now);
         if (left != seconds
             || paused != deck.paused
             || overlay == null
@@ -133,7 +133,16 @@ final class MotionView extends View {
         surface.attach(null);
       }
       stroke.setColor(deck.dark() ? 0xfff7f9fc : 0xff1a548e);
-      canvas.drawRoundRect(90, 996, 90 + (float) (1740 * deck.progress(now)), 1004, 4, 4, stroke);
+      boolean hold = seconds == -1;
+      float edge = 90 + (float) (1740 * (hold ? deck.motion.heldProgress : deck.progress(now)));
+      canvas.drawRoundRect(90, 996, edge, 1004, 4, 4, stroke);
+      if (hold) {
+        float p = deck.animated() ? deck.motion.brake(now) : 1;
+        for (int side = -1; side <= 1; side += 2) {
+          float x = edge + side * 9 * p;
+          canvas.drawRoundRect(x - 4, 996 - 12 * p, x + 4, 1004 + 12 * p, 4, 4, stroke);
+        }
+      }
     }
     canvas.restore();
     if (part < 1) postInvalidateOnAnimation();
@@ -144,7 +153,12 @@ final class MotionView extends View {
         || remaining > 0) {
       if (!deck.animated()) postInvalidateDelayed(remaining > 0 ? remaining : 1000);
       else postInvalidateOnAnimation();
-    } else if (director && !deck.paused && !deck.navigation)
+    } else if (director
+        && !deck.paused
+        && !deck.navigation
+        && deck.action == 0
+        && deck.toastUntil <= now
+        && (seconds != -1 || deck.animated() && deck.motion.brake(now) < 1))
       postInvalidateDelayed(deck.animated() ? 35 : 500);
     else if (glow || live) postInvalidateDelayed(52);
   }

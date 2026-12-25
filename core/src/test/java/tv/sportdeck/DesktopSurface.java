@@ -13,6 +13,25 @@ final class DesktopSurface implements Surface {
   final BufferedImage frame = new BufferedImage(1920, 1080, BufferedImage.TYPE_INT_RGB);
   Graphics2D g = frame.createGraphics();
   final ListBounds textBounds = new ListBounds();
+  private final java.util.Deque<Graphics2D> clips = new java.util.ArrayDeque<>();
+
+  @Override
+  public void clip(float x, float y, float w, float h) {
+    clips.push(g);
+    g = (Graphics2D) g.create();
+    g.clip(new Rectangle2D.Float(x, y, w, h));
+  }
+
+  @Override
+  public void restoreClip() {
+    g.dispose();
+    g = clips.pop();
+  }
+
+  boolean balanced() {
+    return clips.isEmpty();
+  }
+
   int focusCount;
   final Rectangle2D.Float focusBounds = new Rectangle2D.Float();
 

@@ -9,6 +9,13 @@ final class PlaybackWindow {
   private static WatchDiscovery.Offer handoff;
   private static Match startGame;
   private static long startTime;
+  private static java.util.List<PlayerMotion.Score> others;
+
+  static java.util.List<PlayerMotion.Score> companions() {
+    java.util.List<PlayerMotion.Score> value = others;
+    others = null;
+    return value == null ? java.util.Collections.emptyList() : value;
+  }
 
   static void open(
       Activity from,
@@ -17,7 +24,8 @@ final class PlaybackWindow {
       long fetched,
       String title,
       boolean english,
-      boolean dark) {
+      Deck deck) {
+    others = PlayerMotion.companions(deck, m);
     handoff = offer;
     startGame = m;
     startTime = fetched;
@@ -25,7 +33,8 @@ final class PlaybackWindow {
         new Intent(from, WatchActivity.class)
             .putExtra("title", title)
             .putExtra("english", english)
-            .putExtra("dark", dark));
+            .putExtra("motion", deck.animated())
+            .putExtra("dark", deck.dark()));
   }
 
   static WatchDiscovery.Offer take() {

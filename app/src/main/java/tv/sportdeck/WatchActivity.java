@@ -76,7 +76,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   private void request(int index) {
     if (dead || pending >= 0 || index < 0 || index >= tuning.size()) return;
     ui.removeCallbacks(hover);
-    hud.close();
+    if (hud.motion.target != index) hud.close();
     if (index == current && prepared) {
       cancel();
       status();
@@ -93,14 +93,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
 
   // Speculative and confirmed requests share the same single lookup. Only OK changes playback.
   private void lookup(int index) {
-    if (dead
-        || index < 0
-        || tuning.loading(index)
-        || tuning.get(index, SystemClock.elapsedRealtime()) != null) return;
-    if (selection.unavailable(index, SystemClock.elapsedRealtime())) {
-      if (pending == index) unavailable(index);
-      return;
-    }
+    if (dead || channels.skip(index, tuning, selection, pending, this::unavailable)) return;
     cancelLookup();
     channels.start(
         this,
@@ -167,18 +160,16 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
 
   private void unavailable(int index) {
     pending = -1;
+    if (prepared && rendered && hud.motion.target == index) {
+      hud.motion.finish(true, paused);
+      return;
+    }
     if (prepared && paused) {
       status();
       return;
     }
-    if (prepared) {
-      hud.info(
-          selection.unavailable(index, SystemClock.elapsedRealtime())
-              ? hud.tr("线路暂不可用", "Feed temporarily unavailable")
-              : hud.tr("切换未完成", "Feed unavailable"),
-          hud.tr("保留当前信号   ", "Keeping   ") + selection.display(current, english),
-          true);
-    } else fail(index);
+    if (prepared) hud.kept(index, current);
+    else fail(index);
   }
 
   private void prepare(int index, String address) {
@@ -227,6 +218,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
             if (mp != player || dead) return true;
             if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
               timer.stop();
+              if (!rendered && hud.motion.target == index) hud.motion.finish(false, false);
               rendered = true;
               restore = -1;
               selection.rendered(index, mp.getVideoWidth(), mp.getVideoHeight());
@@ -366,6 +358,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   }
 
   private void fail(int index) {
+    hud.close();
     if (dead) return;
     cancel();
     probe.close();
@@ -412,38 +405,15 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
     if (dead || hud == null) return super.dispatchKeyEvent(event);
-    int code = event.getKeyCode();
-    Key key = RemoteKeys.map(code);
-    boolean ok = key == Key.OK;
-    boolean arrow = key == Key.UP || key == Key.DOWN || key == Key.LEFT || key == Key.RIGHT;
-    boolean back = key == Key.BACK;
-    if (!ok && !arrow && !back && code != KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
-      return super.dispatchKeyEvent(event);
+    Key key = RemoteKeys.playback(event);
+    if (key == null) return super.dispatchKeyEvent(event);
+    boolean arrow = RemoteKeys.arrow(key), ok = key == Key.OK, back = key == Key.BACK;
     if (event.getAction() != KeyEvent.ACTION_DOWN || !arrow && event.getRepeatCount() > 0)
       return true;
-    if (key != Key.DOWN) scoreboard.hide();
-    if (hud.choosing()) {
-      if (back) {
-        cancel();
-        hud.close();
-        if (prepared) status();
-        else hud.info(title, hud.tr("↑ 切换信号     返回 比分", "↑ Feeds     Back Scores"), false);
-      } else if (ok) {
-        if (!hud.confirmFeed(selected, rendered ? current : -1)) return true;
-        selection.manual();
-        recovering = -1;
-        request(selected);
-      } else if (key == Key.LEFT || key == Key.RIGHT) {
-        hud.dock(key == Key.LEFT);
-      } else if (arrow) {
-        int by = key == Key.UP ? -1 : 1;
-        selected = Math.max(0, Math.min(tuning.size() - 1, selected + by));
-        if (!tuning.loading(selected)) cancelLookup();
-        hud.choose(selected, rendered ? current : -1);
-        ui.removeCallbacks(hover);
-        if (selected != current) ui.postDelayed(hover, 180);
-      }
-    } else if (back) {
+    if (key != Key.DOWN || hud.choosing()) scoreboard.hide();
+    if (!hud.motion.accept(event, key, rendered && pending < 0)) return true;
+    if (hud.choosing()) choose(key, back, ok, arrow);
+    else if (back) {
       if (pending >= 0 && prepared) {
         cancel();
         status();
@@ -452,7 +422,8 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
         restore = -1;
         releasePlayer();
         request(backup);
-      } else {
+      } else if (hud.scores.open) hud.scores.toggle();
+      else {
         stop();
         finish();
       }
@@ -464,9 +435,35 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
       if (current < 0) ui.postDelayed(hover, 180);
     } else if (key == Key.DOWN && rendered && pending < 0) {
       scoreboard.show();
+    } else if ((key == Key.LEFT || key == Key.RIGHT) && rendered && pending < 0) {
+      if (event.getRepeatCount() == 0) hud.scores.toggle();
     } else if (arrow) status();
     else toggle();
     return true;
+  }
+
+  private void choose(Key key, boolean back, boolean ok, boolean arrow) {
+    if (back) {
+      cancel();
+      hud.close();
+      if (prepared) status();
+      else hud.info(title, hud.tr("↑ 切换信号     返回 比分", "↑ Feeds     Back Scores"), false);
+    } else if (ok) {
+      if (!hud.confirmFeed(selected, rendered ? current : -1)) return;
+      selection.manual();
+      recovering = -1;
+      if (rendered && selected != current) hud.switching(selected, current);
+      request(selected);
+    } else if (key == Key.LEFT || key == Key.RIGHT) {
+      hud.motion.dock(key == Key.LEFT);
+    } else if (arrow) {
+      int by = key == Key.UP ? -1 : 1;
+      selected = Math.max(0, Math.min(tuning.size() - 1, selected + by));
+      if (!tuning.loading(selected)) cancelLookup();
+      hud.choose(selected, rendered ? current : -1);
+      ui.removeCallbacks(hover);
+      if (selected != current) ui.postDelayed(hover, 180);
+    }
   }
 
   private void stop() {
@@ -480,6 +477,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     if (hud != null) {
       hud.close();
       hud.hide();
+      hud.scores.stop();
     }
     ui.removeCallbacksAndMessages(null);
   }

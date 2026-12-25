@@ -77,7 +77,7 @@ final class DatePicker {
             HistoryWeek w = new HistoryWeek(now, index);
             if (stamp < w.start) index++;
             else if (stamp >= w.end) index--;
-            d.browse.changeWeek(index - d.browse.weeksAgo, now);
+            d.browse.chooseDay(index, stamp, now);
           });
     }
   }

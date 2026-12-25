@@ -302,6 +302,7 @@ final class Studio {
     if (delta != 0) {
       personal.readVisible();
       screen.cursor = Math.max(0, Math.min(rows.size() - 1, screen.cursor + delta));
+      if (screen.view == View.FOOT && screen.option == 1 && screen.interval < 0) rebuild();
       return;
     }
     if (key == STAR && screen.view == View.PERSON && screen.subject != null) {

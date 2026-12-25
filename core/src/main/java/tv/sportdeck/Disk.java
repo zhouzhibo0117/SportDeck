@@ -8,6 +8,9 @@ import java.util.*;
 public final class Disk {
   private final File dir;
   private final long budget;
+  private static final char[] HEX = "0123456789abcdef".toCharArray();
+  // One owner per directory. Recount on first write, explicit measurement and eviction.
+  private long bytesOnDisk = -1;
 
   public Disk(File dir, long budget) {
     this.dir = dir;
@@ -17,9 +20,13 @@ public final class Disk {
   private File file(String key) {
     try {
       byte[] hash = MessageDigest.getInstance("SHA-256").digest(key.getBytes("UTF-8"));
-      StringBuilder b = new StringBuilder();
-      for (byte x : hash) b.append(Integer.toHexString(256 + (x & 255)).substring(1));
-      return new File(dir, b.toString());
+      char[] name = new char[hash.length * 2];
+      int i = 0;
+      for (byte x : hash) {
+        name[i++] = HEX[(x & 255) >>> 4];
+        name[i++] = HEX[x & 15];
+      }
+      return new File(dir, new String(name));
     } catch (Exception impossible) {
       throw new AssertionError(impossible);
     }
@@ -48,10 +55,14 @@ public final class Disk {
         new DataInputStream(new BufferedInputStream(new FileInputStream(f)))) {
       long saved = in.readLong(), expires = in.readLong();
       if ((!forValidation && now >= expires) || saved > now + 60000) {
-        f.delete();
+        delete(f);
         return null;
       }
-      byte[] data = Web.read(in, (int) Math.min(budget, 6 * 1024 * 1024));
+      long length = f.length() - 16;
+      if (length < 0 || length > Math.min(budget, 6 * 1024 * 1024)) return null;
+      byte[] data = new byte[(int) length];
+      in.readFully(data);
+      if (Thread.currentThread().isInterrupted()) return null;
       if (now - f.lastModified() > 60000) f.setLastModified(now);
       return new Entry(saved, expires, data);
     } catch (IOException e) {
@@ -70,8 +81,10 @@ public final class Disk {
         out.writeLong(now + ttlSeconds * 1000);
         out.write(bytes);
       }
+      long old = f.length();
       if (!tmp.renameTo(f)) return;
-      trim();
+      if (bytesOnDisk >= 0) bytesOnDisk += bytes.length + 16L - old;
+      if (bytesOnDisk < 0 || bytesOnDisk > budget) trim(f);
     } catch (IOException ignored) {
       /* The response can still be shown without disk space. */
     } finally {
@@ -80,36 +93,55 @@ public final class Disk {
   }
 
   synchronized void remove(String key) {
-    file(key).delete();
+    delete(file(key));
+  }
+
+  private void delete(File f) {
+    long size = f.length();
+    if (f.delete() && bytesOnDisk >= 0) bytesOnDisk -= size;
   }
 
   public synchronized void trim() {
+    trim(null);
+  }
+
+  private void trim(File justWritten) {
     File[] all = dir.listFiles();
-    if (all == null) return;
-    long sum = 0;
-    for (File item : all) sum += item.length();
-    if (sum <= budget) return;
-    Arrays.sort(all, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
-    for (File item : all) {
-      if (sum <= budget) break;
-      long size = item.length();
-      if (item.delete()) sum -= size;
+    if (all == null) {
+      bytesOnDisk = dir.exists() ? -1 : 0;
+      return;
+    }
+    bytesOnDisk = 0;
+    for (File item : all) bytesOnDisk += item.length();
+    if (bytesOnDisk <= budget) return;
+    // Snapshot access times once. Leave some headroom to avoid a full sort on each new logo.
+    Map<File, Long> access = new HashMap<>();
+    for (File item : all)
+      access.put(item, item.equals(justWritten) ? Long.MAX_VALUE : item.lastModified());
+    Arrays.sort(all, (a, b) -> Long.compare(access.get(a), access.get(b)));
+    for (int i = 0; i < all.length; i++) {
+      if (bytesOnDisk <= budget - budget / 20 || (i == all.length - 1 && bytesOnDisk <= budget))
+        break;
+      delete(all[i]);
     }
   }
 
   public synchronized boolean clear() {
     File[] files = dir.listFiles();
+    bytesOnDisk = -1;
     if (files == null) return !dir.exists();
     boolean ok = true;
     for (File f : files) if (f.isFile() && !f.delete() && f.exists()) ok = false;
+    if (ok) bytesOnDisk = 0;
     return ok;
   }
 
   public synchronized long used() {
     File[] all = dir.listFiles();
     long sum = 0;
-    if (all == null) return dir.exists() ? -1 : 0;
+    if (all == null) return bytesOnDisk = dir.exists() ? -1 : 0;
     for (File f : all) if (f.isFile()) sum += f.length();
-    return sum;
+    bytesOnDisk = sum;
+    return bytesOnDisk;
   }
 }

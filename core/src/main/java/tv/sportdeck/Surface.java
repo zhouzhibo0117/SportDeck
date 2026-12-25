@@ -20,6 +20,13 @@ public interface Surface {
     atlas.draw();
   }
 
+  /** Balanced local clipping in design coordinates. */
+  default void clip(float x, float y, float w, float h) {}
+
+  default void restoreClip() {}
+
+  default void lockFocus() {}
+
   void box(float x, float y, float w, float h, float radius, int color);
 
   void border(float x, float y, float w, float h, float radius, float thickness, int color);
@@ -89,6 +96,8 @@ public interface Surface {
   default void focus(float x, float y, float w, float h, float radius, int color) {
     border(x, y, w, h, radius, 4, color);
   }
+
+  default void scoreSource(LiveMoments.Change change, boolean en) {}
 
   default void scoreboard(Match game, float y, float size, float width, int tint) {
     new ScoreMotion().bind(this, game, y, size, width, tint, 0);

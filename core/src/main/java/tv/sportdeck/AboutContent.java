@@ -49,16 +49,16 @@ final class AboutContent {
         return new AboutContent(d.tr("本版更新", "What’s new"))
             .add(
                 Icon.TABLE,
-                d.tr("比分与统计", "Scores and stats"),
-                d.tr("比分和关键数据使用新字体，数字等宽对齐", "New typefaces and aligned digits"))
+                d.tr("焦点与比分", "Focus and scores"),
+                d.tr("连按方向键时焦点跟手，比分只滚动变化的数字", "Faster navigation and rolling score digits"))
             .add(
-                Icon.PEOPLE,
-                d.tr("长姓名", "Long names"),
-                d.tr("按列宽调整字号，必要时分两行显示", "Names fit the column or wrap to a second line"))
+                Icon.GRID,
+                d.tr("比赛分析", "Game analysis"),
+                d.tr("回看足球射门时段，按得分方式拆解 NBA 分差", "Shot intervals and NBA scoring breakdowns"))
             .add(
-                Icon.SYNC,
-                d.tr("应用更新", "App updates"),
-                d.tr("清单与发布版本不一致时显示“更新同步中”", "Update syncing appears while versions differ"));
+                Icon.WATCH,
+                d.tr("直播旁场", "Other scores"),
+                d.tr("播放时按左或右，查看另外两场比赛", "Press Left or Right during playback"));
       case STATUS:
         return status(d, page);
       case REMOTE:
@@ -156,8 +156,8 @@ final class AboutContent {
                 Icon.PAUSE,
                 d.tr("播放控制", "Playback"),
                 d.tr(
-                    "确定 暂停或继续　·　下 比分　·　返回 关闭列表",
-                    "OK Pause or resume   ·   Down Score   ·   Back Close list"));
+                    "确定 暂停或继续　·　下 比分　·　左右 旁场",
+                    "OK Pause or resume   ·   Down Score   ·   Left or Right Other scores"));
       case 2:
         return new AboutContent(d.tr("赛程与历史", "Schedule and results"))
             .add(

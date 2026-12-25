@@ -4,28 +4,30 @@
 Follow six games at once, explore shot charts and watch live video.</p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.13.2"><kbd>v0.13.2</kbd></a>
+  <a href="../../releases/tag/v0.14.2"><kbd>v0.14.2</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.13.2/SportDeck-0.13.2.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.14.2/SportDeck-0.14.2.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four more games along the bottom](docs/images/spotlight-en.webp)
 
 ## Install
 
-**0.13.2** · Android TV 6.0+ · 902,343 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0132-checks)
+**SportDeck 0.14.2** keeps the selected game in view as you navigate, highlights score changes and adds companion scores during playback. A separate 96 MiB disk cache keeps more competition logos, team crests and flags available. [Motion controls](docs/REMOTE.md#motion-and-data)
+
+**Version 0.14.2 (44)** · Android TV 6.0+ · 931,015 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0142-checks)
 
 **Compatible devices** · Android TV and Google TV sets, boxes and streaming sticks that allow APK installation. Use the directional pad, OK and Back. Live video also requires a working system WebView and support for the stream’s audio and video codecs.
 
 **Running 0.13.0 or later?** Open **Settings → About SportDeck → Updates & feedback** and press **OK** to [check for updates](#check-for-updates).
 
-1. Download the [signed APK](../../releases/download/v0.13.2/SportDeck-0.13.2.apk) and [SHA-256 file](../../releases/download/v0.13.2/SportDeck-0.13.2.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Transfer `SportDeck-0.13.2.apk` to the device over the network or by USB. Open the file and confirm installation.
+1. Download the [signed APK](../../releases/download/v0.14.2/SportDeck-0.14.2.apk) and [SHA-256 file](../../releases/download/v0.14.2/SportDeck-0.14.2.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Transfer `SportDeck-0.14.2.apk` to the device over the network or by USB. Open the file and confirm installation.
 3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 **Upgrading from 0.12.1 or earlier?** Install the APK over your existing release to keep your follows, layouts and settings. In-app updates start with 0.13.0.
@@ -33,7 +35,7 @@ Follow six games at once, explore shot charts and watch live video.</p>
 <details>
 <summary>Alternative download and ADB installation</summary>
 
-The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-0.13.2.apk`.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-0.14.2.apk`.
 
 Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 
@@ -110,6 +112,8 @@ When **Watch live** appears beside **Game Details**, press **Right → OK**. Spo
 
 Press **Up** to see available feeds such as **Chinese HD Q⑤** and **Chinese HD M⑥**. Choose a feed and press **OK** to switch. **Back** closes the list. With the list closed, **OK** pauses or resumes and **Back** returns to scores.
 
+During playback, press **Left** or **Right** with the picker closed to show up to two other scores. **Back** first closes this panel. In the picker, **Left** and **Right** dock the list at either edge. In NBA **Insights**, press **Down** twice for a verified scoring breakdown and **OK** to switch sides.
+
 During playback, press **Down** for a three-second score strip. Its timestamp comes from the score feed, which may run ahead of the video. **Playing** means the TV has shown a frame. **Verified** means the playlist passed a check. If a feed shows a countdown, **OK** keeps the current video and the list open. Choose another feed or wait to retry. **Back** cancels a pending switch.
 
 Feed numbers and picture quality vary by game. Both Chinese feeds decoded at 720p in the [Nuggets–Lakers TV test](docs/VERIFICATION.md#081-checks). Check the player overlay for the actual resolution.
@@ -148,7 +152,7 @@ All 24 competitions have score feeds. Standings, player records, injuries and sh
 | Older results | Press Right on a result to choose a date, or enter a local date in Search. |
 | Empty rankings | Try another category. Press OK to retry a failed request. |
 | Shirt icon | The portrait is missing or the player identity is unconfirmed. |
-| Image storage | Logos and other images each have a 32 MiB disk budget. Use Settings → Image cache to clear them. |
+| Image storage | Logos can use up to 96 MiB on disk and other images up to 32 MiB. Settings → Image cache shows usage and lets you clear photos while keeping logos. |
 
 Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, images, video and updates. Preferences, follows and recent items stay on the TV.
 
@@ -158,7 +162,7 @@ Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, ima
 
 [Android TV emulator tests](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[0.13.2 source ZIP](../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip) · [SHA-256 checksum](../../releases/download/v0.13.2/SportDeck-0.13.2-source.zip.sha256)
+[0.14.2 source ZIP](../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip) · [SHA-256 checksum](../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 

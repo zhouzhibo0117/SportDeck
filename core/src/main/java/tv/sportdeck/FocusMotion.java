@@ -7,7 +7,8 @@ final class FocusMotion {
   private final float[] from = new float[5], to = new float[5];
   final float[] bounds = new float[5];
   int color;
-  boolean visible;
+  boolean visible, locked;
+  private boolean continuous, handoff;
   private long started, duration;
   private long pressed = -1000;
 
@@ -24,6 +25,7 @@ final class FocusMotion {
 
   void begin() {
     count = 0;
+    locked = false;
   }
 
   void addIcon(Icon icon, float x, float y, float size, int tint) {
@@ -55,7 +57,8 @@ final class FocusMotion {
         && w == to[2]
         && h == to[3]
         && radius == to[4]
-        && animate) return;
+        && animate
+        && !locked) return;
     boolean moving = sample(now);
     boolean near =
         visible
@@ -63,6 +66,7 @@ final class FocusMotion {
             && Math.abs(to[1] - y) < 385
             && Math.abs(to[2] - w) < 450
             && Math.abs(to[3] - h) < 250;
+    handoff = animate && !locked && visible && to[1] < 145 && y >= 150;
     System.arraycopy(bounds, 0, from, 0, 5);
     to[0] = x;
     to[1] = y;
@@ -71,9 +75,11 @@ final class FocusMotion {
     to[4] = radius;
     visible = true;
     boolean rapid = now - started < 125;
+    continuous = animate && rapid && near;
     started = now;
-    duration = !animate ? 0 : rapid ? 58 : near ? (moving ? 78 : 118) : 112;
-    if (!near) {
+    duration =
+        !animate || locked ? 0 : handoff ? 160 : rapid ? 58 : near ? (moving ? 78 : 112) : 112;
+    if (!near || handoff) {
       System.arraycopy(to, 0, from, 0, 5);
       from[0] += 4;
       from[1] += 4;
@@ -104,6 +110,8 @@ final class FocusMotion {
   float pulse(long now) {
     long age = age(now);
     if (!visible || duration == 0 || age >= PULSE_MS) return 0;
+    if (continuous)
+      return age <= 125 || age >= 345 ? 0 : .55f * (float) Math.sin(Math.PI * (age - 125) / 220);
     double wave = Math.sin(2 * Math.PI * age / PULSE_MS);
     return (float) (wave * wave * (1 - .45 * age / PULSE_MS));
   }
@@ -111,19 +119,21 @@ final class FocusMotion {
   boolean draw(Surface s, long now, boolean glass, boolean animate) {
     if (!visible) return false;
     float a = animate ? pulse(now) : 0;
-    float inset = animate ? pressInset(now) : 0;
-    float glyphPress = inset;
-    inset = 0;
-    float x = bounds[0] + inset,
-        y = bounds[1] + inset,
-        w = bounds[2] - inset * 2,
-        h = bounds[3] - inset * 2,
-        r = bounds[4];
-    if (glass) {
+    float glyphPress = animate ? pressInset(now) : 0;
+    float x = bounds[0], y = bounds[1], w = bounds[2], h = bounds[3], r = bounds[4];
+    if (to[2] > 480 && to[3] <= 140 && to[1] > 150)
+      s.box(to[0] + 9, to[1] + to[3] * .25f, 5, to[3] * .5f, 2, color);
+    boolean reveal = handoff && now - started < 160;
+    if (reveal) {
+      float span = w * MotionTimeline.smooth((now - started) / 160f);
+      s.clip(x + (w - span) / 2 - 4, y - 12, span + 8, h + 24);
+    }
+    if (glass && (!continuous || a > 0)) {
       if (a > 0) s.border(x, y, w, h, r, 14 + 8 * a, Painter.alpha(color, (int) (23 * a)));
       s.border(x, y, w, h, r, 9 + 3 * a, Painter.alpha(color, 28 + (int) (37 * a)));
     }
     s.border(x, y, w, h, r, glass ? 3.5f + .8f * a : 5, color);
+    if (reveal) s.restoreClip();
     for (int i = 0; i < count; i++) {
       Glyph glyph = glyphs.get(i);
       boolean hot =
@@ -133,7 +143,7 @@ final class FocusMotion {
               && glyph.y <= to[1] + to[3];
       Icon icon = glyph.icon;
       float q = 0;
-      if (hot && animate && settling(now)) {
+      if (hot && animate && !continuous && settling(now)) {
         double p = age(now) / 360.0;
         q = (float) (Math.sin(p * Math.PI * 1.7) * (1 - p) * (1 - p) * 1.7);
       }
@@ -150,7 +160,7 @@ final class FocusMotion {
           glyph.tint,
           angle * q);
     }
-    return animate && glass && duration > 0 && age(now) < PULSE_MS;
+    return animate && glass && duration > 0 && age(now) < (continuous ? 345 : PULSE_MS);
   }
 
   float pressInset(long now) {

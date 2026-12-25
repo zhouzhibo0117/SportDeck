@@ -12,6 +12,8 @@ import android.widget.*;
 final class PlayerHud {
   final FrameLayout screen;
   final SurfaceView surface;
+  final SideScores scores;
+  final FeedMotion motion;
   private final BoardFonts fonts;
   private final VideoSelection selection;
   private final boolean en, dark;
@@ -24,7 +26,7 @@ final class PlayerHud {
   private final Runnable timer = this::clock;
   private boolean showClock;
   private final GradientDrawable[] normal, active;
-  private final TextView[] rows, details;
+  private final TextView[] rows, details, marks;
   private int highlighted, playing;
   private final Runnable refresh =
       () -> {
@@ -49,6 +51,8 @@ final class PlayerHud {
     screen.setBackgroundColor(Color.BLACK);
     surface = new SurfaceView(activity);
     screen.addView(surface, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+    boolean animated = activity.getIntent().getBooleanExtra("motion", false);
+    scores = new SideScores(activity, screen, surface, en, dark, animated);
     card = column();
     card.setPadding(w / 21, h / 36, w / 24, h / 24);
     GradientDrawable fade =
@@ -74,6 +78,7 @@ final class PlayerHud {
     picker.addView(title);
     rows = new TextView[Math.min(7, selection.labels.size())];
     details = new TextView[rows.length];
+    marks = new TextView[rows.length];
     normal = new GradientDrawable[rows.length];
     active = new GradientDrawable[rows.length];
     bar = new View(activity);
@@ -82,11 +87,14 @@ final class PlayerHud {
       normal[i] = round(dark ? 0xff24344a : 0xffe5ebf3, h * .016f);
       active[i] = round(dark ? 0xfff7faff : 0xff142843, h * .016f);
       TextView row = text(.026f, ink, false);
-      row.setPadding(w / 76, 0, w / 105, 0);
+      row.setPadding(0, 0, w / 130, 0);
       LinearLayout.LayoutParams box = new LinearLayout.LayoutParams(-1, h / 15);
       box.setMargins(0, h / 210, 0, h / 210);
       LinearLayout line = new LinearLayout(activity);
       line.setOrientation(LinearLayout.HORIZONTAL);
+      TextView marker = marks[i] = text(.023f, ink, true);
+      marker.setGravity(Gravity.CENTER);
+      line.addView(marker, new LinearLayout.LayoutParams(w / 41, -1));
       line.addView(row, new LinearLayout.LayoutParams(0, -1, 1f));
       TextView detail = text(.023f, ink, false);
       detail.setPadding(0, 0, w / 76, 0);
@@ -96,6 +104,7 @@ final class PlayerHud {
       rows[i] = row;
     }
     hint = text(.0205f, dark ? 0xffc3d3eb : 0xff42546b, false);
+    motion = new FeedMotion(this, picker, bar, marks, details, hint, animated);
     hint.setMaxLines(2);
     hint.setPadding(w / 95, h / 64, 0, 0);
     picker.addView(hint);
@@ -152,7 +161,7 @@ final class PlayerHud {
   }
 
   boolean choosing() {
-    return picker.getVisibility() == View.VISIBLE;
+    return picker.getVisibility() == View.VISIBLE && motion.target < 0;
   }
 
   void paused(boolean value) {
@@ -175,8 +184,8 @@ final class PlayerHud {
   void playing(String title, int index, boolean paused) {
     String hint =
         en
-            ? "     ↑ Feeds   ↓ Score   OK Pause / resume   Back Scores"
-            : "     ↑ 选源   ↓ 比分   确定 暂停 / 继续   返回 比分页";
+            ? "     ↑ Feeds   ↓ Score   ←→ Other games   OK Pause / resume   Back Scores"
+            : "     ↑ 选源   ↓ 比分   ←→ 旁场   确定 暂停 / 继续   返回 比分页";
     info(title, selection.display(index, en) + "    " + selection.quality(index) + hint, !paused);
     showClock = paused;
     if (paused) clock();
@@ -185,6 +194,10 @@ final class PlayerHud {
   private Runnable wait;
 
   void progress(int current, int target, boolean decoding, boolean restoring) {
+    if (motion.target == target) {
+      motion.waiting(decoding);
+      return;
+    }
     String stage =
         restoring
             ? (en ? "Restoring feed" : "正在恢复线路")
@@ -216,6 +229,7 @@ final class PlayerHud {
   }
 
   void close() {
+    motion.reset();
     bar.setVisibility(View.GONE);
     picker.removeCallbacks(refresh);
     picker.setVisibility(View.GONE);
@@ -247,10 +261,20 @@ final class PlayerHud {
     if (selection.canSelect(selected, current, android.os.SystemClock.elapsedRealtime()))
       return true;
     choose(selected, current);
+    if (current >= 0 && current != selected) {
+      motion.begin(current, selected, selection.labels.size());
+      motion.finish(true, pauseStart >= 0);
+    }
     return false;
   }
 
+  void switching(int selected, int current) {
+    picker.removeCallbacks(refresh);
+    motion.begin(current, selected, selection.labels.size());
+  }
+
   void choose(int selected, int current) {
+    motion.reset();
     hide();
     highlighted = selected;
     playing = current;
@@ -283,13 +307,15 @@ final class PlayerHud {
       TextView row = rows[i];
       boolean focus = selected == index;
       String name = selection.display(index, en);
-      row.setText((current == index ? "✓   " : "") + name);
+      row.setText(name);
+      marks[i].setText(current == index ? (pauseStart >= 0 ? "Ⅱ" : "▶") : "");
       boolean missing = selection.unavailable(index, now);
       details[i].setText(
           selection.rowStatus(tuning, index, current, pauseStart >= 0, en, now, focus));
       row.setTypeface(fonts.face(focus ? TypeStyle.LABEL : TypeStyle.BODY));
       row.setTextColor(focus == dark ? 0xff101c2e : 0xfff7faff);
       details[i].setTextColor(row.getCurrentTextColor());
+      marks[i].setTextColor(row.getCurrentTextColor());
       row.setAlpha(missing && !focus ? .72f : 1f);
       View box = (View) row.getParent();
       boolean edge = i == 0 && offset > 0 || i == rows.length - 1 && offset + rows.length < count;
@@ -299,7 +325,7 @@ final class PlayerHud {
     picker.setVisibility(View.VISIBLE);
   }
 
-  void dock(boolean left) {
+  void place(boolean left) {
     FrameLayout.LayoutParams box = (FrameLayout.LayoutParams) picker.getLayoutParams();
     box.gravity = (left ? Gravity.START : Gravity.END) | Gravity.CENTER_VERTICAL;
     box.leftMargin = box.rightMargin = w / 24;
@@ -324,6 +350,15 @@ final class PlayerHud {
     subtitle.setVisibility(small ? View.GONE : View.VISIBLE);
     heading.setTypeface(fonts.face(small ? TypeStyle.LABEL : TypeStyle.TITLE));
     heading.setTextSize(TypedValue.COMPLEX_UNIT_PX, h * (small ? .026f : .038f));
+  }
+
+  void kept(int index, int current) {
+    info(
+        selection.unavailable(index, android.os.SystemClock.elapsedRealtime())
+            ? tr("线路暂不可用", "Feed temporarily unavailable")
+            : tr("切换未完成", "Feed unavailable"),
+        tr("保留当前信号   ", "Keeping   ") + selection.display(current, en),
+        true);
   }
 
   void holding(int restore) {

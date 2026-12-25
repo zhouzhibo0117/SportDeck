@@ -21,6 +21,42 @@ final class LiveMoments {
     }
   }
 
+  static final class Change {
+    final Match from, to;
+    final long at;
+
+    Change(Match from, Match to, long at) {
+      this.from = from;
+      this.to = to;
+      this.at = at;
+    }
+
+    int delta(int slot) {
+      return to.scored() && from.scored() ? to.teamAt(slot).score - from.teamAt(slot).score : 0;
+    }
+
+    int goal() {
+      if (to.nba() || !to.live() || !from.live() || to.period >= 5 || to.phase.contains("PENALT"))
+        return -1;
+      List<String> old = from.context.goals, next = to.context.goals;
+      if (next.size() != old.size() + 1
+          || !next.containsAll(old)
+          || next.size() != to.home.score + to.away.score) return -1;
+      for (int i = 0; i < 2; i++)
+        if (delta(i) == 1 && delta(1 - i) == 0)
+          for (String event : next)
+            if (event.startsWith(to.teamAt(i).id + "/") && !old.contains(event)) return i;
+      return -1;
+    }
+  }
+
+  private final Map<String, Change> changes = new HashMap<>();
+
+  Change recent(Match m, long now) {
+    Change c = changes.get(m.key);
+    return c != null && c.to == m && now >= c.at && now - c.at < ScoreMotion.HOLD ? c : null;
+  }
+
   final List<Notice> entries = new ArrayList<>();
   private final EnumSet<League> ready = EnumSet.noneOf(League.class);
   private final Map<String, Long> warned = new HashMap<>();
@@ -35,6 +71,7 @@ final class LiveMoments {
 
   void resume() {
     ready.clear();
+    changes.clear();
     details.clear();
     warned.clear();
     marks.clear();
@@ -44,6 +81,9 @@ final class LiveMoments {
 
   void failed(League l) {
     ready.remove(l);
+    clear(l);
+    Iterator<String> it = marks.keySet().iterator();
+    while (it.hasNext()) if (it.next().startsWith(l.key + ":")) it.remove();
     leaders.clear();
   }
 
@@ -51,7 +91,14 @@ final class LiveMoments {
     return deck.library.match(m) || deck.favorite(m) || deck.library.pins.contains(m.key);
   }
 
+  private void clear(League league) {
+    Iterator<Change> it = changes.values().iterator();
+    while (it.hasNext()) if (it.next().to.league == league) it.remove();
+  }
+
   void change(League league, List<Match> next, long now) {
+    if (now < deck.boards.fetched(league)) return;
+    clear(league);
     if (!ready.add(league) && now - deck.boards.fetched(league) < 90000) {
       for (Match m : next) {
         Match before = deck.boards.match(m.key);
@@ -61,6 +108,11 @@ final class LiveMoments {
             m.scored()
                 && before.scored()
                 && (m.home.score != before.home.score || m.away.score != before.away.score);
+        if ((goal || before.live() && m.state == Match.State.FINAL)
+            && !m.home.id.isEmpty()
+            && !m.away.id.isEmpty()
+            && !m.home.id.equals(m.away.id)
+            && !deck.boards.stale(before, now)) changes.put(m.key, new Change(before, m, now));
         if (goal) {
           boolean correction = m.home.score < before.home.score || m.away.score < before.away.score;
           int previous = before.home.score - before.away.score,
@@ -84,7 +136,7 @@ final class LiveMoments {
         else if (!GameClock.close(before) && GameClock.close(m))
           add(m, now, "决胜时刻", "Close finish", true);
         else if (m.state == Match.State.FINAL) add(m, now, "完场", "Final", true);
-        else if (before.phase.contains("HALF") && !m.phase.contains("HALF"))
+        else if (before.halftime() && m.live() && !m.halftime())
           add(m, now, "比赛恢复", "Play resumed", true);
         else if (m.live() && !before.live()) add(m, now, "开赛", "Game started", true);
       }
@@ -123,7 +175,10 @@ final class LiveMoments {
         if (marks.size() > 256) marks.clear();
         boolean reached = value >= Milestone.required(target);
         Boolean before = marks.put(id, reached);
-        if (Boolean.FALSE.equals(before) && reached)
+        if (Boolean.FALSE.equals(before)
+            && reached
+            && prior != null
+            && info.fetched - prior[2] < 90000)
           add(m, now, p.en + " 达成目标", p.en + " · Target reached", true);
       }
   }
@@ -170,10 +225,7 @@ final class LiveMoments {
     Match best = null;
     for (Match m : others) {
       if (!m.live() || deck.boards.stale(m, now)) continue;
-      int rank =
-          (GameClock.close(m) ? 100 : 0)
-              + (tracked(m) ? 15 : 0)
-              + (m.phase.contains("HALF") ? -30 : 30);
+      int rank = (GameClock.close(m) ? 100 : 0) + (tracked(m) ? 15 : 0) + (m.halftime() ? -30 : 30);
       if (rank > highest) {
         best = m;
         highest = rank;

@@ -7,6 +7,20 @@ import tv.sportdeck.Deck.Key;
 final class RemoteKeys {
   private RemoteKeys() {}
 
+  static boolean arrow(Key key) {
+    return key == Key.UP || key == Key.DOWN || key == Key.LEFT || key == Key.RIGHT;
+  }
+
+  static Key playback(KeyEvent event) {
+    Key key = map(event.getKeyCode());
+    return arrow(key)
+            || key == Key.OK
+            || key == Key.BACK
+            || event.getKeyCode() == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+        ? key
+        : null;
+  }
+
   static Key map(int code) {
     switch (code) {
       case KeyEvent.KEYCODE_DPAD_UP:

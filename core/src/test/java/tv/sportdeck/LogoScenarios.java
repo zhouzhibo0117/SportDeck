@@ -137,7 +137,58 @@ final class LogoScenarios {
     s.g.dispose();
   }
 
+  private void limits() throws Exception {
+    check(LogoCache.DISK_MIB == 96 && StoragePanel.PHOTO_MIB == 32, "Independent disk budgets");
+    for (int mib : new int[] {64, 96, 128, 192, 256, 384, 512, 1024}) {
+      long heap = mib * 1048576L;
+      int logos = LogoCache.decodedBudget(heap, true),
+          photos = LogoCache.decodedBudget(heap, false);
+      check(logos > 0 && logos <= 20 * 1048576, "Bounded crest memory");
+      check(photos > 0 && photos <= 24 * 1048576, "Bounded photo memory");
+      check(photos + logos <= heap / 5, "TV heap headroom");
+    }
+    Deck deck = new Deck(new Boards());
+    deck.cache.photos = 1048576;
+    deck.cache.logos = 3670016;
+    for (boolean english : new boolean[] {true, false}) {
+      deck.english = english;
+      String line = deck.cache.summary(deck);
+      check(
+          line.contains("3.5/96 MiB") && line.contains("1.0/32 MiB"),
+          "Used space with separate limits");
+      check(line.contains(english ? "Logos" : "徽标"), "Localized logo usage");
+    }
+    Path dir = Files.createTempDirectory("sd-capacity-");
+    Disk disk = new Disk(dir.toFile(), 1024);
+    long now = System.currentTimeMillis();
+    try {
+      disk.put(TEAM, new byte[800], now, 300);
+      disk.put(TEAM, new byte[320], now, 300);
+      disk.put(FLAG, new byte[320], now, 300);
+      disk.put(LEAGUE, new byte[320], now, 300);
+      check(disk.used() == 1008, "Shorter replacement releases the difference");
+      disk.remove(FLAG);
+      disk.put(TEAM, new byte[560], now, 300);
+      check(disk.used() == 912, "Deletion and larger replacement");
+      disk = new Disk(dir.toFile(), 1024);
+      check(disk.get(TEAM, now + 70000).data.length == 560, "Touch after restart");
+      disk.put(FLAG, new byte[250], now, 300);
+      check(
+          disk.get(TEAM, now + 70001) != null && disk.get(LEAGUE, now + 70001) == null,
+          "First write after restart evicts the least recent entry");
+      check(disk.get(FLAG, now + 70001) != null && disk.used() == 842, "New flag fits");
+      check(disk.get(FLAG, now + 300001) == null, "Expired record removed");
+      disk.put(LEAGUE, new byte[400], now + 300001, 10);
+      check(disk.used() == 992, "Expiry frees capacity even before an explicit rescan");
+      check(disk.clear() && disk.used() == 0, "Purge resets budget");
+    } finally {
+      disk.clear();
+      Files.delete(dir);
+    }
+  }
+
   int run() throws Exception {
+    limits();
     for (String url :
         Arrays.asList(
             HonourArt.BALLON,

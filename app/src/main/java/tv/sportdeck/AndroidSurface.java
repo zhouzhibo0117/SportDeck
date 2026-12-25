@@ -14,6 +14,7 @@ final class AndroidSurface implements Surface {
   private SceneView scene;
   private final RectF backdropRect = new RectF();
   private Bitmap backdrop;
+  private final ImageBrush glass = new ImageBrush();
   private float light;
   long previewAt = -1;
   private boolean preview;
@@ -57,9 +58,31 @@ final class AndroidSurface implements Surface {
   final ScoreMotion scores = new ScoreMotion();
 
   @Override
+  public void scoreSource(LiveMoments.Change change, boolean en) {
+    scores.english = en;
+    scores.source(change);
+  }
+
+  @Override
   public void scoreboard(Match game, float y, float size, float width, int tint) {
     if (menuOpen) scores.reset();
     scores.bind(this, game, y, size, width, tint, android.os.SystemClock.uptimeMillis());
+  }
+
+  @Override
+  public void clip(float x, float y, float w, float h) {
+    canvas.save();
+    canvas.clipRect(x, y, x + w, y + h);
+  }
+
+  @Override
+  public void restoreClip() {
+    canvas.restore();
+  }
+
+  @Override
+  public void lockFocus() {
+    cursor.locked = true;
   }
 
   private boolean focused, animated, menuOpen;
@@ -146,14 +169,7 @@ final class AndroidSurface implements Surface {
   @Override
   public void frost(float x, float y, float w, float h, float r) {
     if (backdrop == null) return;
-    canvas.save();
-    path.rewind();
-    rect.set(x, y, x + w, y + h);
-    path.addRoundRect(rect, r, r, Path.Direction.CW);
-    canvas.clipPath(path);
-    paint(Color.WHITE, 0);
-    canvas.drawBitmap(backdrop, null, backdropRect, p);
-    canvas.restore();
+    canvas.drawRoundRect(x, y, x + w, y + h, r, r, glass.at(backdrop, backdropRect));
   }
 
   @Override
@@ -434,20 +450,22 @@ final class AndroidSurface implements Surface {
       }
     }
     float dw = b.getWidth() * scale, dh = b.getHeight() * scale;
-    canvas.save();
-    if (round) {
-      path.rewind();
-      path.addOval(x, y, x + w, y + h, Path.Direction.CW);
-      canvas.clipPath(path);
-    } else if (cover) canvas.clipRect(x, y, x + w, y + h);
     rect.set(x + (w - dw) / 2, y + (h - dh) / 2, x + (w + dw) / 2, y + (h + dh) / 2);
+    if (round) {
+      canvas.drawOval(x, y, x + w, y + h, images.portrait(b, rect));
+      return true;
+    }
+    if (cover) {
+      canvas.save();
+      canvas.clipRect(x, y, x + w, y + h);
+    }
     paint(Color.WHITE, 0);
     if (cover && w > 1000) {
       backdrop = images.backdrop(b);
       backdropRect.set(rect);
     }
     canvas.drawBitmap(b, null, rect, p);
-    canvas.restore();
+    if (cover) canvas.restore();
     return true;
   }
 

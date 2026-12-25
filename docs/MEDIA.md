@@ -24,7 +24,7 @@ All team views retain transparency and the original aspect ratio. SportDeck comp
 
 ## Trophies
 
-A visible award can request artwork from TheSportsDB. Eligible images share the 32 MiB crest cache and follow HTTP caching rules. The APK includes no downloaded trophy images. Missing images use a local outline or a category medallion. A [modern Ligue 1 trophy](https://ligue1.com/en/articles/l1_article_1043-) is drawn locally from the 2025 title onward. Earlier English top-flight titles use a neutral marker through 1992. The Club World Cup switches designs in 2025.
+A visible award can request artwork from TheSportsDB. Eligible images share the 96 MiB crest cache and follow HTTP caching rules. The APK includes no downloaded trophy images. Missing images use a local outline or a category medallion. A [modern Ligue 1 trophy](https://ligue1.com/en/articles/l1_article_1043-) is drawn locally from the 2025 title onward. Earlier English top-flight titles use a neutral marker through 1992. The Club World Cup switches designs in 2025.
 
 | Source | ID | Image |
 | --- | ---: | --- |

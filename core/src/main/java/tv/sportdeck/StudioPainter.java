@@ -197,10 +197,11 @@ final class StudioPainter extends Painter {
       mid(t("同赛事 · 完整休息日", "Full rest days in this competition"), 413, 862, 548, 23, muted);
       return;
     }
+    if ((screen.view == View.RECENT || screen.view == View.TARGET)
+        && detail != null
+        && new ReportEffects(s, d, now).milestone(screen, detail)) return;
     if (row != null && row.unit != null && detail != null) {
-      for (int i = 0; i < 5; i++)
-        playerLabel(
-            detail.analysis.names.get(row.unit.ids[i]), 415, 436 + i * 101, 542, 33, CENTER);
+      new ReportEffects(s, d, now).unit(screen.game, row.unit, detail);
       return;
     }
     if (screen.view == View.FOOT
@@ -220,7 +221,7 @@ final class StudioPainter extends Painter {
     if (screen.view == View.FOOT
         && screen.option == 1
         && detail != null
-        && !detail.analysis.shootout.isEmpty()) {
+        && PlayPanel.ordered(detail.analysis.shootout)) {
       new PlayPanel(s, d, now).penalties(screen.game, detail.analysis.shootout, screen.cursor);
       return;
     }
@@ -305,6 +306,8 @@ final class StudioPainter extends Painter {
   private void pitch(Analysis a) {
     int bucket = ui.selected() == null ? -1 : ui.selected().bucket;
     mid(bucket < 0 ? t("射门位置", "Shot locations") : ui.selected().name, 413, 404, 574, 32, ink);
+    new ReportEffects(s, d, now).histogram(a, bucket);
+    float halo = d.motion.change("bucket/" + screen.game.key, bucket, 230).ease();
     if (!a.mapAvailable || a.attempts.isEmpty()) {
       Icon.TACTICS.draw(s, 413, 566, 122, muted);
       mid(t("没有可靠坐标", "Positions unavailable"), 413, 714, 548, 31, muted);
@@ -318,9 +321,17 @@ final class StudioPainter extends Painter {
     for (int i = 0; i < 2; i++) s.border(x + (w - 88) * i, y + 62, 88, h - 124, 1, 2, muted);
     int[] count = new int[2];
     for (Analysis.Attempt p : a.attempts) {
-      if (bucket >= 0 && p.bucket != bucket) continue;
+
       float cx = x + (float) p.x * w / 100, cy = y + (float) p.y * h / 100;
       int color = p.side == 0 ? orange : blue;
+      if (bucket >= 0 && p.bucket != bucket) {
+        disc(cx, cy, 4, alpha(muted, 75));
+        continue;
+      }
+      if (bucket >= 0 && halo < 1) {
+        float r = 10 + 17 * halo;
+        s.border(cx - r, cy - r, 2 * r, 2 * r, r, 3, alpha(color, (int) (255 * (1 - halo))));
+      }
       if (ui.selected() != null && ui.selected().attempt == p)
         s.border(cx - 20, cy - 20, 40, 40, 20, 3, ink);
       count[p.side]++;
@@ -347,12 +358,6 @@ final class StudioPainter extends Painter {
               ? "" + (g.sideAt(i) == 0 ? g.context.home : g.context.away)
               : g.scored() ? "" + g.teamAt(i).score : "–";
       right(value, 529, y, 48, 29, ink);
-      if (next != null && g.teamAt(i).id.equals(g.context.advancing))
-        s.line(553, y, 652, y, 3, blue);
-    }
-    if (next != null) {
-      s.line(652, g.teamAt(0).id.equals(g.context.advancing) ? 504 : 636, 652, 775, 3, blue);
-      s.line(601, 775, 652, 775, 3, blue);
     }
     s.box(122, 713, 481, 124, 26, blend(soft, blue, .12f));
     mid(next == null ? t("下一轮", "Next round") : next.context.label(en), 363, 750, 428, 24, blue);
@@ -367,6 +372,7 @@ final class StudioPainter extends Painter {
         439,
         29,
         ink);
+    new ReportEffects(s, d, now).route(g, next);
     if (g.context.series()) mid(g.context.seriesLabel(g, en), 363, 883, 474, 26, blue);
   }
 

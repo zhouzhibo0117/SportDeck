@@ -22,10 +22,29 @@ final class WatchScore {
   private boolean stopped, busy;
   private Match match;
   private long fetched, until, lastRequest;
-  private final Runnable hide = () -> hide();
+  private final Runnable hide = this::hide, frame = this::frame;
+  private final boolean animate;
+  private long start;
+
+  private void frame() {
+    long at = SystemClock.elapsedRealtime();
+    if (stopped || at >= until) {
+      hide();
+      return;
+    }
+    float part = PlayerMotion.strip(at - start, animate);
+    strip.setAlpha(part);
+    strip.setScaleX(.90f + .10f * part);
+    strip.setTranslationY(-strip.getHeight() * .22f * (1 - part));
+    if (!animate) return;
+    if (at - start < PlayerMotion.EDGE || until - at <= PlayerMotion.EDGE)
+      strip.postOnAnimation(frame);
+    else ui.postDelayed(frame, until - at - PlayerMotion.EDGE);
+  }
 
   WatchScore(Activity context, FrameLayout root, Match initial, long timestamp, boolean english) {
     match = initial;
+    animate = context.getIntent().getBooleanExtra("motion", false);
     fetched = timestamp;
     owner = context;
     en = english;
@@ -56,10 +75,20 @@ final class WatchScore {
   void show() {
     if (match == null || stopped) return;
     long now = SystemClock.elapsedRealtime();
-    until = now + 3000;
+    boolean repeat = until > now;
+    start = now;
+    until = now + PlayerMotion.STRIP;
+    ui.removeCallbacks(frame);
+    strip.removeCallbacks(frame);
     ui.removeCallbacks(hide);
-    ui.postDelayed(hide, 3000);
+    ui.postDelayed(hide, PlayerMotion.STRIP);
     paint();
+    if (repeat) {
+      strip.setAlpha(1);
+      strip.setScaleX(1);
+      strip.setTranslationY(0);
+      if (animate) ui.postDelayed(frame, PlayerMotion.STRIP - PlayerMotion.EDGE);
+    } else frame();
     if (busy
         || lastRequest > 0 && now - lastRequest < 10000
         || System.currentTimeMillis() - fetched < 10000) return;
@@ -124,6 +153,9 @@ final class WatchScore {
 
   void hide() {
     until = 0;
+    ui.removeCallbacks(hide);
+    ui.removeCallbacks(frame);
+    strip.removeCallbacks(frame);
     strip.setVisibility(View.GONE);
   }
 

@@ -1,5 +1,35 @@
 # Release history
 
+## [0.14.2](../../releases/tag/v0.14.2)
+
+Android version code 44 · 2026-12-26 · [Download APK](../../releases/download/v0.14.2/SportDeck-0.14.2.apk)
+
+- Bring the remote, live score, match analysis and player improvements from the 0.14.0 and 0.14.1 test builds to the stable channel. See [TV verification](docs/VERIFICATION.md#0142-checks).
+
+- Increase the logo file budget from 32 to 96 MiB and show usage alongside both limits. Existing eligible files keep their original expiry dates.
+- Reuse decoded logos between list and profile views. Give them a separate reader and memory pool so large photos cannot evict them.
+- Track cache sizes between writes and evict in batches. Keep the latest write if access timestamps tie.
+- Reduce the work per frame during stadium transitions, fast ranking changes and photo clipping. Keep glyphs at one size during directional page slides. Reuse formatted dates and refresh deadlines, and stop the rotation timer animation when paused.
+
+## 0.14.1 (local candidate)
+
+Android version code 43 · 2026-12-25
+
+- Split the two actions in the Results date menu. **View day** enters the selected day's games. **Whole week** clears the filter without jumping to the current week. It remains available on a day with no games.
+- Distinguish active halves from halftime for live alerts and Auto Director. Smart rotation can hold a close football match from the 80th minute through stoppage time.
+- Exercise the date menu, rapid page reversal, search result selection and smart rotation in [TV and desktop tests](docs/VERIFICATION.md#0141-checks).
+
+## 0.14.0 (local candidate)
+
+Android version code 42 · 2026-12-25
+
+- Make remote targets clear during repeated presses, tab changes, returns and saves. Animate only changed digits and distinguish corrections from confirmed goals.
+- Keep identity across three-game swaps, pinned tiles, close finishes, late video offers, starting lineups, added time and ordered shootouts.
+- Show equal-clock NBA plays, stepwise runs, filtered shots, lineup differences and a reversible points breakdown checked against both totals.
+- Follow local dates into results, keep the selected team through standings updates, trace confirmed advancement, and distinguish player milestones, missing seasons and award types.
+- Add a companion score panel to the player, transfer the active marker on the first frame and preserve the current feed when preflight fails. The score strip retains its three-second lifetime.
+- See [verification](docs/VERIFICATION.md#0140-checks) for device coverage.
+
 ## [0.13.2](../../releases/tag/v0.13.2)
 
 Android version code 41 · 2026-12-20 · [Download APK](../../releases/download/v0.13.2/SportDeck-0.13.2.apk)

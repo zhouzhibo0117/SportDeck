@@ -22,7 +22,6 @@ final class AtlasView extends View {
     private final RenderNode map = new RenderNode("SportDeck map");
 
     Layer() {
-      map.setPosition(0, 0, 960, 540);
       map.setUseCompositingLayer(true, null);
     }
 
@@ -31,19 +30,23 @@ final class AtlasView extends View {
     }
 
     void draw(Canvas target, AtlasView view, long now) {
+      // Only the travelling map uses the smaller texture. The resting frame restores full detail.
+      int step = view.motion.moving(now) ? 3 : 2;
+      map.setPosition(0, 0, 1920 / step, 1080 / step);
       Canvas recording = map.beginRecording();
       try {
-        recording.scale(.5f, .5f);
+        recording.scale(1f / step, 1f / step);
         view.paint(recording, now);
       } finally {
         map.endRecording();
       }
-      target.scale(2, 2);
+      target.scale(step, step);
       target.drawRenderNode(map);
     }
   }
 
   private final Runnable settle = this::settle;
+  private long lastTarget;
 
   private void settle() {
     AtlasPainter next = pending;
@@ -60,6 +63,7 @@ final class AtlasView extends View {
 
   void clear() {
     pending = null;
+    lastTarget = 0;
     removeCallbacks(settle);
     if (plan != null) {
       plan = null;
@@ -77,9 +81,12 @@ final class AtlasView extends View {
     removeCallbacks(settle);
     pending = null;
     if (animate && plan != null && next.dark == plan.dark && !next.same(plan)) {
-      motion.freeze(SystemClock.uptimeMillis());
+      long now = SystemClock.uptimeMillis();
+      motion.freeze(now);
       pending = next;
-      postDelayed(settle, 100);
+      // During key repeats, wait for the destination instead of starting a camera move per row.
+      postDelayed(settle, now - lastTarget < 230 ? 200 : 100);
+      lastTarget = now;
     } else apply(next, animate);
   }
 

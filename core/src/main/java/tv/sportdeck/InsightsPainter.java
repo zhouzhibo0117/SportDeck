@@ -89,6 +89,60 @@ final class InsightsPainter extends Painter {
     }
   }
 
+  void difference() {
+    int[][] scores = Advanced.breakdown(m, detail);
+    if (scores == null) return;
+    int side = d.detailControls.homePerspective(m) ? 1 : 0;
+    MotionTimeline.Step change =
+        d.motion.reveal("breakdown/" + m.key + "/" + m.displayScore(), side, 360);
+    float p = change.ease();
+    if (change.prior != null)
+      p = change.part < .35f ? -(1 - change.portion(0, .35f)) : change.portion(.35f, 1);
+    if (side == 1) {
+      int[] first = scores[0];
+      scores[0] = scores[1];
+      scores[1] = first;
+    }
+    panelBox(88, 443, 1744, 512, 30);
+    heading(Icon.INSIGHTS, t("分差拆解", "Scoring breakdown"), 139, 502, 515, 31, ink);
+    mid(
+        m.teamAt(0).abbr + "    " + m.displayScore() + "    " + m.teamAt(1).abbr,
+        1034,
+        503,
+        589,
+        37,
+        ink);
+    int total = m.teamAt(side).score - m.teamAt(1 - side).score, max = 1;
+    for (int i = 0; i < 3; i++) max = Math.max(max, Math.abs(scores[0][i] - scores[1][i]));
+    right(m.teamAt(side).abbr + "    " + (total > 0 ? "+" : "") + total, 1766, 504, 326, 36, blue);
+    s.line(1060, 562, 1060, 884, 2, muted);
+    for (int i = 0; i < 3; i++) {
+      int diff = scores[0][i] - scores[1][i];
+      int tint = diff < 0 ? orange : blue;
+      float y = 612 + i * 112, w = 485f * Math.abs(diff * p) / max;
+      left(
+          i == 0 ? t("两分球", "2PT") : i == 1 ? t("三分球", "3PT") : t("罚球", "FT"),
+          146,
+          y,
+          179,
+          29,
+          ink);
+      mid(scores[0][i] + "   /   " + scores[1][i], 410, y, 216, 31, muted);
+      s.box(diff * p < 0 ? 1060 - w : 1060, y - 15, w, 30, 8, diff * p < 0 ? orange : blue);
+      right((diff > 0 ? "+" : "") + diff, 1766, y, 170, 37, tint);
+    }
+    mid(
+        m.teamAt(side).abbr
+            + "  −  "
+            + m.teamAt(1 - side).abbr
+            + t("    ·    确认切换视角", "    ·    OK to switch sides"),
+        960,
+        913,
+        1510,
+        24,
+        muted);
+  }
+
   void honors() {
     for (int i = 0; i < 2; i++) {
       float x = 88 + 889 * i;

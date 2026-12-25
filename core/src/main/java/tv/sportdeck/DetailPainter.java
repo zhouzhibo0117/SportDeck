@@ -78,6 +78,7 @@ final class DetailPainter extends Painter {
     }
     teamLabel(m.teamAt(0).name(en), 553, 230, 461, 42, RIGHT, ink);
     s.beginMatch(m);
+    new BoardEffects(s, d, now).net(m, true);
     badge(m.teamAt(0), 646, 230, 146, 126);
     if (m.scored() && m.state != State.PRE) s.scoreboard(m, 208, 88, 446, ink);
     else
@@ -150,7 +151,12 @@ final class DetailPainter extends Painter {
         }
       } else if (d.tab == 3) {
         InsightsPainter insights = new InsightsPainter(s, d, now, m, detail);
-        if (index == 0 && m.scored()) {
+        if (index == 2) {
+          footIcon = Icon.INSIGHTS;
+          insights.difference();
+          foot = t("分差拆解", "Point differential");
+          more = hint(Icon.UP, "球队荣誉", "Team honours");
+        } else if (index == 0 && m.scored()) {
           footIcon = Icon.INSIGHTS;
           reusable(PanelStamp.Slot.RATES, m, detail, insights::rates);
           more = hint(Icon.DOWN, "球队荣誉", "Team honours");
@@ -158,7 +164,10 @@ final class DetailPainter extends Painter {
         } else {
           footIcon = Icon.CUP;
           insights.honors();
-          more = total > 1 ? hint(Icon.UP, "高阶数据", "Advanced stats") : null;
+          more =
+              total == 3
+                  ? hint(Icon.DOWN, "分差拆解", "Scoring breakdown")
+                  : total > 1 ? hint(Icon.UP, "高阶数据", "Advanced stats") : null;
           foot =
               m.nba()
                   ? t("NBA 历届冠军 · 按球队沿革统计", "NBA titles by franchise")
@@ -183,7 +192,9 @@ final class DetailPainter extends Painter {
           }
         }
       } else if (d.tab == 1) {
-        if (m.state == State.PRE)
+        if (m.state == State.PRE
+            && (m.nba()
+                || detail.sides[0].starters.isEmpty() && detail.sides[1].starters.isEmpty()))
           empty(
               m.nba() ? t("等待开赛", "Waiting for tipoff") : t("首发尚未公布", "Lineups pending"),
               m.nba()

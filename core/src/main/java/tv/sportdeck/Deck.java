@@ -42,6 +42,7 @@ public final class Deck {
   final Directory directory = new Directory();
   final HomeCompetitions home = new HomeCompetitions();
   final Library library = new Library();
+  final MotionTimeline motion = new MotionTimeline();
   final LiveMoments moments = new LiveMoments(this);
   final BrowseActions shortcuts;
   final TabNavigation tabs = new TabNavigation(this);
@@ -288,7 +289,13 @@ public final class Deck {
   public void tick(long now) {
     if (page == Page.HOME_FILTER) home.expire(now);
     if (studio.replaying() && studio.replay.tick(now)) rotatedAt = now;
-    if (auto() && !paused && !navigation && !menu.active() && action == 0 && progress(now) >= 1) {
+    if (auto()
+        && !paused
+        && !navigation
+        && !menu.active()
+        && action == 0
+        && !motion.holding(this, now)
+        && progress(now) >= 1) {
       Match next = moments.next(now);
       if (next != null) cursor.selectHero(next.key);
       action = 0;
@@ -478,6 +485,7 @@ public final class Deck {
 
   /** False at the root lets Android close the activity. */
   public boolean input(Key key, long now) {
+    motion.input(this, key, now);
     if (menu.active()) {
       menu.input(key);
       return true;
@@ -528,17 +536,8 @@ public final class Deck {
     boolean ok = key == Key.OK;
     int pg = key == Key.NEXT ? 1 : key == Key.PREV ? -1 : 0;
     if (page == Page.HOME_FILTER) {
-      if (!ok) home.move(dx, dy);
-      else if (home.cursor == HomeCompetitions.DONE) return back(now);
-      else {
-        home.toggle(now);
-        if (home.cursor == HomeCompetitions.ALL) {
-          cursor.selectHero("");
-          cursor.leaveRail();
-        }
-        changed = true;
-        reconcile(now);
-      }
+      if (ok && home.cursor == HomeCompetitions.DONE) return back(now);
+      cursor.filters(ok, dx, dy, now);
     } else if (ViewerOptions.active(page)) {
       ViewerOptions.input(this, dx, dy, ok, now);
     } else if (page == Page.DETAIL) {
@@ -566,6 +565,7 @@ public final class Deck {
   }
 
   void focusHero(int n) {
+    motion.accessHero();
     navigation = false;
     cursor.leaveRail();
     action = n;

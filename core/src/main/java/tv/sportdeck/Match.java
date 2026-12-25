@@ -127,6 +127,10 @@ public final class Match {
     return state == State.LIVE;
   }
 
+  boolean halftime() {
+    return phase.contains("HALFTIME") || phase.contains("HALF_TIME");
+  }
+
   public boolean nba() {
     return league.basketball();
   }
@@ -155,8 +159,7 @@ public final class Match {
         if (phase.contains("AET")) return en ? "AET" : "加时完场";
         return en ? (nba() ? "Final" : "FT") : "已完场";
       default:
-        if (phase.contains("HALFTIME") || phase.contains("HALF_TIME"))
-          return en ? "Halftime" : "中场休息";
+        if (halftime()) return en ? "Halftime" : "中场休息";
         if (phase.contains("PENALT")) return en ? "Penalties" : "点球大战";
         String s;
         if (nba()) {

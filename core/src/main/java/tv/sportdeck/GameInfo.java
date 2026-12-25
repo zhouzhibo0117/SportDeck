@@ -10,10 +10,11 @@ final class GameInfo {
   static final GameInfo EMPTY = new GameInfo(0, "", 0, -1, -1, "", "");
   final int year, leg, home, away;
   final String stage, advancing, cards;
+  final List<String> goals;
   final Geography.City city;
 
   GameInfo(int year, String stage, int leg, int home, int away, String advancing, String cards) {
-    this(year, stage, leg, home, away, advancing, cards, null);
+    this(year, stage, leg, home, away, advancing, cards, null, Collections.emptyList());
   }
 
   private GameInfo(
@@ -24,7 +25,9 @@ final class GameInfo {
       int away,
       String advancing,
       String cards,
-      Geography.City city) {
+      Geography.City city,
+      List<String> goals) {
+    this.goals = goals;
     this.city = city;
     this.year = year;
     this.stage = stage;
@@ -70,9 +73,24 @@ final class GameInfo {
     }
     if (!multi && winner.isEmpty()) winner = matchWinner;
     if (series.has("completed") && !series.optBoolean("completed")) winner = "";
+    List<String> goals = new ArrayList<>();
     StringBuilder cards = new StringBuilder();
     for (JSONObject item : list(c, "details")) {
       String type = obj(item, "type").optString("text").toLowerCase(Locale.US);
+      if (!league.basketball()
+          && item.optBoolean("scoringPlay")
+          && !item.optBoolean("shootout")
+          && !type.contains("shootout")
+          && !type.contains("miss")
+          && !type.contains("own goal")) {
+        String team = obj(item, "team").optString("id");
+        String clock = obj(item, "clock").optString("displayValue");
+        String id = item.optString("id");
+        if (id.isEmpty() && !clock.isEmpty())
+          id = clock + "/" + obj(first(item, "athletesInvolved"), "athlete").optString("id");
+        if (!team.isEmpty() && !id.isEmpty() && (team.equals(home.id) || team.equals(away.id)))
+          goals.add(team + "/" + id);
+      }
       if (item.optBoolean("redCard") || type.contains("red card") || type.contains("second yellow"))
         cards
             .append(obj(item, "team").optString("id"))
@@ -84,7 +102,15 @@ final class GameInfo {
     if (playoff)
       stage = first(c, "notes").optString("headline", stage).replaceFirst(" - Game [0-9]+.*$", "");
     return new GameInfo(
-        season.optInt("year"), stage, leg, counts[0], counts[1], winner, cards.toString(), city);
+        season.optInt("year"),
+        stage,
+        leg,
+        counts[0],
+        counts[1],
+        winner,
+        cards.toString(),
+        city,
+        Collections.unmodifiableList(goals));
   }
 
   String label(boolean en) {

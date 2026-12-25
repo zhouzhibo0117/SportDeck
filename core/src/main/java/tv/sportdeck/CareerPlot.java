@@ -61,6 +61,12 @@ final class CareerPlot extends Painter {
         first = Math.min(Math.max(0, focus - count / 2), rows.size() - count);
     float step = 1600f / Math.max(count - 1, 1);
     s.line(160, 842, 1760, 842, 2, soft);
+    MotionTimeline.Step draw =
+        d.motion.reveal(
+            "trend",
+            e.key + "/" + e.trend + "/" + e.selectedSide() + "/" + e.rangeStart + "/" + e.rangeEnd,
+            400);
+    float front = draw.ease() * Math.max(count - 1, 1);
     Archive.Season last = null;
     float prior = 0;
     for (int i = 0; i < count; i++) {
@@ -72,11 +78,16 @@ final class CareerPlot extends Painter {
       mid("" + row.year, x, 891, 112, 26, index == focus ? blue : muted);
       if (!Double.isNaN(n)) {
         float y = (float) (842 - 248 * n / max);
-        if (connected(last, row, e.trend)) s.line(x - step, prior, x, y, 4, blue);
-        disc(x, y, index == focus ? 12 : 6, blue);
+        if (connected(last, row, e.trend) && front > i - 1) {
+          float p = Math.min(1, front - i + 1);
+          s.line(x - step, prior, x - step * (1 - p), MotionTimeline.mix(prior, y, p), 4, blue);
+        }
+        disc(x, y, index == focus ? 12 : 6, front >= i ? blue : muted);
         prior = y;
         mid(row.values[e.trend], x, y - 33, 120, 23, ink);
       } else mid("—", x, 764, 96, 28, muted);
+      if (last != null && row.year > last.year + 1)
+        mid(t("未收录", "Gap"), x - step / 2, 552, Math.min(151, step - 8), 21, muted);
       last = row;
     }
     footer(

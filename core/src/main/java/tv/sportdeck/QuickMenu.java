@@ -77,6 +77,7 @@ final class QuickMenu {
   String title = "";
   Icon symbol = Icon.GRID;
   int cursor, revision, columns = 1;
+  boolean yearAwards;
 
   void start(Icon icon, String name) {
     close();
@@ -97,6 +98,7 @@ final class QuickMenu {
 
   void close() {
     columns = 1;
+    yearAwards = false;
     cursor = 0;
     items.clear();
   }
