@@ -9,4 +9,4 @@ head -n 1 stable-v1.txt | xxd -r -p > signature.bin
 tail -n +2 stable-v1.txt | openssl dgst -sha256 -verify public.pem -signature signature.bin
 ```
 
-[SportDeck 0.14.2](packages/SportDeck-0.14.2.apk) is a byte-for-byte copy of the published APK for TVs that cannot reach the release asset host. Both routes use the same signed size, SHA-256 and Android signing certificate.
+[SportDeck 0.15.0](packages/SportDeck-0.15.0.apk) is a byte-for-byte copy of the published APK for TVs that cannot reach the release asset host. Both routes use the same signed size, SHA-256 and Android signing certificate.
