@@ -9,15 +9,27 @@ final class PanelStamp {
     PITCH,
     RATES,
     TOTALS,
-    DEFENSE
+    DEFENSE,
+    BRACKET
   }
 
   final Slot slot;
+  final BracketLayout layout;
   final Match game;
   final Match.Detail detail;
   final boolean dark, english, glass, compact;
 
   PanelStamp(Slot slot, Match game, Match.Detail detail, Deck d, Surface s) {
+    this(slot, game, detail, d, s, null);
+  }
+
+  PanelStamp(BracketLayout layout, Deck d, Surface s) {
+    this(Slot.BRACKET, null, null, d, s, layout);
+  }
+
+  private PanelStamp(
+      Slot slot, Match game, Match.Detail detail, Deck d, Surface s, BracketLayout layout) {
+    this.layout = layout;
     this.slot = slot;
     this.game = game;
     this.detail = detail;
@@ -30,6 +42,7 @@ final class PanelStamp {
   boolean same(PanelStamp b) {
     return b != null
         && slot == b.slot
+        && (layout == null || layout.sameWindow(b.layout))
         && game == b.game
         && detail == b.detail
         && dark == b.dark

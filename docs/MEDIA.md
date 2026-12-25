@@ -2,9 +2,9 @@
 
 ## README images
 
-The [mark](images/mark.svg) uses the paths from the [Android icon](../app/src/main/res/drawable/icon.xml). The two guides show the same games in the app’s English and Simplified Chinese interfaces. The [gallery](DEVELOPMENT.md#readme-gallery) uses the 0.13.2 desktop renderer, saved match data and local media. Club crests and competition logos come from the providers listed below.
+The [mark](images/mark.svg) uses the paths from the [Android icon](../app/src/main/res/drawable/icon.xml). The two guides show the same games in the app’s English and Simplified Chinese interfaces. The [gallery](DEVELOPMENT.md#readme-gallery) combines the 0.15.0 desktop renderer with Android TV emulator captures of the NBA playoffs and Champions League. Both draws show 2024/25 results. Club crests and competition logos come from the providers listed below.
 
-Each guide contains 14 stills and one animated WebP. The NBA scoring table and advanced stats use the same [Latin fonts](SOURCES.md#typefaces) as the app. The desktop renderer uses a host font for Chinese.
+Each guide contains 16 stills and one animated WebP. The NBA scoring table and advanced stats use the same [Latin fonts](SOURCES.md#typefaces) as the app. The desktop renderer uses a host font for Chinese.
 
 The NBA sequence cycles through the lead tracker and shot charts in both themes. Each frame stays on screen for two seconds. See [frame times on a physical TV](VERIFICATION.md#frame-times).
 

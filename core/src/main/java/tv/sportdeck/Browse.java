@@ -12,7 +12,15 @@ final class Browse {
 
   Focus focus = Focus.LEAGUE;
   League league = League.ALL.get(0);
-  int weeksAgo, metricIndex, page;
+  int weeksAgo, metricIndex, page, shortcut;
+  static final int DRAW = 1, SEASON = 2, ROUNDS = 3;
+
+  static String shortcutLabel(int option, boolean en) {
+    if (option == SEASON) return en ? "Season" : "按赛季";
+    if (option == ROUNDS) return en ? "Rounds" : "按轮次";
+    return en ? "Bracket" : "对阵图";
+  }
+
   HistoryWeek week;
   Rankings ranking;
   List<Match> results = Collections.emptyList();
@@ -110,6 +118,7 @@ final class Browse {
     week = saved.week;
     day = saved.day;
     metricIndex = saved.metricIndex;
+    shortcut = saved.shortcut;
     ranking = saved.ranking;
     if (ranking != null && large != saved.large) ranking = ranking.resize(large ? 6 : 8);
     page = Math.min(saved.page, Math.max(0, pages() - 1));
@@ -121,6 +130,7 @@ final class Browse {
   }
 
   void reset() {
+    shortcut = 0;
     day = "";
     results = Collections.emptyList();
     more = false;

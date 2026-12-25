@@ -1,33 +1,33 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
 <p align="center"><strong>Android TV 上的足球与 NBA 实时比分</strong><br>
-六场比分同屏，查看阵型、投篮图和球员档案。支持多线路直播。</p>
+六场比分同屏，追踪淘汰赛晋级路线，切换多路直播。</p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.14.2"><kbd>v0.14.2</kbd></a>
+  <a href="../../releases/tag/v0.15.0"><kbd>v0.15.0</kbd></a>
   <a href="#安装"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="../../releases/download/v0.14.2/SportDeck-0.14.2.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
+  <a href="README.md">English</a> · <a href="../../releases/download/v0.15.0/SportDeck-0.15.0.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
 </p>
 
 ![主赛场显示拜仁慕尼黑对云达不来梅的比分，下方列出另外四场比赛](docs/images/spotlight-zh.webp)
 
 ## 安装
 
-**SportDeck 0.14.2** 改进了遥控器焦点、比分变化提示和页面切换。看直播时可查看另外两场的比分。赛事、球队和国家徽标的独立磁盘缓存扩大到 96 MiB。[动效与操作说明](docs/REMOTE.md#motion-and-data)
+**0.15.0 新增[季后赛与杯赛对阵图](#季后赛与杯赛对阵图)**。在「排行」选赛事，打开「对阵图」，从首轮追到决赛。
 
-**正式版 0.14.2（44）** · Android TV 6.0 及以上 · 931,015 字节 · [版本记录](CHANGELOG.md) · [测试记录](docs/VERIFICATION.md#0142-checks)
+**正式版 0.15.0（45）** · Android TV 6.0 及以上 · 951,495 字节 · [版本记录](CHANGELOG.md) · [测试记录](docs/VERIFICATION.md#0150-checks)
 
 **适用设备** · 支持安装 APK 的 Android TV 和 Google TV 电视、电视盒子及电视棒。日常操作只需方向键、确认键和返回键。直播还需要可用的系统 WebView 和相应的音视频解码能力。
 
 **已安装 0.13.0 或更高版本？** 打开「设置 → 关于 SportDeck → 更新与反馈」，按**确认**[检查更新](#检查更新)。
 
-1. 下载[正式版 APK](../../releases/download/v0.14.2/SportDeck-0.14.2.apk) 和 [SHA-256 校验文件](../../releases/download/v0.14.2/SportDeck-0.14.2.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
-2. 通过局域网或 U 盘将 `SportDeck-0.14.2.apk` 传到设备，打开文件并确认安装。
+1. 下载[正式版 APK](../../releases/download/v0.15.0/SportDeck-0.15.0.apk) 和 [SHA-256 校验文件](../../releases/download/v0.15.0/SportDeck-0.15.0.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
+2. 通过局域网或 U 盘将 `SportDeck-0.15.0.apk` 传到设备，打开文件并确认安装。
 3. 联网后打开 **SportDeck**。从右上角齿轮进入设置，可调整语言、主题、[动态效果与对比度](docs/ACCESSIBILITY.md#adjust-the-display)。
 
 从 0.12.1 或更早版本升级时，直接覆盖安装即可保留关注、布局和设置。
@@ -35,7 +35,7 @@
 <details>
 <summary>备用下载与 ADB 安装</summary>
 
-[更新分支](../../tree/app-updates)提供相同的正式版 APK。发布后会[自动检查](docs/APP_UPDATES.md#channel-checks)各条清单地址，并用签名清单中的 SHA-256 核对两份 APK。电视已授权 ADB 时，可运行 `adb install -r SportDeck-0.14.2.apk`。
+[更新分支](../../tree/app-updates)提供相同的正式版 APK。发布后会[自动检查](docs/APP_UPDATES.md#channel-checks)各条清单地址，并用签名清单中的 SHA-256 核对两份 APK。电视已授权 ADB 时，可运行 `adb install -r SportDeck-0.15.0.apk`。
 
 自 0.5.0 起，正式版使用同一份[签名证书](docs/VERIFICATION.md#release-files)。调试版使用独立签名。卸载会清除本机数据。
 
@@ -56,6 +56,18 @@
 
 </details>
 
+## 季后赛与杯赛对阵图
+
+| NBA 季后赛 · 东西部会师总决赛 | 欧冠 · 两回合总比分与点球 |
+| --- | --- |
+| ![2024/25 赛季 NBA 季后赛，选中雄鹿与步行者，蓝线标出晋级路线](docs/images/playoffs-zh.webp) | ![欧冠十六强，利物浦与巴黎圣日耳曼总比分 1–1，点球 1–4](docs/images/champions-zh.webp) |
+
+- **找对阵**　在「排行」左侧选赛事，按**右 → 右 → 确认**。NBA 和美职联的附加赛在两侧，决赛在中央。
+- **看单场**　上下选对阵，左右沿晋级路线移动。按**确认**展开系列赛或两回合比分，再选一场看详情。返回时保留原来的位置。
+- **查往届**　在对阵图按频道键换季，或从首行按上选择赛季。「历史」的日期栏旁也可选「对阵图」「按赛季」和「按轮次」。
+
+共支持 19 项赛事。部分早期赛季和资格赛的记录不全，未确认的晋级关系会留空。[遥控器操作](docs/REMOTE.md#brackets) · [历史数据范围](docs/SOURCES.md#tournament-archives)
+
 ## 看第一场比赛
 
 1. 在主赛场选中「比赛详情」，按**确认**。换场时按**下**进入底部列表，**左右**选场，再按**确认**。
@@ -64,7 +76,7 @@
 
 比分和技术统计采用等宽数字，长姓名可分两行显示。需要放大榜单时，进入「设置 → 榜单字号 → 大字」，每页从八行改为六行。
 
-赛程按电视所在时区分组。比赛卡片用「今天」「明天」「昨天」标注临近场次。查看往期赛果时，在「历史」选中日期栏，按**左右**切周，按**确认**选日期。
+赛程按电视所在时区分组。比赛卡片用「今天」「明天」「昨天」标注临近场次。查看往期赛果时，在「历史」的日期栏按**左**看上一周，按**右**回到较新的一周，按**确认**选日期。
 
 | 多场同屏 · 六场比赛 | NBA · 投篮分布 |
 | --- | --- |
@@ -154,7 +166,8 @@
 | 赛程与排行 | 在左侧赛事栏按左可选分组。按右进入比赛或榜单，按返回逐层退回当前页签。 |
 | 球员经历和荣誉 | 概览按右选择效力球队，按左查看荣誉。荣誉页按确认选择年份。 |
 | 切换直播线路 | 播放时按上打开列表，选好线路后按确认。 |
-| 看历史赛果 | 「历史」选赛事，向右到周选择器，左右换周。在比赛行按右键可选日期。 |
+| 看历史赛果 | 「历史」选赛事，在日期栏按确认选日期。查看较早的一周时，按确认也可打开对阵图。 |
+| 查看对阵图 | 「排行」选赛事，按右、右、确认。上下选对阵，左右看晋级路线。 |
 | 看排行榜 | 「排行」选赛事，向右切换类别，向下浏览，按确认选行。 |
 | 进入比赛中心 | 详情页回到第一页，按上进入工具栏，选星标旁的比赛中心。 |
 | 自定义单场默认页 | 切到喜欢的页签，在顶部工具栏选择「设为默认」。 |
@@ -185,7 +198,7 @@
 
 [Android TV 模拟器回归测试](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[0.14.2 源码 ZIP](../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip) · [SHA-256 校验文件](../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip.sha256)
+[0.15.0 源码 ZIP](../../releases/download/v0.15.0/SportDeck-0.15.0-source.zip) · [SHA-256 校验文件](../../releases/download/v0.15.0/SportDeck-0.15.0-source.zip.sha256)
 
 安装 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0，设置 `ANDROID_HOME`，在仓库根目录运行 Gradle Wrapper。
 

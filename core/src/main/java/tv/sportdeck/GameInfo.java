@@ -50,6 +50,10 @@ final class GameInfo {
       Match.Team away,
       Geography.City city) {
     JSONObject season = obj(event, "season"), series = obj(c, "series");
+    // A regular-season fixture can carry the later playoff series for the same two teams.
+    if (league.basketball()
+        && (season.optInt("type") == 2 || "regular-season".equals(season.optString("slug"))))
+      series = new JSONObject();
     int[] counts = {-1, -1};
     String winner = "", matchWinner = "";
     boolean multi = series.optJSONArray("competitors") != null || c.has("leg");
@@ -72,6 +76,11 @@ final class GameInfo {
       if (!league.basketball() && team.optBoolean("winner")) matchWinner = id;
     }
     if (!multi && winner.isEmpty()) winner = matchWinner;
+    if (playoff
+        && series.optBoolean("completed")
+        && counts[0] >= 0
+        && counts[1] >= 0
+        && counts[0] != counts[1]) winner = counts[0] > counts[1] ? home.id : away.id;
     if (series.has("completed") && !series.optBoolean("completed")) winner = "";
     List<String> goals = new ArrayList<>();
     StringBuilder cards = new StringBuilder();
@@ -98,9 +107,10 @@ final class GameInfo {
             .append(obj(item, "clock").optString("displayValue"))
             .append(',');
     }
-    String stage = season.optString("slug");
-    if (playoff)
-      stage = first(c, "notes").optString("headline", stage).replaceFirst(" - Game [0-9]+.*$", "");
+    String stage =
+        league.basketball()
+            ? BracketSeason.nbaStage(season, c)
+            : season.optString("slug").toLowerCase(Locale.US);
     return new GameInfo(
         season.optInt("year"),
         stage,
@@ -114,46 +124,7 @@ final class GameInfo {
   }
 
   String label(boolean en) {
-    if (stage.equals("knockout-round-playoffs") || stage.equals("knockout-round-play-offs"))
-      return en ? "Knockout play-offs" : "淘汰赛附加赛";
-    if (en) return stage.replace('-', ' ');
-    switch (stage) {
-      case "mls-cup":
-        return "美职联总决赛";
-      case "semifinals":
-        return "半决赛";
-      case "quarterfinals":
-        return "四分之一决赛";
-      case "final":
-      case "finals":
-        return "决赛";
-      case "group-stage":
-        return "小组赛";
-      case "round-of-16":
-        return "十六强";
-      case "round-of-32":
-        return "三十二强";
-      case "league-phase":
-        return "联赛阶段";
-      case "regular-season":
-        return "常规赛";
-      case "post-season":
-        return "季后赛";
-      default:
-        return stage
-            .replace("eastern-conference-playoffs---", "东部 · ")
-            .replace("western-conference-playoffs---", "西部 · ")
-            .replace("round-one", "首轮")
-            .replace("wild-card", "外卡赛")
-            .replace("semifinals", "半决赛")
-            .replace("final", "决赛")
-            .replace("East ", "东部")
-            .replace("West ", "西部")
-            .replace("Semifinals", "半决赛")
-            .replace("1st Round", "首轮")
-            .replace("Finals", "决赛")
-            .replace('-', ' ');
-    }
+    return stage.isEmpty() ? "" : RoundName.name(stage, en);
   }
 
   String seriesLabel(Match m, boolean en) {
@@ -164,9 +135,6 @@ final class GameInfo {
 
   boolean confirmed(Match m) {
     if (advancing.isEmpty() || m.state != Match.State.FINAL || leg == 1) return false;
-    return m.nba()
-        ? series()
-        : leg >= 2
-            || stage.matches("round-of-.*|quarterfinals|semifinals|finals?|.*knockout.*|mls-cup");
+    return m.nba() ? series() : BracketSeason.supports(m.league) && BracketSeason.knockout(m);
   }
 }

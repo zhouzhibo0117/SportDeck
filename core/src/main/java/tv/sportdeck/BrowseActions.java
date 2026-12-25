@@ -24,6 +24,10 @@ final class BrowseActions {
   boolean input(Key key, long now) {
     if (d.navigation || d.directory.current != null || d.studio.screen != null) return false;
     boolean schedule = d.page == SCHEDULE, results = d.page == HISTORY, table = d.page == RANKINGS;
+    if ((results || table)
+        && b.focus == OPTIONS
+        && BracketSeason.supports(b.league)
+        && shortcut(key, results, now)) return true;
     if (results && key == Key.BACK && !b.day.isEmpty() && b.focus == OPTIONS) {
       b.changeWeek(0, now);
       return true;
@@ -98,6 +102,14 @@ final class BrowseActions {
           menu.add(Icon.PLAY, t("查看当天", "View day"), () -> b.focus = RESULTS);
         menu.add(Icon.CALENDAR, t("查看整周", "Whole week"), () -> b.changeWeek(0, now));
       }
+      if (BracketSeason.supports(b.league))
+        for (int i = 1; i <= 3; i++) {
+          int choice = i;
+          menu.add(
+              i == Browse.DRAW ? Icon.BRACKET : Icon.CUP,
+              Browse.shortcutLabel(i, d.english),
+              () -> openSeason(choice, now));
+        }
       return true;
     }
     if (table
@@ -113,6 +125,54 @@ final class BrowseActions {
         groups();
         return menu.active();
       }
+    }
+    return false;
+  }
+
+  private void openSeason(int choice, long now) {
+    Match game = d.page == HISTORY ? b.current() : null;
+    int year =
+        choice == Browse.DRAW
+            ? BracketSeason.latest(b.league, now)
+            : BracketSeason.newest(b.league, now);
+    if (game != null
+        && (BracketSeason.knockout(game)
+            || !b.league.basketball() && b.league != League.MLS && choice != Browse.DRAW))
+      year = BracketSeason.forGame(game);
+    else if (d.page == HISTORY && b.week != null && b.weeksAgo > 0)
+      year = BracketSeason.latest(b.league, b.week.end - 1);
+    int mode =
+        choice == Browse.DRAW
+            ? BracketView.TREE
+            : choice == Browse.SEASON ? BracketView.SEASON : BracketView.ROUNDS;
+    BracketView.open(d.studio, b.league, year, mode, game == null ? "" : game.key);
+  }
+
+  private boolean shortcut(Key key, boolean history, long now) {
+    if (b.shortcut > 0) {
+      if (key == Key.OK || key == Key.DOWN) openSeason(b.shortcut, now);
+      else if (key == Key.RIGHT || key == Key.LEFT) {
+        if (history)
+          b.shortcut =
+              Math.max(0, Math.min(Browse.ROUNDS, b.shortcut + (key == Key.RIGHT ? 1 : -1)));
+        else {
+          int next = key == Key.RIGHT ? 1 : 0;
+          b.shortcut = 0;
+          if (next != b.metricIndex) {
+            b.metricIndex = next;
+            b.reset();
+          }
+        }
+      } else {
+        b.shortcut = 0;
+        return false;
+      }
+      return true;
+    }
+    if (key == Key.RIGHT && (history ? b.weeksAgo == 0 : b.metricIndex == 0)
+        || !history && key == Key.LEFT && b.metricIndex == 1) {
+      b.shortcut = Browse.DRAW;
+      return true;
     }
     return false;
   }

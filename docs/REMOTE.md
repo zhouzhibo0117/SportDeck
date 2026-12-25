@@ -93,10 +93,22 @@ The map waits for focus to settle during fast scrolling, then centers on the sel
 | Section | Controls |
 | --- | --- |
 | Schedule | Select a competition to hide repeated league names. **Right** or **OK** enters the match list. Press either again for details. **Left** returns to competitions. |
-| Results | Choose a competition and press **Right**. Change weeks with **Left** and **Right**, or jump four weeks with the channel buttons while on the week selector. Press **Down** to pick a game and **OK** to open it. |
+| Results | Choose a competition and press **Right**. On the date selector press **Left** for the previous week, **Right** to return or a channel button to jump four weeks. From the latest week **Right** opens the bracket shortcuts for supported competitions. Press **Down** to pick a game and **OK** to open it. |
 | Rankings | Press **Right** to choose a category, then **Down** to browse pages. Where rows are selectable, press **OK**, choose a row and confirm. Channel keys move one page while a row is selected. In a player ranking, **Right** selects the team and **Left** returns to the player. |
 | Center → Search | Choose **Find a name or date**. Enter a team, competition, player name, month (`YYYYMM`) or date (`YYYYMMDD`). Pick a competition for date searches. **Tonight** covers loaded games from 18:00 to noon the next day in the TV's time zone. |
 | Profiles | Use **Left** and **Right** for **Overview**, **Seasons**, **Honours** and, for a team, **Squad**. On **Overview**, press **OK** for **Follow** and other actions. The yellow button toggles a follow directly from the profile. |
+
+### Brackets
+
+Brackets cover the NBA, MLS and 17 football tournaments. From a competition in **Rankings**, press **Right → Right → OK**. **Bracket** follows the first category. In **Results**, the latest week has **Bracket**, **Season** and **Rounds** beside it. On older weeks press **OK** on the dates to open the same shortcuts. Match Center opens a draw at the selected game when available.
+
+| Task | Remote |
+| --- | --- |
+| Follow a team | **Up/Down** moves within a round. **Left/Right** follows the draw. Both conferences advance toward the middle. Move past the first round at either edge for play-ins or wild cards. |
+| Read the score | The lower strip shows full team names, the series or aggregate score and any shootout. Blue marks the advancing side. Gold marks a confirmed champion. |
+| Inspect a matchup | Press **OK** for every game, replay or leg, then **OK** on a game for details. **Back** restores the game, then the selected matchup. |
+| Switch seasons | On the tree use **Channel Up** for the previous season and **Channel Down** for the next. Alternatively, press **Up** above the first card and choose a season. |
+| Browse a round | Select **Rounds** or **Results** in the tree header. In these lists use **Left/Right** for seasons and the channel buttons for pages. Within a round or series, **Left/Right** pages through games. |
 
 ### Reading a game
 

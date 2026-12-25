@@ -51,6 +51,7 @@ final class Studio {
     Match.State opening;
     String text = "";
     Explorer.Data data;
+    BracketView bracket;
     Load query;
     long due, refresh;
     boolean error;
@@ -135,6 +136,7 @@ final class Studio {
   }
 
   String focus() {
+    if (screen.bracket != null) return screen.bracket.focus();
     Row r = selected();
     return title + "  " + (r == null ? caption : r.name + "  " + r.value);
   }
@@ -263,6 +265,7 @@ final class Studio {
   }
 
   void input(Deck.Key key, long now) {
+    if (screen.bracket != null && screen.bracket.input(key)) return;
     if (key == BACK && screen.interval >= 0) {
       screen.interval = -1;
       screen.cursor = screen.option;
@@ -392,7 +395,8 @@ final class Studio {
         competitions.impact(s);
         break;
       case BRACKET:
-        competitions.drawBracket(s);
+        if (s.bracket == null) s.bracket = new BracketView(this, s);
+        s.bracket.build();
         break;
       default:
         reports.populate(s);

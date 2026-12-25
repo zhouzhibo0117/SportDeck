@@ -1,6 +1,6 @@
 # App updates
 
-On 0.12.1 or earlier, install the [0.14.2 release](../../../releases/tag/v0.14.2) over the existing app using a USB drive or the TV’s transfer tool. From 0.13.0 onward, use the remote to check for updates. [Live playback rules](LIVE_RULES.md) update independently.
+On 0.12.1 or earlier, install the [0.15.0 release](../../../releases/tag/v0.15.0) over the existing app using a USB drive or the TV’s transfer tool. From 0.13.0 onward, use the remote to check for updates. [Live playback rules](LIVE_RULES.md) update independently.
 
 ## On the TV
 

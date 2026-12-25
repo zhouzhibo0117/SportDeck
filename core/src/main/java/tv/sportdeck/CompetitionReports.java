@@ -158,82 +158,8 @@ final class CompetitionReports {
   }
 
   void bracket(League l, Match m) {
-    Calendar now = Calendar.getInstance();
-    int year = now.get(Calendar.YEAR);
-    if (m != null) year = Integer.parseInt(Dates.format(m.start, "yyyy"));
-    else if (l == League.ASIAN) year = year >= 2027 ? 2027 : 2024;
-    else if (l == League.AMERICAS || l == League.EURO) year = 2024;
-    else if (l == League.CLUB_WORLD) year = 2025;
-    else if (l == League.WORLD) year = year >= 2026 ? 2026 : 2022;
-    bracket(l, year);
-  }
-
-  void bracket(League l, int year) {
-    ui.read(BRACKET, f -> f.explorer().rounds(l, year));
-    ui.screen.league = l;
-    ui.screen.year = year;
-    ui.screen.refresh = 180000;
-    ui.rebuild();
-  }
-
-  static List<Match> ties(List<Match> games) {
-    Map<String, Match> matched = new LinkedHashMap<>();
-    for (Match m : games) {
-      String stage = m.context.stage;
-      if (!m.nba()
-          && !stage.matches(".*(final|playoff|round|leg|cup|place).*")
-          && m.context.leg == 0) continue;
-      if (stage.contains("regular-season") || stage.contains("group-stage")) continue;
-      String key =
-          m.home.id.compareTo(m.away.id) < 0
-              ? m.home.id + ":" + m.away.id
-              : m.away.id + ":" + m.home.id;
-      key = stage + "/" + key;
-      Match last = matched.get(key);
-      if (last != null && last.state != Match.State.PRE && m.state == Match.State.PRE) continue;
-      if (last == null || last.state != Match.State.LIVE) matched.put(key, m);
-    }
-    return new ArrayList<>(matched.values());
-  }
-
-  void drawBracket(Screen s) {
-    ui.title = ui.t("淘汰赛对阵", "Knockout bracket");
-    ui.caption = s.league.label(d.english) + "   ·   " + s.year;
-    ui.tip = ui.t("左右换年份", "Left / right · Year");
-    if (s.data == null) return;
-    if (s.data.partial) ui.info(Icon.WARNING, ui.t("部分赛果缺失", "Some results missing"), "ESPN", "");
-    for (Match m : ties(s.data.games)) {
-      String label = m.context.seriesLabel(m, d.english);
-      ui.row(
-                  Icon.CUP,
-                  ui.pair(m),
-                  m.context.label(d.english)
-                      + "    "
-                      + Dates.shortDate(m.start, d.english)
-                      + "   "
-                      + m.status(d.english),
-                  label.isEmpty() ? m.displayScore() : label,
-                  () -> d.visit(m))
-              .game =
-          m;
-    }
-  }
-
-  static Match next(Match g, List<Match> games) {
-    if (!g.context.confirmed(g)) return null;
-    String[] order = {
-      "round-of-64", "round-of-32", "round-of-16", "quarterfinals", "semifinals", "final"
-    };
-    int index = Arrays.asList(order).indexOf(g.context.stage);
-    if (index < 0 || index + 1 >= order.length) return null;
-    Match first = null;
-    for (Match n : games)
-      if (n.start > g.start
-          && g.league == n.league
-          && g.context.year == n.context.year
-          && order[index + 1].equals(n.context.stage)
-          && (n.home.id.equals(g.context.advancing) || n.away.id.equals(g.context.advancing))
-          && (first == null || first.start > n.start)) first = n;
-    return first;
+    int year =
+        m == null ? BracketSeason.latest(l, System.currentTimeMillis()) : BracketSeason.forGame(m);
+    BracketView.open(ui, l, year, BracketView.TREE, m == null ? "" : m.key);
   }
 }

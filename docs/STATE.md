@@ -1,14 +1,18 @@
 # Project state
 
-Updated 2026-12-26 · SportDeck 0.14.2 · version code 44 · `tv.sportdeck.live`
+Updated 2026-12-26 · SportDeck 0.15.0 · version code 45 · `tv.sportdeck.live`
 
 | Target | Version |
 | --- | --- |
-| [Android TV emulator](VERIFICATION.md#0142-checks) | 0.14.2 (44), API 36 |
+| [Android TV emulator](VERIFICATION.md#0150-checks) | Local 0.15.0 (45), API 36 |
 | [Last physical TV check](VERIFICATION.md#0142-checks) | Signed 0.14.2 (44) over 0.14.1, API 34. Separate tests covered 44 paired sequences, 4 online samples and 18 targeted follow-ups. |
-| [GitHub release](../../../releases/tag/v0.14.2) | 0.14.2 (44) |
-| [App update channel](APP_UPDATES.md) | 0.14.2 (44) |
+| [Release target](../../../releases/tag/v0.15.0) | 0.15.0 (45) |
+| [App update channel](APP_UPDATES.md) | 0.14.2 (44) before publication |
 | [Signed live rules](LIVE_RULES.md) | v1 |
+
+## Tournament draws
+
+Open [brackets](REMOTE.md#brackets) from Rankings, Results or Match Center for 19 competitions. Historical requests run separately from live scores. [Source coverage](SOURCES.md#tournament-archives) varies by competition and season. When a request fails, the remaining results stay visible and the missing data can be retried.
 
 ## Image cache and rendering
 

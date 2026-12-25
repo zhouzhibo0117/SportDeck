@@ -78,7 +78,35 @@ final class SpokenControls {
             });
       }
     }
+    if (u.screen == null
+        && d.directory.current == null
+        && (d.page == RANKINGS || d.page == HISTORY)
+        && BracketSeason.supports(d.browse.league)) {
+      boolean results = d.page == HISTORY;
+      for (int i = Browse.DRAW; i <= (results ? Browse.ROUNDS : Browse.DRAW); i++) {
+        int index = i;
+        int x = results ? 1086 + 174 * (i - 1) : 503 + (d.browse.league.basketball() ? 184 : 240);
+        button(
+            Browse.shortcutLabel(i, d.english),
+            x,
+            174,
+            results ? 164 : 198,
+            66,
+            d.browse.shortcut == i,
+            () -> {
+              d.navigation = false;
+              d.pick = -1;
+              d.browse.focus = Browse.Focus.OPTIONS;
+              d.browse.shortcut = index;
+            });
+        identify("browse/" + d.browse.league.key + "/" + i);
+      }
+    }
     if (u.screen != null && !u.atRoot()) {
+      if (u.screen.bracket != null && u.screen.bracket.mode == BracketView.TREE) {
+        u.screen.bracket.controls(this);
+        return;
+      }
       int first = u.screen.cursor / 7 * 7;
       for (int i = first; i < Math.min(first + 7, u.rows.size()); i++) {
         final int j = i;
@@ -176,6 +204,7 @@ final class SpokenControls {
             d.pick == j,
             () -> {
               d.navigation = false;
+              d.browse.shortcut = 0;
               d.browse.focus = Browse.Focus.RESULTS;
               d.pick = j;
               d.pickTeam = false;
@@ -209,7 +238,10 @@ final class SpokenControls {
             grid ? box.width : 1339,
             grid ? box.height : 103,
             selected == i,
-            () -> d.focusGame(m));
+            () -> {
+              if (d.page == HISTORY) d.browse.shortcut = 0;
+              d.focusGame(m);
+            });
         identify("game/" + m.key);
       }
       if (games.isEmpty())

@@ -389,6 +389,10 @@ final class DesktopSurface implements Surface {
   private final EnumMap<PanelStamp.Slot, Tile> tiles = new EnumMap<>(PanelStamp.Slot.class);
 
   public void panel(PanelStamp stamp, Runnable draw) {
+    if (stamp.slot == PanelStamp.Slot.BRACKET) {
+      draw.run();
+      return;
+    }
     Tile tile = tiles.computeIfAbsent(stamp.slot, k -> new Tile());
     int x = stamp.slot == PanelStamp.Slot.PERIODS ? 960 : 72;
     int w =

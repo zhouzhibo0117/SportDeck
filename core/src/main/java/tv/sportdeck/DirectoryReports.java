@@ -158,18 +158,19 @@ final class DirectoryReports {
             () -> ui.competitions.race(item));
       }
     } else {
-      ui.action(
-          Icon.CUP,
-          ui.t("淘汰赛对阵", "Knockout bracket"),
-          item.league.label(d.english),
-          () -> ui.competitions.bracket(item.league, null));
+      if (BracketSeason.supports(item.league))
+        ui.action(
+            Icon.BRACKET,
+            ui.t("淘汰赛对阵", "Knockout bracket"),
+            item.league.label(d.english),
+            () -> ui.competitions.bracket(item.league, null));
       ui.action(
           Icon.CALENDAR,
           ui.t("按月查看比赛", "Browse by month"),
           ui.t("左右键换月", "Left or right changes month"),
           () -> ui.month(item.league, Dates.format(System.currentTimeMillis(), "yyyyMM")));
     }
-    if (item.team == null) Collections.swap(ui.rows, 0, 1);
+    if (item.team == null && ui.rows.size() > 1) Collections.swap(ui.rows, 0, 1);
     if (item.player != null) {
       Match next = d.boards.match(d.library.nextGames.get(item.key));
       if (next != null) ui.game(next);

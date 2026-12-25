@@ -401,7 +401,9 @@ public final class MainActivity extends Activity {
       if (entry != null) section = "directory/" + entry.key + "/";
       if (deck.studio.screen != null) {
         section = "center/" + deck.studio.screen.view + "/";
-        next = section + deck.studio.screen.cursor / 7;
+        BracketView draw = deck.studio.screen.bracket;
+        if (draw != null) section += draw.mode + "/";
+        next = section + (draw == null ? deck.studio.screen.cursor / 7 : draw.frame());
       }
       boolean pageChange = !frame.startsWith(section);
       if (!deck.animated() && content != null) content.reset();

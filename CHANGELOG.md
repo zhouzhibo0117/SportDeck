@@ -1,5 +1,14 @@
 # Release history
 
+## [0.15.0](../../releases/tag/v0.15.0)
+
+Android version code 45 · 2026-12-26 · [Download APK](../../releases/download/v0.15.0/SportDeck-0.15.0.apk) · [Verification](docs/VERIFICATION.md#0150-checks)
+
+- Follow [playoff and cup brackets](docs/REMOTE.md#brackets) across 19 competitions from Rankings, Results or Match Center. Inspect every available game, leg or replay.
+- Browse season results and rounds. Keep the selected matchup when returning from game details.
+- Keep delayed tournaments in their original season. Restore the 2020 and 2021 NBA playoff windows and separate the two Club World Cups held in 2023. Ignore postponed duplicates and playoff metadata attached to regular-season games.
+- Reuse the visible bracket labels during navigation and keep logos independent of the text cache.
+
 ## [0.14.2](../../releases/tag/v0.14.2)
 
 Android version code 44 · 2026-12-26 · [Download APK](../../releases/download/v0.14.2/SportDeck-0.14.2.apk)

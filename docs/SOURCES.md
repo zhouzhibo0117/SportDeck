@@ -59,6 +59,16 @@ Dates are displayed in the television's time zone. ESPN day requests use the US 
 - Match details use [Football box score](https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879207) · [NBA box score](https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401910116).
 - Added-time ordering can be checked against [Paderborn vs Elversberg](https://www.espn.com/soccer/match/_/gameId/401884701) · [Scoreboard](../tests/fixtures/result-401884701.json) · [Lineups and events](../tests/fixtures/formation-401884701.json).
 
+## Tournament archives
+
+[SeasonFeed](../core/src/main/java/tv/sportdeck/SeasonFeed.java) joins both calendar years for split football seasons and checks the season field on each event. A delayed tournament keeps its edition year. For example, the [2023 Club World Cup calendar](https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.cwc/scoreboard?dates=2023&limit=280) includes two editions. European qualifying cycles use the finals year. Nations League queries include the following spring for late promotion and relegation play-offs. NBA and MLS load playoff months. The NBA window covers the delayed 2020 and 2021 playoffs. A regular-season game can include playoff metadata for the same teams. Its phase takes precedence.
+
+The [draw](../core/src/main/java/tv/sportdeck/Bracket.java) uses competition and event IDs, then matches team IDs within the same season. A two-leg tie uses the aggregate in the feed or two confirmed leg scores. Replays, shootouts and best-of series retain their own outcomes. Third-place and relegation games have no route to the title. Qualification before a group stage has a separate path. Missing or disputed routes stay open.
+
+For a past single-leg domestic cup game still marked scheduled, [ArchiveScore](../core/src/main/java/tv/sportdeck/ArchiveScore.java) requires matching team IDs, score, scoring log, winner flags and a subsequent round featuring only the winner. This correction applies to the season archive. The live scoreboard keeps the original status.
+
+The app caches up to five completed queries in memory. A failed slice leaves the remaining results visible with a retry action. Older editions, qualifying rounds, administrative decisions and unannounced draws can have gaps. [Run the archive checks](DEVELOPMENT.md#setup) with `python3 tools/harness.py brackets`.
+
 ## Match analysis
 
 The [calculation code](../core/src/main/java/tv/sportdeck/Advanced.java) leaves missing data and invalid denominators blank.

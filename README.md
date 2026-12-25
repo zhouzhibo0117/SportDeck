@@ -1,33 +1,33 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
 <p align="center"><strong>Football &amp; NBA scores on Android TV</strong><br>
-Follow six games at once, explore shot charts and watch live video.</p>
+Track six games at once, follow playoff brackets and watch live video.</p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.14.2"><kbd>v0.14.2</kbd></a>
+  <a href="../../releases/tag/v0.15.0"><kbd>v0.15.0</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.14.2/SportDeck-0.14.2.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.15.0/SportDeck-0.15.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four more games along the bottom](docs/images/spotlight-en.webp)
 
 ## Install
 
-**SportDeck 0.14.2** keeps the selected game in view as you navigate, highlights score changes and adds companion scores during playback. A separate 96 MiB disk cache keeps more competition logos, team crests and flags available. [Motion controls](docs/REMOTE.md#motion-and-data)
+**New in 0.15.0** · Follow a team from the first round to the final. Open **Rankings → Bracket** for the [NBA playoffs and football cups](#playoff-and-cup-brackets).
 
-**Version 0.14.2 (44)** · Android TV 6.0+ · 931,015 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0142-checks)
+**Version 0.15.0 (45)** · Android TV 6.0+ · 951,495 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0150-checks)
 
 **Compatible devices** · Android TV and Google TV sets, boxes and streaming sticks that allow APK installation. Use the directional pad, OK and Back. Live video also requires a working system WebView and support for the stream’s audio and video codecs.
 
 **Running 0.13.0 or later?** Open **Settings → About SportDeck → Updates & feedback** and press **OK** to [check for updates](#check-for-updates).
 
-1. Download the [signed APK](../../releases/download/v0.14.2/SportDeck-0.14.2.apk) and [SHA-256 file](../../releases/download/v0.14.2/SportDeck-0.14.2.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Transfer `SportDeck-0.14.2.apk` to the device over the network or by USB. Open the file and confirm installation.
+1. Download the [signed APK](../../releases/download/v0.15.0/SportDeck-0.15.0.apk) and [SHA-256 file](../../releases/download/v0.15.0/SportDeck-0.15.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Transfer `SportDeck-0.15.0.apk` to the device over the network or by USB. Open the file and confirm installation.
 3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 **Upgrading from 0.12.1 or earlier?** Install the APK over your existing release to keep your follows, layouts and settings. In-app updates start with 0.13.0.
@@ -35,7 +35,7 @@ Follow six games at once, explore shot charts and watch live video.</p>
 <details>
 <summary>Alternative download and ADB installation</summary>
 
-The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-0.14.2.apk`.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-0.15.0.apk`.
 
 Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 
@@ -56,6 +56,18 @@ SportDeck checks the file before Android asks you to confirm installation. If An
 
 </details>
 
+## Playoff and cup brackets
+
+| NBA playoffs · East meets West | Champions League · Two legs and a shootout |
+| --- | --- |
+| ![The 2024/25 NBA draw with the Bucks–Pacers series selected and the path to the Finals in blue](docs/images/playoffs-en.webp) | ![Liverpool and Paris Saint-Germain tied 1–1 on aggregate. Paris won 4–1 on penalties](docs/images/champions-en.webp) |
+
+- **Find a draw.** Choose a competition in **Rankings**, then press **Right → Right → OK**. NBA and MLS brackets put the final in the middle. Move to either edge for play-ins or wild cards.
+- **Open a matchup.** Move up or down within a round and left or right along the draw. Press **OK** to see every game or leg, then choose one for details. **Back** restores your place.
+- **Revisit a season.** Use the channel buttons or press **Up** above the first matchup to choose a season. In **Results**, the latest week also offers **Bracket**, **Season** and **Rounds**.
+
+Brackets cover 19 competitions. Earlier seasons and qualifiers can have gaps. A path stays open until the result confirms who advanced. [Remote guide](docs/REMOTE.md#brackets) · [Archive coverage](docs/SOURCES.md#tournament-archives)
+
 ## Follow a game
 
 1. Press **OK** on **Game Details**. For another matchup, move **Down** to the score strip, choose a game and press **OK**.
@@ -64,7 +76,7 @@ SportDeck checks the file before Android asks you to confirm installation. If An
 
 Scores and stats use fixed-width digits. Long player names can wrap onto a second line. Choose **Settings → Ranking text → Large** for six rows per page instead of eight.
 
-The schedule groups games by the TV’s local day. Cards show Today, Tomorrow or Yesterday for nearby games. In **Results**, select the date range and press **Left** or **Right** to change weeks. Press **OK** to pick a date.
+The schedule groups games by the TV’s local day. Cards show Today, Tomorrow or Yesterday for nearby games. In **Results**, move **Left** on the date range for the previous week and **Right** to return. Press **OK** to pick a date or open a bracket from an earlier week.
 
 | Multiview · Six games | NBA · Shot charts |
 | --- | --- |
@@ -87,7 +99,7 @@ Four [desktop previews](docs/MEDIA.md#readme-images), two seconds per frame.
 
 </details>
 
-- **NBA** shows visitors first. In **Overview**, press **OK** to choose a quarter. In **Tactics**, filter shots by period or player.
+- **NBA** shows visitors first. In **Overview**, press **OK** to choose a quarter. In **Insights**, press **Down** twice for a scoring breakdown and **OK** to switch sides. In **Tactics**, filter shots by period or player.
 - **Football** shows the home team first. In **Tactics**, press **OK** to move between starters and **OK** again to open a profile.
 - **Player history** opens with **Right** on a profile’s **Overview**. Select a team and press **OK** to open its records. **Back** returns to the same row. [Honours](docs/CHAMPIONS.md#player-honours) · [Remote guide](docs/REMOTE.md#inside-a-game)
 
@@ -112,7 +124,7 @@ When **Watch live** appears beside **Game Details**, press **Right → OK**. Spo
 
 Press **Up** to see available feeds such as **Chinese HD Q⑤** and **Chinese HD M⑥**. Choose a feed and press **OK** to switch. **Back** closes the list. With the list closed, **OK** pauses or resumes and **Back** returns to scores.
 
-During playback, press **Left** or **Right** with the picker closed to show up to two other scores. **Back** first closes this panel. In the picker, **Left** and **Right** dock the list at either edge. In NBA **Insights**, press **Down** twice for a verified scoring breakdown and **OK** to switch sides.
+During playback, press **Left** or **Right** with the picker closed to show up to two other scores. **Back** first closes this panel. In the picker, **Left** and **Right** dock the list at either edge.
 
 During playback, press **Down** for a three-second score strip. Its timestamp comes from the score feed, which may run ahead of the video. **Playing** means the TV has shown a frame. **Verified** means the playlist passed a check. If a feed shows a countdown, **OK** keeps the current video and the list open. Choose another feed or wait to retry. **Back** cancels a pending switch.
 
@@ -162,7 +174,7 @@ Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, ima
 
 [Android TV emulator tests](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[0.14.2 source ZIP](../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip) · [SHA-256 checksum](../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip.sha256)
+[0.15.0 source ZIP](../../releases/download/v0.15.0/SportDeck-0.15.0-source.zip) · [SHA-256 checksum](../../releases/download/v0.15.0/SportDeck-0.15.0-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 

@@ -96,7 +96,9 @@ final class CenterScenarios {
         semi.context.leg == 2 && semi.context.home == 2 && semi.context.away == 1,
         "aggregate orientation");
     check(nba.context.home == 2 && nba.context.away == 3, "playoff series, not individual score");
-    check(CompetitionReports.ties(Arrays.asList(semi, semi)).size() == 1, "one row per tie");
+    check(
+        new Bracket(League.CHAMPIONS, Arrays.asList(semi, semi)).ties.size() == 1,
+        "one row per tie");
     Match schedule = game("schedule", League.CHAMPIONS);
     check(
         schedule.scored() && schedule.start > 0 && schedule.state == Match.State.FINAL,
@@ -446,6 +448,6 @@ final class CenterScenarios {
     context();
     navigation();
     async();
-    return count;
+    return count + new BracketScenarios().run();
   }
 }

@@ -1,27 +1,41 @@
 # Release verification
 
-2026-12-26 · SportDeck 0.14.2 · version code 44 · `tv.sportdeck.live`
+2026-12-26 · SportDeck 0.15.0 · version code 45 · `tv.sportdeck.live`
 
 ## Release files
 
-Release links target `0.14.2`.
+Release links target `0.15.0`.
 
-[0.14.2 release](../../../releases/tag/v0.14.2) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[0.15.0 release](../../../releases/tag/v0.15.0) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.14.2.apk](../../../releases/download/v0.14.2/SportDeck-0.14.2.apk) · 931,015 bytes | [SHA-256](../../../releases/download/v0.14.2/SportDeck-0.14.2.apk.sha256) · `45f05454ca1a9c8a70d74bec192bb3e6760558781cf2696f95a35beb6d1e0fc1` |
-| [SportDeck-0.14.2-source.zip](../../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip) | [SHA-256](../../../releases/download/v0.14.2/SportDeck-0.14.2-source.zip.sha256) · generated from the tag |
+| [SportDeck-0.15.0.apk](../../../releases/download/v0.15.0/SportDeck-0.15.0.apk) · 951,495 bytes | [SHA-256](../../../releases/download/v0.15.0/SportDeck-0.15.0.apk.sha256) |
+| [SportDeck-0.15.0-source.zip](../../../releases/download/v0.15.0/SportDeck-0.15.0-source.zip) | [SHA-256](../../../releases/download/v0.15.0/SportDeck-0.15.0-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-0.14.2.apk.sha256
-sha256sum -c SportDeck-0.14.2-source.zip.sha256
-apksigner verify --print-certs SportDeck-0.14.2.apk
+sha256sum -c SportDeck-0.15.0.apk.sha256
+sha256sum -c SportDeck-0.15.0-source.zip.sha256
+apksigner verify --print-certs SportDeck-0.15.0.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-0.14.2.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-0.15.0.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
+
+## 0.15.0 checks
+
+### Desktop and Android TV emulator
+
+The release build passed 6,313 checks with the SDK harness defaults. The signed APK SHA-256 is `3c6de486e303ecd468aca071f2188fe785b3d25238ddc562069ce9619f735ced`. Earlier display tests used host fonts and saved media. The emulator ran Android TV API 36 at 1920 × 1080.
+
+- The preview configuration passed 6,302 checks. The local APK built from the source archive passed signature verification. The emulator's installed APK matched the build by SHA-256.
+- Opened all 19 supported competitions through Rankings on the first build. Results, season selection, round lists, two-leg scores and the return path from a single game were checked separately.
+- The network probe checked ten completed editions, including the 2020 and 2021 NBA playoffs, the 2024/25 Champions League and two Club World Cups played in 2023.
+- Replayed 39 season samples across the 19 competitions. Separate browsing checks returned 65 populated tables and four empty categories. Premier League and NBA historical games opened with team and player statistics.
+- A 16-second network delay triggered Retry. Removing the delay and pressing OK loaded the NBA draw. The final install passed Home, About and Back. Switching seasons reached the 2018 World Cup and 2016 European Championship qualifying play-offs and the 2022/23 and 2024/25 Nations League.
+- A 72-key NBA run crossed both conferences four times. Frame-time P95 was 28 and 29 ms in the first two builds. Three runs after limiting gradient overdraw and reusing text display lists gave 18, 18 and 21 ms. The final build measured 19 ms in all three 2025/26 runs.
+- The 2024/25 draw measured 26 ms as badges loaded. Three subsequent runs including the last second of animation gave 28, 26 and 27 ms. Repeating the 2025/26 protocol on 2024/25 gave 18, 26 and 27 ms. Focus returned to the original series and the crash log stayed empty. These emulator samples vary with GPU load. Physical TV performance and live changes during an active knockout round remain unverified.
 
 ## 0.14.2 checks
 

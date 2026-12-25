@@ -66,11 +66,12 @@ final class MatchReports {
       if (s.opening == null) s.opening = m.state;
       if (s.opening == Match.State.PRE) ui.rows.add(0, ui.rows.remove(ui.rows.size() - 1));
       int format = ui.rows.size();
-      action(
-          Icon.CUP,
-          t("淘汰赛对阵", "Knockout bracket"),
-          m.context.label(d.english) + "   " + m.context.seriesLabel(m, d.english),
-          () -> ui.competitions.bracket(m.league, m));
+      if (BracketSeason.supports(m.league))
+        action(
+            Icon.BRACKET,
+            t("淘汰赛对阵", "Knockout bracket"),
+            m.context.label(d.english) + "   " + m.context.seriesLabel(m, d.english),
+            () -> ui.competitions.bracket(m.league, m));
       if (!m.league.knockoutOnly())
         for (int i = 0; i < 2; i++) {
           Subject club = new Subject(m.league, m.teamAt(i), null);
@@ -426,7 +427,7 @@ final class MatchReports {
       ui.month(s.league, Dates.format(c.getTimeInMillis(), "yyyyMM"));
       return true;
     }
-    if (s.view == TEAM || s.view == BRACKET) {
+    if (s.view == TEAM) {
       int year = s.year;
       if (year == 0) {
         int[] years = DirectoryEngine.seasons(s.league, Calendar.getInstance());
@@ -435,8 +436,7 @@ final class MatchReports {
       }
       year = Math.max(1900, Math.min(Calendar.getInstance().get(Calendar.YEAR) + 1, year + dx));
       ui.screen = s.parent;
-      if (s.view == TEAM) ui.team(s.subject, year);
-      else ui.competitions.bracket(s.league, year);
+      ui.team(s.subject, year);
       return true;
     }
     return false;

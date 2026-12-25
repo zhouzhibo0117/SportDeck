@@ -16,6 +16,11 @@ public final class EspnFeed implements Feed {
   private final Disk cache;
   private final SummaryParser summary;
   private final RankingParser rankingParser;
+  final SeasonFeed tournaments =
+      new SeasonFeed(
+          this,
+          (league, date, limit) ->
+              Web.get(base(league) + "scoreboard?dates=" + date + "&limit=" + limit, false).bytes);
 
   public EspnFeed(Catalog names, Disk cache) {
     this.names = names;
@@ -40,7 +45,7 @@ public final class EspnFeed implements Feed {
   @Override
   public List<Match> board(League l, String day) throws IOException {
     if (!day.isEmpty() && !day.matches("[0-9]{8}")) throw new IOException("Invalid date");
-    String url = base(l) + "scoreboard" + (day.isEmpty() ? "" : "?dates=" + day);
+    String url = base(l) + "scoreboard" + (day.isEmpty() ? "" : "?dates=" + day + "&limit=280");
     byte[] raw = Web.get(url, false).bytes;
     List<Match> board = parse(l, raw);
     if (cache != null && day.isEmpty()) cache.put(l.key, raw, System.currentTimeMillis(), 86400);
@@ -94,62 +99,65 @@ public final class EspnFeed implements Feed {
 
   public List<Match> parse(League l, byte[] data) throws IOException {
     try {
-      JSONObject root = new JSONObject(new String(data, "UTF-8"));
-      JSONArray events = root.getJSONArray("events");
-      JSONObject league = first(root, "leagues");
-      String slug = league.optString("slug");
-      if (!slug.isEmpty() && !slug.equals(l.key)) throw new IOException("Wrong competition");
-      JSONArray logos = league.optJSONArray("logos");
-      String logo = competitionLogo(logos, false);
-      String darkLogo = competitionLogo(logos, true);
-      List<Match> result = new ArrayList<>();
-      for (int i = 0; i < events.length(); i++) {
-        JSONObject e = events.optJSONObject(i);
-        if (e == null) continue;
-        JSONObject c = first(e, "competitions"), v = obj(c, "venue");
-        JSONObject status = obj(c, "status");
-        if (!status.has("type")) status = obj(e, "status");
-        JSONObject type = obj(status, "type");
-        String phase = type.optString("name"), id = e.optString("id");
-        long start = Dates.parse(e.optString("date"));
-        Match.State state = state(type);
-        if (!id.matches("[0-9]{1,16}") || start == 0 || state == null) continue;
-        Match.Team home = null, away = null;
-        for (JSONObject t : list(c, "competitors")) {
-          if ("home".equals(t.optString("homeAway"))) home = team(l, t, state);
-          if ("away".equals(t.optString("homeAway"))) away = team(l, t, state);
-        }
-        if (home == null || away == null || home.id.equals(away.id)) continue;
-        String venue = Venue.name(v.optString("fullName"), v.optString("shortName")),
-            venueId = v.optString("id"),
-            key = "venue." + l.sport() + "." + venueId;
-        String photo =
-            l.basketball() && venueId.matches("[0-9]+")
-                ? "https://a.espncdn.com/i/venues/nba/day/" + venueId + ".jpg"
-                : "";
-        result.add(
-            new Match(
-                l,
-                id,
-                start,
-                state,
-                phase,
-                status.optString("displayClock").replace("'", "′"),
-                status.optInt("period"),
-                home,
-                away,
-                venue,
-                names.get(key, 2, photo),
-                logo,
-                darkLogo,
-                GameInfo.read(l, e, c, home, away, Geography.City.lookup(names, key))));
-      }
-      if (events.length() > 0 && result.isEmpty())
-        throw new IOException("Unrecognized event schema");
-      return Collections.unmodifiableList(result);
+      return parseBoard(l, new JSONObject(new String(data, "UTF-8")));
     } catch (JSONException e) {
       throw new IOException("Invalid scoreboard", e);
     }
+  }
+
+  List<Match> parseBoard(League l, JSONObject root) throws IOException {
+    JSONArray events = root.optJSONArray("events");
+    if (events == null) throw new IOException("No events");
+    JSONObject league = first(root, "leagues");
+    String slug = league.optString("slug");
+    if (!slug.isEmpty() && !slug.equals(l.key)) throw new IOException("Wrong competition");
+    JSONArray logos = league.optJSONArray("logos");
+    String logo = competitionLogo(logos, false);
+    String darkLogo = competitionLogo(logos, true);
+    List<Match> result = new ArrayList<>();
+    for (int i = 0; i < events.length(); i++) {
+      JSONObject e = events.optJSONObject(i);
+      if (e == null) continue;
+      JSONObject c = first(e, "competitions"), v = obj(c, "venue");
+      JSONObject status = obj(c, "status");
+      if (!status.has("type")) status = obj(e, "status");
+      JSONObject type = obj(status, "type");
+      String phase = type.optString("name"), id = e.optString("id");
+      long start = Dates.parse(e.optString("date"));
+      Match.State state = state(type);
+      if (!id.matches("[0-9]{1,16}") || start == 0 || state == null) continue;
+      Match.Team home = null, away = null;
+      for (JSONObject t : list(c, "competitors")) {
+        if ("home".equals(t.optString("homeAway"))) home = team(l, t, state);
+        if ("away".equals(t.optString("homeAway"))) away = team(l, t, state);
+      }
+      if (home == null || away == null || home.id.equals(away.id)) continue;
+      String venue = Venue.name(v.optString("fullName"), v.optString("shortName")),
+          venueId = v.optString("id"),
+          key = "venue." + l.sport() + "." + venueId;
+      String photo =
+          l.basketball() && venueId.matches("[0-9]+")
+              ? "https://a.espncdn.com/i/venues/nba/day/" + venueId + ".jpg"
+              : "";
+      result.add(
+          new Match(
+              l,
+              id,
+              start,
+              state,
+              phase,
+              status.optString("displayClock").replace("'", "′"),
+              status.optInt("period"),
+              home,
+              away,
+              venue,
+              names.get(key, 2, photo),
+              logo,
+              darkLogo,
+              GameInfo.read(l, e, c, home, away, Geography.City.lookup(names, key))));
+    }
+    if (events.length() > 0 && result.isEmpty()) throw new IOException("Unrecognized event schema");
+    return Collections.unmodifiableList(result);
   }
 
   // The feed labels the two themes in rel. Array order and CDN paths vary by competition.
@@ -197,7 +205,7 @@ public final class EspnFeed implements Feed {
     }
   }
 
-  private Match.Team team(League league, JSONObject c, Match.State state) {
+  Match.Team team(League league, JSONObject c, Match.State state) {
     JSONObject t = obj(c, "team");
     String id = t.optString("id"), name = t.optString("displayName", t.optString("name"));
     if (!id.matches("[0-9]{1,16}") || name.isEmpty() || "null".equals(name)) return null;

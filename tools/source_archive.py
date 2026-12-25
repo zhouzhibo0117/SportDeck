@@ -23,7 +23,7 @@ GITHUB_ROUTE = re.compile(
     r"|releases(?:/latest)?|security/advisories/new|tree/(?:app-updates|live-rules|v[0-9.]+|[0-9a-f]{40})|blob/live-rules/rules\.txt)"
 )
 GALLERY = (
-    "spotlight", "multiview", "lineup", "football", "nba", "nba-tabs",
+    "spotlight", "playoffs", "champions", "multiview", "lineup", "football", "nba", "nba-tabs",
     "player", "table", "leaders", "insights", "schedule", "history", "filter", "center", "updates",
 )
 LOCALES = {"README.md": "en", "README.zh-CN.md": "zh"}

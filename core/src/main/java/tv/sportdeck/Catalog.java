@@ -5,6 +5,18 @@ import java.util.*;
 
 /** Small locale and source index. Unknown names stay in the provider's original spelling. */
 public final class Catalog {
+  static final String[] NBA_NAMES =
+      (" 老鹰 凯尔特人 鹈鹕 公牛 骑士 独行侠 掘金 活塞 勇士 火箭 步行者 快船 湖人 热火 雄鹿 森林狼 篮网 尼克斯 魔术 76人 太阳 开拓者 国王 马刺 雷霆 爵士 奇才"
+              + " 猛龙 灰熊 黄蜂")
+          .split(" ");
+
+  static String basketballLabel(Match.Team team) {
+    for (int i = 1; i < NBA_NAMES.length; i++)
+      if (team.id.equals(Integer.toString(i)) && team.zh.endsWith(NBA_NAMES[i]))
+        return NBA_NAMES[i];
+    return team.zh;
+  }
+
   private final Map<String, String[]> rows = new HashMap<>();
   private final Map<String, Geography.City> bases = new HashMap<>();
 

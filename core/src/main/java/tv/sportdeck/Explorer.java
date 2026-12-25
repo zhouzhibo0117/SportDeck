@@ -15,6 +15,7 @@ final class Explorer {
     final List<Match> games = new ArrayList<>();
     final List<Appearance> logs = new ArrayList<>();
     Rankings table;
+    Bracket tree;
     long nextStart;
     String nextName = "", nextKey = "";
     Match.Detail detail;
@@ -270,31 +271,7 @@ final class Explorer {
   }
 
   Data rounds(League l, int year) throws IOException {
-    Data result = new Data();
-    boolean league = l == League.CHAMPIONS || l == League.EUROPA || l == League.CONFERENCE;
-    if (l.basketball() || l == League.MLS) {
-      for (String month :
-          l.basketball() ? new String[] {"04", "05", "06"} : new String[] {"10", "11", "12"}) {
-        try {
-          for (Match m : calendar(l, year + month))
-            if (l.basketball()
-                ? m.context.series()
-                : m.context.stage.contains("playoffs") || m.context.stage.equals("mls-cup"))
-              result.games.add(m);
-        } catch (IOException ex) {
-          result.partial = true;
-        }
-      }
-    } else {
-      for (Match m : calendar(l, Integer.toString(year))) {
-        if (league && m.context.year > 0 && m.context.year != year - 1) continue;
-        if (!m.context.stage.contains("league-phase")
-            && !m.context.stage.contains("group-stage")
-            && !m.context.stage.contains("regular-season")) result.games.add(m);
-      }
-    }
-    Collections.sort(result.games, (a, b) -> Long.compare(a.start, b.start));
-    return result;
+    return feed.tournaments.load(l, year);
   }
 
   Data preview(Match m) throws IOException {

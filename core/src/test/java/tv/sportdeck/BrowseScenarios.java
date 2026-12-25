@@ -264,6 +264,7 @@ final class BrowseScenarios {
         d.appearance = en ? 1 : 2;
         b.page = r.pages.size() - 1;
         render();
+        canvas.textBounds.check(166, 335);
         check(canvas.requested.size() <= 16, "visible rows only");
         b.page = 0;
         render();
@@ -316,6 +317,10 @@ final class BrowseScenarios {
     press(BACK, UP, RIGHT, OK);
     check(d.page == RANKINGS && b.league == League.PREMIER, "league follows across sections");
     press(UP, RIGHT, RIGHT);
+    check(b.league == League.NBA && b.shortcut == Browse.DRAW, "bracket next to standings");
+    press(OK);
+    check(d.studio.screen.view == Studio.View.BRACKET, "open the playoff tree from Rankings");
+    press(BACK, RIGHT);
     check(b.league == League.NBA && b.metric() == PTS, "basketball categories");
     press(RIGHT, RIGHT, RIGHT, RIGHT);
     check(b.metric() == BLK, "blocks reachable");
@@ -447,7 +452,7 @@ final class BrowseScenarios {
       b.enter(League.NBA, now, false);
       engine.check(now);
       Runnable stale = ui.poll(4, TimeUnit.SECONDS);
-      press(RIGHT, RIGHT);
+      press(RIGHT, RIGHT, RIGHT);
       engine.check(now);
       stale.run();
       check(b.ranking == null && b.pending == 1, "ignore stale table");

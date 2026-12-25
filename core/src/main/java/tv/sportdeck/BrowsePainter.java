@@ -93,7 +93,14 @@ final class BrowsePainter extends Painter {
                         : b.league.basketball()
                             ? t("场均数据", "Per game")
                             : t("赛季累计", "Season totals");
-    if (b.focus == LEAGUE)
+    if (b.focus == OPTIONS && b.shortcut > 0) {
+      footer(
+          Icon.BRACKET,
+          b.league.label(en),
+          hint(Icon.LEFTRIGHT, "切换", "Switch"),
+          hint(Icon.OK, "打开", "Open"),
+          hint(Icon.RETURN, "赛事", "Leagues"));
+    } else if (b.focus == LEAGUE)
       footer(
           symbol,
           note,
@@ -106,7 +113,9 @@ final class BrowsePainter extends Painter {
         footer(
             symbol,
             note,
-            hint(Icon.LEFTRIGHT, "换周", "Week"),
+            BracketSeason.supports(b.league) && b.weeksAgo == 0
+                ? hint(Icon.LEFTRIGHT, "上周 · 对阵图", "Previous week · Bracket")
+                : hint(Icon.LEFTRIGHT, "换周", "Week"),
             hint(Icon.CALENDAR, "频道键跨四周", "CH ±  Four weeks"),
             b.failed > 0 ? hint(Icon.OK, "重试", "Retry") : hint(Icon.OK, "选日期", "Dates"),
             !b.results.isEmpty() ? hint(Icon.DOWN, "选比赛", "Games") : null,
@@ -155,7 +164,7 @@ final class BrowsePainter extends Painter {
 
   private void history(String area) {
     if (b.week == null) return;
-    boolean hot = active && b.focus == OPTIONS;
+    boolean hot = active && b.focus == OPTIONS && b.shortcut == 0;
     s.box(493, 173, 578, 69, 35, hot ? ink : card);
     if (hot) ring(493, 173, 578, 69, 35);
     arrow(533, 207, -1, .86f, hot ? bg : ink);
@@ -168,7 +177,22 @@ final class BrowsePainter extends Painter {
         29,
         hot ? bg : ink);
     if (b.weeksAgo > 0) arrow(1030, 207, 1, .86f, hot ? bg : ink);
-    if (!area.isEmpty() && b.focus == RESULTS && !b.results.isEmpty())
+    if (BracketSeason.supports(b.league)) {
+      for (int k = 1; k <= 3; k++) {
+        boolean current = active && b.focus == OPTIONS && b.shortcut == k;
+        float x = 1168 + 174 * (k - 1);
+        s.box(x - 82, 174, 164, 66, 33, card);
+        pill(
+            x,
+            207,
+            164,
+            66,
+            k == Browse.DRAW ? Icon.BRACKET : k == Browse.SEASON ? Icon.CALENDAR : Icon.TABLE,
+            Browse.shortcutLabel(k, en),
+            current,
+            current);
+      }
+    } else if (!area.isEmpty() && b.focus == RESULTS && !b.results.isEmpty())
       heading(Icon.LOCATION, area, 1104, 207, 325, 27, muted);
     else
       left(
@@ -194,7 +218,7 @@ final class BrowsePainter extends Painter {
               + ((total + 5) / 6),
           1824,
           207,
-          346,
+          BracketSeason.supports(b.league) ? 204 : 346,
           26,
           muted);
     for (int j = start; j < Math.min(start + 6, total); j++) {
@@ -237,11 +261,12 @@ final class BrowsePainter extends Painter {
   private void rankings(String area) {
     List<Rankings.Metric> tabs = Rankings.Metric.forLeague(b.league);
     float step = b.league.basketball() ? 184 : 240;
-    control(493, 167, step * tabs.size() + 16, 80, 40, false);
+    boolean tree = BracketSeason.supports(b.league);
+    control(493, 167, step * tabs.size() + 16 + (tree ? 202 : 0), 80, 40, false);
     for (int i = 0; i < tabs.size(); i++) {
-      boolean selected = b.metricIndex == i;
+      boolean selected = b.metricIndex == i && b.shortcut == 0;
       pill(
-          501 + (i + .5f) * step,
+          501 + (i + .5f) * step + (tree && i > 0 ? 202 : 0),
           207,
           step - 6,
           64,
@@ -250,8 +275,20 @@ final class BrowsePainter extends Painter {
           selected,
           active && b.focus == OPTIONS && selected);
     }
+    if (tree) {
+      boolean current = b.shortcut == Browse.DRAW;
+      pill(
+          602 + step,
+          207,
+          198,
+          64,
+          Icon.BRACKET,
+          Browse.shortcutLabel(Browse.DRAW, en),
+          current,
+          current && active && b.focus == OPTIONS);
+    }
     if (!area.isEmpty() && !b.league.basketball())
-      caption(Icon.LOCATION, area, 1580, 207, 333, 27, muted, RIGHT, false, false);
+      caption(Icon.LOCATION, area, 1824, 207, 333, 27, muted, RIGHT, false, false);
     if (b.pages() == 0) return;
     Rankings r = b.ranking;
     Rankings.Page page = r.pages.get(b.page);
@@ -281,8 +318,8 @@ final class BrowsePainter extends Painter {
         32,
         ink);
     String count = (b.page + 1) + " / " + b.pages();
-    right(count, 1824, 207, 169, 26, muted);
-    right(r.season, 1824, 304, 376, 25, muted);
+    right(count, 1824, 304, 147, 26, muted);
+    right(r.season, 1640, 304, 236, 25, muted);
     boolean table = b.metric() == Rankings.Metric.TABLE, nba = b.league.basketball();
     String[] labels =
         (table

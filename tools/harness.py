@@ -57,7 +57,7 @@ def suite(work, mode, rounds, selected=None):
     out.mkdir()
     run("javac", "--release", 8, "-encoding", "UTF-8", "-cp", jar, "-d", out,
         *java_files(CORE), *java_files(TEST))
-    name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "preview": "Preview", "gallery": "ReadmeGallery", "bench": "NavigationBench", "updates": "UpdateProbe"}[mode]
+    name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "brackets": "BracketProbe", "preview": "Preview", "gallery": "ReadmeGallery", "bench": "NavigationBench", "updates": "UpdateProbe"}[mode]
     extra = [rounds] if mode == "live" else ([selected] if selected is not None else [])
     if mode == "gallery":
         extra = [app_config()["versionName"]]
@@ -148,7 +148,7 @@ def build(work, live_test=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["test", "live", "browse", "archive", "center", "preview", "gallery", "bench", "updates", "apk", "check"])
+    parser.add_argument("mode", choices=["test", "live", "browse", "archive", "center", "brackets", "preview", "gallery", "bench", "updates", "apk", "check"])
     parser.add_argument("--suite", metavar="NAME", help="Run one offline group (test only)")
     parser.add_argument("--rounds", type=int, default=1, choices=range(1,11))
     parser.add_argument("--live-test", type=int, metavar="BUILD",

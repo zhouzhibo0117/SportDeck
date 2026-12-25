@@ -17,6 +17,10 @@ final class StudioPainter extends Painter {
   }
 
   void draw(AtlasPainter map) {
+    if (screen.bracket != null && screen.bracket.mode == BracketView.TREE) {
+      new BracketPainter(s, d, now).draw(screen.bracket);
+      return;
+    }
     if (map == null)
       s.gradient(
           0,
@@ -106,6 +110,9 @@ final class StudioPainter extends Painter {
         ui.tip.isEmpty() ? "" : filtered ? t("切换节次", "Change period") : ui.tip,
         ui.rows.size() > 1 ? hint(Icon.UPDOWN, "选择", "Select") : null,
         horizontalHint(),
+        screen.bracket != null && screen.bracket.mode != BracketView.GAMES && ui.rows.size() > 7
+            ? hint(Icon.GRID, "频道键翻页", "CH ± Page")
+            : null,
         confirmHint(ui.selected()),
         hint(Icon.RETURN, "返回", "Back"));
   }
@@ -113,6 +120,8 @@ final class StudioPainter extends Painter {
   private Hint horizontalHint() {
     if (screen.view == View.FIND && screen.cursor == 0 && !ui.personal.shelf.isEmpty())
       return ui.personal.shelf.size() > 1 ? hint(Icon.LEFTRIGHT, "最近浏览", "Recent") : null;
+    if (screen.bracket != null && screen.bracket.mode != BracketView.GAMES)
+      return hint(Icon.LEFTRIGHT, "切换赛季", "Season");
     if (!ui.tip.isEmpty()) return hint(Icon.LEFTRIGHT, "切换", "Switch");
     return ui.rows.size() > 7 ? hint(Icon.LEFTRIGHT, "翻页", "Page") : null;
   }
@@ -210,8 +219,8 @@ final class StudioPainter extends Painter {
       pitch(detail.analysis);
       return;
     }
-    if (screen.view == View.BRACKET && row != null && row.game != null) {
-      bracket(row.game);
+    if (screen.bracket != null) {
+      new BracketPainter(s, d, now).feature(screen.bracket, row);
       return;
     }
     if (screen.view == View.NBA && row != null && row.play != null) {
@@ -343,37 +352,6 @@ final class StudioPainter extends Painter {
     left("●  " + screen.game.teamAt(0).abbr + "   " + count[0], 136, 859, 224, 26, orange);
     right("■  " + screen.game.teamAt(1).abbr + "   " + count[1], 690, 859, 224, 26, blue);
     mid(t("有坐标", "Located"), 413, 859, 160, 22, muted);
-  }
-
-  private void bracket(Match g) {
-    mid(g.context.label(en), 413, 410, 559, 33, blue);
-    Match next = screen.data == null ? null : CompetitionReports.next(g, screen.data.games);
-    for (int i = 0; i < 2; i++) {
-      float y = 504 + 132 * i;
-      s.box(122, y - 45, 430, 90, 21, soft);
-      badge(g.teamAt(i), 170, y, 60);
-      left(g.teamAt(i).name(en), 215, y, 260, 26, ink);
-      String value =
-          g.context.series()
-              ? "" + (g.sideAt(i) == 0 ? g.context.home : g.context.away)
-              : g.scored() ? "" + g.teamAt(i).score : "–";
-      right(value, 529, y, 48, 29, ink);
-    }
-    s.box(122, 713, 481, 124, 26, blend(soft, blue, .12f));
-    mid(next == null ? t("下一轮", "Next round") : next.context.label(en), 363, 750, 428, 24, blue);
-    mid(
-        next == null
-            ? (g.context.stage.equals("final")
-                ? t("决赛", "Final")
-                : t("对阵待确认", "Pairing unconfirmed"))
-            : ui.pair(next),
-        363,
-        799,
-        439,
-        29,
-        ink);
-    new ReportEffects(s, d, now).route(g, next);
-    if (g.context.series()) mid(g.context.seriesLabel(g, en), 363, 883, 474, 26, blue);
   }
 
   private void parallel() {

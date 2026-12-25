@@ -45,12 +45,13 @@ The offline groups are `scores`, `home`, `visuals`, `motion`, `logos`, `video`, 
 | `python3 tools/harness.py test` | Offline fixtures, calculations, cache behavior, asynchronous transitions and remote navigation |
 | `python3 tools/harness.py check` | Offline suite, APK build, alignment, signature, TV launcher, size and asset checks |
 | `python3 tools/harness.py apk` | APK build and verification only |
-| `python3 tools/harness.py gallery` | Render both README galleries at 1920 × 1080 in `dist/gallery` |
+| `python3 tools/harness.py gallery` | Render both sets of desktop previews at 1920 × 1080 in `dist/gallery` |
 | `python3 tools/harness.py bench` | Writes 768 synthetic league, team and flag files (52 KiB each), then reopens the store and counts hits. Separately measures desktop input and Java2D drawing for settings, NBA tabs and lineups over five passes after two warm-ups. |
 | `python3 tools/harness.py preview` | Shared layouts rendered at 1920 × 1080 in `dist/preview` |
 | `python3 tools/harness.py live --rounds 2` | Current schedules, detail, image responses and a second refresh |
 | `python3 tools/harness.py browse` | Ranking categories, two weeks of historical results and game statistics |
 | `python3 tools/harness.py archive` | Profiles, roster identities, historical records, awards and portrait decoding |
+| `python3 tools/harness.py brackets` | Ten completed tournament editions, playoff counts, winners, progression and season separation |
 | `python3 tools/harness.py center` | Three NBA games, five football games, two player searches and four trophies |
 | `python3 tools/portrait_index.py DIRECTORY` | Verify local squad snapshots against the [media index](MEDIA.md) |
 | `python3 tools/source_archive.py --output-dir dist/check` | Check allowlisted files, local links, headings and both guides' release URLs. Write a ZIP and SHA-256 under `dist/check/`. |
@@ -93,6 +94,8 @@ Keep direct and proxied results separate. An adb replacement checks signing cont
 Run `python3 tools/harness.py gallery` from the project root. The renderer uses the app version in Gradle and the same navigation paths in both languages. Use the font and media settings above. Optional `SD_GALLERY_FEEDS` points to a directory of scoreboard responses named by competition key, such as `eng.1.json`. These supply current competition artwork. The featured games retain their fixture IDs, scores and dates.
 
 Use the same match and metric for the two languages. Check the NBA scoring leaders for long names and the advanced stats for percentage alignment. Render Schedule and Results in the same time zone in both languages. Check the first day on each page and the week selector. Export both languages to WebP. Use a width of 1600 px for Spotlight and 1200 px for the other stills. For each NBA animation, combine `lead`, `shot-dark`, `nba` and `lead-light` in that order at 960 × 540 with a two-second delay. Keep the animation inside the expandable section.
+
+Capture the two bracket views in each language on the Android TV emulator at 1920 × 1080. Use the same season and selected tie for each pair. For 2024/25, select Bucks–Pacers in the NBA and Liverpool–Paris Saint-Germain in the Champions League. Wait for the crests to load, then export as `playoffs` and `champions` at 1200 × 675.
 
 Review both guides with the images loaded. The source check requires the complete `-en.webp` and `-zh.webp` sets in the corresponding guides.
 
@@ -138,7 +141,9 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 | `BrowseEngine`, `DirectoryEngine`, `ProfileEngine` | On-demand history, rankings, profiles, roster and awards |
 | `Deck`, `BoardCursor`, `DetailControls`, `VideoFocus` | Page transitions, match selection, row focus and return from playback |
 | `Studio`, `CenterTools`, `DirectoryReports` | Game Center navigation, multiview, search and player history |
-| `MatchReports`, `CompetitionReports` | Match analysis, standings projections and knockout rounds |
+| `MatchReports`, `CompetitionReports` | Match analysis and standings projections |
+| `SeasonFeed`, `BracketSeason`, `Bracket` | Calendar queries, edition identity and progression |
+| `BracketView`, `BracketLayout`, `BracketPainter` | D-pad navigation, visible rounds, access controls and drawing |
 | `Library`, `StudioEngine`, `LiveMoments` | Local preferences, foreground lookups, alert baselines and smart rotation |
 | `Analysis`, `Rotation`, `ParallelDay` | Event alignment, lineup reconciliation and historical replay |
 | `Surface`, `MatchCards`, `DetailPanels`, `DesktopSurface` | Shared layouts and offline previews |

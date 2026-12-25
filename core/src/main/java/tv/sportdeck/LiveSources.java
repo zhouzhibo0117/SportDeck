@@ -18,10 +18,6 @@ final class LiveSources {
   // CDN addresses must come from a verified master playlist.
   private static final String DISTRIBUTION_HOST =
       "v4-3c05bb0d3292d24d38cd557f07a641ef.livehwc4.com";
-  private static final String[] NBA =
-      (" 老鹰 凯尔特人 鹈鹕 公牛 骑士 独行侠 掘金 活塞 勇士 火箭 步行者 快船 湖人 热火 雄鹿 森林狼 篮网 尼克斯 魔术 76人 太阳 开拓者 国王 马刺 雷霆 爵士 奇才"
-              + " 猛龙 灰熊 黄蜂")
-          .split(" ");
 
   static final class Game {
     final String key, page, title;
@@ -44,7 +40,8 @@ final class LiveSources {
   private static final Map<String, String> SHORT_NAMES = new HashMap<>();
 
   static {
-    for (int i = 1; i < NBA.length; i++) SHORT_NAMES.put("nba/" + NBA[i], "nba/" + i);
+    for (int i = 1; i < Catalog.NBA_NAMES.length; i++)
+      SHORT_NAMES.put("nba/" + Catalog.NBA_NAMES[i], "nba/" + i);
     String[] soccer = {
       "367 热刺",
       "83 巴萨",

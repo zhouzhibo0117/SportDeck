@@ -50,30 +50,6 @@ final class ReportEffects extends Painter {
     if (name != null) left(name, 209, y, 445, 31, color);
   }
 
-  void route(Match g, Match next) {
-    if (next == null
-        || !g.context.confirmed(g)
-        || g.context.year <= 0
-        || g.context.year != next.context.year
-        || g.league != next.league
-        || !g.context.advancing.equals(next.home.id) && !g.context.advancing.equals(next.away.id))
-      return;
-    boolean first = g.context.advancing.equals(g.teamAt(0).id);
-    if (!first && !g.context.advancing.equals(g.teamAt(1).id)) return;
-    float y = first ? 504 : 636;
-    MotionTimeline.Step step =
-        d.motion.reveal("path", g.key + "/" + next.key + "/" + g.context.advancing, 380);
-    float t = step.portion(0, .26f), v = step.portion(.26f, .81f), u = step.portion(.81f, 1);
-    s.line(554, y, 554 + 98 * t, y, 5, blue);
-    if (v > 0) s.line(652, y, 652, y + (775 - y) * v, 5, blue);
-    if (u > 0) s.line(652, 775, 652 - u * 50, 775, 5, blue);
-    if (u > .8f) {
-      s.border(122, 713, 481, 124, 26, 3, blue);
-      String abbr = g.teamAt(first ? 0 : 1).abbr;
-      mid(abbr, 654, 812, 103, 21, blue);
-    }
-  }
-
   boolean milestone(Studio.Screen screen, Match.Detail detail) {
     Subject who = screen.subject;
     Match game = screen.game;

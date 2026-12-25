@@ -77,10 +77,10 @@ final class ExperienceScenarios {
       d.studio.screen.data.games.add(games.game("ucl", League.CHAMPIONS));
       d.studio.rebuild();
       new DeckPainter(canvas, d, n).draw();
-      canvas.textBounds.check(860, 910);
+      canvas.textBounds.check(860, 960);
       int seriesLines = 0;
       for (int i = 0; i < canvas.textBounds.text.size(); i++) {
-        if (canvas.textBounds.boxes.get(i).getCenterX() < 738
+        if (canvas.textBounds.boxes.get(i).getCenterX() > 738
             && canvas.textBounds.boxes.get(i).getCenterY() > 850
             && canvas.textBounds.text.get(i).startsWith(english ? "Aggregate " : "总比分 "))
           seriesLines++;
