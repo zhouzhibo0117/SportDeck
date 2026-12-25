@@ -37,6 +37,13 @@ The release build passed 6,313 checks with the SDK harness defaults. The signed 
 - A 72-key NBA run crossed both conferences four times. Frame-time P95 was 28 and 29 ms in the first two builds. Three runs after limiting gradient overdraw and reusing text display lists gave 18, 18 and 21 ms. The final build measured 19 ms in all three 2025/26 runs.
 - The 2024/25 draw measured 26 ms as badges loaded. Three subsequent runs including the last second of animation gave 28, 26 and 27 ms. Repeating the 2025/26 protocol on 2024/25 gave 18, 26 and 27 ms. Focus returned to the original series and the crash log stayed empty. These emulator samples vary with GPU load. Physical TV performance and live changes during an active knockout round remain unverified.
 
+### Published files and updates
+
+- GitHub Actions passed the source, SDK and Gradle jobs on both `main` and `v0.15.0`. The tagged ZIP reproduced byte for byte. Its SHA-256 is `0699ed3c3567822e31cfd620fcae058f9b0696ac68457d5bd8a6c46a40b7ac3e`. Rebuilding the extracted source reproduced all 17 APK entries. Verify the distributed APK against the checksum above.
+- Anonymous downloads of all four release files matched the local digests. Both GitHub guides loaded 17 localized images each at desktop and phone widths. The release page listed all four files and both languages.
+- The [signed update](../../../tree/d368a858fb4d6751265341d8710d487b0e601f7a) passed verification on GitHub Actions and the release workstation. Both APK routes and all four required manifest routes matched 0.15.0. jsDelivr accepted both purge requests. The [legacy Fastly alias](APP_UPDATES.md#channel-checks) still returned 0.14.2 on those checks. Only 0.13.0 and 0.13.1 use it as a fallback.
+- On a clean Android TV API 36 emulator, 0.14.2 offered **Download & install** for 0.15.0. After an in-place ADB install of the public APK, 0.15.0 reported **Up to date**. The installed SHA-256 matched the release. Home, About and Back passed. In-app installer prompts and physical TV performance were outside this run.
+
 ## 0.14.2 checks
 
 This release includes the motion changes and the 0.14.1 corrections. The two rounds below separate the initial candidate from the final build.

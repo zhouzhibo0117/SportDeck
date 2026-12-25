@@ -4,10 +4,10 @@ Updated 2026-12-26 · SportDeck 0.15.0 · version code 45 · `tv.sportdeck.live`
 
 | Target | Version |
 | --- | --- |
-| [Android TV emulator](VERIFICATION.md#0150-checks) | Local 0.15.0 (45), API 36 |
+| [Android TV emulator](VERIFICATION.md#0150-checks) | Signed 0.15.0 (45) over 0.14.2 on API 36 |
 | [Last physical TV check](VERIFICATION.md#0142-checks) | Signed 0.14.2 (44) over 0.14.1, API 34. Separate tests covered 44 paired sequences, 4 online samples and 18 targeted follow-ups. |
-| [Release target](../../../releases/tag/v0.15.0) | 0.15.0 (45) |
-| [App update channel](APP_UPDATES.md) | 0.14.2 (44) before publication |
+| [GitHub release](../../../releases/tag/v0.15.0) | 0.15.0 (45) |
+| [App update channel](APP_UPDATES.md) | 0.15.0 (45) · Both APK routes verified. [Legacy cache status](VERIFICATION.md#published-files-and-updates). |
 | [Signed live rules](LIVE_RULES.md) | v1 |
 
 ## Tournament draws
