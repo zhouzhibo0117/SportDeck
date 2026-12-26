@@ -45,16 +45,21 @@ final class BracketPainter extends Painter {
       String title =
           loading
               ? t("正在读取对阵", "Loading bracket")
-              : v.incomplete()
-                  ? t("赛果未完整载入", "Results unavailable")
-                  : t("本赛季暂无淘汰赛对阵", "No knockout fixtures this season");
-      String action =
-          loading
-              ? v.season()
-              : v.incomplete()
-                  ? t("按确认键重试", "Press OK to retry")
-                  : t("按确认键选择其他赛季", "Press OK to choose a season");
-      empty(title, action, 960, 550, 1320);
+              : v.incomplete() ? t("赛果未完整载入", "Results unavailable") : v.emptyTitle();
+      empty(title, loading ? v.season() : "", 960, 535, 1320);
+      if (!loading) {
+        boolean hot = v.header < 0;
+        control(774, 610, 372, 72, 36, false);
+        pill(
+            960,
+            646,
+            372,
+            72,
+            v.incomplete() ? Icon.SYNC : v.finalGroup() ? Icon.TABLE : Icon.CALENDAR,
+            v.emptyAction(),
+            hot,
+            hot);
+      }
     } else {
       layout = v.layout();
       MotionTimeline.Step movement = d.motion.change("draw/route", layout, 154);
@@ -100,7 +105,7 @@ final class BracketPainter extends Painter {
   private float y(Bracket.Tie tie) {
     float top = layout.y(tie);
     if (prior == null || tie.column < prior.first || tie.column >= prior.end) return top;
-    float shift = Math.signum(prior.y(tie) - top) * 18 * (1 - progress);
+    float shift = Math.signum(prior.y(tie) - top) * 9 * (1 - progress);
     return top + shift;
   }
 
@@ -132,12 +137,22 @@ final class BracketPainter extends Painter {
     int color = focused ? blue : muted;
     int size = layout.size(i);
     String name = RoundName.name(round.stage, en);
+    float room = layout.pitch - 20;
+    float font = focused ? 27 : 25;
     if (size > layout.capacity) {
-      int begin = layout.offsets[i - layout.first] + 1;
-      name += "   " + begin + "–" + (begin + layout.capacity - 1) + "/" + size;
-    }
-    mid(name, x, 171, layout.pitch - 15, focused ? 26 : 24, color);
-    if (focused) s.box(x - 22, 193, 44, 4, 2, blue);
+      int start = layout.offsets[i - layout.first], end = start + layout.capacity;
+      String range = (start + 1) + "–" + end + "/" + size;
+      Icon direction = start == 0 ? Icon.DOWN : end == size ? Icon.UP : Icon.UPDOWN;
+      float width = Math.min(room * .43f, s.measure(range, 22, true) + 44);
+      float nameWidth = Math.min(s.measure(name, font, true), room - width - 12);
+      float left = x - (nameWidth + width + 12) / 2;
+      left(name, left, 169, nameWidth, font, color);
+      float edge = left + nameWidth + 12;
+      s.box(edge, 151, width, 36, 18, blend(card, color, focused ? .17f : .09f));
+      left(range, edge + 10, 169, width - 39, 22, color);
+      direction.draw(s, edge + width - 17, 169, 23, color);
+    } else mid(name, x, 169, room, font, color);
+    if (focused) s.box(x - 22, 191, 44, 4, 2, blue);
     if (i == layout.first && i > 0) arrow(58, 516, -1, .9f, blue);
     if (i == layout.end - 1 && layout.end < layout.graph.columns.size())
       arrow(1862, 516, 1, .9f, blue);
@@ -186,10 +201,11 @@ final class BracketPainter extends Painter {
     float left = x - w / 2, top = y - h / 2;
     boolean current = tie == layout.focus, route = layout.onRoute(tie);
     boolean last = tie.champion();
-    float r = h < 86 ? 16 : 23;
+    float r = h < 100 ? 18 : 23;
     if (last) {
       Trophy trophy = Trophy.find(tie.game.league.key);
-      if (trophy != null) trophy.draw(s, x, y - h / 2 - 81, 112, dark);
+      if (trophy != null)
+        trophy.drawForYear(s, x, y - h / 2 - 81, 112, dark, Integer.toString(view.s.year));
       else Icon.CUP.draw(s, x, y - h / 2 - 65, 62, orange);
       mid(t("冠军", "Champion"), x, y + h / 2 + 40, w, 25, orange);
     }
@@ -208,7 +224,7 @@ final class BracketPainter extends Painter {
         route ? 2 : 1,
         last ? orange : route ? alpha(blue, 170) : alpha(muted, 45));
     if (current && view.header < 0) ring(left, top, w, h, r);
-    float badgeSize = h < 95 ? 27 : 38;
+    float badgeSize = badgeSize(h);
     for (int i = 0; i < 2; i++)
       badge(
           tie.game.teamAt(i),
@@ -217,10 +233,24 @@ final class BracketPainter extends Painter {
           badgeSize);
   }
 
+  private float badgeSize(float height) {
+    return height < 100 ? 33 : 40;
+  }
+
   // Keep media, focus and route highlights live while reusing the visible text on Android TV.
   private void labels() {
     for (int i = layout.first; i < layout.end; i++)
       for (Bracket.Tie tie : layout.graph.columns.get(i).ties) if (layout.visible(tie)) label(tie);
+  }
+
+  // A current franchise nickname can be wrong for these older uniforms. Keep the
+  // full historical city and team in the strip while shortening only the tree label.
+  private static final String[] FORMER_NAMES = {"小牛", "篮网", "山猫", "超音速", "子弹", "灰熊", "黄蜂", "国王"};
+
+  static String nbaName(Match.Team team) {
+    String name = Catalog.basketballLabel(team);
+    for (String shortName : FORMER_NAMES) if (name.endsWith(shortName)) return shortName;
+    return name;
   }
 
   private void label(Bracket.Tie tie) {
@@ -228,8 +258,18 @@ final class BracketPainter extends Painter {
     float left = x(tie.column) - w / 2, top = y - h / 2;
     boolean last = tie.champion();
     s.line(left + 14, y, left + w - 14, y, 1, alpha(muted, 45));
-    boolean dense = h < 95;
-    float badgeSize = dense ? 27 : 38;
+    boolean dense = h < 100;
+    float badgeSize = badgeSize(h);
+    float scoreSize = dense ? 29 : 32;
+    // Both rows share a fixed score column, even with a three-digit play-in score.
+    String topScore = score(tie.score[0]), bottomScore = score(tie.score[1]);
+    float scoreWidth =
+        Math.min(
+            63,
+            Math.max(s.measure(topScore, scoreSize, true), s.measure(bottomScore, scoreSize, true))
+                + 2);
+    float tx = left + badgeSize + 24, right = left + w - 16;
+    float room = right - scoreWidth - 13 - tx;
     for (int i = 0; i < 2; i++) {
       Match.Team team = tie.game.teamAt(i);
       float cy = top + h * (i == 0 ? .25f : .75f);
@@ -237,24 +277,29 @@ final class BracketPainter extends Painter {
       int text = through || tie.winner.isEmpty() ? ink : muted;
       int signal = last ? orange : blue;
       if (through) s.box(left + 4, cy - h * .117f, 4, h * .234f, 2, signal);
-      float tx = left + badgeSize + 22;
-      String name = !en && tie.game.nba() ? Catalog.basketballLabel(team) : team.name(en);
-      float max = left + w - tx - (tie.score[i] >= 100 ? 61 : tie.score[i] >= 10 ? 50 : 39);
-      float size = dense ? 23 : 26;
-      if (s.measure(name, size, true) > max) {
-        if (!team.shortEn.isEmpty() && en && s.measure(team.shortEn, size, true) <= max)
+      String name = !en && tie.game.nba() ? nbaName(team) : team.name(en);
+      float size = dense ? 25 : 26;
+      if (en && s.measure(name, 22, true) > room) {
+        if (!team.shortEn.isEmpty() && s.measure(team.shortEn, 22, true) <= room)
           name = team.shortEn;
         else if (!team.abbr.isEmpty()) name = team.abbr;
       }
-      left(name, tx, cy, max, size, text);
+      // Keep a localized name even in a dense draw. The score strip has room for the full label.
+      if (!en)
+        size = Math.max(20, Math.min(size, size * room / Math.max(1, s.measure(name, size, true))));
+      left(name, tx, cy, room, size, text);
       right(
-          tie.score[i] < 0 ? "–" : Integer.toString(tie.score[i]),
-          left + w - 15,
+          i == 0 ? topScore : bottomScore,
+          right,
           cy,
-          49,
-          dense ? 26 : 31,
+          scoreWidth,
+          scoreSize,
           through ? signal : text);
     }
+  }
+
+  private static String score(int n) {
+    return n < 0 ? "–" : Integer.toString(n);
   }
 
   private void strip(Bracket.Tie tie) {
@@ -262,25 +307,26 @@ final class BracketPainter extends Painter {
     control(86, 860, 1748, 105, 27, false);
     float x = 112;
     String name = RoundName.name(tie.stage, en);
-    left(name, x, 895, 340, 25, blue);
-    left(Dates.full(m.start, en), x, 933, 334, 23, muted);
+    left(name, x, 890, 330, 26, blue);
+    left(BracketView.date(m, en, false), x, 935, 330, 24, muted);
     String label = tie.result(en);
-    float width = Math.max(218, Math.min(440, s.measure(label, 28, true) + 39));
-    float side = (1004 - width) / 2;
-    teamLabel(m.teamAt(0).name(en), 964 - width / 2, 912, side, 29, RIGHT, ink);
-    mid(label, 964, 912, width - 12, 29, ink);
-    teamLabel(m.teamAt(1).name(en), 964 + width / 2, 912, side, 29, LEFT, ink);
+    float width = Math.max(144, Math.min(430, s.measure(label, 30, true) + 48));
+    float side = (1000 - width) / 2;
+    teamLabel(m.teamAt(0).name(en), 970 - width / 2, 912, side, 30, RIGHT, ink);
+    mid(label, 970, 912, width - 36, 30, ink);
+    teamLabel(m.teamAt(1).name(en), 970 + width / 2, 912, side, 30, LEFT, ink);
     int n = tie.games.size();
     String count = t(n + " 场", n + (n == 1 ? " game" : " games"));
-    right(count, 1796, 895, 280, 25, blue);
+    if (tie.champion() && m.phase.contains("GOLDEN_GOAL")) count = m.status(en);
+    right(count, 1808, 890, 280, 26, blue);
     right(
         tie.champion()
             ? t("冠军", "Champion")
             : tie.penalties() ? t("点球决胜", "Shootout") : m.status(en),
-        1796,
-        933,
+        1808,
+        935,
         280,
-        23,
+        24,
         muted);
   }
 
@@ -288,22 +334,35 @@ final class BracketPainter extends Painter {
     Match m = row == null ? null : row.game;
     if (m == null) {
       Trophy trophy = Trophy.find(v.s.league.key);
+      boolean round = row != null && row.icon == Icon.CUP;
       if (row != null && (row.icon == Icon.BRACKET || row.icon == Icon.CUP) && trophy != null)
-        trophy.draw(s, 413, 522, 214, dark);
-      else (row == null ? Icon.BRACKET : row.icon).draw(s, 413, 557, 96, blue);
-      mid(row == null ? v.season() : row.name, 413, 685, 534, 37, ink);
-      mid(v.s.league.label(en), 413, 752, 565, 28, muted);
+        trophy.drawForYear(s, 413, 513, 211, dark, Integer.toString(v.s.year));
+      else (row == null ? Icon.BRACKET : row.icon).draw(s, 413, 531, 116, blue);
+      mid(row == null ? v.season() : row.name, 413, 683, 575, 39, ink);
+      String detail = row == null || row.note.isEmpty() ? v.s.league.label(en) : row.note;
+      mid(detail, 413, 761, 572, 28, muted);
+      if (round) tag(row.value, 838);
       return;
     }
-    String line = v.subtitle(m);
-    mid(line.isEmpty() ? m.context.label(en) : line, 413, 419, 579, 28, blue);
+    // Separate a series or aggregate result from the score of the selected game.
+    String series = v.seriesScore(m);
+    mid(v.subtitle(m), 413, series.isEmpty() ? 424 : 397, 575, 32, ink);
+    if (!series.isEmpty()) tag(series, 461);
+    float cy = series.isEmpty() ? 554 : 584;
     for (int i = 0; i < 2; i++) {
       float cx = i == 0 ? 248 : 578;
-      badge(m.teamAt(i), cx, 565, 132);
-      teamLabel(m.teamAt(i).name(en), cx, 717, 285, 28, CENTER, ink);
+      badge(m.teamAt(i), cx, cy, 134);
+      TextFit.twoLines(s, m.teamAt(i).name(en), cx, 705, 282, 32, CENTER, ink, 28);
     }
-    mid(m.displayScore(), 413, 566, 184, 44, ink);
-    mid(Dates.stamp(m.start, en), 413, 814, 559, 27, muted);
-    mid(m.status(en), 413, 866, 551, 26, blue);
+    mid(m.state == Match.State.PRE ? "VS" : m.displayScore(), 413, cy, 175, 52, ink);
+    s.line(130, 772, 696, 772, 1, alpha(muted, 63));
+    mid(BracketView.date(m, en, true), 413, 818, 559, 28, muted);
+    mid(BracketView.resultLabel(m, en), 413, 878, 551, 28, blue);
+  }
+
+  private void tag(String text, float cy) {
+    float width = Math.min(580, s.measure(text, 27, true) + 46);
+    s.box(413 - width / 2, cy - 25, width, 50, 25, blend(card, blue, .13f));
+    mid(text, 413, cy, width - 32, 27, blue);
   }
 }

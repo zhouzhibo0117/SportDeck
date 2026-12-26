@@ -88,7 +88,7 @@ final class MotionScenarios {
     long t = data.now;
     d.page = RANKINGS;
     Browse b = d.browse;
-    b.enter(League.NBA, t, false);
+    b.enter(League.NBA);
     b.focus = Browse.Focus.RESULTS;
     Rankings r =
         new RankingParser(data.names)
@@ -119,19 +119,17 @@ final class MotionScenarios {
     check(s.labels.contains("近十场"), "Column header and cells change together");
 
     d.pick = -1;
-    d.page = HISTORY;
-    b.enter(League.NBA, t, true);
-    b.focus = Browse.Focus.OPTIONS;
-    new DatePicker(d, true, t).days();
-    d.menu.cursor = 0;
+    new DatePicker(d, League.NBA, t).days();
+    d.menu.cursor = 1;
     draw(d, t + 1300);
     d.input(OK, t + 1500);
+    d.timeline.publish(League.NBA, Collections.emptyList(), t + 1500);
     frames(d, t + 1500);
     check(
-        b.day.endsWith("01") && s.labels.contains("当天没有已完场的比赛"),
-        "Selected local day with no results");
+        d.page == SCHEDULE && d.timeline.period.key.endsWith("01") && s.labels.contains("暂无比赛"),
+        "Selected local day with no games");
     d.input(BACK, t + 2300);
-    check(b.day.isEmpty() && b.focus == Browse.Focus.OPTIONS, "Back cancels the day filter");
+    check(d.page == RANKINGS && b.ranking != null && b.more, "Back restores the prior ranking");
   }
 
   private void matches() throws Exception {

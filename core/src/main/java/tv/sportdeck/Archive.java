@@ -26,7 +26,7 @@ final class Archive {
     }
   }
 
-  private static Side side(Catalog names, String id, String logo, String competition) {
+  static Side side(Catalog names, String id, String logo, String competition) {
     if (names.nationalTeam(id) || logo.startsWith("https://a.espncdn.com/i/teamlogos/countries/"))
       return Side.NATIONAL;
     League l = League.of(competition);
@@ -41,6 +41,8 @@ final class Archive {
     final Side side;
     final String label, team, zh, competition;
     final String[] values;
+    Season cumulative;
+    String[] career, careerTotals;
     final boolean complete, active;
     int total;
 
@@ -219,23 +221,6 @@ final class Archive {
     return r;
   }
 
-  static List<String> stintLines(String seasons) {
-    List<String> lines = new ArrayList<>();
-    String text = "";
-    for (String term : seasons.split(",\\s*")) {
-      String[] parts = term.split("-");
-      String value =
-          parts.length == 2 && parts[0].equals(parts[1]) ? parts[0] : term.replace('-', '–');
-      if (!text.isEmpty() && text.length() + 2 + value.length() > 26) {
-        lines.add(text);
-        text = "";
-      }
-      text += (text.isEmpty() ? "" : ", ") + value;
-    }
-    if (!text.isEmpty() || lines.isEmpty()) lines.add(text);
-    return lines;
-  }
-
   static Bio bio(JSONObject root, League league, Catalog names) {
     Bio bio = new Bio();
     for (JSONObject row : list(root, "teamHistory")) {
@@ -255,8 +240,10 @@ final class Archive {
         logo = "https://a.espncdn.com/i/teamlogos/soccer/500/" + id + ".png";
       Match.Team team = Subject.team(id, name, localized, field(row, "abbreviation"), logo);
       League route = CareerTeams.route(names, league, affiliation, team, field(row, "leagueSlug"));
-      CareerTeams.add(bio.spells(affiliation), team, field(row, "seasons"), route);
+      CareerTeams.add(
+          bio.spells(affiliation), team, field(row, "seasons"), route, league, affiliation);
     }
+    for (Side side : Side.values()) CareerTeams.order(bio.spells(side), side);
     for (JSONObject row : list(root, "awards")) {
       String name = field(row, "name");
       if (name.isEmpty()) continue;
@@ -370,57 +357,7 @@ final class Archive {
   }
 
   static List<Season> career(JSONObject root, League league, Catalog names) {
-    List<Season> out = new ArrayList<>();
-    boolean nba = league.basketball();
-    String[] keys =
-        nba
-            ? new String[] {"GP", "MIN", "PTS", "REB", "AST", "STL", "BLK", "FG%"}
-            : new String[] {"STRT", "G", "A", "SHOT", "SOG", "FC", "YC", "RC"};
-    for (JSONObject category : list(root, "categories")) {
-      if (nba && !"averages".equals(field(category, "name"))) continue;
-      JSONArray labels = category.optJSONArray("labels");
-      if (labels == null) continue;
-      Map<String, Integer> positions = new HashMap<>();
-      for (int i = 0; i < labels.length(); i++) positions.put(labels.optString(i), i);
-      if (!positions.containsKey(nba ? "GP" : "STRT")) continue;
-      for (JSONObject row : list(category, "statistics")) {
-        JSONObject season = obj(row, "season");
-        int year = season.optInt("year", 0);
-        JSONArray stats = row.optJSONArray("stats");
-        if (year < 1850 || stats == null || stats.length() == 0) continue;
-        JSONObject side = obj(obj(root, "teams"), field(row, "teamSlug"));
-        String team = field(side, "displayName");
-        String teamId = field(row, "teamId");
-        String nested = field(side, "id");
-        if (teamId.isEmpty()) teamId = nested;
-        else if (!nested.isEmpty() && !nested.equals(teamId)) continue;
-        if (team.isEmpty()) team = field(row, "teamSlug").replace('_', ' ');
-        String zh = names.get(league.sport() + "." + teamId, 1, team);
-        String[] cells = new String[keys.length];
-        for (int i = 0; i < cells.length; i++) {
-          Integer n = positions.get(keys[i]);
-          String v = n == null || stats.isNull(n) ? "" : stats.optString(n);
-          cells[i] = v.isEmpty() ? "–" : v;
-        }
-        String label = field(season, "displayName");
-        if (label.isEmpty()) label = String.valueOf(year);
-        String competition = nba ? "nba" : field(row, "leagueSlug");
-        out.add(
-            new Season(
-                year,
-                label,
-                team,
-                zh,
-                competition,
-                cells,
-                false,
-                false,
-                nba ? Side.CLUB : side(names, teamId, field(side, "logo"), competition)));
-      }
-      break;
-    }
-    Collections.sort(out, (a, b) -> Integer.compare(b.year, a.year));
-    return out;
+    return CareerRecords.parse(root, league, names);
   }
 
   static Season record(JSONObject root, League league, String id, int year) throws IOException {
@@ -454,7 +391,7 @@ final class Archive {
       int first = nba ? year - 1 : year;
       String label =
           league.groups() || league == League.MLS
-              ? Integer.toString(year)
+              ? RankingSeason.label(league, RankingSeason.edition(league, year))
               : String.format(Locale.US, "%d–%02d", first, (first + 1) % 100);
       JSONObject season = obj(team, "season");
       if (season.has("year") && season.optInt("year", -1) != year) return null;
@@ -465,7 +402,9 @@ final class Archive {
       if (total > 0) complete = !active && stats.get("gamesPlayed") == total;
       Season row = new Season(year, label, "", "", league.key, values, complete, active);
       if (known && total > 0 && total >= stats.get("gamesPlayed")) row.total = total;
-      return row;
+      return nba
+          ? TeamScoring.attach(row, TeamScoring.counts(stats, stats.get("gamesPlayed").intValue()))
+          : row;
     }
     return null;
   }

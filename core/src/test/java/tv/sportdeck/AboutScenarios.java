@@ -154,7 +154,7 @@ final class AboutScenarios {
     open(d);
     d.input(DOWN, now);
     check(
-        AboutContent.current(d).spoken().contains("0 / 24 synced"),
+        AboutContent.current(d).spoken().contains("0 / " + League.ALL.size() + " synced"),
         "disk restore is not a network result");
     d.input(RIGHT, now);
     check(
@@ -174,7 +174,7 @@ final class AboutScenarios {
     }
     check(leagues.size() == League.ALL.size(), "every league appears in status");
     check(
-        AboutContent.current(d).spoken().contains("1 / 24 synced"),
+        AboutContent.current(d).spoken().contains("1 / " + League.ALL.size() + " synced"),
         "a valid empty response counts");
   }
 

@@ -29,8 +29,10 @@ final class StudioScenarios {
     animatedHeader();
     centerLayout();
     centerDashboard();
+    centerPreviews();
     centerRefresh();
     shotPreparation();
+    calendarHistory();
     competitions();
     analytics();
     profiles();
@@ -166,6 +168,90 @@ final class StudioScenarios {
         "only the highlighted competition requests its trophy");
   }
 
+  private void centerPreviews() throws Exception {
+    Deck deck = new Deck(data.boards);
+    Studio ui = deck.studio;
+    deck.reduceMotion = true;
+    for (boolean english : new boolean[] {true, false}) {
+      deck.english = english;
+      deck.appearance = english ? 1 : 2;
+      ui.open(Studio.View.FIND);
+      canvas.labels.clear();
+      new DeckPainter(canvas, deck, data.now).draw();
+      check(
+          !canvas.labels.contains(english ? "Recently viewed" : "最近浏览"),
+          "No history caption on an empty search shelf");
+      check(
+          canvas.labels.contains(Dates.format(data.now, "yyyyMMdd")),
+          "Search provides a local calendar example");
+      ui.results("fixture-only-no-local-match");
+      ui.screen.data = new Explorer.Data();
+      for (int i = 0; i < 8; i++) {
+        Match.Player player =
+            new Match.Player(
+                "" + i,
+                "A deliberately long name for the test player " + i,
+                "",
+                "",
+                "",
+                "portrait-" + i,
+                new String[0]);
+        ui.screen.data.people.add(new Subject(League.NBA, null, player));
+      }
+      ui.rebuild();
+      canvas.labels.clear();
+      canvas.requested.clear();
+      new DeckPainter(canvas, deck, data.now).draw();
+      check(
+          canvas.labels.contains(english ? "Search results" : "匹配结果")
+              && canvas.labels.contains("8"),
+          "Search summary counts matches across pages");
+      check(
+          !canvas.labels.contains(english ? "Game Center" : "观赛中心"),
+          "Search has a standalone heading");
+      check(
+          canvas.requested.size() == 6
+              && canvas.requested.contains("portrait-5")
+              && !canvas.requested.contains("portrait-6"),
+          "Edit search plus six visible players");
+      deck.input(NEXT, data.now);
+      canvas.requested.clear();
+      new DeckPainter(canvas, deck, data.now).draw();
+      canvas.textBounds.check(130, 930);
+      check(
+          canvas.focusCount == 1
+              && canvas.requested.size() == 2
+              && canvas.requested.contains("portrait-6")
+              && canvas.requested.contains("portrait-7"),
+          "Only the next page is drawn, including the selected portrait");
+      ui.close();
+    }
+    deck.english = true;
+    ui.match(data.boards.match("nba:401910132"));
+    canvas.labels.clear();
+    new DeckPainter(canvas, deck, data.now).draw();
+    check(
+        canvas.labels.contains("Q4")
+            && canvas.labels.contains("ATL")
+            && canvas.labels.contains("DEN"),
+        "Reconciled NBA period summary");
+    ui.close();
+    JSONObject root = new JSONObject(new String(TestData.bytes("nbaPrev"), "UTF-8"));
+    JSONObject game = EspnFeed.first(EspnFeed.first(root, "events"), "competitions");
+    EspnFeed.first(game, "competitors").put("score", "999");
+    ui.match(data.feed.parse(League.NBA, root.toString().getBytes("UTF-8")).get(0));
+    canvas.labels.clear();
+    new DeckPainter(canvas, deck, data.now).draw();
+    check(!canvas.labels.contains("Q4"), "Suppress inconsistent period scores");
+    ui.close();
+    ui.match(data.boards.match("ger.1:401884700"));
+    canvas.labels.clear();
+    new DeckPainter(canvas, deck, data.now).draw();
+    check(
+        canvas.labels.contains("73.2%") && canvas.labels.contains("26.8%"),
+        "Football possession uses both supplied percentages");
+  }
+
   private void shotPreparation() {
     Match game = data.boards.match("nba:401910132");
     Match.Detail source = data.boards.details(game);
@@ -186,6 +272,80 @@ final class StudioScenarios {
         "a missing court has no cached placeholder");
   }
 
+  private Match datedGame(String id, String at) {
+    Match m = data.boards.match("nba:401910132");
+    return new Match(
+        m.league,
+        id,
+        Dates.parse(at),
+        m.state,
+        m.phase,
+        m.clock,
+        m.period,
+        m.home,
+        m.away,
+        m.venue,
+        "",
+        "");
+  }
+
+  private void calendarHistory() throws Exception {
+    TimeZone previous = TimeZone.getDefault();
+    try {
+      TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
+      Match first = datedGame("1", "2025-05-31T16:00Z");
+      Match before = datedGame("2", "2025-05-31T15:59Z");
+      Match last = datedGame("3", "2025-06-30T15:59Z");
+      Match after = datedGame("4", "2025-06-30T16:00Z");
+      List<String> queries = new ArrayList<>();
+      Explorer.CalendarRead read =
+          (key, result) -> {
+            queries.add(key);
+            return key.length() == 6
+                ? Arrays.asList(after, last, last)
+                : Arrays.asList(first, before, last);
+          };
+      Explorer.Data june = Explorer.calendar(League.NBA, "202506", read);
+      check(
+          queries.equals(Arrays.asList("202506", "20250531")),
+          "month requests its overlapping provider day");
+      check(
+          !june.partial && june.games.equals(Arrays.asList(first, last)),
+          "local month is sorted, deduplicated and ends at exclusive midnight");
+      june =
+          Explorer.calendar(
+              League.NBA,
+              "202506",
+              (key, result) -> {
+                if (key.length() == 8) throw new IOException("offline");
+                return Collections.singletonList(last);
+              });
+      check(
+          june.partial && june.games.equals(Collections.singletonList(last)),
+          "preserve the main month when the boundary day fails");
+      TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"));
+      queries.clear();
+      Explorer.calendar(League.NBA, "202403", read);
+      check(
+          queries.equals(Arrays.asList("202403", "20240401")),
+          "western zones include the next provider day across daylight saving time");
+      TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+      long at = Dates.parse("1966-07-30T14:00Z");
+      check(
+          at < 0
+              && Dates.stamp(at, false).equals("1966年7月30日  14:00")
+              && Dates.full(at, true).equals("Jul 30, 1966")
+              && Dates.relative(at, data.now, true).equals("Jul 30  Sat")
+              && Dates.kickoff(at, data.now, false).equals("7月30日  14:00"),
+          "archive kickoffs before 1970 remain visible in both languages");
+      check(
+          Dates.stamp(0, false).equals("—") && Dates.relative(0, data.now, true).equals("—"),
+          "missing dates keep the placeholder");
+    } finally {
+      TimeZone.setDefault(previous);
+    }
+  }
+
   private void competitions() throws Exception {
     JSONObject samples = new JSONObject(new String(TestData.bytes("cups"), "UTF-8"));
     int parsed = 0;
@@ -198,7 +358,7 @@ final class StudioScenarios {
       check(forLeague(l).contains(TABLE) != l.knockoutOnly(), "categories " + l.key);
       parsed++;
     }
-    check(parsed == 12 && League.ALL.size() == 24, "competition coverage");
+    check(parsed == 12 && League.ALL.size() == 29, "competition coverage");
     RankingParser parser = new RankingParser(data.names);
     Rankings nations = parser.parse(League.NATIONS, TABLE, TestData.bytes("standings-nations"));
     check(nations.pages.get(1).title(false).equals("A2 组"), "group label");

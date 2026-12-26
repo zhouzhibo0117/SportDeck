@@ -16,6 +16,12 @@ final class VideoSelection {
   }
 
   final List<String> labels;
+  static final int SETTLE_MS = 3600;
+
+  static boolean steady(long elapsed, long played) {
+    return elapsed >= SETTLE_MS && played >= elapsed - 600 && played <= elapsed + 1000;
+  }
+
   private final LiveRules rules;
   private final int[] widths, heights;
   private final boolean[] tried;

@@ -2,7 +2,7 @@ package tv.sportdeck;
 
 import java.util.*;
 
-/** Schedule and result queries have their own date cursor. */
+/** Ranking controls, pagination, and the last published table. */
 final class Browse {
   enum Focus {
     LEAGUE,
@@ -12,27 +12,63 @@ final class Browse {
 
   Focus focus = Focus.LEAGUE;
   League league = League.ALL.get(0);
-  int weeksAgo, metricIndex, page, shortcut;
-  static final int DRAW = 1, SEASON = 2, ROUNDS = 3;
+  int metricIndex, page, season, revision;
 
-  static String shortcutLabel(int option, boolean en) {
-    if (option == SEASON) return en ? "Season" : "按赛季";
-    if (option == ROUNDS) return en ? "Rounds" : "按轮次";
-    return en ? "Bracket" : "对阵图";
-  }
-
-  HistoryWeek week;
   Rankings ranking;
-  List<Match> results = Collections.emptyList();
-  String selected = "", day = "";
   int pending, failed;
   long received;
-  boolean retry, large, more;
+  boolean retry, large, more, totals;
   final Map<String, Integer> positions = new HashMap<>();
-  private boolean pickedWeek;
 
   Rankings.Metric metric() {
-    return Rankings.Metric.forLeague(league).get(metricIndex);
+    Rankings.Metric selected = Rankings.Metric.forLeague(league).get(metricIndex);
+    return totals ? selected.total() : selected;
+  }
+
+  boolean noGroups() {
+    return league == League.CLUB_WORLD
+        && season > 0
+        && metric() == Rankings.Metric.TABLE
+        && ranking != null
+        && !hasRows()
+        && failed == 0
+        && pending == 0;
+  }
+
+  boolean nbaPlayers() {
+    return league.basketball() && metricIndex > 0;
+  }
+
+  boolean hasTeamScores() {
+    if (!league.basketball() || metricIndex != 0 || ranking == null) return false;
+    for (Rankings.Page p : ranking.pages)
+      for (Rankings.Row row : p.rows) if (row.scoring != null) return true;
+    return false;
+  }
+
+  String basis(boolean en) {
+    if (totals) return en ? "Totals" : "累计";
+    return en ? "Per game" : "场均";
+  }
+
+  void toggleBasis() {
+    if (!nbaPlayers()) return;
+    totals = !totals;
+    reset();
+  }
+
+  String seasonLabel(boolean english) {
+    return season == 0 ? (english ? "Latest" : "最新") : RankingSeason.label(league, season);
+  }
+
+  void chooseSeason(int year) {
+    if (year == season) {
+      if (failed > 0) retry = true;
+      return;
+    }
+    season = year;
+    reset();
+    if (focus == Focus.RESULTS) focus = Focus.OPTIONS;
   }
 
   /** A refresh can reorder the selection across pages or remove it entirely. */
@@ -45,6 +81,12 @@ final class Browse {
     ranking = large ? updated.resize(6) : updated;
     received = at;
     page = Math.max(0, Math.min(page, pages() - 1));
+    if (deck.page == Deck.Page.RANKINGS
+        && deck.data.view == DataHub.HUB
+        && deck.data.cursor == DataHub.CONTEXT
+        && !nbaPlayers()
+        && !hasGroups())
+      deck.data.cursor = metric() == Rankings.Metric.TABLE ? DataHub.CLUBS : DataHub.PEOPLE;
     if (pages() == 0) {
       if (focus == Focus.RESULTS) focus = Focus.OPTIONS;
       deck.pick = -1;
@@ -83,29 +125,32 @@ final class Browse {
     return false;
   }
 
-  boolean datesOnOk() {
-    return failed == 0;
-  }
-
   boolean hasExtraColumns() {
     return large && pages() > 0 && (league.basketball() || metric() == Rankings.Metric.TABLE);
   }
 
-  int index() {
-    for (int i = 0; i < results.size(); i++) if (results.get(i).key.equals(selected)) return i;
-    return 0;
+  int rowHeight() {
+    if (large) return 90;
+    if (league.groups()
+        && metric() == Rankings.Metric.TABLE
+        && hasRows()
+        && ranking.pages.get(page).rows.size() <= 4) return 107;
+    return 68;
   }
 
-  Match current() {
-    return results.isEmpty() ? null : results.get(index());
+  boolean startOnExtraColumns() {
+    return large
+        && (nbaPlayers()
+            ? metricIndex >= 4
+            : !league.basketball() && metric() == Rankings.Metric.TABLE);
   }
 
   int pages() {
     return ranking == null ? 0 : ranking.pages.size();
   }
 
-  boolean hasRows(boolean history) {
-    return history ? !results.isEmpty() : pages() > 0;
+  boolean hasRows() {
+    return pages() > 0;
   }
 
   /** Restore only view state and published snapshots. Requests belong to BrowseEngine. */
@@ -113,29 +158,21 @@ final class Browse {
     reset();
     focus = saved.focus;
     league = saved.league;
-    weeksAgo = saved.weeksAgo;
-    pickedWeek = saved.pickedWeek;
-    week = saved.week;
-    day = saved.day;
     metricIndex = saved.metricIndex;
-    shortcut = saved.shortcut;
+    totals = saved.totals;
+    season = saved.season;
     ranking = saved.ranking;
     if (ranking != null && large != saved.large) ranking = ranking.resize(large ? 6 : 8);
     page = Math.min(saved.page, Math.max(0, pages() - 1));
-    more = large && saved.more;
+    more = large == saved.large ? saved.more : startOnExtraColumns();
     if (large == saved.large) positions.putAll(saved.positions);
-    results = saved.results;
-    selected = saved.selected;
     received = saved.received;
   }
 
   void reset() {
-    shortcut = 0;
-    day = "";
-    results = Collections.emptyList();
-    more = false;
+    revision++;
+    more = startOnExtraColumns();
     positions.clear();
-    selected = "";
     page = 0;
     ranking = null;
     received = 0;
@@ -144,67 +181,16 @@ final class Browse {
     retry = false;
   }
 
-  void enter(League from, long now, boolean history) {
+  void enter(League from) {
     league = from;
-    pickedWeek = false;
-    weeksAgo = metricIndex = 0;
+    metricIndex = season = 0;
     focus = Focus.LEAGUE;
-    if (history) week = new HistoryWeek(now, 0);
     reset();
   }
 
-  /** In the off-season a cup can have its latest known result months ago. */
-  void suggestWeek(List<Match> slate, long now) {
-    if (pickedWeek) return;
-    long latest = 0;
-    for (Match m : slate)
-      if (m.league == league && m.state == Match.State.FINAL && m.start <= now)
-        latest = Math.max(latest, m.start);
-    week = new HistoryWeek(now, 0);
-    weeksAgo = 0;
-    if (latest > 0 && latest < week.start) {
-      weeksAgo = (int) ((week.end - 1 - latest) / (7L * 86400000));
-      week = new HistoryWeek(now, weeksAgo);
-      if (latest < week.start) week = new HistoryWeek(now, ++weeksAgo);
-      else if (latest >= week.end) week = new HistoryWeek(now, --weeksAgo);
-    }
-  }
-
-  void changeWeek(int delta, long now) {
-    // Calendar math avoids shifting by an hour on daylight-saving boundaries.
-    int next = Math.max(0, weeksAgo + delta);
-    if (next == weeksAgo && day.isEmpty()) return;
-    HistoryWeek value = new HistoryWeek(now, next);
-    if (value.end <= 0) return;
-    pickedWeek = true;
-    weeksAgo = next;
-    week = value;
-    reset();
-    focus = Focus.OPTIONS;
-  }
-
-  void chooseDay(int index, long stamp, long now) {
-    changeWeek(index - weeksAgo, now);
-    reset();
-    pickedWeek = true;
-    day = Dates.format(stamp, "yyyyMMdd");
-    focus = Focus.OPTIONS;
-  }
-
-  void publish(List<Match> list, long at) {
-    results = Collections.unmodifiableList(new ArrayList<>(list));
-    if (!results.isEmpty()) selected = current().key;
-    else if (focus == Focus.RESULTS) focus = Focus.OPTIONS;
-    received = at;
-  }
-
-  /** True requests focus on the top-level navigation. Opening a match is handled by Deck. */
-  boolean move(boolean history, int dx, int dy, int pg, boolean ok, long now) {
-    if (pg != 0 && history && focus != Focus.RESULTS) {
-      changeWeek(-4 * pg, now);
-      return false;
-    }
-    if (pg != 0 && !history && pages() > 0) {
+  /** True requests focus on the top-level navigation. */
+  boolean move(int dx, int dy, int pg, boolean ok) {
+    if (pg != 0 && pages() > 0) {
       page = Math.max(0, Math.min(pages() - 1, page + pg));
       focus = Focus.RESULTS;
       return false;
@@ -214,40 +200,31 @@ final class Browse {
       if (dy < 0 && index == 0) return true;
       if (dy != 0 && index + dy < League.ALL.size()) {
         league = League.ALL.get(index + dy);
-        metricIndex = 0;
+        metricIndex = season = 0;
         reset();
       }
       if (ok && failed > 0) retry = true;
-      else if (ok && hasRows(history)) focus = Focus.RESULTS;
+      else if (ok && hasRows()) focus = Focus.RESULTS;
       else if (dx > 0 || ok) focus = Focus.OPTIONS;
     } else if (focus == Focus.OPTIONS) {
       if (dy < 0) return true;
       if (dx != 0) {
-        if (history) changeWeek(-dx, now);
-        else {
-          int count = Rankings.Metric.forLeague(league).size();
-          if (dx < 0 && metricIndex == 0) {
-            focus = Focus.LEAGUE;
-            return false;
-          }
-          metricIndex = (metricIndex + dx + count) % count;
-          reset();
+        int count = Rankings.Metric.forLeague(league).size();
+        if (dx < 0 && metricIndex == 0) {
+          focus = Focus.LEAGUE;
+          return false;
         }
+        metricIndex = (metricIndex + dx + count) % count;
+        reset();
       }
       if (ok || dy > 0) {
         if (ok && failed > 0) {
           retry = true;
           return false;
         }
-        if (hasRows(history)) focus = Focus.RESULTS;
+        if (hasRows()) focus = Focus.RESULTS;
         else if (ok && pending == 0) retry = true;
       }
-    } else if (history) {
-      int i = index();
-      if (dx < 0) focus = Focus.LEAGUE;
-      else if (dy < 0 && i == 0) focus = Focus.OPTIONS;
-      else if (!results.isEmpty())
-        selected = results.get(Math.max(0, Math.min(i + dy + pg * 6, results.size() - 1))).key;
     } else {
       if (dx < 0) focus = Focus.LEAGUE;
       else if (dy < 0 && page == 0) focus = Focus.OPTIONS;

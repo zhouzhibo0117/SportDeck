@@ -93,8 +93,10 @@ final class DetailControls {
       d.pick = clamp(pos, rows.size());
       Rankings.Row selected = rows.get(d.pick);
       if (key == Key.RIGHT || key == Key.LEFT) d.pickTeam = key == Key.RIGHT;
-      if (key == Key.OK)
+      if (key == Key.OK) {
         d.openDirectory(d.browse.league, selected.team, d.pickTeam ? null : selected.athlete);
+        d.data.carrySeason(b.season);
+      }
     } else {
       Match.Detail info = d.boards.details(d.current());
       if (info == null) {

@@ -58,9 +58,7 @@ final class SpokenControls {
       return;
     }
     Studio u = d.studio;
-    if ((u.screen == null || u.atRoot())
-        && d.directory.current == null
-        && SECTIONS.contains(d.page)) {
+    if ((u.screen == null || u.atRoot()) && d.directory.current == null && d.tabs.selected() >= 0) {
       String[] nav = d.english ? FocusLabels.NAV_EN : FocusLabels.NAV_ZH;
       for (int i = 0; i < nav.length; i++) {
         final int j = i;
@@ -70,7 +68,7 @@ final class SpokenControls {
             48,
             i == 6 ? 80 : TabNavigation.width(d.english, i),
             82,
-            (u.atRoot() ? STUDIO : d.page) == (i == 6 ? SETTINGS : SECTIONS.get(i)),
+            d.tabs.selected() == i,
             () -> {
               d.pick = -1;
               d.navigation = true;
@@ -78,28 +76,30 @@ final class SpokenControls {
             });
       }
     }
-    if (u.screen == null
-        && d.directory.current == null
-        && (d.page == RANKINGS || d.page == HISTORY)
-        && BracketSeason.supports(d.browse.league)) {
-      boolean results = d.page == HISTORY;
-      for (int i = Browse.DRAW; i <= (results ? Browse.ROUNDS : Browse.DRAW); i++) {
-        int index = i;
-        int x = results ? 1086 + 174 * (i - 1) : 503 + (d.browse.league.basketball() ? 184 : 240);
-        button(
-            Browse.shortcutLabel(i, d.english),
-            x,
-            174,
-            results ? 164 : 198,
-            66,
-            d.browse.shortcut == i,
-            () -> {
-              d.navigation = false;
-              d.pick = -1;
-              d.browse.focus = Browse.Focus.OPTIONS;
-              d.browse.shortcut = index;
-            });
-        identify("browse/" + d.browse.league.key + "/" + i);
+    if (u.screen == null && d.directory.current == null) {
+      if (d.page == SCHEDULE
+          || d.page == RANKINGS && (d.data.view == DataHub.HUB || d.data.view == DataHub.TABLE))
+        CompetitionRail.controls(this, d, now);
+      if (d.page == SCHEDULE) d.timeline.controls(this);
+      if (d.page == DISCOVER) {
+        d.discover.controls(this);
+        return;
+      }
+      if (d.page == RANKINGS) {
+        if (d.data.view == DataHub.AWARDS) {
+          d.data.awards.controls(this);
+          return;
+        }
+        if (d.data.view == DataHub.BOOK) {
+          d.data.book.controls(this);
+          return;
+        }
+        if (d.data.view > DataHub.HUB) {
+          directory(d);
+          return;
+        }
+        new DataBar(d.data).controls(this);
+        if (d.rankingRows().isEmpty()) return;
       }
     }
     if (u.screen != null && !u.atRoot()) {
@@ -187,24 +187,33 @@ final class SpokenControls {
         && d.page == RANKINGS
         && !d.rankingRows().isEmpty()) {
       int i = 0;
+      Browse b = d.browse;
+      int rowHeight = b.rowHeight();
+      boolean teamTotals = b.totals && b.hasTeamScores();
       for (Rankings.Row row : d.rankingRows()) {
+        String[] values = row.cells;
+        if (teamTotals) {
+          values = row.cells.clone();
+          for (int k = 4; k <= 5 && k < values.length; k++) values[k] = row.value(k, true);
+        }
         final int j = i++;
         button(
-            row.rank
+            (b.nbaPlayers() || teamTotals ? b.basis(d.english) + "  " : "")
+                + row.rank
                 + "  "
                 + row.player
                 + " "
                 + row.team.name(d.english)
                 + " "
-                + Arrays.toString(row.cells),
+                + Arrays.toString(values),
             493,
-            416 + j * (d.browse.large ? 90 : 68),
+            416 + j * rowHeight,
             1339,
-            d.browse.large ? 90 : 68,
+            rowHeight,
             d.pick == j,
             () -> {
               d.navigation = false;
-              d.browse.shortcut = 0;
+              d.data.view = DataHub.TABLE;
               d.browse.focus = Browse.Focus.RESULTS;
               d.pick = j;
               d.pickTeam = false;
@@ -219,14 +228,11 @@ final class SpokenControls {
       }
     } else if (d.directory.current == null
         && u.screen == null
-        && (d.page == HISTORY
-            || d.page == SCHEDULE
-            || d.page == FOLLOWING
-            || d.page == HOME && d.mode == 1)) {
+        && (d.page == SCHEDULE || d.page == FOLLOWING || d.page == HOME && d.mode == 1)) {
       List<Match> games = d.list();
       boolean grid = d.page == HOME || d.page == FOLLOWING;
       int n = d.page == HOME ? d.library.capacity() : 6;
-      int selected = d.page == HISTORY ? d.browse.index() : d.selected(games);
+      int selected = d.selected(games);
       int start = selected / n * n;
       for (int i = start; i < Math.min(games.size(), start + n); i++) {
         Match m = games.get(i);
@@ -239,7 +245,7 @@ final class SpokenControls {
             grid ? box.height : 103,
             selected == i,
             () -> {
-              if (d.page == HISTORY) d.browse.shortcut = 0;
+              d.timeline.bar = -1;
               d.focusGame(m);
             });
         identify("game/" + m.key);
@@ -295,8 +301,69 @@ final class SpokenControls {
         identify(m.key + "/rotation");
       }
     } else button(FocusLabels.focusLabel(d), 90, 190, 1740, 730, true, () -> {});
-    if (u.screen != null || d.directory.current != null || !SECTIONS.contains(d.page))
+    if (u.screen != null || d.directory.current != null || d.tabs.selected() < 0)
       button(d.tr("返回", "Back"), 78, 34, 131, 81, false, BACK);
+  }
+
+  private void directory(Deck d) {
+    DataHub hub = d.data;
+    List<DataIndex.Entry> list = hub.index.list();
+    if (hub.view != DataHub.CHAMPIONS) {
+      boolean mode = hub.basisControl();
+      button(
+          hub.label(DataHub.SEASON),
+          mode ? 782 : 990,
+          170,
+          mode ? 313 : 324,
+          76,
+          !d.navigation && hub.header == 0,
+          () -> hub.select(0));
+      button(
+          hub.filter(),
+          mode ? 1113 : 1334,
+          170,
+          mode ? 240 : 310,
+          76,
+          !d.navigation && hub.header == 1,
+          () -> hub.select(1));
+      if (mode) {
+        button(
+            d.browse.basis(d.english) + hub.t("  确认切换统计方式", "  OK to switch basis"),
+            1371,
+            170,
+            273,
+            76,
+            !d.navigation && hub.header == 2,
+            () -> hub.select(2));
+        identify("directory/nba/basis");
+      }
+    }
+    if (list.isEmpty())
+      button(
+          hub.t("重试", "Retry"),
+          788,
+          653,
+          344,
+          76,
+          !d.navigation && hub.header < 0,
+          () -> hub.select(-1));
+    int end = hub.index.limit();
+    for (int i = hub.index.first(); i < end; i++) {
+      int n = i;
+      DataIndex.Entry entry = list.get(i);
+      button(
+          entry.label(d),
+          DataHub.LIST_X,
+          hub.rowTop(i),
+          DataHub.LIST_WIDTH,
+          hub.rowHeight(),
+          !d.navigation && hub.index.at == i && hub.header < 0,
+          () -> {
+            hub.select(-1);
+            hub.index.at = n;
+          });
+      identify("directory/" + entry.key());
+    }
   }
 
   static final Runnable BACK = () -> {};

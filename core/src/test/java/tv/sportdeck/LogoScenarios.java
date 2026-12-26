@@ -26,38 +26,29 @@ final class LogoScenarios {
     return image;
   }
 
-  private Match cup(TestData t, JSONObject... marks) throws Exception {
-    JSONObject cup = Archive.json(TestData.bytes("center")).getJSONObject("cup");
-    JSONArray logos = new JSONArray();
-    for (JSONObject mark : marks) logos.put(mark);
-    cup.put("leagues", new JSONArray().put(new JSONObject().put("logos", logos)));
-    return t.feed.parse(League.CLUB_WORLD, cup.toString().getBytes("UTF-8")).get(0);
-  }
-
   private void competitionLogos(TestData t) throws Exception {
     JSONObject normal =
         new JSONObject().put("href", LEAGUE).put("rel", new JSONArray().put("full").put("default"));
     JSONObject dark =
         new JSONObject().put("href", DARK).put("rel", new JSONArray().put("dark").put("full"));
     JSONObject plain = new JSONObject().put("href", TEAM);
-    Match m = cup(t, dark, plain, normal);
+    Match m = t.cupWithLogos(dark, plain, normal);
     check(
         m.competitionLogo(false).equals(LEAGUE) && m.competitionLogo(true).equals(DARK),
         "prefer labelled variants in either order");
     check(
-        cup(t, normal, dark).competitionLogo(true).equals(DARK),
+        t.cupWithLogos(normal, dark).competitionLogo(true).equals(DARK),
         "a second logo can be the dark variant");
     check(
-        cup(t, normal).competitionLogo(true).equals(LEAGUE),
+        t.cupWithLogos(normal).competitionLogo(true).equals(LEAGUE),
         "single competition image in both themes");
     check(
-        cup(t, new JSONObject(), new JSONObject().put("href", JSONObject.NULL), plain)
+        t.cupWithLogos(new JSONObject(), new JSONObject().put("href", JSONObject.NULL), plain)
             .competitionLogo(true)
             .equals(TEAM),
         "unlabelled image after missing entries");
     check(
-        cup(
-                t,
+        t.cupWithLogos(
                 new JSONObject()
                     .put("href", "http://invalid.test/badge")
                     .put("rel", dark.get("rel")),
@@ -65,7 +56,7 @@ final class LogoScenarios {
             .competitionLogo(true)
             .equals(LEAGUE),
         "skip unusable dark image");
-    check(cup(t).competitionLogo(true).isEmpty(), "missing competition image");
+    check(t.cupWithLogos().competitionLogo(true).isEmpty(), "missing competition image");
     String root = "https://a.espncdn.com/combiner/i?img=/i/";
     String nba = root + "teamlogos/leagues/500-dark/nba.png&w=500&h=500&transparent=true";
     String asian = root + "leaguelogos/soccer/500-dark/2243.png";
@@ -115,12 +106,13 @@ final class LogoScenarios {
   }
 
   private void scheduleCrest(TestData t) throws Exception {
-    Match m = cup(t);
+    Match m = t.cupWithLogos();
     check(m.away.id.equals("160"), "PSG is the visiting side in the Club World Cup fixture");
     Deck d = t.deck;
     d.boards.replace(League.CLUB_WORLD, Collections.singletonList(m), t.now + 1000);
     d.go(1, t.now + 1200);
-    d.filter = League.CLUB_WORLD.position() + 1;
+    d.timeline.jump(League.CLUB_WORLD, Dates.format(m.start, "yyyyMMdd"), t.now);
+    d.timeline.bar = -1;
     d.focusGame(m);
     DesktopSurface s = new DesktopSurface();
     int navy = 0xff001e42;
@@ -187,8 +179,112 @@ final class LogoScenarios {
     }
   }
 
+  private static int[] extract(BufferedImage image) {
+    int w = image.getWidth(), h = image.getHeight();
+    return CrestMatte.extract(w, h, data -> image.getRGB(0, 0, w, h, data, 0, w));
+  }
+
+  private void historicCrests() throws Exception {
+    int paper = 0xfffdfefd, ink = 0xff092449;
+    BufferedImage src = new BufferedImage(33, 33, BufferedImage.TYPE_INT_ARGB);
+    for (int y = 0; y < 33; y++)
+      for (int x = 0; x < 33; x++) {
+        int d = Math.abs(x - 16) + Math.abs(y - 16);
+        src.setRGB(x, y, d == 12 ? ink : d < 12 ? -1 : paper);
+      }
+    src.setRGB(3, 3, 0xffefeff1);
+    src.setRGB(16, 3, 0xffb3bfd0);
+    int[] cut = extract(src);
+    check(cut != null && cut[0] == 0 && cut[3 * 33 + 3] == 0, "Clear dithered exterior");
+    check(cut[16 * 33 + 16] == -1 && cut[5 * 33 + 16] == -1, "White inside a diagonal border");
+    check(cut[4 * 33 + 16] == ink, "Keep the crest colours");
+    check(cut[16 * 33 + 3] == 0 && cut[16 * 33 + 29] == 0, "Never add a white line next to ink");
+    int edge = cut[3 * 33 + 16];
+    check((edge >>> 24) > 0 && (edge >>> 24) < 255 && (edge & 255) < 208, "Unmix edge white");
+
+    String logo = HistoricalTeams.season(Subject.team("30", "", "", "", ""), 2012).logo;
+    DesktopSurface surface = new DesktopSurface();
+    surface.supply(logo, src);
+    surface.supply(TEAM, src);
+    for (int bg : new int[] {0xff171e29, 0xffdfe8f1}) {
+      surface.g.setColor(new java.awt.Color(bg));
+      surface.g.fillRect(0, 0, 192, 96);
+      surface.image(logo, 0, 0, 96, 96, Surface.ImageFit.CREST);
+      surface.image(TEAM, 96, 0, 96, 96, Surface.ImageFit.CREST);
+      check(surface.frame.getRGB(16, 16) == bg, "Historical crest follows the card colour");
+      check(surface.frame.getRGB(48, 48) == -1, "Interior white survives scaling");
+      check(surface.frame.getRGB(116, 24) == paper, "Other providers retain their original art");
+    }
+    check(src.getRGB(0, 0) == paper, "Keep the source intact");
+    for (int y = 0; y < 33; y++) src.setRGB(16, y, ink);
+    cut = extract(src);
+    check(
+        cut[16 * 33 + 1] == 0 && cut[16 * 33 + 31] == 0, "Flood both sides of a full-height mark");
+    src.setRGB(15, 16, 0x80ffffff);
+    check(extract(src) == null, "Respect existing partial alpha");
+    src.setRGB(0, 0, ink);
+    src.setRGB(15, 16, -1);
+    check(extract(src) == null, "Skip ambiguous corners");
+    BufferedImage white = new BufferedImage(16, 16, BufferedImage.TYPE_INT_RGB);
+    for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) white.setRGB(x, y, -1);
+    check(extract(white) == null, "Do not turn a plain white image invisible");
+    check(CrestMatte.extract(4096, 4096, null) == null, "Bound the worker allocation");
+  }
+
+  private String mark(String id, int year) {
+    return SeasonMarks.preferred(
+        HistoricalTeams.season(Subject.team(id, "", "", "", ""), year).logo);
+  }
+
+  private void highResolution() throws Exception {
+    String mid = mark("30", 2012);
+    check(
+        mid != null
+            && mid.equals(mark("30", 2008))
+            && !mid.equals(mark("30", 2007))
+            && !mid.equals(mark("30", 2013)),
+        "Three Bobcats designs by season");
+    check(
+        !mark("30", 2014).equals(mark("30", 2015))
+            && !mark("17", 2012).equals(mark("17", 2013))
+            && !mark("25", 2008).equals(mark("25", 2009))
+            && !mark("29", 2001).equals(mark("29", 2002)),
+        "Artwork changes at relocation or rebrand");
+    check(
+        mark("25", 2008).equals(mark("25", 2002))
+            && mark("30", 2004) == null
+            && mark("0", 2012) == null,
+        "Reuse by era only");
+    check(
+        SeasonMarks.preferred(TEAM) == null && SeasonMarks.preferred(null) == null,
+        "No change to modern or absent artwork");
+    check(
+        LogoCache.accepts(mid)
+            && Web.allowed(mid, true)
+            && !Web.allowed(mid, false)
+            && !Web.allowed(mid + "?width=80", true)
+            && !Web.allowed(mid.replace("https:", "http:"), true)
+            && !Web.allowed(mid.replace(".png", "x.png"), true),
+        "Exact approved image URL only");
+    try {
+      SeasonMarks.verify(mid, new byte[] {1, 2, 3});
+      throw new AssertionError("Unreviewed image accepted");
+    } catch (Web.MissingImage expected) {
+      checks++;
+    }
+    String original = HistoricalTeams.season(Subject.team("30", "", "", "", ""), 2012).logo;
+    DesktopSurface surface = new DesktopSurface();
+    surface.supply(original, circle(0xff111111));
+    surface.supply(mid, circle(0xffbb4422));
+    surface.image(original, 0, 0, 96, 96, Surface.ImageFit.CREST);
+    check(surface.frame.getRGB(48, 48) == 0xffbb4422, "Prefer verified artwork on a warm cache");
+  }
+
   int run() throws Exception {
     limits();
+    checks += new CrestIndexScenarios().run();
+    historicCrests();
+    highResolution();
     for (String url :
         Arrays.asList(
             HonourArt.BALLON,
@@ -306,6 +402,22 @@ final class LogoScenarios {
     check(
         device.requested.contains(away) && !device.requested.contains(juventus),
         "use the white Juventus mark on dark backgrounds");
+    Match.Team wordmark = FootballCrests.season(juve, 2019);
+    device.supply(wordmark.logo, circle(0xff000000));
+    painter.badge(wordmark, 210, 130, 72);
+    check(device.frame.getRGB(210, 130) == 0xffffffff, "white period wordmark on dark cards");
+    Match.Team cats = HistoricalTeams.season(Subject.team("30", "Charlotte", "夏洛特", "", ""), 2012);
+    String recordedBadge = cats.logo;
+    device.supply(recordedBadge, circle(0xff183452));
+    device.supply("crest_nba_cha_2012_night", circle(0xffb5cee5));
+    for (int mode : new int[] {2, 1, 2}) {
+      t.deck.appearance = mode;
+      new DeckPainter(device, t.deck, t.now).badge(cats, 310, 130, 72);
+      check(
+          device.frame.getRGB(310, 130) == (mode == 2 ? 0xffb5cee5 : 0xff183452)
+              && cats.logo.equals(recordedBadge),
+          "Switch theme in place without changing the saved team");
+    }
     device.unavailable.add(away);
     painter.badge(juve, 130, 130, 72);
     check(device.requested.contains(juventus), "failed dark variant falls back to original");
@@ -315,6 +427,8 @@ final class LogoScenarios {
     check(
         device.requested.contains(juventus) && !device.requested.contains(away),
         "use the original Juventus mark in light mode");
+    new DeckPainter(device, t.deck, t.now).badge(wordmark, 210, 130, 72);
+    check(device.frame.getRGB(210, 130) == 0xff000000, "same mark in black on light cards");
     t.deck.appearance = 2;
     String red = TEAM.replace("132.png", "364.png");
     device.unavailable.add(red.replace("/500/", "/500-dark/"));

@@ -56,7 +56,7 @@ final class HomeScenarios {
       }
     press(OK);
     check(
-        d.home.count() == 23 && !d.home.includes(League.NBA),
+        d.home.count() == League.ALL.size() - 1 && !d.home.includes(League.NBA),
         "Only the chosen competition changes");
     press(RIGHT, RIGHT, RIGHT, UP);
     check(d.home.cursor == HomeCompetitions.DONE, "Done directly above last column");
@@ -105,7 +105,11 @@ final class HomeScenarios {
     }
     d.mode = 0;
     press(UP, RIGHT, OK);
-    check(d.page == Deck.Page.SCHEDULE && d.list() == all, "Schedule remains complete");
+    check(d.page == Deck.Page.SCHEDULE && d.filter == 0, "Games ignores the Home filter");
+    for (Match m : all)
+      check(
+          d.list().contains(m) == d.timeline.period.contains(m.start),
+          "All leagues in selected period");
     press(BACK, RIGHT, RIGHT, RIGHT, OK);
     check(d.page == Deck.Page.FOLLOWING && d.list().contains(hidden), "Follows stay intact");
     press(UP, OK);
@@ -189,9 +193,7 @@ final class HomeScenarios {
     new DeckPainter(canvas, loading, data.now).draw();
     loading.input(OK, data.now);
     check(
-        loading.retry
-            && loading.page == Deck.Page.HOME
-            && canvas.labels.contains("Update failed"),
+        loading.retry && loading.page == Deck.Page.HOME && canvas.labels.contains("Update failed"),
         "Retry failed selection");
     partial.replace(League.NBA, Collections.emptyList(), data.now + 5);
     partial.fail(hidden.league);

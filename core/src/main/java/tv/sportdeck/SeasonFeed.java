@@ -54,14 +54,19 @@ final class SeasonFeed {
     }
     Batch batch = new Batch(l, year);
     try {
-      if (l.basketball() || l == League.MLS) {
+      if (FootballEuro.covers(l, year)) {
+        FootballEuro.load(year, batch.data.games);
+        batch.loaded++;
+      } else if (l.basketball() || l == League.MLS) {
         // The bubble and the following shortened season finished outside the usual spring window.
         int first = l == League.MLS ? 10 : year == 2020 ? 8 : year == 2021 ? 5 : 4;
         int end = first + 2;
         for (int i = first + 1; i <= end; i++) batch.prefetch(batch.month(i));
         for (int i = first; i <= end; i++) {
           int last = batch.slice(batch.month(i));
-          if (l.basketball() && last >= first && last < 12) end = Math.max(end, last);
+          // Some 1980s calendars extend past June despite the verified end of the Finals.
+          if (l.basketball() && !NbaPlayoffs.archived(year) && last >= first && last < 12)
+            end = Math.max(end, last);
         }
       } else {
         int end = BracketSeason.calendarYear(l, year);
@@ -82,8 +87,9 @@ final class SeasonFeed {
     if (batch.loaded == 0) throw new IOException("No season data");
     Explorer.Data result = batch.data;
     batch.scores.reconcile(feed, result);
+    if (l == League.NBA) NbaPlayoffs.reconcile(year, result);
     Collections.sort(result.games, (a, b) -> Long.compare(a.start, b.start));
-    result.tree = new Bracket(l, result.games);
+    result.tree = new Bracket(l, result.games, result.partial);
     check();
     if (!result.partial && !result.games.isEmpty())
       synchronized (cache) {

@@ -43,8 +43,10 @@ final class MenuSheet extends Painter {
         else s.box(x, top, w, height, r, soft);
         focusRing(x, top, w, height, r);
       } else s.box(x, top, w, height, r, alpha(dark ? WHITE : BLACK, dark ? 10 : 9));
-      if (bounds.grid) mid(item.label, x + w / 2, cy, w - 22, 31, active ? blue : ink);
-      else if (reveal != null && reveal.part < 1) {
+      if (bounds.grid) {
+        mid(item.label, x + w / 2, cy, w - (item.current ? 68 : 22), 31, active ? blue : ink);
+        if (item.current) Icon.CHECK.draw(s, x + w - 23, cy, 22, green);
+      } else if (reveal != null && reveal.part < 1) {
         float p = item.icon == Icon.MEDAL ? reveal.portion(0, .72f) : reveal.portion(.25f, 1);
         s.clip(x, top, w * p, height);
         row(item, x, cy, w, active, c);
@@ -127,10 +129,8 @@ final class MenuSheet extends Painter {
       }
     } else if (item.team != null) {
       badge(item.team, x, y, 62);
-    } else if (item.league != null
-        && !d.boards.games(item.league).isEmpty()
-        && !d.boards.games(item.league).get(0).competitionLogo(dark).isEmpty()) {
-      league(d.boards.games(item.league).get(0), x, y, 55);
+    } else if (competitionBadge(item.league, x, y, 55)) {
+      return;
     } else if (item.league != null && Trophy.find(item.league.key) != null) {
       Trophy.find(item.league.key).drawForYear(s, x, y, 62, dark, "");
     } else {

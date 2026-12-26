@@ -60,6 +60,11 @@ final class VideoScenarios {
   }
 
   int run(DesktopSurface canvas) throws Exception {
+    check(VideoSelection.steady(3600, 16155 - 12688), "HLS clock after a nonzero first timestamp");
+    check(!VideoSelection.steady(250, 250), "one frame is not stable playback");
+    check(!VideoSelection.steady(5500, 779), "starved stream keeps the whole connection");
+    check(!VideoSelection.steady(4000, 10000), "discontinuous clock is not stable playback");
+    check(VideoSelection.steady(3800, 3500), "moving feed permits the quality check");
     count += new PlaylistScenarios().run();
     count += new RuleScenarios().run(canvas);
     Match game = game(League.PREMIER, Match.State.LIVE, team("364", "利物浦"), team("367", "托特纳姆热刺"));

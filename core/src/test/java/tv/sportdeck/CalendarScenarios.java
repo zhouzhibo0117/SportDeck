@@ -32,6 +32,7 @@ final class CalendarScenarios {
       calendarLabels(sample.now);
       pages(sample, canvas);
       dayMenu(new TestData());
+      historyHeader(canvas);
       return count;
     } finally {
       TimeZone.setDefault(home);
@@ -40,60 +41,116 @@ final class CalendarScenarios {
 
   /** Day and week actions must select what their labels promise, even on an empty day. */
   private void dayMenu(TestData data) {
-    Deck d = data.deck;
-    Browse b = d.browse;
-    d.page = HISTORY;
     Match result =
         data.boards.games().stream().filter(m -> m.state == Match.State.FINAL).findFirst().get();
+    String selected = Dates.format(result.start, "yyyyMMdd");
     for (boolean en : new boolean[] {false, true}) {
-      d.english = en;
       for (int offset : new int[] {0, 2}) {
         for (boolean empty : new boolean[] {false, true}) {
-          long now = result.start + (7L * offset + 2) * 86400000;
-          b.enter(result.league, now, true);
-          b.chooseDay(offset, result.start, now);
-          String selected = b.day;
-          if (!empty) b.publish(Collections.singletonList(result), now);
+          Deck d = new Deck(new Boards());
+          d.catalog = data.names;
+          d.english = en;
+          long now = result.start + 7L * offset * 86400000;
+          d.go(1, now);
+          GameTimeline timeline = d.timeline;
+          timeline.jump(result.league, selected, now);
+          List<Match> rows = empty ? Collections.emptyList() : Collections.singletonList(result);
+          timeline.publish(result.league, rows, now);
+          check(
+              timeline.bar == 3 && timeline.period.unit == GamePeriod.Unit.DAY,
+              "Date control stays focused after a jump");
+          check(d.list().equals(rows), "Selected local day includes only its games");
           d.input(OK, now);
-          check(
-              d.menu.active() && d.menu.items.size() >= 3,
-              "Week action available on any selected day");
-          d.input(NEXT, now);
-          check(
-              d.menu.items.get(d.menu.cursor).label.equals(en ? "Whole week" : "查看整周"),
-              "Distinct week command in day mode");
+          check(d.menu.active() && d.menu.columns == 4, "Date control reopens the calendar");
           d.input(BACK, now);
           check(
-              selected.equals(b.day) && !d.menu.active(), "Dismissing date choices keeps the day");
-          d.input(OK, now);
-          if (!empty) {
-            d.input(NEXT, now);
-            d.input(UP, now);
-            check(
-                d.menu.items.get(d.menu.cursor).label.equals(en ? "View day" : "查看当天"),
-                "Day opens filtered results");
+              selected.equals(timeline.period.key) && !d.menu.active(),
+              "Dismissing calendar keeps the day");
+          d.input(PREV, now);
+          check(
+              !timeline.period.contains(result.start) && d.list().isEmpty(),
+              "Previous day cannot show the selected result");
+          d.input(NEXT, now);
+          check(
+              timeline.period.key.equals(selected) && timeline.received == 0,
+              "Channel buttons advance by one selected unit");
+          timeline.publish(result.league, rows, now);
+          d.input(DOWN, now);
+          if (empty) {
+            check(d.filterFocus, "An empty day keeps competition choices reachable");
+            d.input(RIGHT, now);
+          } else {
+            check(!d.filterFocus && d.current() == result, "Enter the day's results");
             d.input(OK, now);
             check(
-                b.focus == Browse.Focus.RESULTS && b.day.equals(selected) && b.current() == result,
-                "Stay on selected day");
-            d.input(RIGHT, now);
+                d.archived() && d.boards.games().isEmpty(),
+                "Final is separate from the live board");
+            d.input(BACK, now);
+            check(d.page == SCHEDULE && d.current() == result, "Back restores the day and row");
+            d.input(UP, now);
           }
-          d.input(NEXT, now);
+          check(timeline.bar == 0, "Return to This week from a day");
           d.input(OK, now);
           check(
-              b.focus == Browse.Focus.OPTIONS
-                  && b.weeksAgo == offset
-                  && b.day.isEmpty()
-                  && b.results.isEmpty(),
-              "Restore same week without stale rows");
-          b.publish(Collections.singletonList(result), now);
+              timeline.period.unit == GamePeriod.Unit.WEEK
+                  && timeline.period.contains(now)
+                  && d.filterFocus
+                  && d.list().isEmpty(),
+              "This week clears obsolete day data");
+          d.input(RIGHT, now);
+          for (int i = 0; i < offset; i++) d.input(PREV, now);
+          check(timeline.period.contains(result.start), "Navigate to the result's week");
+          timeline.publish(result.league, Collections.singletonList(result), now);
           d.input(OK, now);
-          d.input(NEXT, now);
-          d.input(OK, now);
-          check(
-              b.focus == Browse.Focus.RESULTS && b.current() == result, "Weekly list still opens");
+          check(timeline.period.contains(now), "This week always restores the current week");
         }
       }
+    }
+  }
+
+  private void historyHeader(DesktopSurface canvas) throws Exception {
+    TestData sample = new TestData();
+    long now = sample.now;
+    Deck deck = sample.deck;
+    deck.go(1, now);
+    GameTimeline view = deck.timeline;
+    view.bar = 3;
+    deck.input(OK, now);
+    check(deck.menu.active(), "choose date inside Games");
+    deck.input(BACK, now);
+    view.jump(League.PREMIER, "200512", now);
+    deck.input(OK, now);
+    check(
+        deck.menu.items.get(deck.menu.cursor).label.startsWith("2005"),
+        "date picker reopens on period year");
+    deck.input(BACK, now);
+    view.failed = 1;
+    deck.input(DOWN, now);
+    deck.input(OK, now);
+    check(view.retry && !deck.menu.active(), "a failed period keeps its retry action");
+    view.jump(League.WORLD, "202512", now);
+    view.publish(League.WORLD, Collections.emptyList(), now);
+    deck.input(DOWN, now);
+    check(view.nearby() != null, "offer the nearest known match in a quiet cup");
+    deck.input(OK, now);
+    check(
+        deck.current() != null
+            && deck.current().league == League.WORLD
+            && view.period.contains(deck.current().start),
+        "jump to that match's week");
+    for (String key : new String[] {"20261213", "202501", "20240101"}) {
+      view.jump(League.PREMIER, key, now);
+      view.publish(
+          League.PREMIER, sample.feed.parse(League.PREMIER, TestData.bytes("results-eng")), now);
+      for (int bar = 0; bar < GameTimeline.ICONS.length; bar++)
+        for (boolean english : new boolean[] {false, true}) {
+          deck.english = english;
+          deck.appearance = english ? 1 : 2;
+          view.bar = bar;
+          new DeckPainter(canvas, deck, now).draw();
+          canvas.textBounds.check(171, 242);
+          check(canvas.focusCount == 1, "one focus on timeline header");
+        }
     }
   }
 
@@ -107,12 +164,12 @@ final class CalendarScenarios {
     check(Dates.pretty("20240229", false).equals("2024年2月29日  周四"), "leap day");
     check(Dates.pretty("20270229", true).isEmpty(), "invalid day");
     check(Dates.pretty("202407", true).equals("July 2024"), "month");
-    HistoryWeek year = new HistoryWeek(midnight, 0);
-    check(year.label(true).equals("Dec 26, 2026 – Jan 1, 2027"), "new year range");
-    check(year.label(false).equals("2026年12月26日 – 2027年1月1日"), "cross-year range");
-    HistoryWeek month = new HistoryWeek(Dates.parse("2026-06-03T07:00Z"), 0);
-    check(month.label(true).equals("May 28 – Jun 3, 2026"), "cross-month range");
-    check(month.label(false).equals("2026年5月28日 – 6月3日"), "month range");
+    GamePeriod year = GamePeriod.week(midnight);
+    check(year.label(true).equals("Dec 28, 2026 – Jan 3, 2027"), "new year range");
+    check(year.label(false).equals("2026年12月28日 – 2027年1月3日"), "cross-year range");
+    GamePeriod month = GamePeriod.week(Dates.parse("2026-07-01T07:00Z"));
+    check(month.label(true).equals("Jun 29 – Jul 5, 2026"), "cross-month range");
+    check(month.label(false).equals("2026年6月29日 – 7月5日"), "month range");
     TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
     check(Dates.full(midnight, true).equals("Dec 31, 2026"), "TV zone change");
     check(Dates.civil("19960622", true, false).equals("Jun 22, 1996"), "civil date");
@@ -120,14 +177,21 @@ final class CalendarScenarios {
     long hour = 3600000;
     check(Dates.compact(spring + 23 * hour, spring, true).equals("Tomorrow"), "short day");
     check(Dates.compact(fall + 24 * hour, fall, true).equals("Today"), "long day");
+    GamePeriod shortDay = GamePeriod.date("20260308"), longDay = GamePeriod.date("20261101");
+    check(
+        shortDay.end - shortDay.start == 23 * hour && longDay.end - longDay.start == 25 * hour,
+        "Game days follow daylight saving");
+    check(
+        shortDay.next(1).start == shortDay.end && longDay.next(-1).end == longDay.start,
+        "Adjacent days are contiguous");
+    check(GamePeriod.date("202402").next(1).key.equals("202403"), "Leap month boundaries");
     TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
   }
 
   private void pages(TestData sample, DesktopSurface canvas) {
-    Deck deck = sample.deck;
-    Browse b = deck.browse;
-    deck.navigation = false;
-    deck.page = HISTORY;
+    Deck deck = new Deck(new Boards());
+    deck.catalog = sample.names;
+    GameTimeline timeline = deck.timeline;
     long now = Dates.parse("2027-01-01T12:00Z");
     Match ref = sample.boards.games().get(0);
     List<Match> results = new ArrayList<>();
@@ -151,26 +215,33 @@ final class CalendarScenarios {
       deck.english = en;
       for (int theme : new int[] {1, 2}) {
         deck.appearance = theme;
-        b.enter(ref.league, now, true);
-        b.publish(results, now);
-        b.focus = Browse.Focus.OPTIONS;
-        check(FocusLabels.focusLabel(deck).contains(b.week.label(en)), "spoken week");
-        deck.input(DOWN, now);
+        deck.go(1, now);
+        timeline.publish(ref.league, results, now);
+        timeline.bar = 0;
+        boolean spoken = false;
+        for (SpokenControls.Item item : new SpokenControls(deck, now).items)
+          if (item.identity.equals("games/time/0")
+              && item.selected
+              && item.text.contains(timeline.period.label(en))) spoken = true;
+        check(spoken, "spoken week");
+        timeline.bar = -1;
+        deck.focusGame(deck.list().get(0));
         for (int page = 0; page < 2; page++) {
           if (page == 1) deck.input(NEXT, now);
-          check(b.index() == page * 6, "first game on each results page");
+          check(deck.selected(deck.list()) == page * 6, "first game on each results page");
           new DeckPainter(canvas, deck, now).draw();
           canvas.textBounds.check(171, 968);
           List<String> text = canvas.textBounds.text;
-          check(text.contains(b.week.label(en)), "complete cross-year header");
-          check(Collections.frequency(text, en ? "Jan" : "1月") == 1, "one date per page");
+          check(text.contains(timeline.period.label(en)), "complete cross-year header");
+          check(
+              Collections.frequency(text, Dates.relative(now, now, en)) == 1, "one date per page");
           Match selected = deck.current();
           check(selected.spoken(en).contains(Dates.stamp(selected.start, en)), "spoken result");
           deck.input(OK, now);
           check(deck.archived(), "archive opened");
           deck.input(BACK, now);
           check(
-              deck.page == HISTORY && deck.current().key.equals(selected.key), "return to result");
+              deck.page == SCHEDULE && deck.current().key.equals(selected.key), "return to result");
         }
       }
     }
@@ -180,8 +251,6 @@ final class CalendarScenarios {
   private void schedule(DesktopSurface canvas, Match ref) {
     Boards boards = new Boards();
     Deck deck = new Deck(boards);
-    deck.page = SCHEDULE;
-    deck.navigation = false;
     Calendar date = Calendar.getInstance();
     date.setTimeInMillis(ref.start);
     for (int day = 0; day < 7; day++) {
@@ -203,6 +272,9 @@ final class CalendarScenarios {
               "",
               "");
       boards.replace(ref.league, Collections.singletonList(game), time);
+      deck.go(1, time);
+      deck.timeline.jump(null, Dates.format(kickoff, "yyyyMMdd"), time);
+      deck.timeline.bar = -1;
       deck.reconcile(time);
       for (boolean en : new boolean[] {false, true}) {
         deck.english = en;

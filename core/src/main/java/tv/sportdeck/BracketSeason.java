@@ -38,6 +38,7 @@ final class BracketSeason {
   static int forGame(Match game) {
     League l = game.league;
     int season = game.context.year;
+    if (l == League.AMERICAS && season > 0) return RankingSeason.edition(l, season);
     if (!qualifiers(l) && season > 0) return season + (split(l) ? 1 : 0);
     String day = Dates.eventDate(game.start, 0);
     int year = Integer.parseInt(day.substring(0, 4));
@@ -109,7 +110,7 @@ final class BracketSeason {
       case CONFERENCE:
         return 2022;
       case NBA:
-        return 1947;
+        return NbaPlayoffs.FIRST;
       case MLS:
         return 1996;
       case WORLD:
@@ -129,6 +130,15 @@ final class BracketSeason {
     if (step == 0) return year;
     int max = Math.max(year, newest(l, System.currentTimeMillis()));
     int min = first(l);
+    if (l.knockoutOnly() || european(l) || l == League.AMERICAS || l == League.ASIAN) {
+      List<Integer> editions = SeasonIndex.years(l, Calendar.getInstance());
+      for (int index = 0; index < editions.size(); index++)
+        editions.set(index, RankingSeason.edition(l, editions.get(index)));
+      if (!editions.isEmpty()) min = Math.max(min, editions.get(editions.size() - 1));
+      for (int i = year + step; i >= min && i <= max; i += step)
+        if (editions.contains(i)) return i;
+      return year;
+    }
     for (int i = year + step; i >= min && i <= max; i += step) if (held(l, i)) return i;
     return year;
   }

@@ -24,7 +24,9 @@ final class BracketLayout {
     end = first + visible;
     pitch = Math.min(525, 1792f / visible);
     width = pitch - (graph.mirrored ? 43 : 54);
-    capacity = graph.mirrored ? 4 : 8;
+    // Each tie has two team rows. Keep the line centres at least 44 units apart,
+    // with space for the remote's focus ring between cards even in a large draw.
+    capacity = graph.mirrored ? 4 : 6;
     offsets = new int[visible];
     float ratio = (focus.row + .5f) / size(focus.column);
     for (int i = first; i < end; i++) {
@@ -56,17 +58,17 @@ final class BracketLayout {
   }
 
   float step(int col) {
-    return 636f / Math.max(1, Math.min(size(col), capacity));
+    return 630f / Math.max(1, Math.min(size(col), capacity));
   }
 
   float height(int col) {
-    return Math.min(step(col) - 10, graph.mirrored ? 120 : 116);
+    return Math.min(step(col) - 16, graph.mirrored ? 132 : 128);
   }
 
   float y(Bracket.Tie t) {
     if (graph.columns.get(t.column).stage.equals("final") && size(t.column) == 2)
       return t.placement() ? 752 : 462;
-    return 200 + step(t.column) * (t.row - offsets[t.column - first] + .5f);
+    return 204 + step(t.column) * (t.row - offsets[t.column - first] + .5f);
   }
 
   boolean visible(Bracket.Tie t) {

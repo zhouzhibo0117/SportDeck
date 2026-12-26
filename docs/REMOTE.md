@@ -10,7 +10,7 @@ Lower-right captions show for one second and fade over 250 ms. The remote guide 
 
 The destination row responds immediately. Repeated input cancels old transitions. **Settings → Visual effects → Less Motion** or **Solid** keeps labels, numbers and focus available without motion. Disabling the system animator duration scale also suppresses these effects.
 
-- In **Results**, select a date to filter finished games by the local calendar day. **View day** enters the filtered rows. Select **Whole week** or press **Back** from the date bar to restore that same week, even on an empty day. **Latest seven days** jumps to the most recent week.
+- The Games time bar controls one list. A selected day or month limits it to that local interval. **This week** returns to the local Monday–Sunday range.
 - From a football formation, select a shirt, exit player selection with **Back** and press **Down** for the roster. In **Match center**, choose a five-minute interval for its recorded shots. With ordered penalty data, step through attempts with **Up** and **Down**.
 - In NBA **Insights**, press **Down** twice for a scoring breakdown. **OK** swaps the reference team. The page requires both box scores to reconcile with the game. The time and order of free throws are preserved.
 - During playback, **Left** or **Right** with the picker closed toggles other scores. The panel prioritizes pinned games and then live ones from Home. **Back** closes the panel before returning to the board. Opening the picker restores edge docking on the horizontal keys.
@@ -18,9 +18,25 @@ The destination row responds immediately. Repeated input cancels old transitions
 
 ## Top bar
 
-**Left** and **Right** switch pages as you move between Home, Schedule, Results, Rankings, Following and Center. Focus stays on the tab. **Down** or **OK** enters the page. On Following, **Down** visits management and alerts first. **OK** goes directly to games. Layout, filter and settings wait for **OK**.
+**Left** and **Right** switch pages between Home, Games, Discover, Data, Following and Center. Focus stays on the tab. **Down** or **OK** enters the page. On Following, **Down** visits management and alerts first. **OK** goes directly to games. Layout, filter and settings wait for **OK**.
 
-**Back** steps out of the current selection. From a schedule row it returns to competitions, then to the Schedule tab. From a result it visits the week selector before the league list. At the top level, **Back** returns to Home. On Home it releases the tab bar before exiting.
+**Back** steps out of the current selection. From a game it returns to the focused row, then the competition rail. Another **Back** returns to the Games tab or the date search’s originating view. At the top level, **Back** returns to Home. On Home it releases the tab bar before exiting.
+
+## Games, Discover and Data
+
+- Choose **Data → Awards** for the selected competition. **Left** goes to an earlier recorded season and **Right** to a later one. **Up** from the first row opens the controls. Use **OK** on the year for a direct jump. The filter offers categories represented in this edition. **Champions** opens the original cross-season archive. **Back** restores the previous selection and leaves the rankings season unchanged.
+- **OK** opens the team, a verified athlete or a historical award card. On that card, choose a recorded year and press **OK** for the club. To compare recipients, open the category filter and choose **Past winners**. A history icon indicates a list of winners across years. **Channel up/down** pages through long lineups. An empty season keeps the year selector focused.
+- In a team opened from historical standings, Teams, Awards or Champions, press **Left** from Overview for the selected squad. The NBA list contains regular-season appearances including traded players. Football uses the competition roster for that edition. **OK** opens the player with the matching season highlighted when available.
+
+- **Games** orders all match states by local kickoff. Press **Down** from the tab for This week, Previous, Next, Go to date and Search. Press **OK** on the tab to select a competition. On the time bar, channel buttons change the week, day or month. **Down** from a period control opens its matches or, when empty, the competition rail.
+- **Discover** opens on a classic. Press **Up** for Shuffle, Related games, In form or a sport filter. Channel buttons step through picks. Below the game, open a team or player with **OK**. The current selection survives returning from details.
+- **Data** opens on Search with the active table visible. **Left** selects the competition rail. **Right** reaches Teams, Players, Season, By date and the available competition actions. **Down** from Search or Season chooses the current category. **Left/Right** switches statistics and **Down** enters rows. **Up** from a category returns to Season. **Back** from a category returns to Search.
+- On an empty football category, **OK** opens the season picker. For a verified Club World Cup edition with no group standings, **OK** opens the same edition’s draw. After a failed request, **OK** retries the query.
+- **Teams** is one **Right** from Search. Press **OK**, then **Up/Down** to preview each squad. Press **OK** on a team to open its profile or **Right** to select a player. From the player list, **Left** returns to the team column. The channel keys page either list.
+- **Players** is two **Right** presses from Search. **OK** opens the competition directory. From a player press **Right** for the surname filter, then **Right** again for position. Choose **All** to clear a filter. A third action appears for remaining teams or missing records. **OK** opens the selected player's profile. **Back** restores the row and filters. Changing teams clears the filters.
+- **Full** expands the current team or player table. From a category, press **Up**, move to the last action on the top row, then press **Down → OK**. **Up** from the first record opens list filters. Move one record vertically or change pages with **Left/Right** or the channel buttons. **Back** from a profile restores the record. Closing the full list returns to its corresponding page.
+- A Search key delivered to the app from a main tab opens Data search. From a game or data search try **NBA 2016**, **Premier League 2011/12**, **202501** or **2025-06-23**. A single year refers to the ending year for split-season rankings and the local calendar year for individual classic games.
+- The separate Beta app updates only from another signed Beta APK. Use the public SportDeck icon for stable updates.
 
 ## Home
 
@@ -34,9 +50,9 @@ The destination row responds immediately. Repeated input cancels old transitions
 | Pin games | Open **Home layout → Customize multiview**. Choose a layout, assign games to slots and select **Show multiview**. Leave a slot on **Auto** to fill it from the schedule. |
 | Pause rotation | In **Auto Director**, select the pause button or use **Play/Pause**. Choose 8, 15 or 30 seconds in **Home layout → Rotation interval**. **Smart rotation** can hold a close finish. |
 
-Home starts with all 24 competitions. After **Clear selection**, press **OK** again on **Undo** within five seconds to restore the previous set. Editing the selection or leaving the picker ends the undo window. If the selection has no games, press **OK** on Home to edit it.
+Home starts with all competitions enabled (29). After **Clear selection**, press **OK** again on **Undo** within five seconds to restore the previous set. Editing the selection or leaving the picker ends the undo window. If the selection has no games, press **OK** on Home to edit it.
 
-The filter applies to Spotlight, the score strip, Multiview and Auto Director. Hidden pins return when you reselect their competitions. Schedule, Results, Rankings and Following keep their full lists.
+The filter applies to Spotlight, the score strip, Multiview and Auto Director. Hidden pins return when you reselect their competitions. Games, Data and Following keep their full lists.
 
 The board lists live games by kickoff time, then upcoming games, then the latest finishes. Other statuses come last. Spotlight keeps the game you picked through score updates. Smart rotation can hold a close game and favors live games you track.
 
@@ -82,25 +98,31 @@ Labels such as **Chinese HD Q⑤** and **Chinese HD M⑥** identify individual f
 
 ## Find a game or player
 
-Kickoff times follow the TV’s time zone. Schedule shows the weekday at the start of each day. A calendar badge marks the first result of each day and repeats at the top of a new page. The week selector shows both years when a week spans New Year’s Day.
+Kickoff times follow the TV’s time zone. The first row for each day and the first row of each page show the date. In day view, completed games show their local kickoff. Week ranges crossing New Year show both years.
 
-Press **Left** on a competition list to jump to a group. In Results, press **Right** on a game for the latest seven days or the date grid. On the week selector, **OK** opens the date menu and **Down** moves to the games. If a request failed, **OK** retries it.
+Press **Left** on a competition list to jump to a group. **OK** on a competition retries a failed request. If the selected period is empty and another known game is available, **OK** jumps to its week. **Right** on an empty list returns to the time controls.
 
-The NBA comes first, followed by football leagues, international club competitions, domestic cups and national teams. Results and Rankings open on the competition you were viewing.
+The NBA comes first, followed by football leagues, international club competitions, domestic cups and national teams. Data carries over the selected competition from Games.
 
 The map waits for focus to settle during fast scrolling, then centers on the selected game’s host city when known. Select a team or player in rankings, a lineup or a box score to zoom in on the team’s city. The same location follows you into the profile. When the team or venue cannot be identified, the map stays at the competition scale.
 
 | Section | Controls |
 | --- | --- |
-| Schedule | Select a competition to hide repeated league names. **Right** or **OK** enters the match list. Press either again for details. **Left** returns to competitions. |
-| Results | Choose a competition and press **Right**. On the date selector press **Left** for the previous week, **Right** to return or a channel button to jump four weeks. From the latest week **Right** opens the bracket shortcuts for supported competitions. Press **Down** to pick a game and **OK** to open it. |
-| Rankings | Press **Right** to choose a category, then **Down** to browse pages. Where rows are selectable, press **OK**, choose a row and confirm. Channel keys move one page while a row is selected. In a player ranking, **Right** selects the team and **Left** returns to the player. |
+| Games → Competition | Select a competition to hide repeated league names. **Right** or **OK** enters the match list. Press either again for details. **Left** returns to competitions. |
+| Games → Go to date | Pick the year and month, then a day or **Full month**. The competition rail and list remain in place. The adjacent buttons now step by day or month. |
+| Data → Table | **Down** from Search selects the category. Press **Down** again to select a row, then **OK** for its profile. Channel keys move one page while a row is selected. In a player ranking, **Right** selects the team and **Left** returns to the player. |
 | Center → Search | Choose **Find a name or date**. Enter a team, competition, player name, month (`YYYYMM`) or date (`YYYYMMDD`). Pick a competition for date searches. **Tonight** covers loaded games from 18:00 to noon the next day in the TV's time zone. |
 | Profiles | Use **Left** and **Right** for **Overview**, **Seasons**, **Honours** and, for a team, **Squad**. On **Overview**, press **OK** for **Follow** and other actions. The yellow button toggles a follow directly from the profile. |
 
+### Per game and totals
+
+- **Data** — On an NBA player category, press **OK** to switch between per-game and cumulative leader lists. Press **Down** to select the first visible row. The portrait and player name share one focus target.
+- **Full** — From the first player, move **Up** to the statistic, then **Right** to the per-game or totals control. **OK** switches basis. From the first team, move **Up** and twice **Right** for team scoring when the feed contains totals.
+- **Profile → Seasons** — Press **OK** for the basis and trend menu. The summary at the bottom of NBA player records covers the regular-season career. The percentage column stays a percentage in both modes.
+
 ### Brackets
 
-Brackets cover the NBA, MLS and 17 football tournaments. From a competition in **Rankings**, press **Right → Right → OK**. **Bracket** follows the first category. In **Results**, the latest week has **Bracket**, **Season** and **Rounds** beside it. On older weeks press **OK** on the dates to open the same shortcuts. Match Center opens a draw at the selected game when available.
+Brackets cover the NBA, MLS and 17 football tournaments. Search for **NBA 2007** or **EURO 1968** to open a draw by year. NBA playoff draws reach 1983/84. A **Score only** entry has no linked game detail. Select a competition and season in **Data**, then open **Playoffs**, **Bracket** or **Rounds**. From a category, press **Up → Right → Right → OK** in competitions with a draw. Qualifying competitions and the 1950 World Cup open directly by round. Move vertically to see all ties in dense rounds. Match Center opens a draw at the selected game when available.
 
 | Task | Remote |
 | --- | --- |
@@ -123,7 +145,7 @@ In a game, press **Up** from the first tab to select the left team, then **Right
 - In a football player’s **Seasons**, press **OK** to switch between available club, national team and unclassified records. Charts follow that choice. **Back** closes a chart or menu before leaving the profile.
 - In **Honours**, press **OK** to choose a competition for a team or a year for a player. Select a result to jump to its page.
 
-**Settings → Ranking text** defaults to eight rows. Choose **Large** for six. On a grouped table, press **Right** to choose a group or conference. Move with **Up/Down** and commit with **OK**. Large tables also offer extra columns. Select a team row, then press **Right** for nearby teams. **Down** and **Up** cross page boundaries while keeping the selected column.
+**Settings → Ranking text** defaults to eight rows. Choose **Large** for six. On the standings category, press **OK** to choose a group or conference when available. Move with **Up/Down** and commit with **OK**. On large tables, press **Left** on a selected team or player name to switch columns. If you are on the player’s team, return to the player first. Select a team row, then press **Right** for nearby teams. **Down** and **Up** cross page boundaries while keeping the selected column.
 
 In Search, choose a recent item, edit a query or pick a day with the direction pad. **More dates** opens the year, month and day grids. Numeric month and date searches still work.
 
@@ -151,7 +173,7 @@ In Match center, select a scoring play to compare its score with the final resul
 
 ## Parallel matchday
 
-In **Results**, open a finished game and choose **Match center → Add to parallel day**. Repeat for up to four games. Each needs a scoring timeline that agrees with the final score.
+In **Games**, open a finished game and choose **Match center → Add to parallel day**. Repeat for up to four games. Each needs a scoring timeline that agrees with the final score.
 
 Open **Center → Parallel matchday → Start together**. **OK** plays or pauses, **Left** and **Right** step through scores, and **Up** resets the clock. With only football games selected, **Down** toggles a temporary points table. Shootouts are reviewed separately.
 

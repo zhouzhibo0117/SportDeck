@@ -9,9 +9,9 @@ import java.util.List;
 final class FocusLabels {
   private FocusLabels() {}
 
-  static final String[] NAV_ZH = {"赛场", "赛程", "历史", "排行", "关注", "中心", "设置"};
+  static final String[] NAV_ZH = {"赛场", "比赛", "发现", "数据", "关注", "中心", "设置"};
   static final String[] NAV_EN = {
-    "Home", "Schedule", "Results", "Rankings", "Following", "Center", "Settings"
+    "Home", "Games", "Discover", "Data", "Following", "Center", "Settings"
   };
 
   static String focusLabel(Deck d) {
@@ -45,6 +45,11 @@ final class FocusLabels {
       if (d.nav == Deck.ALERTS) return d.tr("比赛提醒", "Game alerts");
       return (d.english ? NAV_EN : NAV_ZH)[d.nav];
     }
+    if (d.page == DISCOVER) return d.discover.focus();
+    if (d.page == RANKINGS && d.data.special()) return d.data.focus();
+    if (d.page == SCHEDULE && d.timeline.bar >= 0)
+      return d.timeline.label(d.timeline.bar)
+          + (d.timeline.period == null ? "" : "  " + d.timeline.period.label(d.english));
     if (d.page == FOLLOWING && d.list().isEmpty())
       return d.library.following.isEmpty()
           ? d.tr("查找球队或球员", "Find a team or player")
@@ -79,16 +84,14 @@ final class FocusLabels {
       if (d.action == 0) return d.tr("比赛详情", "Game details");
       if (d.action == 2)
         return d.paused ? d.tr("继续轮播", "Resume rotation") : d.tr("暂停轮播", "Pause rotation");
-    } else if (d.page == RANKINGS || d.page == HISTORY) {
+    } else if (d.page == RANKINGS) {
       Browse b = d.browse;
-      if (b.focus == Browse.Focus.OPTIONS && b.shortcut != 0)
-        return b.league.label(d.english) + "  " + Browse.shortcutLabel(b.shortcut, d.english);
-      if (d.page == HISTORY && b.focus == Browse.Focus.OPTIONS && b.week != null)
-        return b.league.label(d.english)
-            + "  "
-            + (b.day.isEmpty() ? b.week.label(d.english) : Dates.pretty(b.day, d.english));
       return b.league.label(d.english)
-          + (d.page == RANKINGS ? "  " + b.metric().title(d.english, b.league) : "");
+          + "  "
+          + (b.nbaPlayers() ? b.basis(d.english) + "  " : "")
+          + b.metric().average().title(d.english, b.league);
+    } else if (d.page == SCHEDULE && !d.filterFocus && d.current() != null) {
+      return d.current().spoken(d.english);
     } else if (d.page == SCHEDULE && d.filterFocus) {
       return d.filter == 0
           ? d.tr("全部赛事", "All Games")

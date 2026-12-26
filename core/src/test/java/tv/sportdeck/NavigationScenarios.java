@@ -76,13 +76,10 @@ final class NavigationScenarios {
     deck.search("20260229");
     check(studio.screen == root && deck.toast.contains("日期无效"), "Reject impossible day");
     deck.search("20240229");
-    check(studio.screen.view == Studio.View.LEAGUES, "Accept leap day");
-    check(studio.rows.size() == League.ALL.size(), "Offer every competition for a date");
-    deck.input(OK, now);
     check(
-        studio.screen.view == Studio.View.MONTH && studio.screen.text.equals("20240229"),
-        "Preserve day through competition selection");
-    deck.input(BACK, now);
+        studio.screen == null && deck.page == Deck.Page.SCHEDULE && deck.filter == 0,
+        "Accept leap day");
+    check(deck.timeline.period.key.equals("20240229"), "Preserve day on the Games list");
     deck.input(BACK, now);
     check(studio.screen == root, "Return to Game Center");
     deck.search("Bayern");

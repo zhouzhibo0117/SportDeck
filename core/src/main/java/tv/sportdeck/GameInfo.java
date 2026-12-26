@@ -59,6 +59,12 @@ final class GameInfo {
     boolean multi = series.optJSONArray("competitors") != null || c.has("leg");
     boolean playoff = league.basketball() && "playoff".equals(series.optString("type"));
     int leg = obj(c, "leg").optInt("value", 0);
+    if (league == League.MLS
+        && !multi
+        && (season.optInt("year") == 2004 || season.optInt("year") == 2005)) {
+      leg = FootballCorrections.mlsLeg(event, home, away);
+      multi = leg != 0;
+    }
     for (JSONObject team : list(series, "competitors")) {
       String id = team.optString("id");
       int side = id.equals(home.id) ? 0 : id.equals(away.id) ? 1 : -1;
@@ -82,6 +88,13 @@ final class GameInfo {
         && counts[1] >= 0
         && counts[0] != counts[1]) winner = counts[0] > counts[1] ? home.id : away.id;
     if (series.has("completed") && !series.optBoolean("completed")) winner = "";
+    // In older shootouts (including 1990) the winner flags sometimes contradict the kicks.
+    if (!league.basketball()
+        && home.pens >= 0
+        && away.pens >= 0
+        && home.pens != away.pens
+        && obj(obj(c, "status"), "type").optString("state").equals("post"))
+      winner = home.pens > away.pens ? home.id : away.id;
     List<String> goals = new ArrayList<>();
     StringBuilder cards = new StringBuilder();
     for (JSONObject item : list(c, "details")) {
@@ -110,7 +123,7 @@ final class GameInfo {
     String stage =
         league.basketball()
             ? BracketSeason.nbaStage(season, c)
-            : season.optString("slug").toLowerCase(Locale.US);
+            : FootballStages.read(league, event, season, home, away);
     return new GameInfo(
         season.optInt("year"),
         stage,

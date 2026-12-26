@@ -258,6 +258,12 @@ abstract class Painter {
     ABSENT
   }
 
+  void playerPortrait(League league, Match.Player player, float x, float y, int size) {
+    disc(x, y, size * .5f, blend(card, blue, .10f));
+    if (player == null || portrait(league, player, x, y, size) != Portrait.READY)
+      Icon.JERSEY.draw(s, x, y, size * .74f, blue);
+  }
+
   Portrait portrait(League l, Match.Player player, float cx, float cy, float size) {
     String[] urls = portraits(d, l, player);
     boolean failed = false;
@@ -276,20 +282,24 @@ abstract class Painter {
   }
 
   void badge(Match.Team team, float x, float y, float widthLimit, float size) {
-    boolean reverse =
-        dark
-            && team.logo.contains("/soccer/500/")
-            && (team.id.equals("111") || team.id.equals("364") || team.id.equals("367"));
-    String url = reverse ? team.logo.replace("/500/", "/500-dark/") : team.logo;
-    if (reverse && s.failed(url)) url = team.logo;
+    String url = dark ? ClubMarks.forDark(team.id, team.logo) : team.logo;
+    if (!url.equals(team.logo) && s.failed(url)) url = team.logo;
     if (url.contains("/teamlogos/soccer/") && d.catalog != null && s.failed(url)) {
       String alternate = d.catalog.footballBadge(team.id);
       if (!alternate.isEmpty()) url = alternate;
     }
-    if (url.isEmpty()
-        || !s.image(
-            url, x - widthLimit / 2, y - size / 2, widthLimit, size, Surface.ImageFit.CREST)) {
-      disc(x, y, size * .46f, blend(card, team.color, .21f));
+    // The 2017–20 Juventus artwork is solid black with a wordmark. Retain the period
+    // silhouette on dark surfaces as well, without borrowing today's standalone J.
+    Surface.ImageFit fit =
+        dark && team.id.equals("111") && url.equals(ClubMarks.season("111", 2018))
+            ? Surface.ImageFit.WHITE_CREST
+            : dark ? Surface.ImageFit.DARK_CREST : Surface.ImageFit.CREST;
+    if (url.isEmpty() || !s.image(url, x - widthLimit / 2, y - size / 2, widthLimit, size, fit)) {
+      if (team.former) {
+        disc(x, y, size * .48f, blend(ink, team.color, .65f));
+        disc(x, y, size * .43f, card);
+        disc(x, y, size * .39f, team.color);
+      } else disc(x, y, size * .46f, blend(card, team.color, .21f));
       float width = size * .79f, font = size * .31f;
       String abbr = team.abbr;
       if (abbr.isEmpty() || abbr.codePointCount(0, abbr.length()) > 4) {
@@ -302,21 +312,30 @@ abstract class Painter {
       }
       float measured = s.measure(abbr, font, true);
       if (measured > width) font *= .95f * width / measured;
-      mid(abbr, x, y, width, font, ink);
+      mid(abbr, x, y, width, font, team.former ? WHITE : ink);
     }
   }
 
-  void league(Match m, float x, float y, float size) {
-    String url = m.competitionLogo(dark);
-    if (dark && !url.isEmpty() && s.failed(url)) url = m.logo;
-    if (url.isEmpty()
-        || !s.image(
+  boolean competitionBadge(League l, float x, float y, float size) {
+    if (l == null) return false;
+    Match game = d.boards.games(l).isEmpty() ? null : d.boards.games(l).get(0);
+    return leagueImage(l, game, x, y, size);
+  }
+
+  private boolean leagueImage(League l, Match game, float x, float y, float size) {
+    String url = CompetitionMarks.select(l, game, s, dark);
+    return !url.isEmpty()
+        && s.image(
             url,
             x - size * .45f,
             y - size * .45f,
             size * .9f,
             size * .9f,
-            Surface.ImageFit.CONTAIN))
+            Surface.ImageFit.CONTAIN);
+  }
+
+  void league(Match m, float x, float y, float size) {
+    if (!leagueImage(m.league, m, x, y, size))
       (m.nba() ? Icon.BASKETBALL : Icon.BALL).draw(s, x, y, size * .82f, ink);
   }
 
@@ -366,7 +385,12 @@ abstract class Painter {
 
   String sync(Match m) {
     if (d.archived()) return t("历史赛果  ·  ", "Result  ·  ") + Dates.stamp(m.start, en);
-    if (d.page == Deck.Page.HISTORY || d.page == Deck.Page.RANKINGS) {
+    if (d.page == Deck.Page.SCHEDULE && d.timeline.period != null) {
+      if (d.timeline.pending > 0) return t("正在更新", "Updating");
+      if (d.timeline.failed > 0) return t("更新不完整", "Partial data");
+      if (d.timeline.received > 0) return freshness(d.timeline.received);
+    }
+    if (d.page == Deck.Page.RANKINGS) {
       Browse b = d.browse;
       if (b.pending > 0) return t("正在更新", "Updating");
       if (b.failed > 0) return t("更新不完整", "Partial data");
@@ -387,8 +411,12 @@ abstract class Painter {
         : freshness(at);
   }
 
+  static int windowStart(int selected, int count, int visible) {
+    return Math.max(0, Math.min(selected - visible / 2, count - visible));
+  }
+
   int leagueWindow(int selected, int count, int visible, float start, float height) {
-    int first = Math.max(0, Math.min(selected - visible / 2, count - visible));
+    int first = windowStart(selected, count, visible);
 
     float track = height - 22, thumb = track * visible / count;
     s.box(468, start + 5, 4, track, 2, soft);
@@ -459,9 +487,9 @@ abstract class Painter {
     Profile profile = d.profileCache.get(key);
     Archive.Identity who = d.directory.identities.get(key);
     return new String[] {
-      player.photo,
-      player.alternate,
-      profile == null ? "" : profile.photo,
+      NbaPortraits.checked(l, player, profile, player.photo),
+      NbaPortraits.checked(l, player, profile, player.alternate),
+      profile == null ? "" : NbaPortraits.checked(l, player, profile, profile.photo),
       who == null ? "" : who.portrait,
       who == null ? "" : who.thumb
     };

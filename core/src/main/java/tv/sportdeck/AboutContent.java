@@ -159,7 +159,7 @@ final class AboutContent {
                     "确定 暂停或继续　·　下 比分　·　左右 旁场",
                     "OK Pause or resume   ·   Down Score   ·   Left or Right Other scores"));
       case 2:
-        return new AboutContent(d.tr("赛程与历史", "Schedule and results"))
+        return new AboutContent(d.tr("比赛与发现", "Games and Discover"))
             .add(
                 Icon.GRID,
                 d.tr("赛事分类", "Competition groups"),
@@ -167,13 +167,11 @@ final class AboutContent {
             .add(
                 Icon.CALENDAR,
                 d.tr("比赛日期", "Match date"),
-                d.tr(
-                    "历史 → 选择比赛 → 右 → 最近七天或日历",
-                    "Results → Select game → Right → Last 7 days or calendar"))
+                d.tr("比赛 → 下 → 切换周、选择日期或搜索", "Games → Down → Week, date or search"))
             .add(
-                Icon.RETURN,
-                d.tr("返回", "Back"),
-                d.tr("比赛列表 → 赛事列表 → 顶部页签", "Games → Competitions → Tabs"));
+                Icon.BALL,
+                d.tr("发现", "Discover"),
+                d.tr("经典比赛 → 上 → 换一批、关联或近期焦点", "Classic → Up → Shuffle, Related or In form"));
       default:
         return new AboutContent(d.tr("数据与档案", "Stats and profiles"))
             .add(
@@ -186,9 +184,9 @@ final class AboutContent {
                 d.tr("效力经历", "Career history"),
                 d.tr("球员概览 → 右 → 选择球队 → 确定", "Player overview → Right → Select team → OK"))
             .add(
-                Icon.BASKETBALL,
-                d.tr("NBA 节次", "NBA periods"),
-                d.tr("赛况 → 确定 → 左右选节 → 返回", "Overview → OK → Left or Right → Back"));
+                Icon.SEARCH,
+                d.tr("历史数据", "History"),
+                d.tr("数据 → 搜索 NBA 2016 或日期 20221218", "Data → Search NBA 2016 or 20221218"));
     }
   }
 

@@ -7,11 +7,26 @@ import java.util.*;
 /** Search results, calendars and player reports in Game Center. */
 final class DirectoryReports {
   private final Studio ui;
+  private final ArchiveSearch archive;
   private final Deck d;
 
   DirectoryReports(Studio ui) {
     this.ui = ui;
+    archive = new ArchiveSearch(ui);
     d = ui.d;
+  }
+
+  void restore(Row prior) {
+    ui.screen.cursor = 0;
+    for (int i = 0; i < ui.rows.size(); i++) {
+      Row r = ui.rows.get(i);
+      if (prior.game != null && r.game != null && prior.game.key.equals(r.game.key)
+          || prior.subject != null && r.subject != null && prior.subject.key.equals(r.subject.key)
+          || prior.subject == null && prior.game == null && prior.name.equals(r.name)) {
+        ui.screen.cursor = i;
+        return;
+      }
+    }
   }
 
   void results(String text) {
@@ -19,20 +34,31 @@ final class DirectoryReports {
     text = text.trim();
     if (text.isEmpty()) return;
     if (text.length() > 64) text = text.substring(0, 64);
-    String q = text;
+    String q =
+        !ArchiveSearch.season(text) && text.matches("[0-9]{4}[-/.][0-9]{2}([-/.][0-9]{2})?")
+            ? text.replaceAll("[^0-9]", "")
+            : text;
+    boolean date = q.matches("(19|20)[0-9]{2}([0-9]{2}){1,2}");
+    if (date && Dates.pretty(q, d.english).isEmpty()) {
+      d.message(ui.t("日期无效", "Invalid date"), System.currentTimeMillis());
+      return;
+    }
     if (ui.screen != null && ui.screen.view == View.SEARCH) {
       ui.screen = ui.screen.parent;
       ui.rebuild();
     }
-    if (q.matches("(19|20)[0-9]{2}(0[1-9]|1[012])(0[1-9]|[12][0-9]|3[01])?")) {
-      if (Dates.pretty(q, d.english).isEmpty()) {
-        d.message(ui.t("日期无效", "Invalid date"), System.currentTimeMillis());
-        return;
-      }
-      ui.open(View.LEAGUES);
-      ui.screen.text = q;
+    if (date) {
+      League league =
+          ui.screen != null
+              ? null
+              : d.page == Deck.Page.RANKINGS
+                  ? d.browse.league
+                  : d.page == Deck.Page.SCHEDULE && d.filter > 0 ? d.timeline.league() : null;
+      d.timeline.jump(league, q, System.currentTimeMillis());
+      return;
     } else {
-      ui.read(View.SEARCH, f -> f.explorer().search(q));
+      if (ArchiveSearch.year(q) > 0) ui.open(View.SEARCH);
+      else ui.read(View.SEARCH, f -> f.explorer().search(q));
       ui.screen.text = q;
     }
     ui.rebuild();
@@ -44,6 +70,38 @@ final class DirectoryReports {
     ui.action(Icon.SEARCH, ui.t("编辑原词", "Edit search"), "", () -> ui.wantsKeyboard = true);
     String q = Subject.fold(s.text);
     if (q.isEmpty()) return;
+    boolean edition = ArchiveSearch.year(s.text) > 0;
+    Set<String> shown = new HashSet<>();
+    if (!edition) localSubjects(q, shown);
+    int local = ui.rows.size();
+    if (s.data != null) for (Subject item : s.data.people) if (shown.add(item.key)) ui.entity(item);
+    int remote = ui.rows.size() - local;
+    Set<String> matches = new HashSet<>();
+    if (!edition)
+      for (List<Match> group :
+          Arrays.asList(
+              d.boards.games(),
+              d.page == Deck.Page.SCHEDULE ? d.list() : Collections.<Match>emptyList()))
+        for (Match m : group)
+          if (!matches.contains(m.key)
+              && Subject.fold(ui.pair(m) + " " + m.home.en + " " + m.away.en).contains(q)
+              && matches.add(m.key)) ui.game(m);
+    archive.find(s, matches);
+    ui.caption =
+        s.text
+            + "   ·   "
+            + ui.t("本机 ", "Device ")
+            + (ui.rows.size() - 1 - remote)
+            + (s.data == null ? "" : "   " + ui.t("网络 +", "Online +") + remote);
+    if ((s.data != null || s.query == null) && ui.rows.size() == 1)
+      ui.info(
+          Icon.INFO,
+          ui.t("未找到匹配项", "No results"),
+          ui.t("试试球队、球员英文名或比赛日期", "Try a player name, club or date"),
+          "");
+  }
+
+  private void localSubjects(String q, Set<String> shown) {
     Map<String, Subject> pool = new LinkedHashMap<>();
     for (League l : League.ALL) put(pool, new Subject(l, null, null));
     for (Subject item : d.library.following.values()) put(pool, item);
@@ -57,38 +115,20 @@ final class DirectoryReports {
             put(pool, new Subject(m.league, m.team(i), p));
       }
     }
-    Set<String> shown = new HashSet<>();
+    if (d.browse.ranking != null) {
+      Rankings r = d.browse.ranking;
+      for (Rankings.Page page : r.pages)
+        for (Rankings.Row row : page.rows) {
+          put(pool, new Subject(r.league, row.team, null));
+          if (row.athlete != null) put(pool, new Subject(r.league, row.team, row.athlete));
+        }
+    }
+    archive.addSubjects(pool);
     for (Subject item : pool.values())
-      if (Subject.fold(
-              item.name(true)
-                  + " "
-                  + item.name(false)
-                  + " "
-                  + (item.player == null && item.team != null ? item.team.abbr : ""))
-          .contains(q)) {
+      if (ArchiveSearch.matches(item, q)) {
         ui.entity(item);
         shown.add(item.key);
       }
-    int local = ui.rows.size();
-    if (s.data != null) for (Subject item : s.data.people) if (shown.add(item.key)) ui.entity(item);
-    int remote = ui.rows.size() - local;
-    ui.caption =
-        s.text
-            + "   ·   "
-            + ui.t("本机 ", "Device ")
-            + (local - 1)
-            + (s.data == null ? "" : "   " + ui.t("网络 +", "Online +") + remote);
-    Set<String> matches = new HashSet<>();
-    for (List<Match> group : Arrays.asList(d.boards.games(), d.browse.results))
-      for (Match m : group)
-        if (matches.add(m.key)
-            && Subject.fold(ui.pair(m) + " " + m.home.en + " " + m.away.en).contains(q)) ui.game(m);
-    if (s.data != null && ui.rows.size() == 1)
-      ui.info(
-          Icon.INFO,
-          ui.t("未找到匹配项", "No results"),
-          ui.t("试试球员英文名、球队简称或比赛日期", "Try a player name, club or date"),
-          "");
   }
 
   private static void put(Map<String, Subject> items, Subject s) {
@@ -145,7 +185,7 @@ final class DirectoryReports {
             ui.t("本场里程碑", "Game targets"),
             ui.t("选择要追踪的指标", "Choose a target to track"),
             () -> ui.open(View.TARGET));
-      } else {
+      } else if (!item.team.former) {
         ui.action(
             Icon.CALENDAR,
             ui.t("球队赛程和赛果", "Team schedule and results"),
@@ -167,8 +207,12 @@ final class DirectoryReports {
       ui.action(
           Icon.CALENDAR,
           ui.t("按月查看比赛", "Browse by month"),
-          ui.t("左右键换月", "Left or right changes month"),
-          () -> ui.month(item.league, Dates.format(System.currentTimeMillis(), "yyyyMM")));
+          ui.t("在比赛页按月切换", "Change months in Games"),
+          () ->
+              d.timeline.jump(
+                  item.league,
+                  Dates.format(System.currentTimeMillis(), "yyyyMM"),
+                  System.currentTimeMillis()));
     }
     if (item.team == null && ui.rows.size() > 1) Collections.swap(ui.rows, 0, 1);
     if (item.player != null) {
@@ -177,6 +221,7 @@ final class DirectoryReports {
     }
     for (Match m : d.boards.games())
       if (item.player == null
+          && (item.team == null || !item.team.former)
           && (item.team == null
               ? item.league == m.league
               : item.league.sport().equals(m.league.sport())
@@ -193,26 +238,40 @@ final class DirectoryReports {
   }
 
   void calendar(Screen s) {
+    boolean match = s.view == View.APPEARANCE;
     ui.title =
-        s.view == View.MONTH
-            ? s.league.label(d.english)
-            : s.subject == null ? "" : s.subject.name(d.english);
+        match ? s.league.label(d.english) : s.subject == null ? "" : s.subject.name(d.english);
     ui.caption =
-        s.view == View.MONTH
+        match
             ? Dates.pretty(s.text, d.english)
             : s.year == 0 ? ui.t("当前赛季", "Current season") : "" + s.year;
-    ui.tip =
-        s.view == View.MONTH
-            ? ui.t("左右换月", "Left / right · Month")
-            : ui.t("左右换赛季", "Left / right · Season");
-    if (s.data != null) {
-      for (Match m : s.data.games) ui.game(m);
-      if (s.view == View.MONTH && s.data.partial && !s.error)
-        ui.action(
-            Icon.SYNC,
-            ui.t("部分比赛未加载", "Some games unavailable"),
-            ui.t("按确认键重试", "Press OK to retry"),
-            () -> s.due = 0);
+    if (!match) ui.tip = ui.t("左右换赛季", "Left / right · Season");
+    if (!match && !s.league.basketball()) {
+      int year = s.year;
+      if (year == 0 && s.data != null && !s.data.games.isEmpty())
+        year = s.data.games.get(0).context.year;
+      if (year > 0) {
+        ui.caption = RankingSeason.label(s.league, RankingSeason.edition(s.league, year));
+      }
+      ui.caption = s.league.label(d.english) + "   ·   " + ui.caption;
+      if (!s.error && s.data != null && s.data.games.isEmpty())
+        ui.info(
+            Icon.INFO,
+            ui.t("本赛季无球队赛程记录", "No team fixtures on file"),
+            ui.t("左右切换其他赛季", "Left or right to change season"),
+            "");
+    }
+    if (s.data == null) return;
+    for (Match m : s.data.games) {
+      if (!match && BracketView.scoreOnly(m)) {
+        String note =
+            BracketView.date(m, d.english, false)
+                + "   ·   "
+                + m.context.label(d.english)
+                + "   ·   "
+                + BracketView.resultLabel(m, d.english);
+        ui.row(Icon.BALL, ui.pair(m), note, m.displayScore(), null).game = m;
+      } else ui.game(m);
     }
   }
 
@@ -342,7 +401,7 @@ final class DirectoryReports {
       return;
     }
     ui.read(
-        View.MONTH,
+        View.APPEARANCE,
         f -> {
           Explorer.Data data = new Explorer.Data();
           for (Match m : f.board(league, Dates.eventDate(at, 0)))

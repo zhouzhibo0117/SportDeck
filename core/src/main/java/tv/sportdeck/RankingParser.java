@@ -31,9 +31,6 @@ final class RankingParser {
     "streak",
     "Last Ten Games"
   };
-  private static final String[] NBA_PLAYER = {
-    "gamesPlayed", "avgPoints", "avgRebounds", "avgAssists", "avgSteals", "avgBlocks"
-  };
   private static final Pattern GAMES = Pattern.compile("(?i)(?:matches|games|M)\\s*:\\s*(\\d+)");
   private static final Pattern SEASON = Pattern.compile("(?<![0-9])[0-9]{4}(?:-[0-9]{2,4})?");
 
@@ -42,9 +39,14 @@ final class RankingParser {
   }
 
   Rankings parse(League league, Metric metric, byte[] data) throws IOException {
-    if (!Metric.forLeague(league).contains(metric)) throw new IOException("Wrong ranking category");
+    return parse(league, metric, Archive.json(data), 0, null);
+  }
+
+  Rankings parse(League league, Metric metric, JSONObject root, int edition, Map<String, Row> clubs)
+      throws IOException {
+    if (!Metric.forLeague(league).contains(metric.average()))
+      throw new IOException("Wrong ranking category");
     try {
-      JSONObject root = new JSONObject(new String(data, "UTF-8"));
       String slug = obj(root, "league").optString("slug");
       if (!slug.isEmpty() && !league.key.equals(slug)) throw new IOException("Mismatched league");
       List<Page> pages = new ArrayList<>();
@@ -52,36 +54,45 @@ final class RankingParser {
       JSONObject season = obj(root, nbaPlayers ? "requestedSeason" : "season");
       Matcher name = SEASON.matcher(season.optString("displayName"));
       String label = name.find() ? name.group() : season.optString("year");
-      if (metric == Metric.TABLE) tables(league, root, pages);
-      else if (nbaPlayers) basketball(root, metric, pages);
-      else football(root, league, metric, pages);
-      return new Rankings(league, metric, label, pages);
+      if (edition != 0) label = RankingSeason.label(league, edition);
+      if (metric == Metric.TABLE) {
+        int actual = tables(league, root, pages, edition);
+        // The current-season header can roll over before the last completed table does.
+        int header = season.optInt("year");
+        if (edition == 0 && actual > 0 && (actual != header || label.isEmpty()))
+          label = RankingSeason.label(league, RankingSeason.edition(league, actual));
+      } else if (nbaPlayers) basketball(root, metric, pages, clubs, edition);
+      else football(root, league, metric, pages, edition);
+      return new Rankings(league, metric, label, pages, edition);
     } catch (JSONException ex) {
       throw new IOException("Invalid ranking payload", ex);
     }
   }
 
-  private Match.Team team(League league, JSONObject t, String teamId) {
+  Match.Team team(League league, JSONObject t, String teamId, int year) {
     String id = t.optString("id", teamId);
-    String fallback = league.basketball() ? names.get("nba." + id, 2, "–") : "–";
+    String fallback = names.get(league.sport() + "." + id, 2, "–");
     String en = t.optString("displayName", t.optString("name", fallback));
-    String logo = names.badge(league, id, t);
     String code = league.basketball() ? names.get("nba." + id, 3, "") : "";
     String abbreviation = t.optString("abbreviation");
+    String logo = names.badge(league, id, t);
     if (abbreviation.isEmpty()) abbreviation = code.isEmpty() ? "–" : code.toUpperCase(Locale.US);
-    return new Match.Team(
-        id,
-        en,
-        names.get(league.sport() + "." + id, 1, en),
-        t.optString("shortDisplayName", en),
-        abbreviation,
-        logo,
-        "",
-        color(t.optString("color")),
-        -1,
-        -1,
-        Collections.emptyList(),
-        Collections.emptyMap());
+    Match.Team record =
+        new Match.Team(
+            id,
+            en,
+            names.get(league.sport() + "." + id, 1, en),
+            t.optString("shortDisplayName", en),
+            abbreviation,
+            logo,
+            "",
+            color(t.optString("color")),
+            -1,
+            -1,
+            Collections.emptyList(),
+            Collections.emptyMap());
+    if (league.basketball()) return HistoricalTeams.season(record, year);
+    return league.nationalTeams() ? record : FootballCrests.competition(league, record, year);
   }
 
   private static String[] cells(Map<String, String> source, String[] keys) {
@@ -93,21 +104,35 @@ final class RankingParser {
     return line;
   }
 
-  private void tables(League league, JSONObject root, List<Page> pages)
+  private int tables(League league, JSONObject root, List<Page> pages, int edition)
       throws JSONException, IOException {
-    root.getJSONArray("children");
-    for (JSONObject group : list(root, "children")) {
+    if (root.optJSONObject("standings") == null) root.getJSONArray("children");
+    int actual = 0;
+    boolean unknown = false;
+    List<JSONObject> groups = list(root, "children");
+    if (groups.isEmpty() && root.has("standings")) groups.add(root);
+    for (JSONObject group : groups) {
       JSONObject table = obj(group, "standings");
+      if (!list(table, "entries").isEmpty()) {
+        int year = table.optInt("season");
+        if (year < 1900 || year > 9999) unknown = true;
+        else if (actual != 0 && actual != year) throw new IOException("Mixed standings years");
+        else actual = year;
+      }
       List<Row> rows = new ArrayList<>();
       Set<String> seen = new HashSet<>();
       for (JSONObject entry : list(table, "entries")) {
-        Match.Team team = team(league, obj(entry, "team"), "");
+        Match.Team team = team(league, obj(entry, "team"), "", edition);
         if (team.id.isEmpty() || !seen.add(team.id)) continue;
         Map<String, String> values = stats(entry, "stats");
         String order = values.get(league.basketball() ? "playoffSeed" : "rank");
         int rank = order != null && order.matches("[1-9][0-9]{0,3}") ? Integer.parseInt(order) : 0;
         Row line =
             new Row(rank, team, "", cells(values, league.basketball() ? NBA_KEYS : FOOT_KEYS));
+        // Earlier NBA tables can encode missing scoring averages as a pair of zeroes.
+        if (league.basketball() && line.cells[4].equals("0.0") && line.cells[5].equals("0.0"))
+          line.cells[4] = line.cells[5] = "–";
+        if (league.basketball()) line.scoring = TeamScoring.counts(entry, line.cells);
         String source = obj(entry, "note").optString("description", "").toLowerCase(Locale.US);
         if (source.contains("relegation")) line.zone = "REL";
         else if (source.contains("champions league")) line.zone = "UCL";
@@ -119,20 +144,35 @@ final class RankingParser {
         throw new IOException("Malformed standings");
       Collections.sort(
           rows,
-          (a, b) ->
-              Integer.compare(
-                  a.rank == 0 ? Integer.MAX_VALUE : a.rank,
-                  b.rank == 0 ? Integer.MAX_VALUE : b.rank));
+          (a, b) -> {
+            if (league.basketball() && a.rank == 0 && b.rank == 0)
+              return Double.compare(winRate(b), winRate(a));
+            return Integer.compare(
+                a.rank == 0 ? Integer.MAX_VALUE : a.rank, b.rank == 0 ? Integer.MAX_VALUE : b.rank);
+          });
       String title = group.optString("name");
       if (!league.groups()
           && league != League.MLS
           && !league.basketball()
+          && !title.startsWith("Group ")
           && !title.equals("League Phase")) title = "";
       paginate(pages, title, rows);
     }
+    if (unknown && actual > 0 && obj(root, "season").optInt("year", actual) != actual)
+      throw new IOException("Ambiguous standings year");
+    return actual;
   }
 
-  private void football(JSONObject root, League league, Metric metric, List<Page> pages)
+  private static double winRate(Row team) {
+    try {
+      return Double.parseDouble(team.cells[2]);
+    } catch (NumberFormatException ignored) {
+      return -1;
+    }
+  }
+
+  private void football(
+      JSONObject root, League league, Metric metric, List<Page> pages, int edition)
       throws JSONException {
     // A successful but not yet populated competition has no stats array.
     if (!root.has("stats")
@@ -156,7 +196,7 @@ final class RankingParser {
         rows.add(
             new Row(
                 rank,
-                team(league, obj(a, "team"), ""),
+                team(league, obj(a, "team"), "", edition),
                 name,
                 cells,
                 names.player(league, a, "", "", new String[0])));
@@ -166,48 +206,28 @@ final class RankingParser {
     }
   }
 
-  private void basketball(JSONObject root, Metric metric, List<Page> pages)
+  private void basketball(
+      JSONObject root, Metric metric, List<Page> pages, Map<String, Row> clubs, int edition)
       throws JSONException, IOException {
-    root.getJSONArray("athletes");
-    Map<String, JSONArray> columns = new HashMap<>();
-    for (JSONObject col : list(root, "categories"))
-      columns.put(col.optString("name"), col.optJSONArray("names"));
     List<Row> rows = new ArrayList<>();
-    String sort = metric.field.substring(metric.field.indexOf('.') + 1);
-    double previous = Double.POSITIVE_INFINITY;
-    int rank = 0;
-    for (JSONObject item : list(root, "athletes")) {
-      JSONObject a = obj(item, "athlete");
-      String name = PlayerNames.full(a);
-      if (name.isEmpty()) continue;
-      Map<String, String> values = new HashMap<>();
-      double score = Double.NaN;
-      for (JSONObject category : list(item, "categories")) {
-        JSONArray keys = columns.get(category.optString("name")),
-            totals = category.optJSONArray("totals"),
-            raw = category.optJSONArray("values");
-        if (keys == null || totals == null) continue;
-        for (int i = 0; i < keys.length(); i++) {
-          String key = keys.optString(i);
-          values.put(key, totals.optString(i, "–"));
-          if (sort.equals(key))
-            score = raw == null ? totals.optDouble(i, Double.NaN) : raw.optDouble(i, Double.NaN);
-        }
-      }
-      if (Double.isNaN(score)) continue;
-      if (score > previous + 0.000001) throw new IOException("Unexpected player ranking order");
-      if (score != previous) rank = rows.size() + 1;
-      previous = score;
-      rows.add(
-          new Row(
-              rank,
-              team(League.NBA, obj(a, "team"), a.optString("teamId")),
-              name,
-              cells(values, NBA_PLAYER),
-              names.player(League.NBA, a, "", "", new String[0])));
+    for (NbaLeaders.Line line : NbaLeaders.parse(root, metric, edition, clubs)) {
+      JSONObject athlete = line.athlete;
+      String id = athlete.optString("teamId");
+      if (id.isEmpty()) id = obj(athlete, "team").optString("id");
+      Row matched = clubs == null ? null : clubs.get(id);
+      if (clubs != null && matched == null) continue;
+      Match.Team club =
+          matched != null ? matched.team : team(League.NBA, obj(athlete, "team"), id, edition);
+      String name = PlayerNames.full(athlete);
+      Match.Player player =
+          athlete.optString("id").matches("[0-9]{1,16}")
+              ? names.player(League.NBA, athlete, "", "", new String[0])
+              : new Match.Player(
+                  "", name, PlayerNames.compact(athlete, name), "", "", "", new String[0]);
+      rows.add(new Row(line.rank, club, name, line.cells, player));
     }
     if (root.getJSONArray("athletes").length() > 0 && rows.isEmpty())
-      throw new IOException("Missing player ranking columns");
+      throw new IOException("No verified NBA player rows");
     paginate(pages, "", rows);
   }
 }

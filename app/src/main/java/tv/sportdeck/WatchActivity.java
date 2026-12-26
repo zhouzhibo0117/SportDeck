@@ -6,7 +6,7 @@ import android.os.*;
 import android.view.*;
 import tv.sportdeck.Deck.Key;
 
-/** Native player with parallel quality checks. */
+/** Native player. Automatic quality checks wait for sustained playback. */
 public final class WatchActivity extends Activity implements SurfaceHolder.Callback {
   private WatchScore scoreboard;
   private final Handler ui = new Handler(Looper.getMainLooper());
@@ -21,6 +21,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   private boolean english, dead, prepared, rendered, paused, hold;
   private int current = -1, selected, pending = -1;
   private long deadline;
+  private final PlaybackWarmup warmup = new PlaybackWarmup(ui, this::afterFirstFrame);
   private final VideoProbe probe = new VideoProbe(ui);
   private int comparing = -1, restore = -1, recovering = -1;
 
@@ -153,6 +154,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   }
 
   private void keepCurrent() {
+    warmup.stop();
     comparing = -1;
     probe.close();
     selection.manual();
@@ -213,41 +215,8 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
               fail(index);
             }
           });
-      p.setOnInfoListener(
-          (mp, what, extra) -> {
-            if (mp != player || dead) return true;
-            if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
-              timer.stop();
-              if (!rendered && hud.motion.target == index) hud.motion.finish(false, false);
-              rendered = true;
-              restore = -1;
-              selection.rendered(index, mp.getVideoWidth(), mp.getVideoHeight());
-              if (recovering == index && !hold)
-                hud.info(
-                    hud.tr("切换失败 · 已恢复原线路", "Switch failed · Previous feed restored"),
-                    selection.display(index, english),
-                    true);
-              else status();
-              recovering = -1;
-              ui.postDelayed(
-                  () -> {
-                    if (player == mp) afterFirstFrame();
-                  },
-                  250);
-            } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START
-                && pending < 0
-                && rendered
-                && !paused) hud.info(title, hud.tr("正在缓冲…", "Buffering…"), false);
-            else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END
-                && rendered
-                && !paused
-                && pending < 0) status();
-            return true;
-          });
-      p.setOnPreparedListener(
-          mp -> {
-            if (mp == player && !dead) ready(mp, index);
-          });
+      p.setOnInfoListener((mp, what, extra) -> info(mp, index, what));
+      p.setOnPreparedListener(mp -> ready(mp, index));
       timer.start(
           () -> {
             if (player == p && !dead && !rendered) fail(index);
@@ -259,7 +228,38 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     }
   }
 
+  private boolean info(MediaPlayer mp, int index, int what) {
+    if (mp != player || dead) return true;
+    if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
+      timer.stop();
+      if (!rendered && hud.motion.target == index) hud.motion.finish(false, false);
+      rendered = true;
+      restore = -1;
+      selection.rendered(index, mp.getVideoWidth(), mp.getVideoHeight());
+      if (recovering == index && !hold)
+        hud.info(
+            hud.tr("切换失败 · 已恢复原线路", "Switch failed · Previous feed restored"),
+            selection.display(index, english),
+            true);
+      else status();
+      recovering = -1;
+      if (comparing >= 0 && mp.getVideoHeight() < 1080) warmup.start(mp, deadline);
+    } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START
+        && pending < 0
+        && rendered
+        && !paused) {
+      if (comparing >= 0) {
+        cancelLookup();
+        keepCurrent();
+      }
+      hud.info(title, hud.tr("正在缓冲…", "Buffering…"), false);
+    } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END && rendered && !paused && pending < 0)
+      status();
+    return true;
+  }
+
   private void ready(MediaPlayer mp, int index) {
+    if (mp != player || dead) return;
     try {
       selection.measured(index, mp.getVideoWidth(), mp.getVideoHeight());
       int chosen = selection.prepared(index, SystemClock.elapsedRealtime() < deadline);
@@ -302,6 +302,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   }
 
   private void pausePlayback() {
+    warmup.stop();
     try {
       hold = true;
       timer.stop();
@@ -381,6 +382,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   }
 
   private void releasePlayer() {
+    warmup.stop();
     timer.stop();
     MediaPlayer old = player;
     player = null;

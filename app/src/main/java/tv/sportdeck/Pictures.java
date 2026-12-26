@@ -12,11 +12,13 @@ final class Pictures {
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Disk files;
   private final LogoCache logos;
+  private final CrestResources bundled;
   private final LruCache<String, Bitmap> memory, badges;
   // A tiny prefiltered stadium texture gives controls local colour without blurring entire frames.
   private final Map<Bitmap, Bitmap> frosted = new WeakHashMap<>();
 
   final Map<Bitmap, Artwork> art = new WeakHashMap<>();
+  private final Map<Bitmap, Bitmap> mini = new IdentityHashMap<>();
   private final Map<Bitmap, ImageBrush> portraits = new IdentityHashMap<>();
 
   Paint portrait(Bitmap bitmap, RectF dst) {
@@ -57,6 +59,7 @@ final class Pictures {
     return backdrop;
   }
 
+  boolean cacheOnly;
   private final Runnable invalidate;
   private final Set<String> visible = new HashSet<>();
   private final Map<String, Load> requests = new HashMap<>();
@@ -65,12 +68,14 @@ final class Pictures {
   private final Map<String, Long> expiry = new HashMap<>();
   private final ExecutorService diskWorker = Executors.newSingleThreadExecutor();
   private final ExecutorService badgeReader = Executors.newSingleThreadExecutor();
-  private ExecutorService pool, crestPool;
+  private ExecutorService pool, crestPool, seasonPool;
   private volatile int generation;
 
-  Pictures(File cache, File privateFiles, Runnable invalidate) {
-    files = new Disk(new File(cache, "art-v1"), StoragePanel.PHOTO_MIB * 1024L * 1024);
-    logos = new LogoCache(new File(privateFiles, "logos-v1"));
+  Pictures(android.content.Context context, Runnable invalidate) {
+    bundled = new CrestResources(context);
+    files =
+        new Disk(new File(context.getCacheDir(), "art-v1"), StoragePanel.PHOTO_MIB * 1024L * 1024);
+    logos = new LogoCache(new File(context.getFilesDir(), "logos-v1"));
     diskWorker.execute(files::trim);
     this.invalidate = invalidate;
     long heap = Runtime.getRuntime().maxMemory();
@@ -82,12 +87,14 @@ final class Pictures {
     return new LruCache<String, Bitmap>(budget) {
       @Override
       protected int sizeOf(String key, Bitmap bmp) {
-        return bmp.getAllocationByteCount();
+        Bitmap small = mini.get(bmp);
+        return bmp.getAllocationByteCount() + (small == null ? 0 : small.getAllocationByteCount());
       }
 
       @Override
       protected void entryRemoved(boolean evicted, String key, Bitmap old, Bitmap replacement) {
         portraits.remove(old);
+        mini.remove(old);
         if (replacement == null) expiry.remove(key);
       }
     };
@@ -103,7 +110,8 @@ final class Pictures {
     generation++;
     if (pool != null) pool.shutdownNow();
     if (crestPool != null) crestPool.shutdownNow();
-    pool = crestPool = null;
+    if (seasonPool != null) seasonPool.shutdownNow();
+    pool = crestPool = seasonPool = null;
     for (Load job : requests.values()) job.cancel();
     requests.clear();
     visible.clear();
@@ -192,13 +200,35 @@ final class Pictures {
   boolean hasBadge(String url) {
     return !url.isEmpty()
         && (badges.get(url) != null
+            || badges.get(url + "#small") != null
+            || badges.get(url + "#ink") != null
+            || badges.get(url + "#night") != null
+            || badges.get(url + "#night#small") != null
+            || SeasonMarks.preferred(url) != null && badges.get(SeasonMarks.preferred(url)) != null
             || memory.get(url + "#128") != null
             || memory.get(url + "#256") != null);
   }
 
-  Bitmap get(String url, float width) {
+  Bitmap get(String url, float width, boolean darkCrest) {
     if (url == null || url.isEmpty()) return null;
-    // All crest slots use the same source and working resolution, including the 208-unit profile.
+    // Keep the original year-specific reference in profiles and favourites. Cache HD versions
+    // by design so multiple seasons share a download. A cached original can paint immediately.
+    int resource = bundled.index.id(url, darkCrest);
+    if (resource != 0) return lookup(url, width, resource, false);
+    String hd = SeasonMarks.preferred(url);
+    if (hd != null) {
+      Bitmap best = lookup(hd, width, 0, darkCrest);
+      if (best != null) return sized(best, width);
+    }
+    return sized(lookup(url, width, 0, darkCrest), width);
+  }
+
+  private Bitmap sized(Bitmap original, float width) {
+    Bitmap small = width <= 64 ? mini.get(original) : null;
+    return small == null ? original : small;
+  }
+
+  private Bitmap lookup(String url, float width, int resource, boolean darkCrest) {
     boolean emblem = LogoCache.accepts(url);
     LruCache<String, Bitmap> store = emblem ? badges : memory;
     int target =
@@ -207,7 +237,12 @@ final class Pictures {
             : Web.portrait(url)
                 ? 256
                 : width > 1000 ? 1440 : width > 200 ? 384 : width > 100 ? 256 : 128;
-    String key = emblem ? url : url + "#" + target;
+    if (resource != 0) target = width <= 96 ? 128 : 512;
+    String key =
+        resource != 0
+            ? bundled.index.key(url, resource, target)
+            : emblem ? url : url + "#" + target;
+    if (darkCrest && resource == 0 && CrestInk.find(url) != null) key += "#ink";
     visible.add(key);
     Bitmap cached = store.get(key);
     long now = SystemClock.elapsedRealtime();
@@ -217,12 +252,13 @@ final class Pictures {
       store.remove(key);
     }
     Long failed = retry.get(url);
-    if (pool == null || requests.containsKey(key) || failed != null && now < failed) return null;
-    if (!Web.allowed(url, true)) {
+    if (cacheOnly || pool == null || requests.containsKey(key) || failed != null && now < failed)
+      return null;
+    if (resource == 0 && !Web.allowed(url, true)) {
       retry.put(url, Long.MAX_VALUE);
       return null;
     }
-    Load job = new Load(key, url, target, emblem);
+    Load job = new Load(key, url, target, emblem, resource);
     requests.put(key, job);
     job.task = (emblem ? badgeReader : diskWorker).submit(job::readCache);
     return null;
@@ -236,12 +272,14 @@ final class Pictures {
     final String key, url, compact;
     final boolean emblem;
     LogoCache.Saved saved;
-    final int target, token = generation;
+    final int target, resource, token = generation;
     long retryAfter = 60000;
+    boolean retried;
     final Runnable startNetwork = this::downloadIfVisible;
     Future<?> task;
 
-    Load(String key, String url, int target, boolean emblem) {
+    Load(String key, String url, int target, boolean emblem, int resource) {
+      this.resource = resource;
       this.key = key;
       this.url = url;
       this.emblem = emblem;
@@ -261,14 +299,35 @@ final class Pictures {
           && visible.contains(key);
     }
 
+    private Bitmap decode(byte[] bytes) {
+      Bitmap result = PictureDecoder.decode(bytes, target, url);
+      return result != null && key.endsWith("#ink")
+          ? BadgeBitmap.contrast(result, CrestInk.find(url), bytes)
+          : result;
+    }
+
     void readCache() {
       if (token != generation) return;
+      if (resource != 0) {
+        try {
+          complete(bundled.render(resource, target), Long.MAX_VALUE / 2);
+        } catch (RuntimeException unsupported) {
+          main.post(
+              () -> {
+                if (!current()) return;
+                requests.remove(key);
+                bundled.index.unavailable(url, resource);
+                invalidate.run();
+              });
+        }
+        return;
+      }
       if (emblem) {
         long now = System.currentTimeMillis();
         saved = logos.get(url, now);
         if (saved != null && saved.fresh(now)) {
           try {
-            Bitmap image = decode(saved.response.bytes, target);
+            Bitmap image = decode(saved.response.bytes);
             if (image != null) {
               complete(image, saved.expires - now);
               return;
@@ -289,7 +348,7 @@ final class Pictures {
       if (entry == null && !compact.equals(url)) entry = files.get(url, System.currentTimeMillis());
       if (entry != null) {
         try {
-          Bitmap bmp = decode(entry.data, target);
+          Bitmap bmp = decode(entry.data);
           if (bmp != null) {
             if (emblem)
               synchronized (logos) {
@@ -309,8 +368,10 @@ final class Pictures {
 
     void downloadIfVisible() {
       if (!current()) return;
+      boolean hd = SeasonMarks.allowed(url) || ClubMarks.mapped(url);
+      if (hd && seasonPool == null) seasonPool = Executors.newFixedThreadPool(3);
       task =
-          (emblem ? crestPool : pool)
+          (hd ? seasonPool : emblem ? crestPool : pool)
               .submit(
                   () -> {
                     Bitmap bmp = null;
@@ -320,7 +381,7 @@ final class Pictures {
                       try {
                         Web.Response response =
                             emblem ? Web.logo(source, saved) : Web.get(source, true);
-                        bmp = decode(response.bytes, target);
+                        bmp = decode(response.bytes);
                         ttl = response.cacheSeconds * 1000;
                         synchronized (emblem ? logos : files) {
                           if (token == generation && !Thread.currentThread().isInterrupted()) {
@@ -338,6 +399,15 @@ final class Pictures {
                         // validation.
                         if (source.equals(url)) retryAfter = 6 * 60 * 60000L;
                       } catch (IOException | RuntimeException ignored) {
+                        if (hd
+                            && !retried
+                            && ignored instanceof IOException
+                            && token == generation
+                            && !Thread.currentThread().isInterrupted()) {
+                          retried = true;
+                          main.postDelayed(startNetwork, 600);
+                          return;
+                        }
                         // A size-specific CDN transformation can be missing even if the original
                         // exists.
                       }
@@ -361,11 +431,17 @@ final class Pictures {
           && !Web.trophy(url)
           && !url.contains("/leaguelogos/")
           && !url.contains("/teamlogos/leagues/")) {
-        int w = result.getWidth();
-        sample =
-            Artwork.crest(
-                w, result.getHeight(), (y, row) -> result.getPixels(row, 0, w, 0, y, w, 1));
+        sample = BadgeBitmap.measure(result);
       }
+      Bitmap small =
+          resource == 0
+                  && sample != null
+                  && (SeasonMarks.allowed(url)
+                      || HistoricalTeams.allowed(url)
+                      || ClubMarks.mapped(url))
+              ? BadgeBitmap.reduce(result, 80)
+              : null;
+      Artwork tiny = small == null ? null : BadgeBitmap.measure(small);
       Artwork measured = sample;
       Bitmap blur = result != null && target > 1000 ? diffuse(result) : null;
       main.post(
@@ -381,29 +457,16 @@ final class Pictures {
             retry.remove(url);
             if (measured != null) art.put(result, measured);
             if (blur != null) frosted.put(result, blur);
+            if (small != null && small != result) {
+              mini.put(result, small);
+              art.put(small, tiny);
+            }
             store.put(key, result);
             if (lifetime <= 0) transientFrames.add(key);
             else expiry.put(key, SystemClock.elapsedRealtime() + lifetime);
             invalidate.run();
           });
     }
-  }
-
-  private static Bitmap decode(byte[] data, int target) {
-    BitmapFactory.Options o = new BitmapFactory.Options();
-    o.inJustDecodeBounds = true;
-    BitmapFactory.decodeByteArray(data, 0, data.length, o);
-    if (o.outWidth <= 0 || o.outHeight <= 0 || o.outWidth > 12000 || o.outHeight > 12000)
-      return null;
-    o.inJustDecodeBounds = false;
-    o.inSampleSize = 1;
-    while (Math.max(o.outWidth, o.outHeight) / o.inSampleSize > target * 1.5f
-        || (long) o.outWidth * o.outHeight / o.inSampleSize / o.inSampleSize > 2400000L)
-      o.inSampleSize *= 2;
-    Bitmap decoded = BitmapFactory.decodeByteArray(data, 0, data.length, o);
-    // Warm the decoded texture on this worker before the first TV frame using it.
-    if (decoded != null && !Thread.currentThread().isInterrupted()) decoded.prepareToDraw();
-    return decoded;
   }
 
   void retryPortrait(Deck deck) {

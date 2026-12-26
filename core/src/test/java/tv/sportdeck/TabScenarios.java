@@ -83,7 +83,7 @@ final class TabScenarios {
   }
 
   void schedule() {
-    keys(UP, RIGHT, DOWN);
+    keys(UP, RIGHT, DOWN, OK);
     check(d.page == SCHEDULE && !d.navigation && d.filterFocus, "down enters schedule");
     keys(DOWN, DOWN);
     check(d.filter == League.PREMIER.position() + 1, "Premier League selection");
@@ -105,10 +105,11 @@ final class TabScenarios {
     check(d.filterFocus && d.page == SCHEDULE, "schedule Back returns to leagues");
     keys(BACK);
     tab(1);
-    keys(RIGHT);
-    tab(2);
-    check(d.browse.league == League.PREMIER, "carry competition into Results");
-    keys(LEFT);
+    keys(DOWN, RIGHT);
+    check(
+        d.page == SCHEDULE && d.timeline.league() == League.PREMIER,
+        "carry competition into date controls");
+    keys(LEFT, OK, BACK);
     tab(1);
     check(
         d.filter == League.PREMIER.position() + 1 && d.current().key.equals(key),
@@ -121,11 +122,13 @@ final class TabScenarios {
   }
 
   void detailRoutes() throws Exception {
-    keys(RIGHT, DOWN, RIGHT, OK);
+    keys(DOWN, RIGHT, RIGHT, RIGHT, OK);
     check(d.menu.active() && d.menu.cursor == 1, "date action has a useful default");
-    keys(BACK, BACK, BACK);
+    keys(BACK, BACK);
+    tab(1);
+    keys(RIGHT);
     tab(2);
-    keys(RIGHT, DOWN, RIGHT, RIGHT);
+    keys(RIGHT, DOWN, DOWN, OK, RIGHT);
     int metric = d.browse.metricIndex;
     keys(BACK, BACK);
     tab(3);
@@ -167,10 +170,10 @@ final class TabScenarios {
     original.bio =
         Archive.bio(new org.json.JSONObject().put("teamHistory", clubs), League.EURO, data.names);
     check(
-        original.bio.national.size() == 1
-            && original.bio.national.get(0).years.size() > 1
-            && original.bio.national.get(0).label(d).contains("2023–2026"),
-        "one national team target across wrapped seasons");
+        original.bio.national.size() == 2
+            && original.bio.national.get(0).label(d).equals("2017–2026")
+            && original.bio.national.get(1).label(d).equals("2012–2014"),
+        "merge adjacent international years but preserve an absence");
     keys(RIGHT, DOWN, DOWN);
     check(original.career.selected().team.id.equals("111"), "focus former club by ID");
     draw();
@@ -347,9 +350,10 @@ final class TabScenarios {
     board.effects = mode;
     long at = data.now;
     board.reconcile(at);
-    for (Deck.Key key : new Deck.Key[] {UP, RIGHT, DOWN, RIGHT}) board.input(key, at += 250);
+    for (Deck.Key key : new Deck.Key[] {UP, RIGHT, OK, RIGHT}) board.input(key, at += 250);
     check(board.page == SCHEDULE && !board.filterFocus && !board.navigation, "Enter from tab");
-    String expected = board.list().get(2).key;
+    int row = board.selected(board.list()) + 2;
+    String expected = board.list().get(row).key;
     for (Deck.Key key : new Deck.Key[] {DOWN, DOWN, DOWN, UP, DOWN, UP, DOWN, DOWN, UP, UP}) {
       board.input(key, at += 65);
       new DeckPainter(surface, board, at + 32).draw();
@@ -358,7 +362,7 @@ final class TabScenarios {
     }
     check(expected.equals(board.current().key), "Focus followed last input");
     board.input(NEXT, at += 250);
-    check(board.current().key.equals(board.list().get(8).key), "Next page, same row");
+    check(board.current().key.equals(board.list().get(row + 6).key), "Next page, same row");
     board.input(PREV, at += 250);
     board.input(OK, at += 100);
     check(
@@ -375,7 +379,7 @@ final class TabScenarios {
         "Back restores match across effects modes");
     board.input(BACK, at += 65);
     board.input(LEFT, at += 65);
-    check(board.menu.active() && board.menu.items.size() == 6, "Group picker after quick return");
+    check(board.menu.active() && board.menu.items.size() == 7, "Group picker after quick return");
     board.input(BACK, at += 65);
     check(
         board.filterFocus && !board.menu.active() && board.page == SCHEDULE,

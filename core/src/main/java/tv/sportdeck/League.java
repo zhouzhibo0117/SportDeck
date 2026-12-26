@@ -27,7 +27,12 @@ public enum League {
   ASIAN("afc.asian.cup", "亚洲杯", "Asian Cup"),
   CLUB_WORLD("fifa.cwc", "世俱杯", "Club World Cup"),
   AMERICAS("conmebol.america", "美洲杯", "Copa América"),
-  MLS("usa.1", "美职联", "MLS");
+  MLS("usa.1", "美职联", "MLS"),
+  CHAMPIONSHIP("eng.2", "英冠", "Championship"),
+  SEGUNDA("esp.2", "西乙", "LaLiga 2"),
+  SERIE_B("ita.2", "意乙", "Serie B"),
+  BUNDESLIGA_2("ger.2", "德乙", "2. Bundesliga"),
+  LIGUE_2("fra.2", "法乙", "Ligue 2");
 
   // One stable display order for navigation, search and filters. Fetch order and saved keys
   // are independent of where an item appears on screen.
@@ -41,6 +46,11 @@ public enum League {
               BUNDESLIGA,
               LIGUE_1,
               MLS,
+              CHAMPIONSHIP,
+              SEGUNDA,
+              SERIE_B,
+              BUNDESLIGA_2,
+              LIGUE_2,
               CHAMPIONS,
               EUROPA,
               CONFERENCE,
@@ -64,7 +74,11 @@ public enum League {
   }
 
   boolean startsGroup() {
-    return this == PREMIER || this == CHAMPIONS || this == FA_CUP || this == WORLD;
+    return this == PREMIER
+        || this == CHAMPIONSHIP
+        || this == CHAMPIONS
+        || this == FA_CUP
+        || this == WORLD;
   }
 
   private static final EnumSet<League> KNOCKOUT =
@@ -103,6 +117,16 @@ public enum League {
       }
     }
     switch (this) {
+      case CHAMPIONSHIP:
+        return "CH";
+      case SEGUNDA:
+        return "LL2";
+      case SERIE_B:
+        return "ITA 2";
+      case BUNDESLIGA_2:
+        return "BL2";
+      case LIGUE_2:
+        return "L2";
       case PREMIER:
         return "EPL";
       case BUNDESLIGA:

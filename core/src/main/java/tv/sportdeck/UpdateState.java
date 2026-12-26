@@ -33,6 +33,7 @@ final class UpdateState {
     }
   }
 
+  boolean isolated;
   private Phase phase = IDLE;
   private int generation;
   private AppRelease release;
@@ -77,6 +78,7 @@ final class UpdateState {
   }
 
   void press() {
+    if (isolated) return;
     if (busy()) {
       cancel();
       return;
@@ -113,6 +115,7 @@ final class UpdateState {
   }
 
   String command(Deck d) {
+    if (isolated) return "";
     if (busy()) return d.tr("取消", "Cancel");
     if (phase == AVAILABLE) return d.tr("下载并安装", "Download & install");
     if (phase == INSTALLING || phase == PERMISSION || phase == DONE) return "";
@@ -141,6 +144,7 @@ final class UpdateState {
   }
 
   String title(Deck d) {
+    if (isolated) return "SportDeck Beta  " + d.about.version();
     String title = d.tr(phase.zh, phase.en);
     if (phase == DOWNLOADING) return title + "   " + progress + "%";
     if (phase == AVAILABLE) return title + "   " + release.name;
@@ -148,6 +152,7 @@ final class UpdateState {
   }
 
   String detail(Deck d) {
+    if (isolated) return d.tr("测试版独立安装，保留正式版及其数据。", "Beta and the stable app keep separate data.");
     switch (phase) {
       case AVAILABLE:
         return size() + "   ·   " + d.tr("系统确认后安装", "Confirm on TV to install");
@@ -182,6 +187,7 @@ final class UpdateState {
   }
 
   String note(Deck d) {
+    if (isolated) return d.tr("仅通过 Beta 安装包更新", "Update using a Beta APK");
     if (phase == AVAILABLE) return d.tr(release.zh, release.en);
     if (phase == DOWNLOADING) return "";
     return d.tr("应用版本  ", "Installed  ") + d.about.version();

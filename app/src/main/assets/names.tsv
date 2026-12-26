@@ -299,11 +299,11 @@ honors.nba.9	nba=2022,2018,2017,2015,1975,1956,1947
 honors.soccer.102	uefa.europa=2021
 honors.soccer.103	ita.1=2022,2011,2004,1999,1996,1994,1993,1992,1988,1979,1968,1962,1959,1957,1955,1951|ita.coppa_italia=2003,1977,1973,1972,1967|uefa.champions=2007,2003,1994,1990,1989,1969,1963|fifa.cwc=2007
 honors.soccer.104	ita.1=2001,1983,1942|uefa.europa.conf=2022|ita.coppa_italia=2008,2007,1991,1986,1984,1981,1980,1969,1964
-honors.soccer.105	uefa.europa=2024|ita.coppa_italia=1963
+honors.soccer.105	uefa.europa=2024|ita.coppa_italia=1963|ita.2=2011
 honors.soccer.1068	uefa.europa=2018,2012,2010|esp.1=2021,2014,1996,1977,1973,1970,1966,1951,1950,1941,1940|esp.copa_del_rey=2013,1996,1992,1991,1985,1976,1972,1965,1961,1960
 honors.soccer.107	ita.1=1964,1941,1939,1937,1936|ita.coppa_italia=2025,1974,1970
 honors.soccer.110	uefa.europa=1998,1994,1991|ita.1=2026,2024,2021,2010,2009,2008,2007,2006,1989,1980,1971,1966,1965,1963,1954,1953,1940,1938,1930|ita.coppa_italia=2026,2023,2022,2011,2010,2006,2005,1982,1978,1939|uefa.champions=2010,1965,1964|fifa.cwc=2010
-honors.soccer.111	uefa.europa=1993,1990,1977|ita.1=2020,2019,2018,2017,2016,2015,2014,2013,2012,2003,2002,1998,1997,1995,1986,1984,1982,1981,1978,1977,1975,1973,1972,1967,1961,1960,1958,1952,1950,1935,1934,1933,1932,1931|ita.coppa_italia=2024,2021,2018,2017,2016,2015,1995,1990,1983,1979,1965,1960,1959,1942,1938|uefa.champions=1996,1985
+honors.soccer.111	uefa.europa=1993,1990,1977|ita.1=2020,2019,2018,2017,2016,2015,2014,2013,2012,2003,2002,1998,1997,1995,1986,1984,1982,1981,1978,1977,1975,1973,1972,1967,1961,1960,1958,1952,1950,1935,1934,1933,1932,1931|ita.coppa_italia=2024,2021,2018,2017,2016,2015,1995,1990,1983,1979,1965,1960,1959,1942,1938|uefa.champions=1996,1985|ita.2=2007
 honors.soccer.112	ita.1=2000,1974|ita.coppa_italia=2019,2013,2009,2004,2000,1998,1958
 honors.soccer.114	uefa.europa=1989|ita.1=2025,2023,1990,1987|ita.coppa_italia=2020,2014,2012,1987,1976,1962
 honors.soccer.11420	ger.dfb_pokal=2023,2022
@@ -311,17 +311,17 @@ honors.soccer.124	ger.dfb_pokal=2021,2017,2012,1989,1965|ger.1=2012,2011,2002,19
 honors.soccer.125	uefa.europa=2022,1980|ger.dfb_pokal=2018,1988,1981,1975,1974
 honors.soccer.131	uefa.europa=1988|ger.dfb_pokal=2024,1993|ger.1=2024
 honors.soccer.132	uefa.europa=1996|ger.dfb_pokal=2026,2020,2019,2016,2014,2013,2010,2008,2006,2005,2003,2000,1998,1986,1984,1982,1971,1969,1967,1966,1957|ger.1=2026,2025,2023,2022,2021,2020,2019,2018,2017,2016,2015,2014,2013,2010,2008,2006,2005,2003,2001,2000,1999,1997,1994,1990,1989,1987,1986,1985,1981,1980,1974,1973,1972,1969|uefa.champions=2020,2013,2001,1976,1975,1974|fifa.cwc=2020,2013
-honors.soccer.134	ger.dfb_pokal=2025,1997,1958,1954|ger.1=2007,1992,1984
+honors.soccer.134	ger.dfb_pokal=2025,1997,1958,1954|ger.1=2007,1992,1984|ger.2=2017
 honors.soccer.160	uefa.champions=2026,2025|fra.1=2026,2025,2024,2023,2022,2020,2019,2018,2016,2015,2014,2013,1994,1986|fra.coupe_de_france=2025,2024,2021,2020,2018,2017,2016,2015,2010,2006,2004,1998,1995,1993,1983,1982
 honors.soccer.162	uefa.euro=2020,1968|fifa.world=2006,1982,1938,1934
 honors.soccer.164	uefa.euro=2024,2012,2008,1964|fifa.world=2026,2010|uefa.nations=2023
 honors.soccer.165	fra.1=2001,1995,1983,1980,1977,1973,1966,1965|fra.coupe_de_france=2022,2000,1999,1979
 honors.soccer.166	fra.1=2021,2011,1954,1946|fra.coupe_de_france=2011,1955,1953,1948,1947,1946
 honors.soccer.169	fra.coupe_de_france=2019,1971,1965
-honors.soccer.174	fra.1=2017,2000,1997,1988,1982,1978,1963,1961|fra.coupe_de_france=1991,1985,1980,1963,1960
-honors.soccer.175	fra.1=1998|fra.coupe_de_france=2026
+honors.soccer.174	fra.1=2017,2000,1997,1988,1982,1978,1963,1961|fra.coupe_de_france=1991,1985,1980,1963,1960|fra.2=2013
+honors.soccer.175	fra.1=1998|fra.coupe_de_france=2026|fra.2=2009
 honors.soccer.17606	usa.1=2021
-honors.soccer.179	fra.coupe_de_france=2023,1957
+honors.soccer.179	fra.coupe_de_france=2023,1957|fra.2=2022
 honors.soccer.183	usa.1=2023,2020,2008
 honors.soccer.18418	usa.1=2018
 honors.soccer.187	usa.1=2024,2014,2012,2011,2005,2002
@@ -330,16 +330,16 @@ honors.soccer.202	fifa.world=2022,1986,1978|conmebol.america=2024,2021,1993,1991
 honors.soccer.20232	usa.1=2025
 honors.soccer.205	fifa.world=2002,1994,1970,1962,1958|conmebol.america=2019,2007,2004,1999,1997,1989,1949,1922,1919
 honors.soccer.243	uefa.europa=2023,2020,2016,2015,2014,2007,2006|esp.1=1946|esp.copa_del_rey=2010,2007,1948,1939,1935
-honors.soccer.244	esp.1=1935|esp.copa_del_rey=2022,2005,1977
+honors.soccer.244	esp.1=1935|esp.copa_del_rey=2022,2005,1977|esp.2=2015,2011
 honors.soccer.359	eng.1=2026,2004,2002,1998,1991,1989,1971,1953,1948,1938,1935,1934,1933,1931|eng.fa=2020,2017,2015,2014,2005,2003,2002,1998,1993,1979,1971,1950,1936,1930|eng.league_cup=1993,1987
 honors.soccer.360	uefa.europa=2017|uefa.champions=2008,1999,1968|fifa.cwc=2008|eng.1=2013,2011,2009,2008,2007,2003,2001,2000,1999,1997,1996,1994,1993,1967,1965,1957,1956,1952,1911,1908|eng.fa=2024,2016,2004,1999,1996,1994,1990,1985,1983,1977,1963,1948,1909|eng.league_cup=2023,2017,2010,2009,2006,1992
-honors.soccer.361	eng.1=1927,1909,1907,1905|eng.fa=1955,1952,1951,1932,1924,1910|eng.league_cup=2025
+honors.soccer.361	eng.1=1927,1909,1907,1905|eng.fa=1955,1952,1951,1932,1924,1910|eng.league_cup=2025|eng.2=2017,2010
 honors.soccer.362	uefa.europa=2026|uefa.champions=1982|eng.1=1981,1910,1900,1899,1897,1896,1894|eng.fa=1957,1920,1913,1905,1897,1895,1887|eng.league_cup=1996,1994,1977,1975,1961
 honors.soccer.363	uefa.europa=2019,2013|uefa.europa.conf=2025|uefa.champions=2021,2012|fifa.cwc=2025,2021|eng.1=2017,2015,2010,2006,2005,1955|eng.fa=2018,2012,2010,2009,2007,2000,1997,1970|eng.league_cup=2015,2007,2005,1998,1965
 honors.soccer.364	uefa.europa=2001,1976,1973|uefa.champions=2019,2005,1984,1981,1978,1977|fifa.cwc=2019|eng.1=2025,2020,1990,1988,1986,1984,1983,1982,1980,1979,1977,1976,1973,1966,1964,1947,1923,1922,1906,1901|eng.fa=2022,2006,2001,1992,1989,1986,1974,1965|eng.league_cup=2024,2022,2012,2003,2001,1995,1984,1983,1982,1981
 honors.soccer.367	uefa.europa=2025,1984,1972|eng.1=1961,1951|eng.fa=1991,1982,1981,1967,1962,1961,1921,1901|eng.league_cup=2008,1999,1973,1971
 honors.soccer.371	uefa.europa.conf=2023|eng.fa=1980,1975,1964
-honors.soccer.375	eng.1=2016|eng.fa=2021|eng.league_cup=2000,1997,1964
+honors.soccer.375	eng.1=2016|eng.fa=2021|eng.league_cup=2000,1997,1964|eng.2=2024,2014
 honors.soccer.382	uefa.champions=2023|fifa.cwc=2023|eng.1=2024,2023,2022,2021,2019,2018,2014,2012,1968,1937|eng.fa=2026,2023,2019,2011,1969,1956,1934,1904|eng.league_cup=2026,2021,2020,2019,2018,2016,2014,1976,1970
 honors.soccer.384	uefa.europa.conf=2026|eng.fa=2025
 honors.soccer.435	uefa.europa.conf=2024
@@ -349,7 +349,7 @@ honors.soccer.482	uefa.euro=2016|uefa.nations=2025,2019
 honors.soccer.7318	usa.1=2017
 honors.soccer.83	esp.1=2026,2025,2023,2019,2018,2016,2015,2013,2011,2010,2009,2006,2005,1999,1998,1994,1993,1992,1991,1985,1974,1960,1959,1953,1952,1949,1948,1945,1929|uefa.champions=2015,2011,2009,2006,1992|fifa.cwc=2015,2011,2009|esp.copa_del_rey=2025,2021,2018,2017,2016,2015,2012,2009,1998,1997,1990,1988,1983,1981,1978,1971,1968,1963,1959,1957,1953,1952,1951,1942,1928,1926,1925,1922,1920
 honors.soccer.86	uefa.europa=1986,1985|esp.1=2024,2022,2020,2017,2012,2008,2007,2003,2001,1997,1995,1990,1989,1988,1987,1986,1980,1979,1978,1976,1975,1972,1969,1968,1967,1965,1964,1963,1962,1961,1958,1957,1955,1954,1933,1932|uefa.champions=2024,2022,2018,2017,2016,2014,2002,2000,1998,1966,1960,1959,1958,1957,1956|fifa.cwc=2022,2018,2017,2016,2014|esp.copa_del_rey=2023,2014,2011,1993,1989,1982,1980,1975,1974,1970,1962,1947,1946,1936,1934,1917
-honors.soccer.89	esp.1=1982,1981|esp.copa_del_rey=2026,2020,1987
+honors.soccer.89	esp.1=1982,1981|esp.copa_del_rey=2026,2020,1987|esp.2=2010
 honors.soccer.93	esp.1=1984,1983,1956,1943,1936,1934,1931,1930|esp.copa_del_rey=2024,1984,1973,1969,1958,1956,1955,1950,1945,1944,1943,1933,1932,1931,1930,1923,1921,1916,1915,1914
 honors.soccer.94	uefa.europa=2004|esp.1=2004,2002,1971,1947,1944,1942|esp.copa_del_rey=2019,2008,1999,1979,1967,1954,1949,1941
 honors.soccer.9726	usa.1=2019,2016
@@ -4359,33 +4359,33 @@ honors.soccer.2533	uefa.europa=2008
 honors.soccer.1963	uefa.europa=2005
 honors.soccer.142	uefa.europa=2002,1974|uefa.champions=1970
 honors.soccer.432	uefa.europa=2000
-honors.soccer.115	uefa.europa=1999,1995|ita.coppa_italia=2002,1999,1992
-honors.soccer.133	uefa.europa=1997|ger.dfb_pokal=2011,2002,2001,1972,1937
+honors.soccer.115	uefa.europa=1999,1995|ita.coppa_italia=2002,1999,1992|ita.2=2024
+honors.soccer.133	uefa.europa=1997|ger.dfb_pokal=2011,2002,2001,1972,1937|ger.2=2026,2022
 honors.soccer.139	uefa.europa=1992|uefa.champions=1995,1973,1972,1971
 honors.soccer.2556	uefa.europa=1987,1982
 honors.soccer.441	uefa.europa=1983
 honors.soccer.373	uefa.europa=1981|eng.1=1962|eng.fa=1978
-honors.soccer.268	uefa.europa=1979,1975|ger.dfb_pokal=1995,1973,1960|ger.1=1977,1976,1975,1971,1970
+honors.soccer.268	uefa.europa=1979,1975|ger.dfb_pokal=1995,1973,1960|ger.1=1977,1976,1975,1971,1970|ger.2=2008
 honors.soccer.148	uefa.europa=1978|uefa.champions=1988
 honors.soccer.2734	ita.1=1991|ita.coppa_italia=1994,1989,1988,1985
 honors.soccer.119	ita.1=1985
 honors.soccer.239	ita.1=1976,1949,1948,1947,1946,1943|ita.coppa_italia=1993,1971,1968,1943,1936
-honors.soccer.2925	ita.1=1970
+honors.soccer.2925	ita.1=1970|ita.2=2016
 honors.soccer.109	ita.1=1969,1956|ita.coppa_italia=2001,1996,1975,1966,1961,1940
-honors.soccer.90	esp.1=2000|esp.copa_del_rey=2002,1995
+honors.soccer.90	esp.1=2000|esp.copa_del_rey=2002,1995|esp.2=2012
 honors.soccer.120	ita.coppa_italia=1997
-honors.soccer.17530	ita.coppa_italia=1941
+honors.soccer.17530	ita.coppa_italia=1941|ita.2=2026
 honors.soccer.3263	ita.coppa_italia=1937
 honors.soccer.138	ger.dfb_pokal=2015|ger.1=2009
 honors.soccer.137	ger.dfb_pokal=2009,2004,1999,1994,1991,1961|ger.1=2004,1993,1988,1965
 honors.soccer.269	ger.dfb_pokal=2007,1962,1939,1935|ger.1=1968
-honors.soccer.130	ger.dfb_pokal=1996,1990|ger.1=1998,1991
+honors.soccer.130	ger.dfb_pokal=1996,1990|ger.1=1998,1991|ger.2=2010
 honors.soccer.2428	ger.dfb_pokal=1992
 honors.soccer.127	ger.dfb_pokal=1987,1976,1963|ger.1=1983,1982,1979|uefa.champions=1983
-honors.soccer.122	ger.dfb_pokal=1983,1978,1977,1968|ger.1=1978,1964
-honors.soccer.9707	ger.dfb_pokal=1980,1979
+honors.soccer.122	ger.dfb_pokal=1983,1978,1977,1968|ger.1=1978,1964|ger.2=2025,2019,2014
+honors.soccer.9707	ger.dfb_pokal=1980,1979|ger.2=2018
 honors.soccer.135	ger.dfb_pokal=1964,1942|ger.1=1966
-honors.soccer.4471	ger.dfb_pokal=1956,1955
+honors.soccer.4471	ger.dfb_pokal=1956,1955|ger.2=2007
 honors.soccer.9705	ger.dfb_pokal=1953
 honors.soccer.519	ger.dfb_pokal=1938
 honors.soccer.3067	ger.1=1967
@@ -4400,18 +4400,18 @@ honors.soccer.2026	fifa.cwc=2005
 honors.soccer.274	fra.1=2012|fra.coupe_de_france=1990,1929
 honors.soccer.159	fra.1=2009,1999,1987,1985,1984,1950|fra.coupe_de_france=2013,1987,1986,1941
 honors.soccer.167	fra.1=2008,2007,2006,2005,2004,2003,2002|fra.coupe_de_france=2012,2008,1973,1967,1964
-honors.soccer.172	fra.1=1996|fra.coupe_de_france=2005,2003,1996,1994
+honors.soccer.172	fra.1=1996|fra.coupe_de_france=2005,2003,1996,1994|fra.2=2024
 honors.soccer.178	fra.1=1981,1976,1975,1974,1970,1969,1968,1967,1964,1957|fra.coupe_de_france=1977,1975,1974,1970,1968,1962
-honors.soccer.180	fra.1=1979|fra.coupe_de_france=2001,1966,1951
-honors.soccer.3243	fra.1=1962,1960,1958,1955,1953,1949|fra.coupe_de_france=1958,1950
+honors.soccer.180	fra.1=1979|fra.coupe_de_france=2001,1966,1951|fra.2=2017
+honors.soccer.3243	fra.1=1962,1960,1958,1955,1953,1949|fra.coupe_de_france=1958,1950|fra.2=2018
 honors.soccer.2502	fra.1=1959,1956,1952,1951|fra.coupe_de_france=1997,1954,1952
 honors.soccer.272	fra.1=1938,1935|fra.coupe_de_france=2007,1937
 honors.soccer.22139	fra.1=1936|fra.coupe_de_france=1949,1945,1940,1939,1936
 honors.soccer.171	fra.coupe_de_france=2014,2009
-honors.soccer.273	fra.coupe_de_france=2002
-honors.soccer.173	fra.coupe_de_france=1981
-honors.soccer.3267	fra.coupe_de_france=1978
-honors.soccer.3236	fra.coupe_de_france=1959
+honors.soccer.273	fra.coupe_de_france=2002|fra.2=2025,2020
+honors.soccer.173	fra.coupe_de_france=1981|fra.2=2012
+honors.soccer.3267	fra.coupe_de_france=1978|fra.2=2016
+honors.soccer.3236	fra.coupe_de_france=1959|fra.2=2023,2008
 honors.soccer.11884	fra.coupe_de_france=1942,1928,1923,1922,1921
 honors.soccer.21306	fra.coupe_de_france=1932
 honors.soccer.455	uefa.euro=2004
@@ -4433,29 +4433,29 @@ honors.soccer.208	conmebol.america=2001
 honors.soccer.210	conmebol.america=1979,1953
 honors.soccer.211	conmebol.america=1975,1939
 honors.soccer.204	conmebol.america=1963
-honors.soccer.88	esp.copa_del_rey=2006,2000,1940,1929
+honors.soccer.88	esp.copa_del_rey=2006,2000,1940,1929|esp.2=2021
 honors.soccer.91	esp.copa_del_rey=2004,2001,1994,1986,1966,1964
 honors.soccer.84	esp.copa_del_rey=2003
 honors.soccer.365	eng.1=1995,1914,1912|eng.fa=1928,1891,1890,1886,1885,1884|eng.league_cup=2002
-honors.soccer.357	eng.1=1992,1974,1969|eng.fa=1972|eng.league_cup=1968
+honors.soccer.357	eng.1=1992,1974,1969|eng.fa=1972|eng.league_cup=1968|eng.2=2025,2020
 honors.soccer.368	eng.1=1987,1985,1970,1963,1939,1932,1928,1915,1891|eng.fa=1995,1984,1966,1933,1906
 honors.soccer.374	eng.1=1975,1972|eng.fa=1946
-honors.soccer.379	eng.1=1960,1921|eng.fa=1914
-honors.soccer.380	eng.1=1959,1958,1954|eng.fa=1960,1949,1908,1893|eng.league_cup=1980,1974
+honors.soccer.379	eng.1=1960,1921|eng.fa=1914|eng.2=2023,2016
+honors.soccer.380	eng.1=1959,1958,1954|eng.fa=1960,1949,1908,1893|eng.league_cup=1980,1974|eng.2=2018,2009
 honors.soccer.385	eng.1=1950,1949|eng.fa=2008,1939
-honors.soccer.366	eng.1=1936,1913,1902,1895,1893,1892|eng.fa=1973,1937
+honors.soccer.366	eng.1=1936,1913,1902,1895,1893,1892|eng.fa=1973,1937|eng.2=2007,2005
 honors.soccer.399	eng.1=1930,1929,1904,1903|eng.fa=1935,1907,1896|eng.league_cup=1991
 honors.soccer.335	eng.1=1926,1925,1924|eng.fa=1922
-honors.soccer.383	eng.1=1920|eng.fa=1968,1954,1931,1892,1888|eng.league_cup=1966
+honors.soccer.383	eng.1=1920|eng.fa=1968,1954,1931,1892,1888|eng.league_cup=1966|eng.2=2008
 honors.soccer.398	eng.1=1898|eng.fa=1925,1915,1902,1899
 honors.soccer.394	eng.1=1890,1889|eng.fa=1938,1889
 honors.soccer.350	eng.fa=2013
-honors.soccer.388	eng.fa=1987
+honors.soccer.388	eng.fa=1987|eng.2=2026
 honors.soccer.376	eng.fa=1976
 honors.soccer.358	eng.fa=1958,1929,1926,1923
 honors.soccer.346	eng.fa=1953
 honors.soccer.372	eng.fa=1947
-honors.soccer.347	eng.fa=1927
+honors.soccer.347	eng.fa=1927|eng.2=2013
 honors.soccer.397	eng.fa=1912
 honors.soccer.387	eng.fa=1911
 honors.soccer.340	eng.fa=1894
@@ -4464,10 +4464,10 @@ honors.soccer.392	eng.league_cup=2011,1963
 honors.soccer.369	eng.league_cup=2004
 honors.soccer.301	eng.league_cup=1988
 honors.soccer.311	eng.league_cup=1986
-honors.soccer.381	eng.league_cup=1985,1962
+honors.soccer.381	eng.league_cup=1985,1962|eng.2=2021,2019
 honors.soccer.336	eng.league_cup=1972
 honors.soccer.341	eng.league_cup=1969
-honors.soccer.334	eng.league_cup=1967
+honors.soccer.334	eng.league_cup=1967|eng.2=2011
 honors.soccer.628	afc.asian.cup=2015
 honors.soccer.627	afc.asian.cup=2011,2004,2000,1992
 honors.soccer.4375	afc.asian.cup=2007
@@ -4477,12 +4477,1395 @@ honors.soccer.469	afc.asian.cup=1976,1972,1968
 honors.soccer.461	afc.asian.cup=1964
 honors.soccer.451	afc.asian.cup=1960,1956
 award.ballon	金球奖	Ballon d'Or
-award.euro.mvp	欧洲杯最佳球员	EURO Player of the Tournament
-award.ucl.mvp	欧冠赛季最佳球员	Champions League Player of the Season
 award.ucl.final	欧冠决赛最佳球员	Champions League Final Player of the Match
 award.nations.mvp	欧国联决赛阶段最佳球员	Nations League Player of the Finals
 award.cwc.mvp	世俱杯金球奖	Club World Cup Golden Ball
-award.world.mvp	世界杯金球奖	World Cup Golden Ball
 award.uefa.super	欧洲超级杯	UEFA Super Cup
 award.eng.shield	英格兰社区盾	FA Community Shield
-medals.soccer.231828	2026:world.mvp:|2026:fifa.world:164|2026:eng.fa:382|2026:eng.league_cup:382|2024:ballon:|2024:euro.mvp:|2024:uefa.euro:164|2024:eng.1:382|2024:eng.shield:382|2023:ucl.mvp:|2023:ucl.final:|2023:nations.mvp:|2023:cwc.mvp:|2023:uefa.nations:164|2023:uefa.champions:382|2023:eng.1:382|2023:eng.fa:382|2023:fifa.cwc:382|2023:uefa.super:382|2022:eng.1:382|2021:eng.1:382|2021:eng.league_cup:382|2020:eng.league_cup:382|2019:eng.shield:382|2018:uefa.super:1068
+medals.soccer.231828	2026:fifa.world:164|2026:eng.fa:382|2026:eng.league_cup:382|2024:ballon:|2024:uefa.euro:164|2024:eng.1:382|2024:eng.shield:382|2023:ucl.final:|2023:nations.mvp:|2023:cwc.mvp:|2023:uefa.nations:164|2023:uefa.champions:382|2023:eng.1:382|2023:eng.fa:382|2023:fifa.cwc:382|2023:uefa.super:382|2022:eng.1:382|2021:eng.1:382|2021:eng.league_cup:382|2020:eng.league_cup:382|2019:eng.shield:382|2018:uefa.super:1068
+soccer.92	皇家奥维耶多	Real Oviedo
+soccer.106	巴里	Bari
+soccer.108	布雷西亚	Brescia
+soccer.117	雷吉纳	Reggina
+soccer.145	格罗宁根	FC Groningen
+soccer.153	乌得勒支	FC Utrecht
+soccer.154	维特斯	Vitesse
+soccer.168	色当	Sedan
+soccer.177	梅斯	Metz
+soccer.188	迈阿密融合	Miami
+soccer.192	坦帕湾暴徒	Tampa Bay
+soccer.228	莱昂	León
+soccer.232	墨西哥老虎	Tigres UANL
+soccer.238	切沃	Chievo Verona
+soccer.253	因弗内斯	Inverness Caledonian Thistle
+soccer.257	格拉斯哥流浪者	Rangers
+soccer.258	希伯尼安	Hibernian
+soccer.260	基尔马诺克	Kilmarnock
+soccer.263	阿伯丁	Aberdeen
+soccer.264	邓迪联	Dundee United
+soccer.266	马瑟韦尔	Motherwell
+soccer.267	圣约翰斯通	St Johnstone
+soccer.275	达根汉姆和雷德布里奇	Dagenham & Redbridge
+soccer.276	波士顿联	Boston Utd
+soccer.277	马盖特	Margate
+soccer.278	莫克姆	Morecambe
+soccer.279	唐卡斯特	Doncaster Rovers
+soccer.281	法恩伯勒	Farnborough
+soccer.282	绿色森林	Forest Green Rovers
+soccer.283	纽尼顿镇	Nuneaton Town
+soccer.284	约维尔	Yeovil Town
+soccer.286	绍斯波特	Southport
+soccer.287	赫里福德联	Hereford United
+soccer.288	诺斯维奇维多利亚	Northwich Victoria
+soccer.290	沃金	Woking
+soccer.291	特尔福德	Telford
+soccer.292	切斯特	Chester FC
+soccer.294	斯卡伯勒	Scarborough
+soccer.295	斯泰利布里奇	Stalybridge
+soccer.296	海耶斯	Hayes
+soccer.305	达灵顿	Darlington
+soccer.310	绍森德联	Southend United
+soccer.312	哈利法克斯镇	FC Halifax Town
+soccer.313	斯坎索普联	Scunthorpe United
+soccer.316	麦克尔斯菲尔德镇	Macclesfield Town
+soccer.317	拉什登钻石	Rushden & Diamonds
+soccer.321	托基联	Torquay United
+soccer.323	哈特尔浦联	Hartlepool United
+soccer.345	特兰米尔	Tranmere Rovers
+soccer.351	剑桥联	Cambridge United
+soccer.353	北安普顿	Northampton Town
+soccer.354	伯里	Bury
+soccer.389	吉灵汉姆	Gillingham
+soccer.401	沃尔索尔	Walsall
+soccer.438	罗森博格	Rosenborg
+soccer.440	基辅迪纳摩	Dynamo Kyiv
+soccer.442	莫斯科火车头	Lokomotiv Moscow
+soccer.484	布加勒斯特星	FCSB
+soccer.485	贝尔格莱德红星	Crvena Zvezda
+soccer.487	哈卡	FC Haka
+soccer.488	克拉科夫维斯瓦	Wisla Krakow
+soccer.491	哈姆斯塔德	Halmstad
+soccer.492	苏黎世草蜢	Grasshoppers
+soccer.495	蒂罗尔因斯布鲁克	Tirol Innsbruck
+soccer.496	塞尼察	FK Senica
+soccer.497	鲍里索夫巴特	BATE Borisov
+soccer.498	第比利斯迪纳摩	Dinamo Tbilisi
+soccer.500	卢布尔雅那奥林匹亚	Olimpija Ljubljana
+soccer.501	文茨皮尔斯	FK Ventspils
+soccer.502	赫尔辛基	HJK Helsinki
+soccer.503	戈里察	HIT Gorica
+soccer.504	巴库石油工人	Neftchi
+soccer.506	比尔基卡拉	Birkirkara
+soccer.507	米卡	Mika Ashtarak
+soccer.512	弗基尔	Fylkir
+soccer.513	博布鲁伊斯克	Belshina Bobruisk
+soccer.515	地拉那迪纳摩	Dinamo City
+soccer.523	维尔纽斯扎尔吉里斯	Zalgiris Vilnius
+soccer.524	特拉维夫马卡比	Maccabi Tel-Aviv
+soccer.525	利马索尔阿波罗	Apollon Limassol
+soccer.526	地拉那	SK Tirana
+soccer.527	索非亚中央陆军	CSKA Sofia
+soccer.528	索利戈尔斯克矿工	Shakhter Soligorsk
+soccer.529	埃尔夫斯堡	IF Elfsborg
+soccer.530	纳尔瓦特兰斯	Trans Narva
+soccer.532	德布勒森	Debrecen
+soccer.533	特拉维夫工人	Hapoel Tel-Aviv
+soccer.535	赫尔辛堡	Helsingborg
+soccer.536	迈帕	MyPa
+soccer.537	洛维奇利特克斯	Liteks Lovetch
+soccer.540	基希讷乌野牛	Zimbru Chisinau
+soccer.541	贝尔格莱德游击	Partizan Belgrade
+soccer.542	圣科洛马	Santa Coloma
+soccer.543	斯利马流浪者	Sliema Wanderers
+soccer.545	布加勒斯特快速	Rapid Bucuresti
+soccer.547	格雷文马赫	CS Grevenmacher
+soccer.551	萨拉热窝	FK Sarajevo
+soccer.552	马里迪莫	Maritimo
+soccer.555	华沙莱吉亚	Legia Warsaw
+soccer.559	标准列日	Standard Liege
+soccer.560	瓦尔达尔	Vardar
+soccer.561	瓦尔特克斯	Varteks
+soccer.562	瓦杜兹	FC Vaduz
+soccer.563	塔林弗洛拉	FC Flora Tallin
+soccer.565	格拉茨竞技	Liebherr Grazer AK
+soccer.566	托尔斯港HB	HB Torshavn
+soccer.567	奥西耶克	Osijek
+soccer.569	阿克拉内斯	Akranes
+soccer.571	格伦托兰	Glentoran
+soccer.573	格莱纳文	Glenavon
+soccer.574	谢尔伯恩	Shelbourne
+soccer.575	布隆德比	Brøndby IF
+soccer.576	新圣徒	The New Saints
+soccer.594	利贝雷茨	Liberec
+soccer.596	莫斯科迪纳摩	Dinamo Moscow
+soccer.600	第聂伯罗	Dnipro Dnipropetrovsk
+soccer.602	奥德	Odds BK
+soccer.605	塞萨洛尼基	PAOK
+soccer.606	韦斯特洛	KVC Westerlo
+soccer.610	里加斯孔托	Skonto Riga
+soccer.611	海法马卡比	Maccabi Haifa
+soccer.612	库塔伊西鱼雷	Torpedo Kutaisi
+soccer.613	莫济里斯拉维亚	Slavia Mozyr
+soccer.614	蒂拉斯波尔警长	Sheriff Tiraspol
+soccer.615	波希米亚人	Bohemians
+soccer.616	斯洛加	Sloga Jugomagnat
+soccer.618	斯库台维拉斯尼亚	KS Vllaznia
+soccer.619	马里博尔	NK Maribor
+soccer.621	巴里镇	Barry Town
+soccer.623	卢加诺	Lugano
+soccer.626	刘易斯	Lewes
+soccer.629	贝德福德镇	Bedford Town
+soccer.630	惠特比	Whitby
+soccer.632	奥尔德肖特	Aldershot Town
+soccer.633	奥尔特灵厄姆	Altrincham
+soccer.634	兰开斯特	Lancaster
+soccer.636	沃克索普	Worksop
+soccer.637	剑桥城	Cambridge City
+soccer.638	格雷斯竞技	Grays Athletic
+soccer.639	欣克利联	Hinckley Utd
+soccer.640	艾贝斯费特联	Ebbsfleet United
+soccer.641	凯特林镇	Kettering Town
+soccer.643	艾尔斯伯里联	Aylesbury Utd
+soccer.644	威灵	Welling
+soccer.645	塔姆沃思	Tamworth
+soccer.646	蒂弗顿镇	Tiverton Town
+soccer.647	布里格镇	Brigg Town
+soccer.648	坎维岛	Canvey Island
+soccer.649	伍斯特城	Worcester City
+soccer.858	萨普里萨	Saprissa
+soccer.938	亨克	Racing Genk
+soccer.989	巴塞尔	FC Basel
+soccer.994	索尔纳	AIK
+soccer.1032	洛克伦	KSC Lokeren
+soccer.1037	特拉维夫工人	Hapoel Tel Aviv
+soccer.1051	萨格勒布	FC Zagreb
+soccer.1382	奥地利维也纳	Austria Vienna
+soccer.1941	莫斯科斯巴达	Spartak Moscow
+soccer.1960	弗拉季高加索阿拉尼亚	Alania Vladikavkaz
+soccer.2256	博阿维斯塔	Boavista
+soccer.2276	吉达联合	Al Ittihad
+soccer.2339	尤尔加登	Djurgården
+soccer.2491	日利纳	MSK Zilina
+soccer.2493	叶里温凤凰	Pyunik
+soccer.2494	萨拉热窝铁路工人	Zeljeznicar Sarajevo
+soccer.2495	哈马比	Hammarby IF
+soccer.2496	布加勒斯特迪纳摩	Dinamo Bucuresti
+soccer.2497	尼科西亚希腊人竞技	Apoel Nicosia
+soccer.2498	萨拉埃格塞格	Zalaegerszegi TE
+soccer.2499	希伯尼安斯	Hibernians
+soccer.2503	阿雅克肖	AC Ajaccio
+soccer.2507	阿斯塔纳热尼斯	Zhenis Astana
+soccer.2508	坦佩雷联	Tampere United
+soccer.2509	波塔当	Portadown
+soccer.2510	托尔斯港B36	B36 Torshavn
+soccer.2511	考纳斯	FBK Kaunas
+soccer.2512	迪德朗日	F91 Dudelange
+soccer.2529	阿特劳	FK Atyrau
+soccer.2530	戈梅利	Gomel
+soccer.2531	塔林木业	TVMK Tallinn
+soccer.2534	利耶帕亚冶金	FK Metalurgs
+soccer.2535	波贝达	FK Pobeda
+soccer.2539	明斯克迪纳摩	Dinamo Minsk
+soccer.2540	塔林利瓦迪亚	FC Levadia Tallinn
+soccer.2542	希罗基布里耶格	Siroki Brijeg
+soccer.2546	欧登塞	Odense BK
+soccer.2547	克拉克斯维克	KI Klaksvik
+soccer.2550	阿诺索西斯	Anorthosis
+soccer.2551	地拉那游击	Partizani Tirana
+soccer.2552	苏杜瓦	FK Suduva
+soccer.2554	斯塔贝克	Stabaek
+soccer.2555	林菲尔德	Linfield
+soccer.2559	邓多克	Dundalk
+soccer.2560	班戈城	Bangor City
+soccer.2564	沙姆洛克流浪	Shamrock Rovers
+soccer.2565	兹沃勒	PEC Zwolle
+soccer.2571	韦尔瓦娱乐	Recreativo Huelva
+soccer.2582	巴斯大学	Team Bath
+soccer.2583	海布里奇	Heybridge
+soccer.2584	穆尔格林	Moor Green
+soccer.2585	朗科恩	Runcorn
+soccer.2586	哈文特和滑铁卢维尔	Havant & Waterlooville
+soccer.2587	哈罗盖特镇	Harrogate Town
+soccer.2589	斯塔福德流浪	Stafford Rangers
+soccer.2590	斯劳	Slough
+soccer.2591	哈罗盖特铁路	Harrogate Railway
+soccer.2592	黑斯廷斯联	Hastings Utd
+soccer.2593	圣奥尔本斯	St Albans
+soccer.2594	克劳利镇	Crawley Town
+soccer.2595	博勒姆伍德	Boreham Wood
+soccer.2596	沃克斯豪尔汽车	Vauxhall Motors
+soccer.2694	雷克雅未克	KR Reykjavik
+soccer.2696	莱奥塔尔	Leotar
+soccer.2698	瓦莱塔	Valletta
+soccer.2705	博尔尼西锡安	Sioni Bolnisi
+soccer.2706	埃克拉纳斯	FK Ekranas
+soccer.2709	希拉克	Shirak
+soccer.2710	鲁纳维克	NSI Runavik
+soccer.2712	德里城	Derry City
+soccer.2715	莫尔德	Molde
+soccer.2716	斯库台维拉斯尼亚	Vllaznia Shkoder
+soccer.2719	乌拉尔图	FC Urartu
+soccer.2720	马尔默	Malmö FF
+soccer.2722	伯尔尼年轻人	Young Boys
+soccer.2725	佩特扎尔卡	Artmedia Petrzalka
+soccer.2726	海牙	ADO Den Haag
+soccer.2729	布达佩斯MTK	MTK Hungaria
+soccer.2731	阿克灵顿	Accrington Stanley
+soccer.2735	锡耶纳	Siena
+soccer.2782	阿里斯	Aris Salonika
+soccer.2791	瓦勒伦加	Vålerenga
+soccer.2794	瑟罗克	Thurrock
+soccer.2795	霍恩彻奇	Hornchurch
+soccer.2796	希尔登	Shildon
+soccer.2797	索尔兹伯里城	Salisbury City
+soccer.2798	布拉德福德公园大道	Bradford P A
+soccer.2802	希斯顿	Histon
+soccer.2804	韦斯顿	Weston-super-Mare
+soccer.2805	格兰瑟姆	Grantham
+soccer.2808	毕晓普斯托福德	Bishop's Stortford
+soccer.2811	盖恩斯伯勒	Gainsborough
+soccer.2926	利沃诺	Livorno
+soccer.2927	卡昂	Caen
+soccer.2931	第比利斯WIT	Wit Georgia Tbilisi
+soccer.2932	莱尔	Rhyl
+soccer.2933	埃施青年	Jeunesse Esch
+soccer.2935	哈夫纳夫约杜尔	FH Hafnarfjordur
+soccer.2938	班斯卡比斯特里察杜克拉	Dukla Banska Bistryka
+soccer.2942	加拉茨钢铁	Otelul Galati
+soccer.2943	莫德里查	Modrica
+soccer.2948	马尔萨什洛克	Marsaxlokk FC
+soccer.2952	普罗夫迪夫火车头	Lokomotiv Plovdiv
+soccer.2959	俄斯特拉发矿工	Banik Ostrava
+soccer.2986	奥尔堡	AaB
+soccer.2988	里耶卡	Rijeka
+soccer.2995	沙托鲁	Chateauroux
+soccer.2997	亚琛	Alemannia Aachen
+soccer.3007	拉内利	Llanelli
+soccer.3019	苏黎世	FC Zürich
+soccer.3052	卡尔马	Kalmar FF
+soccer.3076	锡永	FC Sion
+soccer.3109	布拉克利镇	Brackley Town
+soccer.3110	梅德斯通联	Maidstone United
+soccer.3129	布罗姆利	Bromley
+soccer.3132	兰讷斯	Randers FC
+soccer.3138	盖茨黑德	Gateshead
+soccer.3146	斯泰利布里奇凯尔特	Stalybridge Celtic
+soccer.3163	布莱斯斯巴达	Blyth Spartans
+soccer.3165	阿尔弗里顿镇	Alfreton Town
+soccer.3170	第戎	Dijon FCO
+soccer.3200	尼奥尔	Chamois Niortais FC
+soccer.3207	伊斯特尔	FC Istres
+soccer.3217	雷德布里奇	Redbridge FC
+soccer.3222	伊斯特本	Eastbourne Borough
+soccer.3226	韦茅斯	Weymouth
+soccer.3231	萨顿联	Sutton United
+soccer.3240	萨勒尼塔纳	Salernitana
+soccer.3266	拉瓦勒	Stade Laval
+soccer.3278	奥勒松	Aalesund
+soccer.3327	海于格松	Haugesund
+soccer.3335	亚眠	SC Amiens
+soccer.3360	多姆扎莱	NK Domzale
+soccer.3364	科佩尔	FC Koper
+soccer.3472	马德拉国民	C.D. Nacional
+soccer.3519	贝莱嫩塞斯	Belenenses
+soccer.3535	斯彭尼穆尔镇	Spennymoor Town
+soccer.3547	伯斯库夫	Burscough
+soccer.3610	色格拉布鲁日	Cercle Brugge KSV
+soccer.3616	沙勒罗瓦	Royal Charleroi SC
+soccer.3634	耶夫勒	Gefle IF
+soccer.3651	拉姆斯盖特	Ramsgate
+soccer.3691	锡瓦斯体育	Sivasspor
+soccer.3706	前进之鹰	Go Ahead Eagles
+soccer.3713	费雷拉	Paços de Ferreira
+soccer.3726	图尔库国际	FC Inter Turku
+soccer.3748	庞特韦德拉	Pontevedra
+soccer.3759	里德	SV Josko Ried
+soccer.3770	阿伦	VfR Aalen
+soccer.3784	科布伦茨	TUS Koblenz
+soccer.3802	温布尔登	AFC Wimbledon
+soccer.3806	斯劳镇	Slough Town
+soccer.3822	阿维河	Rio Ave
+soccer.3828	布伦特里镇	Braintree Town
+soccer.3835	赫雷斯	Xerez
+soccer.3851	喀山红宝石	Rubin Kazan
+soccer.3852	罗斯托夫	Rostov
+soccer.3857	托顿	AFC Totton
+soccer.3885	拉赫蒂	FC Lahti
+soccer.3887	威尔德斯通	Wealdstone
+soccer.3889	耶丁	Yeading
+soccer.3897	伊斯特利	Eastleigh
+soccer.3899	哈罗	Harrow Borough
+soccer.3900	福克斯通	Folkestone Invicta
+soccer.3915	赫默尔亨普斯特德镇	Hemel Hempstead Town
+soccer.3929	特尔纳瓦斯巴达	FC Spartak Trnava
+soccer.3942	雷吉亚纳	Reggiana
+soccer.3943	奇塔代拉	Cittadella
+soccer.3954	诺瓦拉	Novara
+soccer.3958	斯帕尔	SPAL
+soccer.4002	波坦察	Potenza
+soccer.4032	布达佩斯MTK	MTK Budapest
+soccer.4039	拉纳卡	AEK Larnaca
+soccer.4056	斯佩齐亚	Spezia
+soccer.4093	克拉科维亚	Cracovia
+soccer.4100	卢宾扎格勒比	Zaglebie Lubin
+soccer.4172	纽敦	Newtown
+soccer.4181	切舍姆联	Chesham United
+soccer.4188	斯泰恩斯镇	Staines Town
+soccer.4193	威尔士空客	Airbus UK
+soccer.4201	阿伯里斯特威斯镇	Aberystwyth Town
+soccer.4229	科比镇	Corby Town
+soccer.4236	达特福德	Dartford
+soccer.4240	伯纳姆	Burnham
+soccer.4347	拉韦纳	Ravenna
+soccer.4401	瓦萨	VPS Vaasa
+soccer.4405	阿尔塔奇	SC Rheindorf Altach
+soccer.4475	昆卡	Conquense
+soccer.4489	牛津城	Oxford City
+soccer.4492	塔拉戈纳体操	Gimnàstic de Tarragona
+soccer.4495	洪卡	FC Honka
+soccer.4509	玛丽港	IFK Mariehamn
+soccer.4639	利明顿	Leamington
+soccer.4691	瓦勒海姆	Zulte-Waregem
+soccer.4703	索尔福德城	Salford City
+soccer.4732	蒂普顿镇	Tipton Town
+soccer.4733	斯托桥	Stourbridge
+soccer.4744	加来	Calais
+soccer.4772	美国芝华士	Chivas USA
+soccer.5218	耶路撒冷贝塔	Beitar Jerusalem
+soccer.5238	拉博特尼基	FK Rabotnicki
+soccer.5239	莫斯塔尔日林斯基	Zrinjski Mostar
+soccer.5243	圣朱利亚	UE Sant Julia
+soccer.5244	图塔	KS Teuta
+soccer.5245	爱尔巴桑	Elbasani
+soccer.5248	达契亚	FC Dacia
+soccer.5250	兰卡兰哈扎尔	Khazar Lenkoran
+soccer.5252	科克城	Cork
+soccer.5260	克卢日	CFR Cluj-Napoca
+soccer.5270	特罗姆瑟	Tromso
+soccer.5273	贝尔格莱德OFK	OFK Belgrade
+soccer.5275	泽塔	Zeta
+soccer.5309	吉马良斯	Vitória de Guimaraes
+soccer.5327	悉尼	Sydney FC
+soccer.5389	蔡斯镇	Chasetown
+soccer.5412	巴达洛纳	Badalona
+soccer.5421	巴拉卡尔多	Barakaldo
+soccer.5459	奥斯皮塔莱特	Hospitalet
+soccer.5535	巴达霍斯	Badajoz
+soccer.5542	梅瑟	Merthyr
+soccer.5543	汉德尼斯福德	Hednesford
+soccer.5548	奇彭纳姆	Chippenham
+soccer.5561	奇彭纳姆／伍斯特	Chippenham/Worcester
+soccer.5767	巴克斯顿	Buxton
+soccer.5881	施巴利亚	HNK Cibalia
+soccer.5927	C组第一	Group C Winner
+soccer.5928	D组第二	Group D 2nd Place
+soccer.5929	D组第一	Group D Winner
+soccer.5930	C组第二	Group C 2nd Place
+soccer.5967	瓦斯卢伊	FC Vaslui
+soccer.5987	开罗国民	Al Ahly Cairo
+soccer.6175	索非亚火车头	Lokomotiv Sofia
+soccer.6229	利沃夫喀尔巴阡	Karpaty Lviv
+soccer.6302	梅彭	SV Meppen
+soccer.6324	洛特	Sportfreunde Lotte
+soccer.6367	因戈尔施塔特	FC Ingolstadt 04
+soccer.6392	桑德豪森	SV Sandhausen
+soccer.6647	南斯拉夫	Yugoslavia
+soccer.6648	捷克斯洛伐克	Czechoslovakia
+soccer.6654	荷属东印度	Dutch East Indies
+soccer.6655	西德	Germany FR
+soccer.6680	苏联	Soviet Union
+soccer.6681	扎伊尔	Zaire
+soccer.6682	东德	Germany DR
+soccer.6728	卡拉干达矿工	Shakhter Karagandy
+soccer.6730	尼特拉	Nitra
+soccer.6733	阿克托别	Aktobe
+soccer.6734	巴库	FK Baku
+soccer.6737	安道尔流浪者	Ranger's Venecia
+soccer.6739	穆拉塔	Murata
+soccer.6740	费赫瓦尔	Fehérvár
+soccer.6741	德罗赫达联	Drogheda United
+soccer.6742	雷克雅未克瓦鲁尔	Valur Reykjavik
+soccer.6747	马其顿尼亚	FK Makedonija
+soccer.6748	科斯塔奈托博尔	Tobol Kostanay
+soccer.6758	博莱斯拉夫	Mlada Boleslav
+soccer.6759	鲁容贝罗克	SCP Ruzomberok
+soccer.6764	特拉维夫叶胡达	Bnei Yehuda
+soccer.6790	阿特罗米托斯	Atromitos
+soccer.6825	塞哥维亚体操	Gimnastica Segoviana
+soccer.6827	阿尔科亚诺	Alcoyano
+soccer.6833	大力神	Hercules
+soccer.6858	吉胡埃洛	Guijuelo
+soccer.6913	乌尔济切尼	Unirea Urziceni
+soccer.6937	科希策	MFK Kosice
+soccer.6948	查查克战士	Borac Cacak
+soccer.6991	利布尔讷	Libourne
+soccer.6992	图尔	Tours
+soccer.6994	格勒诺布尔	Grenoble
+soccer.7013	奥斯纳布吕克	VfL Osnabruck
+soccer.7041	佩尼亚体育	Peña Sport
+soccer.7147	卢昂屈索	Louhans-Cuiseaux
+soccer.7155	切姆斯福德	Chelmsford
+soccer.7156	梅登黑德联	Maidenhead United
+soccer.7162	贝辛斯托克	Basingstoke
+soccer.7206	洛格罗涅斯	UD Logroñés
+soccer.7266	卢戈	Lugo
+soccer.7293	普罗夫迪夫博特夫	Botev Plovdiv
+soccer.7296	沃苏勒	Vesoul
+soccer.7302	奥里韦拉	Orihuela
+soccer.7574	瓦讷	Vannes OC
+soccer.7588	圣帕特里克竞技	St Patrick's Athletic
+soccer.7589	都柏林大学学院	UCD
+soccer.7591	康纳斯码头	Connah's Quay
+soccer.7592	塔尔伯特港	Port Talbot
+soccer.7595	巴利米纳	Ballymena
+soccer.7597	克利夫顿维尔	Cliftonville
+soccer.7599	十字军	Crusaders
+soccer.7601	斯莱戈流浪	Sligo Rovers
+soccer.7640	卢塞恩	FC Luzern
+soccer.7703	洛桑体育	Lausanne Sports
+soccer.7716	罗莫朗坦	Romorantin
+soccer.7719	罗德兹	Rodez Aveyron
+soccer.7720	昂古莱姆	Angouleme
+soccer.7723	费尼	Feignies
+soccer.7725	阿姆内维尔	Amneville
+soccer.7732	敦刻尔克	Dunkerque
+soccer.7754	德罗伊尔斯登	Droylsden
+soccer.7758	泽斯塔波尼	FC Zestafoni
+soccer.7759	迪弗当日	FC Differdange 03
+soccer.7822	波德戈里察未来	Buducnost Podgorica
+soccer.7823	普列夫利亚矿工	Rudar Pljevlja
+soccer.7824	贝萨	Besa
+soccer.7825	伏伊伏丁那	Vojvodina
+soccer.7830	斯特莱马	EB Streymur
+soccer.7834	赫根	BK Häcken
+soccer.7837	瓦尔纳黑海	Cherno More
+soccer.7857	弗洛里亚纳	Floriana FC
+soccer.7869	布洛涅	Boulogne
+soccer.7914	巴萨克赛尔	Istanbul Basaksehir
+soccer.7944	厄勒布鲁	Orebro SK
+soccer.7949	斯塔尔南	Stjarnan
+soccer.7962	奇姆肯特奥达巴斯	Ordabasy Shymkent
+soccer.8008	希奥利艾	FK Siauliai
+soccer.8080	希贝尼克	HNK Sibenik
+soccer.8083	杰尔	Gyor
+soccer.8085	蒂米什瓦拉	FC Timisoara
+soccer.8094	沃尔斯克拉	Vorskla
+soccer.8095	哈尔科夫冶金	FC Metalist Kharkiv
+soccer.8098	霍茹夫运动	Ruch Chorzow
+soccer.8102	特伦钦	AS Trencin
+soccer.8128	叶里温尤利西斯	Uliss Yerevan
+soccer.8131	雅盖隆	Jagiellonia Bialystock
+soccer.8141	明斯克	Minsk
+soccer.8142	若季诺鱼雷	Torpedo Zhodino
+soccer.8143	莫吉廖夫第聂伯	Dnepr-Transmash
+soccer.8151	斯肯迪亚	KF Shkëndija
+soccer.8153	雷诺瓦	Renova
+soccer.8157	奥林匹亚	FC Olimpia
+soccer.8160	图尔库国际	FC Inter
+soccer.8181	伊斯克拉钢铁	FC Iskra-Stal
+soccer.8219	图尔库TPS	TPS
+soccer.8221	布鲁马波卡纳	IF Brommapojkarna
+soccer.8243	陶格瓦	FC Daugava
+soccer.8249	雷克雅未克维京人	Vikingur Reykjavik
+soccer.8250	布雷达布利克	Breidablik
+soccer.8258	巴库国际	Inter
+soccer.8275	莫格伦	Mogren
+soccer.8278	波德戈里察青年	Mladost Pogorica
+soccer.8281	苏捷斯卡	FK Sutjeska
+soccer.8284	哥里迪拉	Dila Gori
+soccer.8287	古拉瑞奇	Cukaricki Belgrade
+soccer.8314	贝罗埃	Beroe
+soccer.8327	基尔亚特什莫纳工人	Hapoel Kiryat Shmona
+soccer.8348	科尔察斯克得比鲁	Skenderbeu
+soccer.8354	特里波利斯之星	Asteras Tripoli
+soccer.8357	利马索尔	AEL
+soccer.8364	阿布扎比半岛	Al Jazira Club
+soccer.8447	科尔多瓦	Córdoba
+soccer.8448	费罗尔竞技	Racing Ferrol
+soccer.8544	北雪平	IFK Norrköping
+soccer.8575	卢西塔诺斯	Lusitanos
+soccer.8586	法埃塔诺	Faetano
+soccer.8591	特雷菲奥里	Tre Fiori
+soccer.8592	特雷佩尼	Tre Penne
+soccer.8594	拉菲奥里塔	Fiorita
+soccer.8678	皇家伊伦	Real Unión Irun
+soccer.8683	科森扎	Cosenza
+soccer.8706	霍舍姆	Horsham
+soccer.8807	卡塞雷尼奥	Cacereno
+soccer.8961	克鲁肖	Coruxo
+soccer.9011	瑟隆热	Selongey
+soccer.9017	阿夫朗什	Avranches
+soccer.9020	圣奥梅尔	Saint-Omer
+soccer.9021	弗雷瑞斯	Frejus
+soccer.9024	勒普瓦雷	Le Poire SV
+soccer.9141	唐贝尼托	Don Benito
+soccer.9414	波布伦斯	Poblense
+soccer.9657	格利维采皮亚斯特	Piast Gliwice
+soccer.9658	格但斯克莱吉亚	Lechia Gdansk
+soccer.9659	弗罗茨瓦夫	Slask Wroclaw
+soccer.9682	博托沙尼	FC Botosani
+soccer.9784	科佩尔	Koper
+soccer.9811	斯托姆加斯特	Stromsgodset
+soccer.9864	奥芬巴赫踢球者	Kickers Offenbach
+soccer.10167	霍恩彻奇	AFC Hornchurch
+soccer.10177	伊斯特伍德镇	Eastwood Town
+soccer.10182	柯曾阿什顿	Curzon Ashton
+soccer.10183	特尔福德联	AFC Telford United
+soccer.10225	绍尼	Chauny
+soccer.10232	维特雷	Vitre
+soccer.10235	维勒弗朗什	Villefranche
+soccer.10376	卡里鲁	Nomme Kalju
+soccer.10381	海耶斯和耶丁	Hayes & Yeading
+soccer.10385	菲林根	FC 08 Villingen
+soccer.10414	卡拉巴赫	FK Qarabag
+soccer.10449	洪卡／班戈城	FC Honka/Bangor City
+soccer.10496	巴拉镇	Bala Town
+soccer.10627	马贝拉	Marbella FC
+soccer.10657	芬戈体育	Sporting Fingal
+soccer.10677	雷恩青年	Rennes TA
+soccer.10678	波城	Pau
+soccer.10680	巴尔马	Balma
+soccer.10683	蒂永维尔	Thionville
+soccer.10685	特雷利萨克	Trelissac FC
+soccer.10691	莱塞比耶	Les Herbiers
+soccer.10693	普拉贝内克	Plabennec
+soccer.10754	新西伯利亚西伯利亚	Sibir Novosibirsk
+soccer.11017	雷根斯堡	SSV Jahn Regensburg
+soccer.11021	叶尔加瓦	FK Jelgava
+soccer.11022	拉奇	KF Laci
+soccer.11023	陶拉斯	FC Tauras
+soccer.11024	冶金工人	Metalurg
+soccer.11027	第15场胜者	Winner Match 15
+soccer.11028	第9场胜者	Winner Match 9
+soccer.11029	第2场胜者	Winner Match 2
+soccer.11030	第18场胜者	Winner Match 18
+soccer.11031	第21场胜者	Winner Match 21
+soccer.11032	泰特克斯	Teteks
+soccer.11033	第26场胜者	Winner Match 26
+soccer.11034	第14场胜者	Winner match 14
+soccer.11035	第12场胜者	Winner Match 12
+soccer.11036	第22场胜者	Winner Match 22
+soccer.11037	第17场胜者	Winner Match 17
+soccer.11038	维京人	Vikingur
+soccer.11040	第5场胜者	Winner Match 5
+soccer.11041	第3场胜者	Winner Match 3
+soccer.11042	第13场胜者	Winner Match 13
+soccer.11043	第7场胜者	Winner Match 7
+soccer.11044	第19场胜者	Winner Match 19
+soccer.11045	斯巴达	Spartak
+soccer.11046	第24场胜者	Winner Match 24
+soccer.11047	第11场胜者	Winner Match 11
+soccer.11048	第20场胜者	Winner Match 20
+soccer.11049	第8场胜者	Winner Match 8
+soccer.11050	第16场胜者	Winner Match 16
+soccer.11051	第10场胜者	Winner Match 10
+soccer.11052	第25场胜者	Winner Match 25
+soccer.11053	锡拉迈卡勒夫	Kalev Sillamae
+soccer.11054	第23场胜者	Winner Match 23
+soccer.11078	莫斯塔尔日林斯基／特雷佩尼	Zrinjski Mostar/Tre Penne
+soccer.11082	马里迪莫／芬戈体育	Maritimo/Sporting Fingal
+soccer.11089	埃尔夫斯堡／伊斯克拉钢铁	IF Elfsborg/FC Iskra-Stal
+soccer.11090	文茨皮尔斯／泰特克斯	FK Ventspils/Teteks
+soccer.11092	瓦莱塔／霍茹夫运动	Valletta/Ruch Chorzow
+soccer.11093	奥地利维也纳／希罗基布里耶格	FK Austria Vienna/Siroki Brijeg
+soccer.11097	希奥利艾／克拉科夫维斯瓦	FK Siauliai/Wisla Krakow
+soccer.11098	波塔当／卡拉巴赫	Portadown/FK Qarabag
+soccer.11107	戈里察／兰讷斯	HiT Gorica/Randers FC
+soccer.11108	洛桑体育／战士	Lausanne Sports/Borac
+soccer.11113	卡尔马／达契亚	Kalmar FF/FC Dacia
+soccer.11114	索非亚列夫斯基／邓多克	Levski Sofia/Dundalk
+soccer.11115	贝尔格莱德OFK／若季诺鱼雷	OFK Belgrade/Torpedo Zhodino
+soccer.11121	阿尔科孔	AD Alcorcón
+soccer.11126	卡尔皮	Carpi
+soccer.11175	布尔萨体育	Bursaspor
+soccer.11196	海斯镇	Hythe Town
+soccer.11199	斯温顿超级海军	Swindon Supermarine
+soccer.11208	曼市联	FC United of Manchester
+soccer.11209	亨顿	Hendon
+soccer.11303	韦尔图	Vertou
+soccer.11312	马蒂格	Martigues
+soccer.11313	丰特奈	Fontenay Foot
+soccer.11336	克拉斯诺达尔	Krasnodar
+soccer.11439	埃施福拉	CS Fola Esch
+soccer.11440	米尔萨米	FC Milsami
+soccer.11441	圣科洛马联合	UE Santa Coloma
+soccer.11467	凯奇凯梅特	Kecskemeti TE
+soccer.11494	班加	Banga
+soccer.11497	鲁斯塔维冶金	Metalurgi Rustavi
+soccer.11523	保克什	Paksi SE
+soccer.11547	纳尔瓦特兰斯	JK Narva Trans
+soccer.11550	欧登塞	Odense Boldklub
+soccer.11553	阿里斯	Aris
+soccer.12008	杜海勒	Al Duhail
+soccer.12030	里加足球学校	Rigas Futbola Skola
+soccer.12033	尤尔马拉斯巴达	FK Spartaks Jurmala
+soccer.12124	阿斯塔纳	FC Astana
+soccer.12146	塔林弗洛拉	Flora
+soccer.12207	鲁容贝罗克	MFK Ruzomberok
+soccer.12216	埃斯托里尔	Estoril
+soccer.12271	圣奥尔本斯城	St Albans City
+soccer.12303	维捷布斯克	FC Vitebsk
+soccer.12305	格罗德诺涅曼	Neman Grodno
+soccer.12339	塔林国际	FCI Tallinn
+soccer.12344	巴统迪纳摩	Dinamo Batumi
+soccer.12353	萨姆特雷迪亚	FC Samtredia
+soccer.12367	杰尔	Györi ETO FC
+soccer.12504	埃斯比约	Esbjerg FB
+soccer.12585	图德拉诺	CD Tudelano
+soccer.12603	普洛耶什蒂石油	Petrolul Ploiesti
+soccer.12611	康斯坦察未来	Viitorul Constanta
+soccer.12654	格勒迪希业余队	SV Grödig Amateure
+soccer.12710	比耶利纳工人	Radnik Bijeljina
+soccer.12934	格兹拉联	Gzira United
+soccer.13018	卢多戈雷茨	Ludogorets Razgrad
+soccer.13061	索利赫尔摩尔斯	Solihull Moors
+soccer.13238	维京人	Víkingur
+soccer.13256	维尔纽斯扎尔吉里斯	VMFD Zalgiris
+soccer.13294	沃尔夫斯贝格	Wolfsberger
+soccer.14263	巴利阿里竞技	Atlético Baleares
+soccer.14381	洛泽尔未来	Avenir Foot Lozere
+soccer.14445	迪耶普	Dieppe
+soccer.15710	乌尔姆	SSV Ulm 1846
+soccer.15713	库克斯	FK Kukesi
+soccer.15967	奥洛特	Olot
+soccer.16735	内勒	Neslois
+soccer.16785	莱里达	Lleida
+soccer.16913	马尔克奥林匹克	Olympique Marcquois
+soccer.16916	克鲁瓦	IC Croix
+soccer.16917	永河畔拉罗什	La Roche-sur-Yon
+soccer.17489	不来梅体育	Bremer SV
+soccer.17490	柏林维多利亚	FC Viktoria 1889 Berlin
+soccer.17495	图拉兵工厂	FC Arsenal Tula
+soccer.17497	林肯红魔	Lincoln FC
+soccer.17498	比得哥什扎维沙	Zawisa Bydgoszcz
+soccer.17501	利伯塔斯	AC Libertas
+soccer.17502	加巴拉	FK Qabala
+soccer.17503	直布罗陀欧洲	Europa FC
+soccer.17507	法尔恰诺闪电	SS Folgore Falciano
+soccer.17519	圣珀尔滕	St. Pölten
+soccer.17520	卢甘斯克黎明	FC Zorya Luhansk
+soccer.17537	久尔久阿斯特拉	FK Astra Giurgiu
+soccer.17544	安特卫普	Antwerp
+soccer.17569	瓦雷亚	CD Varea
+soccer.17573	特里瓦尔巴尔德拉斯	Trival Valderas
+soccer.17620	迪南莱翁	Dinan Lehon
+soccer.17625	萨尔格米讷	Sarreguemines
+soccer.17656	圣普里埃斯特	Saint-Priest
+soccer.17657	弗朗西斯坎	Club Franciscain
+soccer.17855	科尔察斯克得比鲁	Skenderbeu Korce
+soccer.17858	阿拉什科特	Alashkert FC
+soccer.17859	巴尔灿	Balzan FC
+soccer.17861	尼德科恩进步	Progres Niederkorn
+soccer.17862	塞伊奈约基	SJK
+soccer.17883	阿兰迪纳	Arandina
+soccer.17888	拉雷多	CD Laredo
+soccer.17892	孔波斯特拉	SD Compostela
+soccer.18033	迪德科特镇	Didcot Town FC
+soccer.18034	白鹰	Whitehawk FC
+soccer.18035	盖恩斯伯勒三一	Gainsborough Trinity
+soccer.18036	巴韦尔	Barwell FC
+soccer.18059	圣格拉蒂安联合	Entente SSG
+soccer.18067	埃斯帕利	Espaly
+soccer.18068	圣布里厄	Saint-Brieuc
+soccer.18073	迪沃卡布尔	SU Dives-Cabourg
+soccer.18083	金狮	Golden Lion
+soccer.18085	布尔日	Bourges Foot
+soccer.18101	上里昂	Hauts Lyonnais
+soccer.18120	梅斯市政	Am. du Personnel Municipal Metz
+soccer.18283	利耶帕亚	FK Liepaja
+soccer.18288	卡迪夫都市大学	Cardiff MU
+soccer.18312	南希尔兹	South Shields
+soccer.18333	亚历山德里亚	FC Olexandriya
+soccer.18334	普拉特	AE Prat
+soccer.18342	圣塞瓦斯蒂安德洛斯雷耶斯	San Sebastián de los Reyes
+soccer.18402	德朗西	Drancy
+soccer.18405	贝尔热拉克佩里戈尔	Bergerac Périgord FC
+soccer.18749	布达佩斯捍卫者	Honvéd
+soccer.18750	特雷普查89	Trepca 89
+soccer.18751	圣约瑟夫	St. Joseph's
+soccer.18752	普里什蒂纳	Prishtina
+soccer.18901	比斯海姆	Biesheim
+soccer.18902	法布雷格	AS Fabregues
+soccer.18906	勒皮	Le Puy
+soccer.18907	桑利斯	Senlis
+soccer.18908	圣布里厄	Stade Briochin
+soccer.19243	德里塔	Drita Gjilan
+soccer.19247	多瑙斯特雷达	Dunajska Streda
+soccer.19250	佩特罗古	Petrocub
+soccer.19251	尼什工人	Radnicki Nis
+soccer.19252	斯库皮	Shkupi
+soccer.19262	哈罗盖特镇	Harrogate Town
+soccer.19288	纳瓦尔卡内罗	CD Artistico Navalcarnero
+soccer.19290	兰格雷奥	Langreo
+soccer.19291	耶克拉诺	Yeclano Deportivo
+soccer.19294	萨拉曼卡联盟	Unionistas de Salamanca
+soccer.19390	蓬蒂维体育	Stade Pontivy
+soccer.19392	里昂杜切尔	Lyon-Duchère
+soccer.19393	蓬蒂维青年	GSI Pontivy
+soccer.20020	费罗尼克利	Feronikeli
+soccer.20027	潘德夫学院	Akademija Pandev
+soccer.20029	穆拉	NS Mura
+soccer.20032	塞尔维特	Servette
+soccer.20189	梅利利亚	Melilla CD
+soccer.20198	莫尔登和蒂普特里	Maldon & Tiptree
+soccer.20225	拉斯罗萨斯	Las Rozas CF
+soccer.20226	埃斯科韦多	Escobedo
+soccer.20228	贝尔甘蒂尼奥斯	Bergantiños
+soccer.20229	伊维萨	UD Ibiza
+soccer.20272	沙朗	FC Challans
+soccer.20275	利纳蒙莱里	ESA Linas-Montlhery
+soccer.20713	托波拉	FK TSC
+soccer.20768	汤布里奇天使	Tonbridge Angels
+soccer.20770	克雷流浪	Cray Wanderers
+soccer.20771	马林	Marine
+soccer.20776	安艾塔苏纳	Anaitasuna
+soccer.20817	卢塞纳	Lucena CF
+soccer.20823	伊维萨皮蒂乌萨斯	Ibiza Islas Pitiusas
+soccer.20824	利亚内拉	Llanera
+soccer.20825	奥伦塞	Ourense CF
+soccer.20871	吕米伊瓦利耶尔	Rumilly Vallières
+soccer.20874	阿莱斯奥林匹克	Olympique d"Alès
+soccer.20876	隆普拉日	Loon Plage FC
+soccer.20988	格赖夫斯瓦尔德	Greifswalder SC
+soccer.21005	琴斯托霍瓦	Raków Czestochowa
+soccer.21190	六月队	CD 6 de Junio
+soccer.21291	普埃托利亚诺	CS Puertollano
+soccer.21299	阿吉拉斯	Aguilas
+soccer.21309	圣但尼	Saint Denis FC
+soccer.21366	皮雷	AS Pirae
+soccer.21510	奥滕森条顿	Teutonia Ottensen
+soccer.21530	利马索尔阿里斯	Aris Limassol
+soccer.21711	艾维彻奇	Alvechurch
+soccer.21713	马纳科尔	Manacor
+soccer.21714	阿尔法罗	Alfaro
+soccer.21718	贝阿赛因	Beasain
+soccer.21721	托雷莫利诺斯青年	Juventud Torremolinos
+soccer.21722	曼雷萨	Manresa
+soccer.21723	乌特沃	Utebo
+soccer.21765	尚贝里	Chambéry SF
+soccer.21766	阿瓦讷	Avoine OCC
+soccer.21773	斯特拉斯堡科尼希索芬	Strasbourg Koenigshoffen
+soccer.21804	黑魔鬼	Diables Noirs
+soccer.21817	维尔	AF Virois
+soccer.22043	米哈斯拉斯拉古纳斯	Mijas Las Lagunas
+soccer.22044	奇克拉纳	Chiclana
+soccer.22083	巴瓦斯特罗	Barbastro
+soccer.22084	科瓦东加	Covadonga
+soccer.22090	斯卡伯勒竞技	Scarborough Athletic
+soccer.22138	弗尔	US Feurs
+soccer.22140	勒韦勒	Revel
+soccer.22141	穆利安	CS Moulien
+soccer.22273	希尔德斯海姆	VfV Hildesheim
+soccer.22320	托雷斯	ASD Torres
+soccer.22370	阿斯图尔	Astur CF
+soccer.22371	埃德费希望	Promesas EDF
+soccer.22372	巴斯坦	CD Baztán
+soccer.22373	翁蒂涅纳	Ontiñena CF
+soccer.22374	多洛伦塞	EF Dolorense
+soccer.22375	马尼塞斯	Manises CF
+soccer.22376	比利亚穆列尔	CD Villamuriel
+soccer.22377	维多利亚奥雷拉	Aurrerá Vitoria
+soccer.22378	圣蒂尔索	San Tirso SD
+soccer.22379	塞拉亚	Selaya FC
+soccer.22380	松塞卡	CD Sonseca
+soccer.22381	帕尔拉学院	CP Parla Escuela
+soccer.22382	圣佩德罗	UD San Pedro
+soccer.22383	比克	UE Vic
+soccer.22384	马翁竞技	CF Sporting de Mahón
+soccer.22385	赫沃拉	CD Gévora
+soccer.22386	索塔文托海滩	UD Playas de Sotavento
+soccer.22431	科尔特斯	CD Cortes
+soccer.22432	夸尔特	CD Cuarte
+soccer.22433	埃赫亚	Ejea
+soccer.22434	埃斯特波纳	CD Estepona
+soccer.22435	西班牙青年	Jove Español
+soccer.22436	兰萨罗特	UD Lanzarote
+soccer.22437	米内拉	CD Minera
+soccer.22438	莫斯托莱斯	Móstoles URJC
+soccer.22440	萨拉曼卡	Salamanca UDS
+soccer.22468	哈伯勒镇	Harborough Town
+soccer.22469	拉什尔奥林匹克	Rushall Olympic
+soccer.22476	圣菲尔贝德格朗略	US Saint-Philbert-de-Grand-Lieu
+soccer.22477	圣让联合	Union Saint-Jean FC
+soccer.22478	斯蒂尔米齐格	Association Still-Mutzig
+soccer.22479	圣约瑟夫竞技	RC Saint-Joseph
+soccer.22480	布尔关雅略	FC Bourgoin-Jallieu
+soccer.22481	博比尼	Bobigny AC
+soccer.22482	科尔特	Corte
+soccer.22483	大西里昂	GOAL FC
+soccer.22484	阿格诺	FCSR Haguenau
+soccer.22485	梅里尼亚克竞技	Sport Athlétique Mérignacais
+soccer.22516	马尔芒德	Marmande
+soccer.128663	沃辛	Worthing
+soccer.131403	卡拉塔尤德竞技	Atlético Calatayud
+soccer.131412	马拉塞纳	Maracena
+soccer.131419	梅利利亚竞技	Atlético Melilla
+soccer.131463	阿尔卡拉	Alcalá
+soccer.131465	托德西利亚斯竞技	Atlético Tordesillas
+soccer.131466	谢萨	Cieza
+soccer.131474	奥伦塞	UD Ourense
+soccer.131494	麦克尔斯菲尔德	Macclesfield FC
+soccer.131495	查塔姆镇	Chatham Town
+soccer.131572	贝蒂讷	Stade Béthunois
+soccer.131576	蒙特勒伊	Montreuil FC
+soccer.131785	汉堡艾姆斯比特尔	HEBC Hamburg
+soccer.131836	布雷西亚联合	Union Brescia
+soccer.132350	伯克姆斯特德	Berkhamsted
+soccer.132415	拉什登钻石	AFC Rushden & Diamonds
+soccer.132434	巴黎十三区竞技	Paris 13 Atletico
+soccer.132785	土伦	SC Toulon
+soccer.133366	肖林	Sholing
+soccer.133831	霍塔莱萨竞技	Sporting Hortaleza
+soccer.133832	皮纳塔尔竞技	Atlético Pinatarense
+soccer.133833	居马尔竞技	Atlético Unión Güímar
+soccer.133834	卢塞纳城	Ciudad De Lucena
+soccer.133835	潘普洛纳	CD Pamplona
+soccer.133836	圣何塞	CD San José
+soccer.133837	塔兰孔	CD Tarancon
+soccer.133838	特德翁	CD Tedeón
+soccer.133839	卡拉莫查	CF Calamocha
+soccer.133840	圣拉斐尔	CF San Rafael
+soccer.133841	塔拉尤埃拉	CP Talayuela
+soccer.133842	里瓦德塞利亚	Ribadesella
+soccer.133843	阿尔卡萨尔竞技	Sporting de Alcázar
+soccer.133844	莱布里哈	UB Lebrijana
+soccer.133845	卡斯特利翁人	UD Castellonense
+soccer.133846	塔韦尔内斯	Tavernes de la Valldigna
+soccer.133847	奥里恩塞学院	Auriense Cented Academy
+soccer.133850	诺哈	SD Noja
+soccer.133851	休达六月六日	Ceuta 6 de Junio
+soccer.134063	沙雪代西讷	Chassieu Declines FC
+soccer.134064	沙勒维尔普里奥林匹克	Olympique Charleville Prix AM
+soccer.134065	康布雷美洲	Olympique des Membres de Cambrai Amerique
+soccer.134066	梅斯体育	ESAP Metz
+soccer.134067	克雷斯托斯特	Entente Crest-Aouste
+soccer.134068	雷恩布雷基尼	Cercle Paul Bert Brequigny Football
+soccer.134069	布莱	CA Boulay
+soccer.134070	罗什福尔	Rochefort FC
+soccer.134071	蒙吕松	Montlucon Football
+soccer.134072	塞西内	Seyssinet
+soccer.134074	帕托地平线	Horizon Patho
+soccer.134075	韦尔松	Verson
+soccer.134076	特法纳	AS Tefana
+soccer.134077	迈松阿尔福	Maisons-Alfort
+soccer.134078	尚贝里竞技	Racing Chambery
+soccer.134079	诺维莱特雅曼	Neuvillette-Jamin
+soccer.134080	孔特尔	Contres
+soccer.134081	沃什	Veauche
+soccer.134082	塞斯塔	Sag Cestas
+soccer.134083	佩罗斯卢阿内克	Perros-Louannec
+soccer.134084	旺德夫尔	Vandruvre
+soccer.134086	特朗布莱	Tremblay
+soccer.134088	克青格	Koetzingue
+soccer.134090	第戎邮政	Asptt Dijon
+soccer.134091	舒瓦西奥巴克	Choisy Au Bac
+soccer.134093	帕皮斯尤文	Juventus Papus
+soccer.134094	耶尔谷克罗讷	Val Yerres Crosne
+soccer.134096	帕亚德阿特拉斯	Atlas Paillade
+soccer.134097	松多芬	Sundhoffen
+soccer.134098	蒙路易	Montlouis
+soccer.134099	索特维尔	Stade Sotteville
+soccer.134102	马赛镇	Massay
+soccer.134103	新奥比耶	Nueillaubiers
+soccer.134104	费康	USF Fecamp
+soccer.134105	马泽尔于佐龙蒂尼翁	Mazeres Uzos Rontignon
+soccer.134107	布拉扎克	Boulazac
+soccer.134108	菲尔米尼	Firminy
+soccer.134109	图尔宽	Tourcoing
+soccer.134110	博姆莱达姆	Baume-Les-Dames
+soccer.134111	沙托堡	Stade Castelbourgeois
+soccer.134112	维奥莱讷	Violaines
+soccer.134113	瓦卢瓦	Le Pays Du Valois
+soccer.134114	圣迪耶凯勒曼	Saint-Die Kellermann
+soccer.134115	里沃82	Rives 82
+soccer.134116	塔朗日	Talange
+soccer.134117	尚贝里萨瓦	Chambéry Savoie
+soccer.134118	比克瑟罗勒	ES Buxerolles
+soccer.134119	富里亚尼阿利亚尼	Furiani-Agliani
+soccer.134121	拉博勒勒普利冈	La Baule-Le Pouliguen
+soccer.134122	卢尔德	FC Lourdes
+soccer.134123	沙图	Chatou
+soccer.134124	圣马丁塔坦盖姆	St Martin Tatinghem
+soccer.134125	坦特尼亚克圣多米讷克	Tinteniac St Domineuc
+soccer.134126	勒图凯	Le Touquet
+soccer.134127	勒格罗迪鲁瓦	Grau-Du-Roi
+soccer.134128	巴拉涅	Balagne
+soccer.134130	克莱拉圣洛朗	Claira / St Laurent
+soccer.134131	梅斯蒙蒂尼	Montigny-Les-Metz
+soccer.134132	圣安德烈圣马凯尔	St Andre St Macaire
+soccer.134133	里永	Riom
+soccer.134134	库尔农	Cournon
+soccer.134137	马图里之星	AS Etoile Matoury
+soccer.134138	圣保罗人	Saint-Pauloise FC
+soccer.134139	卡宴奥林匹克	Olympique De Cayenne
+soccer.134140	拜马奥竞技	Sporting Club Baie-Mahault
+soccer.134141	莱萨比姆西罗科	Siroco Les Abymes
+soccer.134142	帕赖铁路	US Cheminots Paray-Foot
+soccer.134144	皮萨利孔马加拉	Puissalicon Magalas
+soccer.134145	韦尔梅勒	Vermelles
+soccer.134146	蓬德谢吕	Pont-de-Cheruy
+soccer.134147	索恩河畔沙隆	Chalon-sur-Saone
+soccer.134149	布里夫	Brive
+soccer.134150	里昂杜切尔	Lyon-la-Duchere
+soccer.134151	圣勒南	Saint-Renan
+soccer.134152	圣塞巴斯蒂安	Saint Sebastien
+soccer.134153	罗讷克吕索尔	Rhone Crussol Foot
+national.soccer.6647	YUG
+national.soccer.6648	TCH
+national.soccer.6654	INH
+national.soccer.6655	FRG
+national.soccer.6680	URS
+national.soccer.6681	ZAI
+national.soccer.6682	GDR
+soccer.20983	皇家社会B队	Real Sociedad II
+soccer.131858	塞尔塔B队	RC Celta Fortuna
+soccer.9322	比利亚雷亚尔B队	Villarreal B
+soccer.5460	富恩拉布拉达	Fuenlabrada
+soccer.16741	埃斯特雷马杜拉	Extremadura UD
+soccer.17884	雷乌斯	Reus Deportiu
+soccer.5462	巴塞罗那B队	Barcelona B
+soccer.15961	洛尔卡	La Hoya Lorca
+soccer.8449	塞维利亚B队	Sevilla Atletico
+soccer.12594	穆尔西亚天主大学	UCAM Murcia
+soccer.12596	利亚戈斯特拉	Llagostera
+soccer.5455	毕尔巴鄂竞技B队	Athletic Club B
+soccer.2738	皇家穆尔西亚	Real Murcia
+soccer.7000	皇家马德里卡斯蒂亚	Real Madrid Castilla
+soccer.11484	瓜达拉哈拉	CD Guadalajara
+soccer.17835	巴拉多利德B队	Real Valladolid CF II
+soccer.3796	萨拉曼卡	U.D. Salamanca
+soccer.5393	阿利坎特	Alicante
+soccer.3792	埃希多	Club Polideportivo Ejido
+soccer.4446	洛尔卡竞技	Lorca CF
+soccer.5476	贝辛达里奥	Vecindario
+soccer.6608	FSV法兰克福	FSV Frankfurt
+soccer.7264	奥伯豪森	RW Oberhausen
+soccer.7028	阿伦	Ahlen
+soccer.3811	奥芬巴赫踢球者	Kickers Offenbach
+soccer.3755	埃森	SC Rot-Weiß Essen
+soccer.136	翁特哈兴	SpVgg Unterhaching
+soccer.3866	布格豪森	SV Wacker Burghausen
+soccer.6990	尼奥尔	Niort
+soccer.7707	阿雅克肖加泽莱克	GFC Ajaccio
+soccer.16739	贝济耶	Beziers AS
+soccer.11058	伊维恩	Evian Thonon Gaillard
+soccer.12971	克雷泰伊	Créteil
+soccer.10373	阿尔勒	Arles
+soccer.15632	巴斯蒂亚CA	CA Bastia
+soccer.3206	格尼翁	FC Gueugnon
+soccer.3290	佩斯卡拉	Pescara
+soccer.3175	特尔纳纳	Ternana
+soccer.11140	费拉尔皮萨洛	FeralpiSalo
+soccer.6009	莱科	Lecco
+soccer.116	佩鲁贾	Perugia
+soccer.10435	亚历山德里亚	Alessandria
+soccer.3173	克罗托内	Crotone
+soccer.18348	波代诺内	Pordenone Calcio
+soccer.11128	特拉帕尼	Trapani
+soccer.4054	福贾	Foggia
+soccer.3995	韦尔切利	Pro Vercelli
+soccer.3973	拉蒂纳	Latina
+soccer.3969	兰恰诺	Lanciano
+soccer.9346	瓦雷泽	Varese
+soccer.3955	格罗塞托	Grosseto
+soccer.3999	诺切里纳	Nocerina
+soccer.4005	古比奥	Gubbio
+soccer.3291	阿尔比诺莱费	Albinoleffe
+soccer.240	皮亚琴察	Piacenza
+soccer.4004	波尔托格鲁阿罗	Portosummaga
+soccer.3241	的里雅斯特	Triestina
+soccer.2736	安科纳	Ancona
+soccer.6114	加利波利	Gallipoli
+soccer.3961	里米尼	Rimini
+soccer.5286	特雷维索	Treviso
+soccer.2924	梅西纳	Messina
+honors.soccer.370	eng.2=2022
+honors.soccer.349	eng.2=2015
+honors.soccer.338	eng.2=2012,2006
+honors.soccer.87	esp.2=2026
+honors.soccer.1538	esp.2=2025,2017
+honors.soccer.17534	esp.2=2024
+honors.soccer.3747	esp.2=2023
+honors.soccer.6832	esp.2=2022
+honors.soccer.5413	esp.2=2020
+honors.soccer.97	esp.2=2019
+honors.soccer.101	esp.2=2018
+honors.soccer.96	esp.2=2016
+honors.soccer.3752	esp.2=2014
+honors.soccer.3751	esp.2=2013
+honors.soccer.3835	esp.2=2009
+honors.soccer.100	esp.2=2008
+honors.soccer.95	esp.2=2007
+honors.soccer.270	ger.2=2024
+honors.soccer.6418	ger.2=2023
+honors.soccer.121	ger.2=2021
+honors.soccer.2506	ger.2=2020
+honors.soccer.126	ger.2=2016,2009
+honors.soccer.6367	ger.2=2015
+honors.soccer.129	ger.2=2013,2011
+honors.soccer.3070	ger.2=2012
+honors.soccer.170	fra.2=2026,2021,2015
+honors.soccer.177	fra.2=2019,2014,2007
+honors.soccer.11058	fra.2=2011
+honors.soccer.2927	fra.2=2010
+honors.soccer.3997	ita.2=2025,2013
+honors.soccer.4057	ita.2=2023
+honors.soccer.113	ita.2=2022,2010
+honors.soccer.2574	ita.2=2021,2018
+honors.soccer.4059	ita.2=2020
+honors.soccer.108	ita.2=2019
+honors.soccer.3958	ita.2=2017
+honors.soccer.11126	ita.2=2015
+honors.soccer.2923	ita.2=2014
+honors.soccer.3290	ita.2=2012
+honors.soccer.106	ita.2=2009
+honors.soccer.238	ita.2=2008
+season.eng.1.2026	BEST=Bruno Fernandes~124091~360	COACH=Mikel Arteta	BOOT=Erling Haaland~253989~382	GLOVE=David Raya~196176~359	PLAY=Bruno Fernandes~124091~360	YOUNG=Nico O'Reilly~328464~382
+season.eng.1.2025	BEST=Mohamed Salah~173896~364	COACH=Arne Slot	BOOT=Mohamed Salah~173896~364	GLOVE=David Raya~196176~359;Matz Sels~179497~393	PLAY=Mohamed Salah~173896~364	YOUNG=Ryan Gravenberch~274632~364
+season.eng.1.2024	BEST=Phil Foden~250787~382	COACH=Pep Guardiola	BOOT=Erling Haaland~253989~382	GLOVE=David Raya~196176~359	PLAY=Ollie Watkins~198825~362	YOUNG=Cole Palmer~296395~363
+season.eng.1.2023	BEST=Erling Haaland~253989~382	COACH=Pep Guardiola	BOOT=Erling Haaland~253989~382	GLOVE=David De Gea~108482~360	PLAY=Kevin De Bruyne~134947~382	YOUNG=Erling Haaland~253989~382
+season.eng.1.2022	BEST=Kevin De Bruyne~134947~382	COACH=Jurgen Klopp	BOOT=Mohamed Salah~173896~364;Son Heung-min~149945~367	GLOVE=Alisson~196876~364;Ederson~176948~382	PLAY=Mohamed Salah~173896~364	YOUNG=Phil Foden~250787~382
+season.eng.1.2021	BEST=Ruben Dias~234878~382	COACH=Pep Guardiola	BOOT=Harry Kane~142200~367	GLOVE=Ederson~176948~382	PLAY=Harry Kane~142200~367	YOUNG=Phil Foden~250787~382
+season.eng.1.2020	BEST=Kevin De Bruyne~134947~382	COACH=Jurgen Klopp	BOOT=Jamie Vardy~165648~375	GLOVE=Ederson~176948~382	PLAY=Kevin De Bruyne~134947~382	YOUNG=Trent Alexander-Arnold~223532~364
+season.eng.1.2019	BEST=Virgil van Dijk~157892~364	COACH=Pep Guardiola	BOOT=Pierre-Emerick Aubameyang~122260~359;Sadio Mane~169797~364;Mohamed Salah~173896~364	GLOVE=Alisson~196876~364	PLAY=Eden Hazard~101390~363
+season.eng.1.2018	BEST=Mohamed Salah~173896~364	COACH=Pep Guardiola	BOOT=Mohamed Salah~173896~364	GLOVE=David De Gea~108482~360	PLAY=Kevin De Bruyne~134947~382
+season.eng.1.2017	BEST=N'Golo Kante~173556~363	COACH=Antonio Conte	BOOT=Harry Kane~142200~367	GLOVE=Thibaut Courtois~134283~363
+season.eng.1.2016	BEST=Jamie Vardy~165648~375	COACH=Claudio Ranieri	BOOT=Harry Kane~142200~367	GLOVE=Petr Cech~13069~359
+season.eng.1.2015	BEST=Eden Hazard~101390~363	COACH=Jose Mourinho	BOOT=Sergio Aguero~44927~382	GLOVE=Joe Hart~30462~382
+season.eng.1.2014	BEST=Luis Suarez~125088~364	COACH=Tony Pulis	BOOT=Luis Suarez~125088~364	GLOVE=Petr Cech~13069~363;Wojciech Szczesny~131634~359
+season.eng.1.2013	BEST=Gareth Bale~77653~367	COACH=Sir Alex Ferguson	BOOT=Robin van Persie~18858~360	GLOVE=Joe Hart~30462~382
+season.eng.1.2012	BEST=Vincent Kompany~72935~382	COACH=Alan Pardew	BOOT=Robin van Persie~18858~359	GLOVE=Joe Hart~30462~382
+season.eng.1.2011	BEST=Nemanja Vidic~24529~360	COACH=Sir Alex Ferguson	BOOT=Carlos Tevez~72490~382;Dimitar Berbatov~12724~360	GLOVE=Joe Hart~30462~382
+season.eng.1.2010	BEST=Wayne Rooney~21046~360	COACH=Harry Redknapp	BOOT=Didier Drogba~18727~363	GLOVE=Petr Cech~13069~363
+season.eng.1.2009	BEST=Nemanja Vidic~24529~360	COACH=Sir Alex Ferguson	BOOT=Nicolas Anelka~10862~363	GLOVE=Edwin van der Sar~8884~360
+season.eng.1.2008	BEST=Cristiano Ronaldo~22774~360	COACH=Sir Alex Ferguson	BOOT=Cristiano Ronaldo~22774~360	GLOVE=Pepe Reina~12910~364
+season.eng.1.2007	BEST=Cristiano Ronaldo~22774~360	COACH=Sir Alex Ferguson	BOOT=Didier Drogba~18727~363	GLOVE=Pepe Reina~12910~364
+season.eng.1.2006	BEST=Thierry Henry~8039~359	COACH=Jose Mourinho	BOOT=Thierry Henry~8039~359	GLOVE=Pepe Reina~12910~364
+season.eng.1.2005	BEST=Frank Lampard~8941~363	COACH=Jose Mourinho	BOOT=Thierry Henry~8039~359	GLOVE=Petr Cech~13069~363
+season.eng.1.2004	BEST=Thierry Henry~8039~359	COACH=Arsene Wenger	BOOT=Thierry Henry~8039~359
+season.eng.1.2003	BEST=Ruud van Nistelrooy~8852~360	COACH=Sir Alex Ferguson	BOOT=Ruud van Nistelrooy~8852~360
+season.eng.1.2002	BEST=Freddie Ljungberg~8063~359	COACH=Arsene Wenger	BOOT=Thierry Henry~8039~359
+season.eng.1.2001	BEST=Patrick Vieira~8056~359	COACH=George Burley	BOOT=Jimmy Floyd Hasselbaink~8942~363
+season.eng.1.2000	BEST=Kevin Phillips~8068~366	COACH=Sir Alex Ferguson	BOOT=Kevin Phillips~8068~366
+season.eng.1.1999	BEST=Dwight Yorke~8861~360	COACH=Sir Alex Ferguson	BOOT=Michael Owen~7930~364;Dwight Yorke~8861~360;Jimmy Floyd Hasselbaink~8942~357
+season.eng.1.1998	BEST=Michael Owen~7930~364	COACH=Arsene Wenger	BOOT=Dion Dublin~8203~388;Michael Owen~7930~364;Chris Sutton~4268~365
+season.eng.1.1997	BEST=Juninho~@juninho~369	COACH=Sir Alex Ferguson	BOOT=Alan Shearer~8977~361
+season.eng.1.1996	BEST=Peter Schmeichel~@peterschmeichel~360	COACH=Sir Alex Ferguson	BOOT=Alan Shearer~8977~365
+season.eng.1.1995	BEST=Alan Shearer~8977~365	COACH=Sir Kenny Dalglish	BOOT=Alan Shearer~8977~365
+season.eng.1.1994	COACH=Sir Alex Ferguson	BOOT=Andrew Cole~8882~361
+season.eng.1.1993	BOOT=Teddy Sheringham~8142~367
+season.eng.2.2026	BEST=Hayden Hackney~282978~369	COACH=Frank Lampard	YOUNG=Jordan James~97867~375
+season.eng.2.2025	BEST=Gustavo Hamer~236912~398	COACH=Scott Parker	YOUNG=Jobe Bellingham~324820~366
+season.eng.2.2024	BEST=Crysencio Summerville~284792~357	COACH=Kieran McKenna	YOUNG=Archie Gray~328050~357
+season.eng.2.2023	BEST=Chuba Akpom~181092~369	COACH=Vincent Kompany	YOUNG=Alex Scott~314790~333
+season.eng.2.2022	BEST=Aleksandar Mitrovic~183209~370	COACH=Nathan Jones	YOUNG=Brennan Johnson~291307~393
+season.eng.2.2021	BEST=Emiliano Buendia~214375~381	COACH=Daniel Farke
+season.eng.2.2020	BEST=Ollie Watkins~198825~337
+season.eng.2.2019	BEST=Teemu Pukki~127520~381
+season.eng.2.2018	BEST=Ryan Sessegnon~241328~370
+season.eng.2.2017	BEST=Anthony Knockaert~164367~331
+season.eng.2.2016	BEST=Andre Gray~168830~379
+season.eng.2.2015	BEST=Patrick Bamford~167114~369
+season.eng.2.2014	BEST=Danny Ings~141706~379
+season.eng.2.2013	BEST=Matej Vydra~148624~395
+season.eng.2.2012	BEST=Rickie Lambert~174560~376
+season.eng.2.2011	BEST=Adel Taarabt~87623~334
+season.eng.2.2010	BEST=Kevin Nolan~7902~361
+season.eng.2.2009	BEST=Sylvan Ebanks-Blake~45930~380
+season.eng.2.2008	BEST=Kevin Phillips~8068~383
+season.eng.2.2007	BEST=Jason Koumas~5908~383
+season.eng.2.2006	BEST=Phil Jagielka~4745~398
+season.esp.1.2026	BEST=Lamine Yamal~362150~83	PICHICHI=Kylian Mbappé~231388~86
+season.esp.1.2025	BEST=Raphinha~231050~83	PICHICHI=Kylian Mbappé~231388~86
+season.esp.1.2024	BEST=Jude Bellingham~291281~86	PICHICHI=Artem Dovbyk~226211~9812
+season.esp.1.2023	PICHICHI=Robert Lewandowski~125824~83
+season.esp.1.2022	PICHICHI=Karim Benzema~46858~86
+season.esp.1.2021	PICHICHI=Lionel Messi~45843~83
+season.esp.1.2020	PICHICHI=Lionel Messi~45843~83
+season.esp.1.2019	PICHICHI=Lionel Messi~45843~83
+season.esp.1.2018	PICHICHI=Lionel Messi~45843~83
+season.esp.1.2017	PICHICHI=Lionel Messi~45843~83
+season.esp.1.2016	BEST=Antoine Griezmann~140416~1068	PICHICHI=Luis Suárez~125088~83
+season.esp.1.2015	BEST=Lionel Messi~45843~83	PICHICHI=Cristiano Ronaldo~22774~86
+season.esp.1.2014	BEST=Cristiano Ronaldo~22774~86	PICHICHI=Cristiano Ronaldo~22774~86
+season.esp.1.2013	BEST=Lionel Messi~45843~83	PICHICHI=Lionel Messi~45843~83
+season.esp.1.2012	BEST=Lionel Messi~45843~83	PICHICHI=Lionel Messi~45843~83
+season.esp.1.2011	BEST=Lionel Messi~45843~83	PICHICHI=Cristiano Ronaldo~22774~86
+season.esp.1.2010	BEST=Lionel Messi~45843~83	PICHICHI=Lionel Messi~45843~83
+season.esp.1.2009	BEST=Lionel Messi~45843~83	PICHICHI=Diego Forlán~18587~1068
+season.esp.1.2008	PICHICHI=Dani Güiza~14604~84
+season.esp.1.2007	PICHICHI=Ruud van Nistelrooy~8852~86
+season.esp.1.2006	PICHICHI=Samuel Eto'o~11718~83
+season.esp.1.2005	PICHICHI=Diego Forlán~18587~102
+season.esp.1.2004	PICHICHI=Ronaldo~20123~86
+season.esp.1.2003	PICHICHI=Roy Makaay~12715~90
+season.esp.1.2002	PICHICHI=Diego Tristán~12967~90
+season.esp.1.2001	PICHICHI=Raúl~11817~86
+season.esp.1.2000	PICHICHI=Salva~@salva~87~36~27
+season.esp.1.1999	PICHICHI=Raúl~11817~86
+season.esp.1.1998	PICHICHI=Christian Vieri~9628~1068
+season.esp.1.1997	PICHICHI=Ronaldo~20123~83
+season.esp.1.1996	PICHICHI=Juan Antonio Pizzi~@juanantoniopizzi~245~41~31
+season.esp.1.1995	PICHICHI=Iván Zamorano~@ivanzamorano~86~38~28
+season.esp.1.1994	PICHICHI=Romário~@romario~83~33~30
+season.esp.1.1993	PICHICHI=Bebeto~@bebeto~90~37~29
+season.esp.1.1992	PICHICHI=Manolo~@manolo~1068~36~27
+season.esp.1.1991	PICHICHI=Emilio Butragueño~@emiliobutragueno~86~35~19
+season.esp.1.1990	PICHICHI=Hugo Sánchez~@hugosanchez~86~35~38
+season.esp.1.1989	PICHICHI=Baltazar~@baltazar~1068~36~35
+season.esp.1.1988	PICHICHI=Hugo Sánchez~@hugosanchez~86~36~29
+season.esp.1.1987	PICHICHI=Hugo Sánchez~@hugosanchez~86~41~34
+season.esp.1.1986	PICHICHI=Hugo Sánchez~@hugosanchez~86~33~22
+season.esp.1.1985	PICHICHI=Hugo Sánchez~@hugosanchez~1068~33~19
+season.esp.1.1984	PICHICHI=Jorge da Silva~@jorgedasilva~95~30~17;Juanito~@juanito~86~31~17
+season.esp.1.1983	PICHICHI=Poli Rincón~@polirincon~244~30~20
+season.esp.1.1982	PICHICHI=Quini~@quini~83~32~26
+season.esp.1.1981	PICHICHI=Quini~@quini~83~30~20
+season.esp.1.1980	PICHICHI=Quini~@quini~3788~34~24
+season.esp.1.1979	PICHICHI=Hans Krankl~@hanskrankl~83~30~29
+season.esp.1.1978	PICHICHI=Mario Kempes~@mariokempes~94~34~28
+season.esp.1.1977	PICHICHI=Mario Kempes~@mariokempes~94~34~24
+season.esp.1.1976	PICHICHI=Quini~@quini~3788~34~18
+season.esp.1.1975	PICHICHI=Carlos~@carlos~93~32~19
+season.esp.1.1974	PICHICHI=Quini~@quini~3788~34~20
+season.esp.1.1973	PICHICHI=Marianín~@marianin~92~32~19
+season.esp.1.1972	PICHICHI=Enrique Porta~@enriqueporta~3747~31~20
+season.esp.1.1971	PICHICHI=José Eulogio Gárate~@joseeulogiogarate~1068~28~17;Carles Rexach~@carlesrexach~83~28~17
+season.esp.1.1970	PICHICHI=Amancio~@amancio~86~29~16;Luis Aragonés~@luisaragones~1068~30~16;José Eulogio Gárate~@joseeulogiogarate~1068~30~16
+season.esp.1.1969	PICHICHI=Amancio~@amancio~86~29~14;José Eulogio Gárate~@joseeulogiogarate~1068~30~14
+season.esp.1.1968	PICHICHI=Fidel Uriarte~@fideluriarte~93~24~22
+season.esp.1.1967	PICHICHI=Waldo~@waldo~94~30~24
+season.esp.1.1966	PICHICHI=Vavá II~@vavaii~3751~30~19
+season.esp.1.1965	PICHICHI=Cayetano Ré~@cayetanore~83~30~25
+season.esp.1.1964	PICHICHI=Ferenc Puskás~@ferencpuskas~86~25~20
+season.esp.1.1963	PICHICHI=Ferenc Puskás~@ferencpuskas~86~30~26
+season.esp.1.1962	PICHICHI=Juan Seminario~@juanseminario~91~30~25
+season.esp.1.1961	PICHICHI=Ferenc Puskás~@ferencpuskas~86~28~27
+season.esp.1.1960	PICHICHI=Ferenc Puskás~@ferencpuskas~86~24~26
+season.esp.1.1959	PICHICHI=Alfredo Di Stéfano~@alfredodistefano~86~28~23
+season.esp.1.1958	PICHICHI=Ricardo Alós~@ricardoalos~94~29~19;Manuel Badenes~@manuelbadenes~95~29~19;Alfredo Di Stéfano~@alfredodistefano~86~30~19
+season.esp.1.1957	PICHICHI=Alfredo Di Stéfano~@alfredodistefano~86~30~31
+season.esp.1.1956	PICHICHI=Alfredo Di Stéfano~@alfredodistefano~86~30~24
+season.esp.1.1955	PICHICHI=Juan Arza~@juanarza~243~29~28
+season.esp.1.1954	PICHICHI=Alfredo Di Stéfano~@alfredodistefano~86~28~27
+season.esp.1.1953	PICHICHI=Telmo Zarra~@telmozarra~93~29~24
+season.esp.1.1952	PICHICHI=Pahiño~@pahino~86~27~28
+season.esp.1.1951	PICHICHI=Telmo Zarra~@telmozarra~93~30~38
+season.esp.1.1950	PICHICHI=Telmo Zarra~@telmozarra~93~26~25
+season.esp.1.1949	PICHICHI=César~@cesar~83~24~28
+season.esp.1.1948	PICHICHI=Pahiño~@pahino~85~22~23
+season.esp.1.1947	PICHICHI=Telmo Zarra~@telmozarra~93~24~34
+season.esp.1.1946	PICHICHI=Telmo Zarra~@telmozarra~93~18~24
+season.esp.1.1945	PICHICHI=Telmo Zarra~@telmozarra~93~26~19
+season.esp.1.1944	PICHICHI=Mundo~@mundo~94~26~27
+season.esp.1.1943	PICHICHI=Mariano Martín~@marianomartin~83~23~32
+season.esp.1.1942	PICHICHI=Mundo~@mundo~94~25~27
+season.esp.1.1941	PICHICHI=Pruden~@pruden~1068~22~30
+season.esp.1.1940	PICHICHI=Victorio Unamuno~@victoriounamuno~93~22~20
+season.esp.1.1936	PICHICHI=Isidro Lángara~@isidrolangara~92~21~28
+season.esp.1.1935	PICHICHI=Isidro Lángara~@isidrolangara~92~22~26
+season.esp.1.1934	PICHICHI=Isidro Lángara~@isidrolangara~92~18~27
+season.esp.1.1933	PICHICHI=Manuel Olivares~@manuelolivares~86~14~16
+season.esp.1.1932	PICHICHI=Guillermo Gorostiza~@guillermogorostiza~93~15~12
+season.esp.1.1931	PICHICHI=Bata~@bata~93~17~27
+season.esp.1.1930	PICHICHI=Guillermo Gorostiza~@guillermogorostiza~93~18~19
+season.esp.1.1929	PICHICHI=Paco Bienzobas~@pacobienzobas~89~18~14
+season.fifa.world.2026	BALL=Rodri~231828~164	BOOT=Kylian Mbappé~231388~478	GLOVE=Unai Simón~222375~164	YOUNG=Pau Cubarsí~368992~164
+season.fifa.world.2022	BALL=Lionel Messi~45843~202	BOOT=Kylian Mbappé~231388~478	GLOVE=Emiliano Martínez~158626~202	YOUNG=Enzo Fernández~285450~202
+season.fifa.world.2018	BALL=Luka Modrić~76762~477	BOOT=Harry Kane~142200~448	GLOVE=Thibaut Courtois~134283~459	YOUNG=Kylian Mbappé~231388~478
+season.fifa.world.2014	BALL=Lionel Messi~45843~202	BOOT=James Rodríguez~82816~208	GLOVE=Manuel Neuer~84774~481	YOUNG=Paul Pogba~138860~478
+season.fifa.world.2010	BALL=Diego Forlán~18587~212	BOOT=Thomas Müller~123465~481	GLOVE=Iker Casillas~11811~164	YOUNG=Thomas Müller~123465~481
+season.fifa.world.2006	BALL=Zinédine Zidane~11066~478	BOOT=Miroslav Klose~10955~481	GLOVE=Gianluigi Buffon~12947~162	YOUNG=Lukas Podolski~39759~481
+season.fifa.world.2002	BALL=Oliver Kahn~12650~481	BOOT=Ronaldo~20123~205	GLOVE=Oliver Kahn~12650~481
+season.fifa.world.1998	BALL=Ronaldo~20123~205	BOOT=Davor Šuker~9553~477	GLOVE=Fabien Barthez~8851~478
+season.fifa.world.1994	BALL=Romário~@romario~205	BOOT=Oleg Salenko~@olegsalenko~454;Hristo Stoichkov~@hristostoichkov~462	GLOVE=Michel Preud’homme~@michelpreudhomme~459
+season.fifa.world.1990	BALL=Salvatore Schillaci~@salvatoreschillaci~162	BOOT=Salvatore Schillaci~@salvatoreschillaci~162
+season.fifa.world.1986	BALL=Diego Maradona~@diegomaradona~202	BOOT=Gary Lineker~@garylineker~448
+season.fifa.world.1982	BALL=Paolo Rossi~@paolorossi~162	BOOT=Paolo Rossi~@paolorossi~162
+season.fra.1.2026	BEST=Ousmane Dembélé~229744~160
+season.fra.1.2025	BEST=Ousmane Dembélé~229744~160
+season.fra.1.2024	BEST=Kylian Mbappé~231388~160
+season.fra.1.2023	BEST=Kylian Mbappé~231388~160
+season.fra.1.2022	BEST=Kylian Mbappé~231388~160
+season.fra.1.2021	BEST=Kylian Mbappé~231388~160
+season.fra.1.2019	BEST=Kylian Mbappé~231388~160
+season.fra.1.2018	BEST=Neymar~132948~160
+season.fra.1.2017	BEST=Edinson Cavani~95469~160
+season.fra.1.2016	BEST=Zlatan Ibrahimović~11001~160
+season.fra.1.2015	BEST=Alexandre Lacazette~131752~167
+season.fra.1.2014	BEST=Zlatan Ibrahimović~11001~160
+season.fra.1.2013	BEST=Zlatan Ibrahimović~11001~160
+season.fra.1.2012	BEST=Eden Hazard~101390~166
+season.fra.1.2011	BEST=Eden Hazard~101390~166
+season.fra.1.2010	BEST=Lisandro López~69197~167
+season.fra.1.2009	BEST=Yoann Gourcuff~41561~159
+season.fra.1.2008	BEST=Karim Benzema~46858~167
+season.fra.1.2007	BEST=Florent Malouda~10624~167
+season.fra.1.2006	BEST=Juninho~12630~167
+season.fra.1.2005	BEST=Michael Essien~9799~167
+season.fra.1.2004	BEST=Didier Drogba~18727~176
+season.fra.1.2003	BEST=Pauleta~10876~159
+season.fra.1.2002	BEST=Pauleta~10876~159
+season.fra.1.2001	BEST=Eric Carrière~12920~165
+season.fra.1.2000	BEST=Marcelo Gallardo~10552~174
+season.fra.1.1999	BEST=Ali Benarbia~@alibenarbia~159
+season.fra.1.1998	BEST=Marco Simone~9801~160
+season.fra.1.1997	BEST=Sonny Anderson~9307~174
+season.fra.1.1996	BEST=Zinedine Zidane~11066~159
+season.fra.1.1995	BEST=Vincent Guérin~@vincentguerin~160
+season.fra.1.1994	BEST=David Ginola~@davidginola~160
+season.ger.1.2026	BEST=Michael Olise~286831~132
+season.ger.1.2025	BEST=Harry Kane~142200~132
+season.ger.1.2024	BEST=Florian Wirtz~303748~131
+season.ger.1.2023	BEST=Jude Bellingham~291281~124
+season.ger.1.2022	BEST=Christopher Nkunku~222176~11420
+season.ger.1.2021	BEST=Erling Haaland~253989~124
+season.ger.1.2020	BEST=Robert Lewandowski~125824~132
+season.ita.1.2026	BEST=Federico Dimarco~194748~110
+season.ita.1.2025	BEST=Scott McTominay~255850~114
+season.ita.1.2024	BEST=Lautaro Martínez~219713~110
+season.ita.1.2023	BEST=Khvicha Kvaratskhelia~274745~114
+season.ita.1.2022	BEST=Rafael Leão~258917~103
+season.ita.1.2021	BEST=Romelu Lukaku~139437~110
+season.ita.1.2020	BEST=Paulo Dybala~164839~111
+season.ita.1.2019	BEST=Cristiano Ronaldo~22774~111
+season.nba.2026	MVP=Shai Gilgeous-Alexander~4278073~25	FMVP=Jalen Brunson~3934672~18	DEF=Victor Wembanyama~5104157~24	ROY=Cooper Flagg~5041939~6	SIX=Keldon Johnson~4395723~24	MIP=Nickeil Alexander-Walker~4278039~1	CLUTCH=Shai Gilgeous-Alexander~4278073~25	COACH=Joe Mazzulla	EXEC=Brad Stevens	EAST=Jalen Brunson~3934672~18	WEST=Victor Wembanyama~5104157~24	STAR=Anthony Edwards	CUP=Jalen Brunson~3934672~18	ALL1=Shai Gilgeous-Alexander~4278073~25;Nikola Jokić~3112335~7;Victor Wembanyama~5104157~24;Luka Dončić~3945274~13;Cade Cunningham~4432166~8	ALL2=Jaylen Brown~3917376~2;Kawhi Leonard~6450~12;Donovan Mitchell~3908809~5;Kevin Durant~3202~10;Jalen Brunson~3934672~18	ALL3=Tyrese Maxey~4431678~20;Jamal Murray~3936299~7;Jalen Johnson~4701230~1;Jalen Duren~4433621~8;Chet Holmgren~4433255~25	STOP1=Victor Wembanyama~5104157~24;Chet Holmgren~4433255~25;Ausar Thompson~4684742~8;Rudy Gobert~3032976~16;Derrick White~3078576~2	STOP2=Scottie Barnes~4433134~28;Cason Wallace~4683692~25;Bam Adebayo~4066261~14;OG Anunoby~3934719~18;Dyson Daniels~4869342~1	ROOK1=Cedric Coward~4903027~29;VJ Edgecombe~5124612~20;Cooper Flagg~5041939~6;Dylan Harper~5037871~24;Kon Knueppel~5061575~30	ROOK2=Ace Bailey~4873138~26;Jeremiah Fears~5144091~3;Collin Murray-Boyles~5093267~28;Derik Queen~4869780~3;Maxime Raynaud~4898371~23	CUPTEAM=Karl-Anthony Towns~3136195~18;Jalen Brunson~3934672~18;Luka Dončić~3945274~13;De'Aaron Fox~4066259~24;Shai Gilgeous-Alexander~4278073~25	HUSTLE=Moussa Diabaté	MATE=DeAndre Jordan~3442~3	SPORT=Derrick White	SOCIAL=Bam Adebayo
+season.nba.2025	MVP=Shai Gilgeous-Alexander~4278073~25	FMVP=Shai Gilgeous-Alexander~4278073~25	DEF=Evan Mobley~4432158~5	ROY=Stephon Castle~4845367~24	SIX=Payton Pritchard~4066354~2	MIP=Dyson Daniels~4869342~1	CLUTCH=Jalen Brunson~3934672~18	COACH=Kenny Atkinson	EXEC=Sam Presti	EAST=Pascal Siakam~3149673~11	WEST=Shai Gilgeous-Alexander~4278073~25	STAR=Stephen Curry	CUP=Giannis Antetokounmpo~3032977~15	ALL1=Giannis Antetokounmpo~3032977~15;Shai Gilgeous-Alexander~4278073~25;Nikola Jokić~3112335~7;Donovan Mitchell~3908809~5;Jayson Tatum~4065648~2	ALL2=Jalen Brunson~3934672~18;Stephen Curry~3975~9;Anthony Edwards~4594268~16;LeBron James~1966~13;Evan Mobley~4432158~5	ALL3=Cade Cunningham~4432166~8;Tyrese Haliburton~4396993~11;James Harden~3992~12;Karl-Anthony Towns~3136195~18;Jalen Williams~4593803~25	STOP1=Dyson Daniels~4869342~1;Luguentz Dort~4397020~25;Draymond Green~6589~9;Evan Mobley~4432158~5;Amen Thompson~4684740~10	STOP2=Toumani Camara~4431736~22;Rudy Gobert~3032976~16;Jaren Jackson Jr~4277961~29;Jalen Williams~4593803~25;Ivica Zubac~4017837~12	ROOK1=Stephon Castle~4845367~24;Zach Edey~4600663~29;Zaccharie Risacher~5211175~1;Alex Sarr~5160992~27;Jaylen Wells~5112087~29	ROOK2=Matas Buzelis~4711294~4;Bub Carrington~4845374~27;Donovan Clinglan;Yves Missi~5061589~3;Kel’El Ware	CUPTEAM=Damian Lillard~6606~15;Giannis Antetokounmpo~3032977~15;Trae Young~4277905~1;Shai Gilgeous-Alexander~4278073~25;Alperen Sengun~4871144~10	HUSTLE=Draymond Green	MATE=Stephen Curry~3975~9	SPORT=Jrue Holiday	SOCIAL=Jrue Holiday
+season.nba.2024	MVP=Nikola Jokić~3112335~7	FMVP=Jaylen Brown~3917376~2	DEF=Rudy Gobert~3032976~16	ROY=Victor Wembanyama~5104157~24	SIX=Naz Reid~4396971~16	MIP=Tyrese Maxey~4431678~20	CLUTCH=Stephen Curry~3975~9	COACH=Mark Daigneault	EXEC=Brad Stevens	EAST=Jaylen Brown~3917376~2	WEST=Luka Dončić~3945274~6	STAR=Damian Lillard	CUP=LeBron James~1966~13	ALL1=Giannis Antetokounmpo~3032977~15;Luka Dončić~3945274~6;Shai Gilgeous-Alexander~4278073~25;Nikola Jokić~3112335~7;Jayson Tatum~4065648~2	ALL2=Jalen Brunson~3934672~18;Anthony Davis~6583~13;Kevin Durant~3202~21;Anthony Edwards~4594268~16;Kawhi Leonard~6450~12	ALL3=Devin Booker~3136193~21;Stephen Curry~3975~9;Tyrese Haliburton~4396993~11;LeBron James~1966~13;Domantas Sabonis~3155942~23	STOP1=Bam Adebayo~4066261~14;Anthony Davis~6583~13;Rudy Gobert~3032976~16;Herb Jones;Victor Wembanyama~5104157~24	STOP2=Alex Caruso~2991350~4;Jrue Holiday~3995~2;Jaden McDaniels~4431671~16;Jalen Suggs~4432165~19;Derrick White~3078576~2	ROOK1=Chet Holmgren;Victor Wembanyama~5104157~24;Brandon Miller~4433287~30;Jaime Jaquez Jr~4432848~14;Brandin Podziemski	ROOK2=Dereck Lively II;Amen Thompson~4684740~10;Keyonte George~4433627~26;Cason Wallace;GG Jackson II	CUPTEAM=LeBron James~1966~13;Kevin Durant~3202~21;Anthony Davis~6583~13;Giannis Antetokounmpo~3032977~15;Tyrese Haliburton~4396993~11	HUSTLE=Alex Caruso	MATE=Mike Conley~3195~16	SPORT=Tyrese Maxey	JWK=CJ McCollum	SOCIAL=Karl-Anthony Towns
+season.nba.2023	MVP=Joel Embiid~3059318~20	FMVP=Nikola Jokic~3112335~7	DEF=Jaren Jackson Jr~4277961~29	ROY=Paolo Banchero~4432573~19	SIX=Malcolm Brogdon~2566769~2	MIP=Lauri Markkanen~4066336~26	CLUTCH=De'Aaron Fox~4066259~23	COACH=Mike Brown	EXEC=Monte McNair	EAST=Jimmy Butler	WEST=Nikola Jokic~3112335~7	STAR=Jayson Tatum	ALL1=Giannis Antetokounmpo~3032977~15;Jayson Tatum~4065648~2;Joel Embiid~3059318~20;Shai Gilgeous-Alexander~4278073~25;Luka Dončić~3945274~6	ALL2=Jimmy Butler;Jaylen Brown~3917376~2;Nikola Jokić~3112335~7;Donovan Mitchell~3908809~5;Stephen Curry~3975~9	ALL3=Julius Randle~3064514~18;LeBron James~1966~13;Domantas Sabonis~3155942~23;De’Aaron Fox~4066259~23;Damian Lillard~6606~22	STOP1=Alex Caruso~2991350~4;Jrue Holiday~3995~15;Jaren Jackson Jr~4277961~29;Brook Lopez~3448~15;Evan Mobley~4432158~5	STOP2=Bam Adebayo~4066261~14;O.G. Anunoby~3934719~28;Dillon Brooks~3155526~29;Draymond Green~6589~9;Derrick White~3078576~2	ROOK1=Paolo Banchero~4432573~19;Walker Kessler~4433136~26;Jalen Williams~4593803~25;Bennedict Mathurin~4683634~11;Keegan Murray~4594327~23	ROOK2=Jalen Duren~4433621~8;Jaden Ivey~4433218~8;Tari Eason~4433192~10;Jabari Smith Jr~4432639~10;Jeremy Sochan~4610139~24	HUSTLE=Marcus Smart	MATE=Jrue Holiday~3995~15	SPORT=Mike Conley	JWK=Stephen Curry	SOCIAL=Stephen Curry
+season.nba.2022	MVP=Nikola Jokić~3112335~7	FMVP=Stephen Curry~3975~9	DEF=Marcus Smart~2990992~2	ROY=Scottie Barnes~4433134~28	SIX=Tyler Herro~4395725~14	MIP=Ja Morant~4279888~29	COACH=Monty Williams	EXEC=Zach Kleiman	EAST=Jayson Tatum~4065648~2	WEST=Stephen Curry~3975~9	STAR=Steph Curry	ALL1=Giannis Antetokounmpo~3032977~15;Jayson Tatum~4065648~2;Nikola Jokić~3112335~7;Devin Booker~3136193~21;Luka Dončić~3945274~6	ALL2=DeMar DeRozan~3978~4;Kevin Durant~3202~17;Joel Embiid~3059318~20;Ja Morant~4279888~29;Stephen Curry~3975~9	ALL3=Pascal Siakam~3149673~28;LeBron James~1966~13;Karl-Anthony Towns~3136195~16;Chris Paul~2779~21;Trae Young~4277905~1	STOP1=Marcus Smart~2990992~2;Mikal Bridges~3147657~21;Rudy Gobert~3032976~26;Giannis Antetokounmpo~3032977~15;Jaren Jackson Jr~4277961~29	STOP2=Bam Adebayo~4066261~14;Jrue Holiday~3995~15;Matisse Thybulle~3907498~20;Robert Williams III~4066211~2;Draymond Green~6589~9	ROOK1=Scottie Barnes~4433134~28;Cade Cunningham~4432166~8;Evan Mobley~4432158~5;Franz Wagner~4566434~19;Jalen Green~4437244~10	ROOK2=Herbert Jones~4277813~3;Josh Giddey~4871145~25;Bones Hyland~4592492~7;Ayo Dosunmu~4397002~4;Chris Duarte~4592402~11	HUSTLE=Marcus Smart	MATE=Jrue Holiday~3995~15	SPORT=Patty Mills	SOCIAL=Reggie Bullock
+season.nba.2021	MVP=Nikola Jokić~3112335~7	FMVP=Giannis Antetokounmpo	DEF=Rudy Gobert~3032976~26	ROY=LaMelo Ball~4432816~30	SIX=Jordan Clarkson~2528426~26	MIP=Julius Randle~3064514~18	COACH=Tom Thibodeau	EXEC=James Jones	STAR=Giannis Antetokounmpo	ALL1=Giannis Antetokounmpo;Kawhi Leonard;Nikola Jokić;Stephen Curry;Luka Dončić	ALL2=Julius Randle;LeBron James;Joel Embiid;Chris Paul;Damian Lillard	ALL3=Jimmy Butler;Paul George;Rudy Gobert;Bradley Beal;Kyrie Irving	STOP1=Rudy Gobert;Ben Simmons;Draymond Green;Jrue Holiday;Giannis Antetokounmpo	STOP2=Bam Adebayo;Jimmy Butler;Joel Embiid;Matisse Thybulle;Kawhi Leonard	ROOK1=LaMelo Ball;Anthony Edwards;Tyrese Haliburton;Saddiq Bey;Jae’Sean Tate	ROOK2=Immanuel Quickley;Desmond Bane;Isaiah Stewart;Isaac Okoro;Patrick Williams	HUSTLE=Thaddeus Young	MATE=Damian Lillard	SPORT=Jrue Holiday	SOCIAL=Carmelo Anthony
+season.nba.2020	MVP=Giannis Antetokounmpo	FMVP=LeBron James	DEF=Giannis Antetokounmpo	ROY=Ja Morant	SIX=Montrezl Harrell	MIP=Brandon Ingram	COACH=Nick Nurse	EXEC=Lawrence Frank	STAR=Kawhi Leonard	ALL1=Giannis Antetokounmpo;LeBron James;Anthony Davis;James Harden;Luka Dončić	ALL2=Kawhi Leonard;Pascal Siakam;Nikola Jokić;Damian Lillard;Chris Paul	ALL3=Jayson Tatum;Jimmy Butler;Rudy Gobert;Ben Simmons;Russell Westbrook	STOP1=Rudy Gobert;Giannis Antetokounmpo;Anthony Davis;Marcus Smart;Ben Simmons	STOP2=Brook Lopez;Kawhi Leonard;Bam Adebayo;Patrick Beverley;Eric Bledsoe	ROOK1=Ja Morant;Kendrick Nunn;Brandon Clarke;Zion Williamson;Eric Paschall	ROOK2=Tyler Herro;Terence Davis II;Coby White;P.J. Washington Jr;Rui Hachimura	HUSTLE=Montrezl Harrell	MATE=Jrue Holiday	SPORT=Vince Carter	JWK=Malcolm Brogdon
+season.nba.2019	MVP=Giannis Antetokounmpo~3032977~15	FMVP=Kawhi Leonard~6450~28	DEF=Rudy Gobert~3032976~26	ROY=Luka Dončić~3945274~6	SIX=Lou Williams~2799~12	MIP=Pascal Siakam~3149673~28	COACH=Mike Budenholzer	EXEC=Jon Horst	STAR=Kevin Durant~3202~9	ALL1=Giannis Antetokounmpo~3032977~15;Paul George~4251~25;Nikola Jokić~3112335~7;James Harden~3992~10;Stephen Curry~3975~9	ALL2=Kevin Durant~3202~9;Kawhi Leonard~6450~28;Joel Embiid~3059318~20;Damian Lillard~6606~22;Kyrie Irving~6442~2	ALL3=Blake Griffin~3989~8;LeBron James~1966~13;Rudy Gobert~3032976~26;Russell Westbrook~3468~25;Kemba Walker~6479~30	STOP1=Rudy Gobert~3032976~26;Paul George~4251~25;Giannis Antetokounmpo~3032977~15;Marcus Smart~2990992~2;Eric Bledsoe~4238~15	STOP2=Jrue Holiday~3995~3;Klay Thompson~6475~9;Joel Embiid~3059318~20;Draymond Green~6589~9;Kawhi Leonard~6450~28	ROOK1=Luka Dončić~3945274~6;Trae Young~4277905~1;Deandre Ayton~4278129~21;Jaren Jackson Jr~4277961~29;Marvin Bagley III~4277848~23	ROOK2=Shai Gilgeous-Alexander~4278073~12;Collin Sexton~4277811~5;Landry Shamet~3914044~12;Mitchell Robinson~4351852~18;Kevin Huerter~4066372~1	HUSTLE=Marcus Smart	MATE=Mike Conley~3195~26	SPORT=Mike Conley	JWK=Damian Lillard
+season.nba.2018	MVP=James Harden~3992~10	FMVP=Kevin Durant~3202~9	DEF=Rudy Gobert~3032976~26	ROY=Ben Simmons~3907387~20	SIX=Lou Williams~2799~12	MIP=Victor Oladipo~2527963~11	COACH=Dwane Casey	EXEC=Daryl Morey	STAR=LeBron James~1966~5	ALL1=LeBron James~1966~5;Kevin Durant~3202~9;Anthony Davis~6583~3;James Harden~3992~10;Damian Lillard~6606~22	ALL2=LaMarcus Aldridge~2983~24;Giannis Antetokounmpo~3032977~15;Joel Embiid~3059318~20;DeMar DeRozan~3978~28;Russell Westbrook~3468~25	ALL3=Paul George~4251~25;Jimmy Butler;Karl-Anthony Towns~3136195~16;Stephen Curry~3975~9;Victor Oladipo~2527963~11	STOP1=Rudy Gobert~3032976~26;Anthony Davis~6583~3;Victor Oladipo~2527963~11;Jrue Holiday~3995~3;Robert Covington~2490620~20	STOP2=Joel Embiid~3059318~20;Draymond Green~6589~9;Al Horford~3213~2;Dejounte Murray~3907497~24;Jimmy Butler	ROOK1=Kyle Kuzma~3134907~13;Lauri Markkanen~4066336~4;Donovan Mitchell~3908809~26;Ben Simmons~3907387~20;Jayson Tatum~4065648~2	ROOK2=Lonzo Ball~4066421~13;Bogdan Bogdanovic~3037789~23;John Collins~3908845~1;Josh Jackson~4066297~21;Dennis Smith Jr~4065697~6	HUSTLE=Amir Johnson	MATE=Jamal Crawford~165~16	SPORT=Kemba Walker	JWK=J.J. Barea
+season.nba.2017	MVP=Russell Westbrook~3468~25	FMVP=Kevin Durant~3202~9	DEF=Draymond Green~6589~9	ROY=Malcolm Brogdon~2566769~15	SIX=Eric Gordon~3431~10	MIP=Giannis Antetokounmpo~3032977~15	COACH=Mike D’Antoni	EXEC=Bob Myers	STAR=Anthony Davis~6583~3	ALL1=LeBron James~1966~5;Kawhi Leonard~6450~24;Anthony Davis~6583~3;James Harden~3992~10;Russell Westbrook~3468~25	ALL2=Giannis Antetokounmpo~3032977~15;Kevin Durant~3202~9;Rudy Gobert~3032976~26;Stephen Curry~3975~9;Isaiah Thomas~6472~2	ALL3=Draymond Green~6589~9;Jimmy Butler;DeAndre Jordan~3442~12;John Wall~4237~27;DeMar DeRozan~3978~28	STOP1=Draymond Green~6589~9;Rudy Gobert~3032976~26;Kawhi Leonard~6450~24;Chris Paul~2779~12;Patrick Beverly	STOP2=Tony Allen~2367~29;Danny Green~3988~24;Giannis Antetokounmpo~3032977~15;Andre Roberson~2530596~25;Anthony Davis~6583~3	ROOK1=Malcolm Brogdon~2566769~15;Dario Saric~3032978~20;Joel Embiid~3059318~20;Buddy Hield~2990984~23;Willy Hernangomez~2999409~18	ROOK2=Jamal Murray~3936299~7;Jaylen Brown~3917376~2;Marquese Chriss~3907487~21;Brandon Ingram~3913176~13;Yogi Ferrell~2991018~6	HUSTLE=Patrick Beverley	MATE=Dirk Nowitzki~609~6	SPORT=Kemba Walker	JWK=LeBron James
+season.nba.2016	MVP=Stephen Curry~3975~9	FMVP=LeBron James~1966~5	DEF=Kawhi Leonard~6450~24	ROY=Karl-Anthony Towns~3136195~16	SIX=Jamal Crawford~165~12	MIP=C.J. McCollum~2490149~22	COACH=Steve Kerr	EXEC=R.C. Buford	STAR=Russell Westbrook~3468~25	ALL1=LeBron James~1966~5;Kawhi Leonard~6450~24;DeAndre Jordan~3442~12;Stephen Curry~3975~9;Russell Westbrook~3468~25	ALL2=Kevin Durant~3202~25;Draymond Green~6589~9;DeMarcus Cousins~4258~23;Chris Paul~2779~12;Damian Lillard~6606~22	ALL3=Paul George~4251~11;LaMarcus Aldridge~2983~24;Andre Drummond~6585~8;Klay Thompson~6475~9;Kyle Lowry~3012~28	STOP1=Kawhi Leonard~6450~24;Draymond Green~6589~9;DeAndre Jordan~3442~12;Avery Bradley~4240~2;Chris Paul~2779~12	STOP2=Paul Millsap~3015~1;Paul George~4251~11;Hassan Whiteside~4262~14;Tony Allen~2367~29;Jimmy Butler	ROOK1=Karl-Anthony Towns~3136195~16;Kristaps Porzingis~3102531~18;Devin Booker~3136193~21;Nikola Jokic~3112335~7;Jahlil Okafor~3135048~20	ROOK2=Justise Winslow~3135047~14;D’Angelo Russell~3136776~13;Emmanuel Mudiay~3892818~7;Myles Turner~3133628~11;Willie Cauley-Stein~2991282~23	MATE=Vince Carter~136~29	SPORT=Mike Conley	JWK=Wayne Ellington
+season.nba.2015	MVP=Stephen Curry~3975~9	FMVP=Andre Iguodala~2386~9	DEF=Kawhi Leonard~6450~24	ROY=Andrew Wiggins~3059319~16	SIX=Lou Williams~2799~28	MIP=Jimmy Butler	COACH=Mike Budenholzer	EXEC=Bob Myers	STAR=Russell Westbrook~3468~25	ALL1=LeBron James~1966~5;Anthony Davis~6583~3;Marc Gasol~3206~29;Stephen Curry~3975~9;James Harden~3992~10	ALL2=LaMarcus Aldridge~2983~22;DeMarcus Cousins~4258~23;Pau Gasol~996~4;Russell Westbrook~3468~25;Chris Paul~2779~12	ALL3=Blake Griffin~3989~12;Tim Duncan~215~24;DeAndre Jordan~3442~12;Klay Thompson~6475~9;Kyrie Irving~6442~5	STOP1=Kawhi Leonard~6450~24;Draymond Green~6589~9;Tony Allen~2367~29;DeAndre Jordan~3442~12;Chris Paul~2779~12	STOP2=Anthony Davis~6583~3;Jimmy Butler;Andrew Bogut~2747~9;John Wall~4237~27;Tim Duncan~215~24	ROOK1=Andrew Wiggins~3059319~16;Nikola Mirotic~6459~4;Nerlens Noel~2991280~20;Elfrid Payton~2583639~19;Jordan Clarkson~2528426~13	ROOK2=Marcus Smart~2990992~2;Zach LaVine~3064440~16;Bojan Bogdanovic~3593~17;Jusuf Nurkic~3102530~7;Langston Galloway~2530572~18	MATE=Tim Duncan~215~24	SPORT=Kyle Korver	JWK=Joakim Noah
+season.nba.2014	MVP=Kevin Durant~3202~25	FMVP=Kawhi Leonard~6450~24	DEF=Joakim Noah~3224~4	ROY=Michael Carter-Williams~2596108~20	SIX=Jamal Crawford~165~12	MIP=Goran Dragic~3423~21	COACH=Gregg Popovich	EXEC=R.C. Buford	STAR=Kyrie Irving~6442~5	ALL1=Kevin Durant~3202~25;LeBron James~1966~14;Joakim Noah~3224~4;James Harden~3992~10;Chris Paul~2779~12	ALL2=Blake Griffin~3989~12;Kevin Love~3449~16;Dwight Howard~2384~10;Stephen Curry~3975~9;Tony Parker~1015~24	ALL3=Paul George~4251~11;LaMarcus Aldridge~2983~22;Al Jefferson~2389~30;Goran Dragic~3423~21;Damian Lillard~6606~22	STOP1=Joakim Noah~3224~4;Paul George~4251~11;Chris Paul~2779~12;Serge Ibaka~3439~25;Andre Iguodala~2386~9	STOP2=LeBron James~1966~14;Patrick Beverley~3964~10;Jimmy Butler;Kawhi Leonard~6450~24;Roy Hibbert~3436~11	ROOK1=Michael Carter-Williams~2596108~20;Victor Oladipo~2527963~19;Trey Burke~2579260~26;Mason Plumlee~2488653~17;Tim Hardaway Jr~2528210~18	ROOK2=Kelly Olynyk~2489663~2;Giannis Antetokounmpo~3032977~15;Gorgui Dieng~2534781~16;Cody Zeller~2579258~30;Steven Adams~2991235~25	MATE=Shane Battier~976~14	SPORT=Mike Conley	JWK=Luol Deng
+season.nba.2013	MVP=LeBron James~1966~14	FMVP=LeBron James~1966~14	DEF=Marc Gasol~3206~29	ROY=Damian Lillard~6606~22	SIX=J.R. Smith~2444~18	MIP=Paul George~4251~11	COACH=George Karl	EXEC=Masai Ujiri	STAR=Chris Paul~2779~12	ALL1=LeBron James~1966~14;Kevin Durant~3202~25;Tim Duncan~215~24;Kobe Bryant~110~13;Chris Paul~2779~12	ALL2=Carmelo Anthony~1975~18;Blake Griffin~3989~12;Marc Gasol~3206~29;Tony Parker~1015~24;Russell Westbrook~3468~25	ALL3=David Lee~2772~9;Paul George~4251~11;Dwight Howard~2384~13;Dwyane Wade~1987~14;James Harden~3992~10	STOP1=LeBron James~1966~14;Serge Ibaka~3439~25;Tyson Chandler~984~18;Joakim Noah~3224~4;Tony Allen~2367~29;Chris Paul~2779~12	STOP2=Tim Duncan~215~24;Paul George~4251~11;Marc Gasol~3206~29;Avery Bradley~4240~2;Mike Conley~3195~29	ROOK1=Damian Lillard~6606~22;Bradley Beal~6580~27;Anthony Davis~6583~3;Dion Waiters~6628~5;Harrison Barnes~6578~9	ROOK2=Andre Drummond~6585~8;Jonas Valanciunas~6477~28;Michael Kidd-Gilchrist~6601~30;Kyle Singler~6469~8;Tyler Zeller~6631~5	MATE=Chauncey Billups~63~12	SPORT=Jason Kidd	JWK=Kenneth Faried
+season.nba.2012	MVP=LeBron James~1966~14	FMVP=LeBron James~1966~14	DEF=Tyson Chandler~984~18	ROY=Kyrie Irving~6442~5	SIX=James Harden~3992~25	MIP=Ryan Anderson~3412~19	COACH=Gregg Popovich	EXEC=Larry Bird	STAR=Kevin Durant~3202~25	ALL1=Kevin Durant~3202~25;LeBron James~1966~14;Dwight Howard~2384~13;Kobe Bryant~110~13;Chris Paul~2779~12	ALL2=Kevin Love~3449~16;Blake Griffin~3989~12;Andrew Bynum~2748~20;Tony Parker~1015~24;Russell Westbrook~3468~25	ALL3=Carmelo Anthony~1975~18;Dirk Nowitzki~609~6;Tyson Chandler~984~18;Dwyane Wade~1987~14;Rajon Rondo~3026~2	STOP1=Chris Paul~2779~12;Tony Allen~2367~29;Dwight Howard~2384~13;LeBron James~1966~14;Serge Ibaka~3439~25	STOP2=Kobe Bryant~110~13;Rajon Rondo~3026~2;Tyson Chandler~984~18;Luol Deng~2429~4;Kevin Garnett~261~2	ROOK1=Kyrie Irving~6442~5;Ricky Rubio~4011~16;Kenneth Faried~6433~7;Klay Thompson~6475~9;Iman Shumpert~6468~18;Kawhi Leonard~6450~24;Brandon Knight~6448~8	ROOK2=Chandler Parsons~6466~10;Isaiah Thomas~6472~23;MarShon Brooks~6428~17;Derrick Williams~6480~16;Tristan Thompson~6474~5	SPORT=Jason Kidd	JWK=Pau Gasol
+season.nba.2011	MVP=Derrick Rose~3456~4	FMVP=Dirk Nowitzki~609~6	DEF=Dwight Howard~2384~19	ROY=Blake Griffin~3989~12	SIX=Lamar Odom~617~13	MIP=Kevin Love~3449~16	COACH=Tom Thibodeau	EXEC=Gar Forman;Pat Riley	STAR=Kobe Bryant~110~13	ALL1=Kevin Durant~3202~25;LeBron James~1966~14;Dwight Howard~2384~19;Kobe Bryant~110~13;Derrick Rose~3456~4	ALL2=Pau Gasol~996~13;Dirk Nowitzki~609~6;Amar’e Stoudemire~1727~18;Dwyane Wade~1987~14;Russell Westbrook~3468~25	ALL3=LaMarcus Aldridge~2983~22;Zach Randolph~1017~29;Al Horford~3213~1;Manu Ginobili~272~24;Chris Paul~2779~3	STOP1=Kobe Bryant~110~13;Kevin Garnett~261~2;Dwight Howard~2384~19;LeBron James~1966~14;Rajon Rondo~3026~2	STOP2=Tony Allen~2367~29;Tyson Chandler~984~6;Andre Iguodala~2386~20;Joakim Noah~3224~4;Chris Paul~2779~3	ROOK1=DeMarcus Cousins~4258~23;Landry Fields~4274~18;Blake Griffin~3989~12;Gary Neal~4300~24;John Wall~4237~27	ROOK2=Eric Bledsoe~4238~12;Derrick Favors~4257~26;Paul George~4251~11;Wesley Johnson~4247~16;Greg Monroe~4260~8	SPORT=Stephen Curry	JWK=Ron Artest
+season.nba.2010	MVP=LeBron James~1966~5	FMVP=Kobe Bryant~110~13	DEF=Dwight Howard~2384~19	ROY=Tyreke Evans~3983~23	SIX=Jamal Crawford~165~1	MIP=Aaron Brooks~3192~10	COACH=Scott Brooks	EXEC=John Hammond	STAR=Dwyane Wade~1987~14	ALL1=Kevin Durant~3202~25;LeBron James~1966~5;Dwight Howard~2384~19;Kobe Bryant~110~13;Dwyane Wade~1987~14	ALL2=Carmelo Anthony~1975~7;Dirk Nowitzki~609~6;Amar’e Stoudemire~1727~21;Steve Nash~592~21;Deron Williams~2798~26	ALL3=Tim Duncan~215~24;Pau Gasol~996~13;Andrew Bogut~2747~15;Joe Johnson~1007~1;Brandon Roy~3027~22	STOP1=Kobe Bryant~110~13;Gerald Wallace~1026~30;Dwight Howard~2384~19;LeBron James~1966~5;Rajon Rondo~3026~2	STOP2=Tim Duncan~215~24;Thabo Sefolosha~3028~25;Josh Smith~2411~1;Anderson Varejao~2419~5;Dwyane Wade~1987~14	ROOK1=Darren Collison~3973~3;Stephen Curry~3975~9;Tyreke Evans~3983~23;Taj Gibson~3986~4;Brandon Jennings~3997~15	ROOK2=DeJuan Blair~3965~24;Jonny Flynn~3985~16;James Harden~3992~25;Jonas Jerebko~3998~8;Marcus Thornton~4017~3	SPORT=Grant Hill	JWK=Samuel Dalembert
+season.nba.2009	MVP=LeBron James~1966~5	FMVP=Kobe Bryant~110~13	DEF=Dwight Howard~2384~19	ROY=Derrick Rose~3456~4	SIX=Jason Terry~841~6	MIP=Danny Granger~2760~11	COACH=Mike Brown	EXEC=Mark Warkentien	STAR=Shaquille O’Neal~614~21;Kobe Bryant~110~13	ALL1=Dirk Nowitzki~609~6;LeBron James~1966~5;Dwight Howard~2384~19;Kobe Bryant~110~13;Dwyane Wade~1987~14	ALL2=Tim Duncan~215~24;Paul Pierce~662~2;Yao Ming~1722~10;Chris Paul~2779~3;Brandon Roy~3027~22	ALL3=Carmelo Anthony~1975~7;Pau Gasol~996~13;Shaquille O’Neal~614~21;Chauncey Billups~63~7;Tony Parker~1015~24	STOP1=Kobe Bryant~110~13;Kevin Garnett~261~2;Dwight Howard~2384~19;LeBron James~1966~5;Chris Paul~2779~3	STOP2=Tim Duncan~215~24;Ron Artest;Shane Battier~976~10;Rajon Rondo~3026~2;Dwyane Wade~1987~14	ROOK1=Michael Beasley~3418~14;Brook Lopez~3448~17;O.J. Mayo~3450~29;Derrick Rose~3456~4;Russell Westbrook~3468~25	ROOK2=Mario Chalmers~3419~14;Marc Gasol~3206~29;Eric Gordon~3431~12;Kevin Love~3449~16;D.J. Augustin~3415~30;Rudy Fernandez~3204~22	SPORT=Chauncey Billups	JWK=Dikembe Mutombo
+season.nba.2008	MVP=Kobe Bryant~110~13	FMVP=Paul Pierce~662~2	DEF=Kevin Garnett~261~2	ROY=Kevin Durant~3202~25	SIX=Manu Ginobili~272~24	MIP=Hedo Turkoglu~862~19	COACH=Byron Scott	EXEC=Danny Ainge	STAR=LeBron James~1966~5	ALL1=Kevin Garnett~261~2;LeBron James~1966~5;Dwight Howard~2384~19;Kobe Bryant~110~13;Chris Paul~2779~3	ALL2=Tim Duncan~215~24;Dirk Nowitzki~609~6;Amar’e Stoudemire~1727~21;Steve Nash~592~21;Deron Williams~2798~26	ALL3=Carlos Boozer~1703~26;Paul Pierce~662~2;Yao Ming~1722~10;Manu Ginobili~272~24;Tracy McGrady~532~10	STOP1=Kobe Bryant~110~13;Bruce Bowen~83~24;Marcus Camby~125~7;Tim Duncan~215~24;Kevin Garnett~261~2	STOP2=Shane Battier~976~10;Raja Bell~49~21;Dwight Howard~2384~19;Chris Paul~2779~3;Tayshaun Prince~1724~8	ROOK1=Kevin Durant~3202~25;Jeff Green~3209~25;Al Horford~3213~1;Luis Scola~1781~10;Al Thornton~3237~12	ROOK2=Carl Landry~3217~10;Jamario Moon~3249~28;Juan Carlos Navarro~1778~29;Rodney Stuckey~3235~8;Thaddeus Young~3244~20	SPORT=Grant Hill	JWK=Chauncey Billups
+season.nba.2007	MVP=Dirk Nowitzki~609~6	FMVP=Tony Parker~1015~24	DEF=Marcus Camby~125~7	ROY=Brandon Roy~3027~22	SIX=Leandro Barbosa~2166~21	MIP=Monta Ellis~2751~9	COACH=Sam Mitchell	EXEC=Bryan Colangelo	STAR=Kobe Bryant~110~13	ALL1=Tim Duncan~215~24;Dirk Nowitzki~609~6;Amar’e Stoudemire~1727~21;Kobe Bryant~110~13;Steve Nash~592~21	ALL2=Chris Bosh~1977~28;LeBron James~1966~5;Yao Ming~1722~10;Gilbert Arenas~974~27;Tracy McGrady~532~10	ALL3=Carmelo Anthony~1975~7;Kevin Garnett~261~16;Dwight Howard~2384~19;Chauncey Billups~63~8;Dwyane Wade~1987~14	STOP1=Kobe Bryant~110~13;Bruce Bowen~83~24;Marcus Camby~125~7;Tim Duncan~215~24;Raja Bell~49~21	STOP2=Kevin Garnett~261~16;Kirk Hinrich~1981~4;Jason Kidd~429~17;Ben Wallace~885~4;Tayshaun Prince~1724~8	ROOK1=Andrea Bargnani~2987~28;Randy Foye~3003~16;Rudy Gay~3005~29;Brandon Roy~3027~22;LaMarcus Aldridge~2983~22;Jorge Garbajosa~3049~28	ROOK2=Paul Millsap~3015~26;Adam Morrison~3016~30;Craig Smith~3031~16;Tyrus Thomas~3032~4;Walter Hermann;Rajon Rondo~3026~2;Marcus Williams~3039~17	SPORT=Luol Deng	JWK=Steve Nash
+season.nba.2006	MVP=Steve Nash~592~21	FMVP=Dwyane Wade~1987~14	DEF=Ben Wallace~885~8	ROY=Chris Paul~2779~3	SIX=Mike Miller~558~29	MIP=Boris Diaw~2167~21	COACH=Avery Johnson	EXEC=Elgin Baylor	STAR=LeBron James~1966~5	ALL1=LeBron James~1966~5;Dirk Nowitzki~609~6;Shaquille O’Neal~614~14;Kobe Bryant~110~13;Steve Nash~592~21	ALL2=Elton Brand~91~12;Tim Duncan~215~24;Ben Wallace~885~8;Chauncey Billups~63~8;Dwyane Wade~1987~14	ALL3=Carmelo Anthony~1975~7;Shawn Marion~510~21;Yao Ming~1722~10;Gilbert Arenas~974~27;Allen Iverson~366~20	STOP1=Ron Artest;Bruce Bowen~83~24;Andrei Kirilenko~434~26;Ben Wallace~885~8;Kobe Bryant~110~13;Jason Kidd~429~17	STOP2=Chauncey Billups~63~8;Marcus Camby~125~7;Tim Duncan~215~24;Kevin Garnett~261~16;Tayshaun Prince~1724~8	ROOK1=Andrew Bogut~2747~15;Channing Frye~2754~18;Chris Paul~2779~3;Charlie Villanueva~2792~28;Deron Williams~2798~26	ROOK2=Raymond Felton~2753~30;Ryan Gomes~2757~2;Danny Granger~2760~11;Luther Head~2763~10;Marvin Williams~2797~1	SPORT=Elton Brand	JWK=Kevin Garnett
+season.nba.2005	MVP=Steve Nash~592~21	FMVP=Tim Duncan~215~24	DEF=Ben Wallace~885~8	ROY=Emeka Okafor~2399~30	SIX=Ben Gordon~2381~4	MIP=Bobby Simmons~1022~12	COACH=Mike D’Antoni	EXEC=Bryan Colangelo	STAR=Allen Iverson~366~20	ALL1=Tim Duncan~215~24;Dirk Nowitzki~609~6;Shaquille O’Neal~614~14;Allen Iverson~366~20;Steve Nash~592~21	ALL2=Kevin Garnett~261~2;LeBron James~1966~5;Amar’e Stoudemire~1727~21;Ray Allen~9~25;Dwyane Wade~1987~14	ALL3=Shawn Marion~510~21;Tracy McGrady~532~10;Ben Wallace~885~8;Gilbert Arenas~974~27;Kobe Bryant~110~13	STOP1=Tim Duncan~215~24;Bruce Bowen~83~24;Kevin Garnett~261~16;Ben Wallace~885~8;Larry Hughes~356~27	STOP2=Chauncey Billups~63~8;Marcus Camby~125~7;Andrei Kirilenko~434~26;Tayshaun Prince~1724~8;Jason Kidd~429~17;Dwyane Wade~1987~14	ROOK1=Luol Deng~2429~4;Ben Gordon~2381~4;Dwight Howard~2384~19;Andre Iguodala~2386~20;Emeka Okafor~2399~30	ROOK2=Josh Childress~2373~1;Al Jefferson~2389~2;Nenad Krstic~1719~17;Jameer Nelson~2439~19;Josh Smith~2411~1	SPORT=Grant Hill	JWK=Eric Snow
+season.nba.2004	MVP=Kevin Garnett~261~16	FMVP=Chauncey Billups~63~8	DEF=Ron Artest	ROY=LeBron James~1966~5	SIX=Antawn Jamison~385~6	MIP=Zach Randolph~1017~22	COACH=Hubie Brown	EXEC=Jerry West	STAR=Shaquille O’Neal~614~13	ALL1=Tim Duncan~215~24;Kevin Garnett~261~16;Shaquille O’Neal~614~13;Kobe Bryant~110~13;Jason Kidd~429~17	ALL2=Tracy McGrady~532~19;Peja Stojakovic~813~23;Jermaine O’Neal~615~11;Ben Wallace~885~8;Sam Cassell~138~16	ALL3=Ron Artest;Dirk Nowitzki~609~6;Yao Ming~1722~10;Baron Davis~194~3;Michael Redd~692~15	STOP1=Ron Artest;Bruce Bowen~83~24;Kevin Garnett~261~16;Ben Wallace~885~8;Kobe Bryant~110~13	STOP2=Doug Christie~147~23;Tim Duncan~215~24;Andrei Kirilenko~434~26;Theo Ratliff~687~22;Jason Kidd~429~17	ROOK1=Carmelo Anthony~1975~7;Chris Bosh~1977~28;Kirk Hinrich~1981~4;LeBron James~1966~5;Dwyane Wade~1987~14	ROOK2=Marquis Daniels~2200~6;T.J. Ford~1979~15;Udonis Haslem~2184~14;Jarvis Hayes~1980~27;Josh Howard~2006~6	SPORT=P.J. Brown	JWK=Reggie Miller
+season.nba.2003	MVP=Tim Duncan~215~24	FMVP=Tim Duncan~215~24	DEF=Ben Wallace~885~8	ROY=Amar’e Stoudemire~1727~21	SIX=Bobby Jackson~376~23	MIP=Gilbert Arenas~974~9	COACH=Gregg Popovich	EXEC=Joe Dumars	STAR=Kevin Garnett~261~16	ALL1=Tim Duncan~215~24;Kevin Garnett~261~16;Shaquille O’Neal~614~13;Kobe Bryant~110~13;Tracy McGrady~532~19	ALL2=Dirk Nowitzki~609~6;Chris Webber~897~23;Ben Wallace~885~8;Allen Iverson~366~20;Jason Kidd~429~17	ALL3=Jamal Mashburn~516~3;Paul Pierce~662~2;Jermaine O’Neal~615~11;Stephon Marbury~509~21;Steve Nash~592~6	STOP1=Doug Christie~147~23;Kobe Bryant~110~13;Kevin Garnett~261~16;Ben Wallace~885~8;Tim Duncan~215~24	STOP2=Ron Artest;Bruce Bowen~83~24;Shaquille O’Neal~614~13;Eric Snow~796~20;Jason Kidd~429~17	ROOK1=Caron Butler~1705~14;Drew Gooden~1711~19;Nene Hilario;Yao Ming~1722~10;Amare’ Stoudemire~1727~21	ROOK2=Carlos Boozer~1703~5;J.R. Bremer~1872~2;Manu Ginobili~272~24;Gordon Giricek;Jay Williams~1733~4	SPORT=Ray Allen	JWK=David Robinson
+season.nba.2002	MVP=Tim Duncan~215~24	FMVP=Shaquille O’Neal~614~13	DEF=Ben Wallace~885~8	ROY=Pau Gasol~996~29	SIX=Corliss Williamson~936~8	MIP=Jermaine O’Neal~615~11	COACH=Rick Carlisle	EXEC=Rod Thorn	STAR=Kobe Bryant~110~13	ALL1=Tim Duncan~215~24;Tracy McGrady~532~19;Shaquille O’Neal~614~13;Kobe Bryant~110~13;Jason Kidd~429~17	ALL2=Kevin Garnett~261~16;Chris Webber~897~23;Dirk Nowitzki~609~6;Allen Iverson~366~20;Gary Payton~640~25	ALL3=Jermaine O’Neal~615~11;Ben Wallace~885~8;Dikembe Mutombo~588~1;Steve Nash~592~6;Paul Pierce~662~2	STOP1=Jason Kidd~429~17;Gary Payton~640~25;Kevin Garnett~261~16;Ben Wallace~885~8;Tim Duncan~215~24	STOP2=Kobe Bryant~110~13;Bruce Bowen~83~24;Doug Christie~147~23;Dikembe Mutombo~588~20;Clifford Robinson~714~8	ROOK1=Shane Battier~976~29;Pau Gasol~996~29;Andrei Kirilenko~434~26;Tony Parker~1015~24;Jason Richardson~1018~9	ROOK2=Eddie Griffin~997~10;Richard Jefferson~1006~17;Zeljko Rebraca~690~8;Jamaal Tinsley~1024~11;Joe Johnson~1007~21;Vladimir Radmanovic~1016~25	SPORT=Steve Smith	JWK=Alonzo Mourning
+season.nba.2001	MVP=Allen Iverson~366~20	FMVP=Shaquille O’Neal~614~13	DEF=Dikembe Mutombo~588~20	ROY=Mike Miller~558~19	SIX=Aaron McKie~539~20	MIP=Tracy McGrady~532~19	COACH=Larry Brown	EXEC=Geoff Petrie	STAR=Allen Iverson~366~20	ALL1=Tim Duncan~215~24;Chris Webber~897~23;Shaquille O’Neal~614~13;Allen Iverson~366~20;Jason Kidd~429~21	ALL2=Kevin Garnett~261~16;Vince Carter~136~28;Dikembe Mutombo~588~20;Kobe Bryant~110~13;Tracy McGrady~532~19	ALL3=Karl Malone~501~26;Dirk Nowitzki~609~6;David Robinson~715~24;Ray Allen~9~15;Gary Payton~640~25	STOP1=Jason Kidd~429~21;Gary Payton~640~25;Kevin Garnett~261~16;Dikembe Mutombo~588~20;Tim Duncan~215~24	STOP2=Kobe Bryant~110~13;Bruce Bowen~83~14;Doug Christie~147~23;P.J. Brown~99~3;Shaquille O’Neal~614~13	ROOK1=Marc Jackson~377~9;Kenyon Martin~515~17;Darius Miles~550~12;Mike Miller~558~19;Morris Peterson~656~28	ROOK2=Courtney Alexander~7~27;Marcus Fizer~247~4;Desmond Mason~518~25;Chris Mihm~549~5;Hedo Turkoglu~862~23	SPORT=David Robinson	JWK=Dikembe Mutombo
+season.nba.2000	MVP=Shaquille O’Neal~614~13	FMVP=Shaquille O’Neal~614~13	DEF=Alonzo Mourning~580~14	ROY=Steve Francis~255~10;Elton Brand~91~4	SIX=Rodney Rogers~729~21	MIP=Jalen Rose~738~11	COACH=Doc Rivers	EXEC=John Gabriel	STAR=Shaquille O’Neal~614~13;Tim Duncan~215~24	ALL1=Tim Duncan~215~24;Kevin Garnett~261~16;Shaquille O’Neal~614~13;Gary Payton~640~25;Jason Kidd~429~21	ALL2=Grant Hill~336~8;Karl Malone~501~26;Alonzo Mourning~580~14;Kobe Bryant~110~13;Allen Iverson~366~20	ALL3=Vince Carter~136~28;Chris Webber~897~23;David Robinson~715~24;Eddie Jones~402~3;Stephon Marbury~509~17	STOP1=Kobe Bryant~110~13;Gary Payton~640~25;Kevin Garnett~261~16;Alonzo Mourning~580~14;Tim Duncan~215~24	STOP2=Jason Kidd~429~21;Eddie Jones~402~3;Scottie Pippen~663~22;Clifford Robinson~714~22;Shaquille O’Neal~614~13	ROOK1=Elton Brand~91~4;Steve Francis~255~10;Andre Miller~557~5;Lamar Odom~617~12;Wally Szczerbiak~831~16	ROOK2=Ron Artest;Chucky Atkins~26~19;Shawn Marion~510~21;James Posey~671~7;Jason Terry~841~1	SPORT=Eric Snow	JWK=Vlade Divac
+season.nba.1999	MVP=Karl Malone~501~26	FMVP=Tim Duncan~215~24	DEF=Alonzo Mourning~580~14	ROY=Vince Carter~136~28	SIX=Darrell Armstrong~24~19	MIP=Darrell Armstrong~24~19	COACH=Mike Dunleavy	EXEC=Geoff Petrie	ALL1=Tim Duncan~215~24;Karl Malone~501~26;Alonzo Mourning~580~14;Allen Iverson~366~20;Jason Kidd~429~21	ALL2=Grant Hill~336~8;Chris Webber~897~23;Shaquille O’Neal~614~13;Tim Hardaway~301~14;Gary Payton~640~25	ALL3=Kevin Garnett~261~16;Antonio McDyess~530~7;Hakeem Olajuwon~619~10;Kobe Bryant~110~13;John Stockton~812~26	STOP1=Tim Duncan~215~24;Gary Payton~640~25;Alonzo Mourning~580~14;Jason Kidd~429~21;Karl Malone~501~26;Scottie Pippen~663~10	STOP2=Mookie Blaylock~68~1;Eddie Jones~402~3;P.J. Brown~99~14;Dikembe Mutombo~588~1;Theo Ratliff~687~20	ROOK1=Mike Bibby~61~29;Vince Carter~136~28;Matt Harpring~306~19;Paul Pierce~662~2;Jason Williams~933~23	ROOK2=Michael Dickerson~203~10;Michael Doleac~207~19;Antawn Jamison~385~9;Cuttino Mobley~566~10;Michael Olowokandi~621~12	SPORT=Hersey Hawkins	JWK=Brian Grant
+season.nba.1998	MVP=Michael Jordan~1035~4	FMVP=Michael Jordan~1035~4	DEF=Dikembe Mutombo~588~1	ROY=Tim Duncan~215~24	SIX=Danny Manning~506~21	MIP=Alan Henderson~322~1	COACH=Larry Bird	EXEC=Wayne Embry	STAR=Michael Jordan~1035~4	ALL1=Tim Duncan~215~24;Karl Malone~501~26;Shaquille O’Neal~614~13;Michael Jordan~1035~4;Gary Payton~640~25	ALL2=Grant Hill~336~8;Vin Baker~34~25;David Robinson~715~24;Tim Hardaway~301~14;Rod Strickland~818~27	ALL3=Scottie Pippen~663~4;Glen Rice~702~3;Dikembe Mutombo~588~1;Reggie Miller~552~11;Mitch Richmond~704~23	STOP1=Michael Jordan~1035~4;Karl Malone~501~26;Dikembe Mutombo~588~1;Gary Payton~640~25;Scottie Pippen~663~4	STOP2=Mookie Blaylock~68~1;Eddie Jones~402~13;Tim Duncan~215~24;Charles Oakley~616~18;David Robinson~715~24	ROOK1=Tim Duncan~215~24;Zydrunas Ilgauskas~362~5;Brevin Knight~440~5;Ron Mercer~546~2;Keith Van Horn~869~17	ROOK2=Derek Anderson~18~5;Cedric Henderson~324~5;Bobby Jackson~376~7;Maurice Taylor~837~12;Tim Thomas~847~20	SPORT=Avery Johnson	JWK=Steve Smith
+season.nba.1997	MVP=Karl Malone~501~26	FMVP=Michael Jordan~1035~4	DEF=Dikembe Mutombo~588~1	ROY=Allen Iverson~366~20	SIX=John Starks~804~18	MIP=Isaac Austin~28~14	COACH=Pat Riley	EXEC=Bob Bass	STAR=Glen Rice~702~3	ALL1=Grant Hill~336~8;Karl Malone~501~26;Hakeem Olajuwon~619~10;Michael Jordan~1035~4;Tim Hardaway~301~14	ALL2=Scottie Pippen~663~4;Glen Rice~702~3;Patrick Ewing~237~18;Gary Payton~640~25;Mitch Richmond~704~23	ALL3=Vin Baker~34~15;Anthony Mason~517~3;Shaquille O’Neal~614~13;Anfernee Hardaway~302~19;John Stockton~812~26	STOP1=Michael Jordan~1035~4;Karl Malone~501~26;Dikembe Mutombo~588~1;Gary Payton~640~25;Scottie Pippen~663~4	STOP2=Mookie Blaylock~68~1;P.J. Brown~99~14;Anthony Mason~517~3;Hakeem Olajuwon~619~10;John Stockton~812~26	ROOK1=Shareef Abdur-Rahim~3~29;Marcus Camby~125~28;Allen Iverson~366~20;Stephon Marbury~509~16;Antoine Walker~881~2	ROOK2=Ray Allen~9~15;Kobe Bryant~110~13;Kerry Kittles~437~17;Travis Knight~439~13;Matt Maloney~503~10	SPORT=Terrell Brandon	JWK=P.J. Brown
+season.nba.1996	MVP=Michael Jordan~1035~4	FMVP=Michael Jordan~1035~4	DEF=Gary Payton~640~25	ROY=Damon Stoudamire~817~28	SIX=Toni Kukoc~446~4	MIP=Gheorghe Muresan~584~27	COACH=Phil Jackson	EXEC=Jerry Krause	STAR=Michael Jordan~1035~4	ALL1=Scottie Pippen~663~4;Karl Malone~501~26;David Robinson~715~24;Michael Jordan~1035~4;Anfernee Hardaway~302~19	ALL2=Grant Hill~336~8;Shawn Kemp~420~25;Hakeem Olajuwon~619~10;Gary Payton~640~25;John Stockton~812~26	ALL3=Charles Barkley~37~21;Juwan Howard~351~27;Shaquille O’Neal~614~19;Reggie Miller~552~11;Mitch Richmond~704~23	STOP1=Michael Jordan~1035~4;Dennis Rodman~726~4;David Robinson~715~24;Gary Payton~640~25;Scottie Pippen~663~4	STOP2=Mookie Blaylock~68~1;Horace Grant~279~19;Derrick McKey~538~11;Hakeem Olajuwon~619~10;Bobby Phills~659~5	ROOK1=Antonio McDyess~530~7;Joe Smith~788~9;Jerry Stackhouse~802~20;Damon Stoudamire~817~28;Michael Finley~242~21;Arvydas Sabonis~745~22	ROOK2=Brent Barry~42~12;Tyus Edney~218~23;Kevin Garnett~261~16;Bryant Reeves~695~29;Rasheed Wallace~883~27	SPORT=Joe Dumars	JWK=Chris Dudley
+season.nba.1995	MVP=David Robinson~715~24	FMVP=Hakeem Olajuwon~619~10	DEF=Dikembe Mutombo~588~7	ROY=Jason Kidd~429~6;Grant Hill~336~8	SIX=Anthony Mason~517~18	MIP=Dana Barros~40~20	COACH=Del Harris	EXEC=Jerry West	STAR=Mitch Richmond~704~23	ALL1=Scottie Pippen~663~4;Karl Malone~501~26;David Robinson~715~24;John Stockton~812~26;Anfernee Hardaway~302~19	ALL2=Charles Barkley~37~21;Shawn Kemp~420~25;Shaquille O’Neal~614~13;Gary Payton~640~25;Mitch Richmond~704~23	ALL3=Dennis Rodman~726~24;Detlef Schrempf~757~25;Hakeem Olajuwon~619~10;Reggie Miller~552~11;Clyde Drexler~3686~10	STOP1=Mookie Blaylock~68~1;Dennis Rodman~726~24;David Robinson~715~24;Gary Payton~640~25;Scottie Pippen~663~4	STOP2=Nate McMillan~2679~25;Horace Grant~279~19;Derrick McKey~538~11;Dikembe Mutombo~588~7;John Stockton~812~26	ROOK1=Brian Grant~280~23;Grant Hill~336~8;Eddie Jones~402~13;Jason Kidd~429~6;Glenn Robinson~717~15	ROOK2=Juwan Howard~351~27;Eric Montross~571~2;Wesley Person~655~21;Jalen Rose~738~7;Donyell Marshall~512~9;Sharone Wright~955~20	JWK=Joe O’Toole
+season.nba.1994	MVP=Hakeem Olajuwon~619~10	FMVP=Hakeem Olajuwon~619~10	DEF=Hakeem Olajuwon~619~10	ROY=Chris Webber~897~9	SIX=Dell Curry~175~3	MIP=Don MacLean~495~27	COACH=Lenny Wilkens	EXEC=Bob Whitsitt	STAR=Scottie Pippen~663~4	ALL1=Scottie Pippen~663~4;Karl Malone~501~26;Hakeem Olajuwon~619~10;John Stockton~812~26;Latrell Sprewell~800~9	ALL2=Charles Barkley~37~21;Shawn Kemp~420~25;David Robinson~715~24;Kevin Johnson~391~21;Mitch Richmond~704~23	ALL3=Derrick Coleman~156~17;Dominique Wilkins~3532~12;Shaquille O’Neal~614~19;Gary Payton~640~25;Mark Price~3822~5	STOP1=Mookie Blaylock~68~1;Charles Oakley~616~18;Hakeem Olajuwon~619~10;Gary Payton~640~25;Scottie Pippen~663~4	STOP2=Nate McMillan~2679~25;Horace Grant~279~4;David Robinson~715~24;Dennis Rodman~726~24;Latrell Sprewell~800~9	ROOK1=Vin Baker~34~15;Penny Hardaway;Jamal Mashburn~516~6;Isaiah Rider~705~16;Chris Webber~897~9	ROOK2=Shawn Bradley~88~20;Lindsey Hunter~359~8;Toni Kukoc~446~4;Dino Radja~3823~2;Nick Van Exel~868~13	JWK=Joe Dumars
+season.nba.1993	MVP=Charles Barkley~37~21	FMVP=Michael Jordan~1035~4	DEF=Hakeem Olajuwon~619~10	ROY=Shaquille O’Neal~614~19	SIX=Clifford Robinson~714~22	MIP=Mahmoud Abdul-Rauf~1~7	COACH=Pat Riley	EXEC=Jerry Colangelo	STAR=John Stockton~812~26;Karl Malone~501~26	ALL1=Charles Barkley~37~21;Karl Malone~501~26;Hakeem Olajuwon~619~10;Michael Jordan~1035~4;Mark Price~3822~5	ALL2=Larry Johnson;Dominique Wilkins~3532~1;Patrick Ewing~237~18;Joe Dumars~3689~8;John Stockton~812~26	ALL3=Derrick Coleman~156~17;Scottie Pippen~663~4;David Robinson~715~24;Tim Hardaway~301~9;Drazen Petrovic~5807~17	STOP1=Joe Dumars~3689~8;Michael Jordan~1035~4;Hakeem Olajuwon~619~10;Dennis Rodman~726~8;Scottie Pippen~663~4	STOP2=Dan Majerle~500~21;Horace Grant~279~4;David Robinson~715~24;Larry Nance~3801~5;John Starks~804~18	ROOK1=LaPhonso Ellis~229~7;Tom Gugliotta~287~27;Christian Laettner~453~16;Alonzo Mourning~580~3;Shaquille O’Neal~614~19	ROOK2=Richard Dumas~3690~21;Robert Horry~347~10;Latrell Sprewell~800~9;Clarence Weatherspoon~896~20;Walt Williams~921~23	JWK=Terry Porter
+season.nba.1992	MVP=Michael Jordan~1035~4	FMVP=Michael Jordan~1035~4	DEF=David Robinson~715~24	ROY=Larry Johnson	SIX=Detlef Schrempf~757~11	MIP=Pervis Ellison~233~27	COACH=Don Nelson	EXEC=Wayne Embry	STAR=Magic Johnson~2334~13	ALL1=Chris Mullin~582~9;Karl Malone~501~26;David Robinson~715~24;Michael Jordan~1035~4;Clyde Drexler~3686~22	ALL2=Charles Barkley~37~20;Scottie Pippen~663~4;Patrick Ewing~237~18;Tim Hardaway~301~9;John Stockton~812~26	ALL3=Dennis Rodman~726~8;Kevin Willis~937~1;Brad Daugherty~3678~5;Kevin Johnson~391~21;Mark Price~3822~5	STOP1=Joe Dumars~3689~8;Michael Jordan~1035~4;David Robinson~715~24;Dennis Rodman~726~8;Scottie Pippen~663~4	STOP2=Patrick Ewing~237~18;Buck Williams~3534~22;Micheal Williams~3539~11;Larry Nance~3801~5;John Stockton~812~26	ROOK1=Stacey Augmon~27~1;Larry Johnson;Dikembe Mutombo~588~7;Billy Owens~625~9;Steve Smith~781~14	ROOK2=Terrell Brandon~92~5;Rick Fox~252~2;Mark Macon~1667~7;Stanley Roberts~711~19;Larry Stewart~3500~27	JWK=Magic Johnson
+season.nba.1991	MVP=Michael Jordan~1035~4	FMVP=Michael Jordan~1035~4	DEF=Dennis Rodman~726~8	ROY=Derrick Coleman~156~17	SIX=Detlef Schrempf~757~11	MIP=Scott Skiles~1596~19	COACH=Don Chaney	EXEC=Bucky Buckwalter	STAR=Charles Barkley~37~20	ALL1=Charles Barkley~37~20;Karl Malone~501~26;David Robinson~715~24;Michael Jordan~1035~4;Magic Johnson~2334~13	ALL2=Chris Mullin~582~9;Dominique Wilkins~3532~1;Patrick Ewing~237~18;Clyde Drexler~3686~22;Kevin Johnson~391~21	ALL3=Bernard King~5352~27;James Worthy~3547~13;Hakeem Olajuwon~619~10;Joe Dumars~3689~8;John Stockton~812~26	STOP1=Alvin Robertson~3829~15;Michael Jordan~1035~4;David Robinson~715~24;Dennis Rodman~726~8;Buck Williams~3534~22	STOP2=Joe Dumars~3689~8;Dan Majerle~500~21;Hakeem Olajuwon~619~10;Scottie Pippen~663~4;John Stockton~812~26	ROOK1=Dee Brown~97~2;Derrick Coleman~156~17;Kendall Gill~269~3;Dennis Scott~759~19;Lionel Simmons~3489~23	ROOK2=Mahmoud Abdul-Rauf~1~7;Willie Burton~120~14;Travis Mays~5531~23;Gary Payton~640~25;Felton Spencer~799~16	JWK=Kevin Johnson
+season.nba.1990	MVP=Magic Johnson~2334~13	FMVP=Isiah Thomas~3507~8	DEF=Dennis Rodman~726~8	ROY=David Robinson~715~24	SIX=Ricky Pierce~3820~15	MIP=Rony Seikaly~3486~14	COACH=Pat Riley	EXEC=Bob Bass	STAR=Magic Johnson~2334~13	ALL1=Charles Barkley~37~20;Karl Malone~501~26;Patrick Ewing~237~18;Michael Jordan~1035~4;Magic Johnson~2334~13	ALL2=Larry Bird~2335~2;Tom Chambers~3662~21;Hakeem Olajuwon~619~10;John Stockton~812~26;Kevin Johnson~391~21	ALL3=Chris Mullin~582~9;James Worthy~3547~13;David Robinson~715~24;Joe Dumars~3689~8;Clyde Drexler~3686~22	STOP1=Joe Dumars~3689~8;Michael Jordan~1035~4;Hakeem Olajuwon~619~10;Dennis Rodman~726~8;Buck Williams~3534~22	STOP2=Derek Harper~3609~6;Rick Mahorn~3774~20;Kevin McHale~4144~2;Alvin Robertson~3829~15;David Robinson~715~24	ROOK1=Vlade Divac~205~13;Sherman Douglas~210~14;Tim Hardaway~301~9;Pooh Richardson~3610~16;David Robinson~715~24	ROOK2=Blue Edwards~3695~26;Sean Elliott~225~24;Stacey King~3755~4;J.R. Reid~696~3;Glen Rice~702~14	JWK=Doc Rivers
+season.nba.1989	MVP=Magic Johnson~2334~13	FMVP=Joe Dumars~3689~8	DEF=Mark Eaton~3693~26	ROY=Mitch Richmond~704~9	SIX=Eddie Johnson	MIP=Kevin Johnson~391~21	COACH=Cotton Fitzsimmons	EXEC=Jerry Colangelo	STAR=Karl Malone~501~26	ALL1=Charles Barkley~37~20;Karl Malone~501~26;Hakeem Olajuwon~619~10;Michael Jordan~1035~4;Magic Johnson~2334~13	ALL2=Chris Mullin~582~9;Tom Chambers~3662~21;Patrick Ewing~237~18;John Stockton~812~26;Kevin Johnson~391~21	ALL3=Terry Cummings~171~15;Dominique Wilkins~3532~1;Robert Parish~3814~2;Dale Ellis~228~25;Mark Price~3822~5	STOP1=Joe Dumars~3689~8;Michael Jordan~1035~4;Mark Eaton~3693~26;Dennis Rodman~726~8;Larry Nance~3801~5	STOP2=Patrick Ewing~237~18;A.C. Green~284~13;Kevin McHale~4144~2;Alvin Robertson~3829~24;John Stockton~812~26	ROOK1=Willie Anderson~3629~24;Hersey Hawkins~317~20;Mitch Richmond~704~9;Charles Smith;Rik Smits~795~11	ROOK2=Rex Chapman~143~3;Kevin Edwards~219~14;Chris Morris~3793~17;Brian Shaw~770~2;Rod Strickland~818~18	JWK=Thurl Bailey
+season.nba.1988	MVP=Michael Jordan~1035~4	FMVP=James Worthy~3547~13	DEF=Michael Jordan~1035~4	ROY=Mark Jackson~370~18	SIX=Roy Tarpley~3505~6	MIP=Kevin Duckworth~3688~22	COACH=Doug Moe	EXEC=Jerry Krause	STAR=Michael Jordan~1035~4	ALL1=Charles Barkley~37~20;Larry Bird~2335~2;Hakeem Olajuwon~619~10;Michael Jordan~1035~4;Magic Johnson~2334~13	ALL2=Karl Malone~501~26;Dominique Wilkins~3532~1;Patrick Ewing~237~18;John Stockton~812~26;Clyde Drexler~3686~22	STOP1=Michael Cooper~4736~13;Michael Jordan~1035~4;Rodney McCray~5549~10;Kevin McHale~4144~2;Hakeem Olajuwon~619~10	STOP2=Fat Lever~3763~7;Karl Malone~501~26;Buck Williams~3534~17;Alvin Robertson~3829~24;Mark Eaton~3693~26;Patrick Ewing~237~18	ROOK1=Greg Anderson~3627~24;Armen Gilliam;Mark Jackson~370~18;Derrick McKey~538~25;Kenny Smith~3494~23	JWK=Alex English
+season.nba.1987	MVP=Magic Johnson~2334~13	FMVP=Magic Johnson~2334~13	DEF=Michael Cooper~4736~13	ROY=Chuck Person~654~11	SIX=Ricky Pierce~3820~15	MIP=Dale Ellis~228~25	COACH=Mike Shuler	EXEC=Stan Kasten	STAR=Tom Chambers~3662~25	ALL1=Kevin McHale~4144~2;Larry Bird~2335~2;Hakeem Olajuwon~619~10;Michael Jordan~1035~4;Magic Johnson~2334~13	ALL2=Charles Barkley~37~20;Dominique Wilkins~3532~1;Moses Malone~3776~27;Fat Lever~3763~7;Isiah Thomas~3507~8	STOP1=Michael Cooper~4736~13;Dennis Johnson~5254~2;Alvin Robertson~3829~24;Kevin McHale~4144~2;Hakeem Olajuwon~619~10	STOP2=Maurice Cheeks~4694~20;Derek Harper~3609~6;Rodney McCray~5549~10;Paul Pressey~5832~15;Mark Eaton~3693~26	ROOK1=Brad Daugherty~3678~5;Ron Harper~305~5;Chuck Person~654~11;Roy Tarpley~3505~6;John Williams	JWK=Isiah Thomas
+season.nba.1986	MVP=Larry Bird~2335~2	FMVP=Larry Bird~2335~2	DEF=Alvin Robertson~3829~24	ROY=Patrick Ewing~237~18	SIX=Bill Walton~4127~2	MIP=Alvin Robertson~3829~24	COACH=Mike Fratello	EXEC=Stan Kasten	STAR=Isiah Thomas~3507~8	ALL1=Dominique Wilkins~3532~1;Larry Bird~2335~2;Kareem Abdul-Jabbar~4145~13;Isiah Thomas~3507~8;Magic Johnson~2334~13	ALL2=Charles Barkley~37~20;Alex English;Hakeem Olajuwon~619~10;Sidney Moncrief~5637~15;Alvin Robertson~3829~24	STOP1=Maurice Cheeks~4694~20;Mark Eaton~3693~26;Kevin McHale~4144~2;Sidney Moncrief~5637~15;Paul Pressey~5832~15	STOP2=Manute Bol~3642~27;Dennis Johnson~5254~2;Michael Cooper~4736~13;Bill Hanzlik;Alvin Robertson~3829~24	ROOK1=Joe Dumars~3689~8;Patrick Ewing~237~18;Karl Malone~501~26;Xavier McDaniel~3787~25;Charles Oakley~616~4	JWK=Rory Sparrow;Michael Cooper
+season.nba.1985	MVP=Larry Bird~2335~2	FMVP=Kareem Abdul-Jabbar~4145~13	DEF=Mark Eaton~3693~26	ROY=Michael Jordan~1035~4	SIX=Kevin McHale~4144~2	COACH=Don Nelson	EXEC=Vince Boryla	STAR=Ralph Sampson~5964~10	ALL1=Benard King;Larry Bird~2335~2;Moses Malone~3776~20;Isiah Thomas~3507~8;Magic Johnson~2334~13	ALL2=Terry Cummings~171~15;Ralph Sampson~5964~10;Kareem Abdul-Jabbar~4145~13;Sidney Moncrief~5637~15;Michael Jordan~1035~4	STOP1=Maurice Cheeks~4694~20;Mark Eaton~3693~26;Michael Cooper~4736~13;Sidney Moncrief~5637~15;Paul Pressey~5832~15	STOP2=T.R. Dunn~4863~7;Dennis Johnson~5254~2;Bobby Jones~3011~20;Hakeem Olajuwon~619~10;Danny Vranes~6253~25	ROOK1=Charles Barkley~37~20;Sam Bowie~3647~22;Michael Jordan~1035~4;Hakeem Olajuwon~619~10;Sam Perkins~650~6	JWK=Dan Issel
+season.nba.1984	MVP=Larry Bird~2335~2	FMVP=Larry Bird~2335~2	DEF=Sidney Moncrief~5637~15	ROY=Ralph Sampson~5964~10	SIX=Kevin McHale~4144~2	COACH=Frank Layden	EXEC=Frank Layden	STAR=Isiah Thomas~3507~8	ALL1=Bernard King~5352~18;Larry Bird~2335~2;Kareem Abdul-Jabbar~4145~13;Isiah Thomas~3507~8;Magic Johnson~2334~13	ALL2=Adrian Dantley~4777~26;Julius Erving~4130~20;Moses Malone~3776~20;Sidney Moncrief~5637~15;Jim Paxson	STOP1=Maurice Cheeks~4694~20;Bobby Jones~3011~20;Michael Cooper~4736~13;Sidney Moncrief~5637~15;Tree Rollins~3832~1	STOP2=T.R. Dunn~4863~7;Dennis Johnson~5254~2;Dan Roundfield;Kareem Abdul-Jabbar~4145~13;Larry Bird~2335~2	ROOK1=Jeff Malone~3775~27;Ralph Sampson~5964~10;Byron Scott~3483~13;Steve Stipanovich;Thurl Bailey~3633~26;Darrell Walker~6264~18	JWK=Frank Layden
+season.nba.1983	MVP=Moses Malone~3776~20	FMVP=Moses Malone~3776~20	DEF=Sidney Moncrief~5637~15	ROY=Terry Cummings~171~12	SIX=Bobby Jones~3011~20	COACH=Don Nelson	EXEC=Zollie Volchok	STAR=Julius Erving~4130~20	ALL1=Julius Erving~4130~20;Larry Bird~2335~2;Moses Malone~3776~20;Sidney Moncrief~5637~15;Magic Johnson~2334~13	ALL2=Alex English;Buck Williams~3534~17;Kareem Abdul-Jabbar~4145~13;George Gervin~4131~24;Isiah Thomas~3507~8	STOP1=Moses Malone~3776~20;Bobby Jones~3011~20;Dan Roundfield;Sidney Moncrief~5637~15;Maurice Cheeks~4694~20;Dennis Johnson~5254~21	STOP2=T.R. Dunn~4863~7;Michael Cooper~4736~13;Kevin McHale~4144~2;Tree Rollins~3832~1;Larry Bird~2335~2	ROOK1=Terry Cummings~171~12;Quintin Dailey~4773~4;Clark Kellogg~5330~11;Dominique Wilkins~3532~1;James Worthy~3547~13	JWK=Julius Erving
+season.nba.1982	MVP=Moses Malone~3776~10	FMVP=Magic Johnson~2334~13	ROY=Buck Williams~3534~17	COACH=Gene Shue	EXEC=Bob Ferry	STAR=Larry Bird~2335~2	ALL1=Julius Erving~4130~20;Larry Bird~2335~2;Moses Malone~3776~10;George Gervin~4131~24;Gus Williams~6352~25	ALL2=Alex English;Bernard King~5352~9;Robert Parish~3814~2;Sidney Moncrief~5637~15;Magic Johnson~2334~13	STOP1=Dennis Johnson~5254~21;Bobby Jones~3011~20;Dan Roundfield;Caldwell Jones~5283~20;Michael Cooper~4736~13	STOP2=Quinn Buckner;Sidney Moncrief~5637~15;Lonnie Shelton~6025~25;Jack Sikma~6040~25;Larry Bird~2335~2	ROOK1=Jeff Ruland~5956~27;Isiah Thomas~3507~8;Kelly Tripucka;Jay Vincent~6247~6;Buck Williams~3534~17	JWK=Kent Benson
+season.nba.1981	MVP=Julius Erving~4130~20	FMVP=Cedric Maxwell~5524~2	ROY=Darrell Griffith~5063~26	COACH=Jack McKinney	EXEC=Jerry Colangelo	STAR=Tiny Archibald	ALL1=Julius Erving~4130~20;Larry Bird~2335~2;Kareem Abdul-Jabbar~4145~13;George Gervin~4131~24;Dennis Johnson~5254~21	ALL2=Adrian Dantley~4777~26;Marques Johnson~5266~15;Moses Malone~3776~10;Tiny Archibald;Otis Birdsong~4529~23	STOP1=Dennis Johnson~5254~21;Bobby Jones~3011~20;Kareem Abdul-Jabbar~4145~13;Caldwell Jones~5283~20;Michael Ray Richardson	STOP2=Quinn Buckner;George Johnson~5259~24;Kermit Washington~6293~22;Dan Roundfield;Dudley Bradley~4574~11;Michael Cooper~4736~13	ROOK1=Joe Barry Carroll~4670~9;Darrell Griffith~5063~26;Kevin McHale~4144~2;Kelvin Ransey~5860~22;Larry Smith~6079~9	JWK=Mike Glenn
+season.nba.1980	MVP=Kareem Abdul-Jabbar~4145~13	FMVP=Magic Johnson~2334~13	ROY=Larry Bird~2335~2	COACH=Bill Fitch	EXEC=Red Auerbach	STAR=George Gervin~4131~24	ALL1=Julius Erving~4130~20;Larry Bird~2335~2;Kareem Abdul-Jabbar~4145~13;George Gervin~4131~24;Paul Westphal~6316~21	ALL2=Dan Roundfield;Marques Johnson~5266~15;Moses Malone~3776~10;Dennis Johnson~5254~25;Gus Williams~6352~25	STOP1=Dennis Johnson~5254~25;Bobby Jones~3011~20;Kareem Abdul-Jabbar~4145~13;Dan Roundfield;Michael Ray Richardson;Don Buse	STOP2=Quinn Buckner;Dave Cowens~4132~2;Eddie Johnson;Kermit Washington~6293~22;Scott Wedman~6305~23	ROOK1=Bill Cartwright~3661~18;Larry Bird~2335~2;Dave Greenwood;Magic Johnson~2334~13;Calvin Natt~5684~22	JWK=Austin Carr
+season.nba.1979	MVP=Moses Malone~3776~10	FMVP=Dennis Johnson~5254~25	ROY=Phil Ford~4950~23	COACH=Cotton Fitzsimmons	EXEC=Bob Ferry	STAR=David Thompson~6177~7	ALL1=Elvin Hayes~4134~27;Marques Johnson~5266~15;Moses Malone~3776~10;George Gervin~4131~24;Paul Westphal~6316~21	ALL2=Bob Dandridge~4775~27;Walter Davis;Kareem Abdul-Jabbar~4145~13;Phil Ford~4950~23;World B. Free~4961~12	STOP1=Dennis Johnson~5254~25;Bobby Jones~3011~20;Kareem Abdul-Jabbar~4145~13;Bob Dandridge~4775~27;Don Buse	STOP2=M.L. Carr;Lionel Hollins~5181~22;Eddie Johnson;Maurice Lucas~5472~22;Moses Malone~3776~10	ROOK1=Ron Brewer;Phil Ford~4950~23;Reggie Theus~6165~4;Mychal Thompson~6180~22;Terry Tyler~6225~8	JWK=Calvin Murphy
+season.nba.1978	MVP=Bill Walton~4127~22	FMVP=Wes Unseld~4148~27	ROY=Walter Davis	COACH=Hubie Brown	EXEC=Angelo Drossos	STAR=Randy Smith	ALL1=Julius Erving~4130~20;Truck Robinson;Bill Walton~4127~22;George Gervin~4131~24;David Thompson~6177~7	ALL2=Maurice Lucas~5472~22;Walter Davis;Kareem Abdul-Jabbar~4145~13;Pete Maravich~4150~26;Paul Westphal~6316~21	STOP1=Lionel Hollins~5181~22;Bobby Jones~3011~20;Bill Walton~4127~22;Maurice Lucas~5472~22;Don Buse	STOP2=Quinn Buckner;E.C. Coleman;Bob Gross;Norm Van Lier;Artis Gilmore~5008~4;Kareem Abdul-Jabbar~4145~13	ROOK1=Walter Davis;Marques Johnson~5266~15;Bernard King~5352~17;Norm Nixon;Jack Sikma~6040~25	JWK=Bob Lanier
+season.nba.1977	MVP=Kareem Abdul-Jabbar~4145~13	FMVP=Bill Walton~4127~22	ROY=Adrian Dantley~4777~12	COACH=Tom Nissalke	EXEC=Ray Patterson	STAR=Julius Erving~4130~20	ALL1=Elvin Hayes~4134~27;David Thompson~6177~7;Kareem Abdul-Jabbar~4145~15;Pete Maravich~4150~26;Paul Westphal~6316~21	ALL2=Julius Erving~4130~20;George McGinnis~5560~20;Bill Walton~4127~22;George Gervin~4131~24;Jo Jo White	STOP1=E.C. Coleman;Bobby Jones~3011~20;Bill Walton~4127~22;Norm Van Lier;Don Buse	STOP2=Jim Brewer;Don Chaney~4689~13;Brian Taylor~1070~23;Jamaal Wilkes~6340~9;Kareem Abdul-Jabbar~4145~13	ROOK1=Adrian Dantley~4777~12;Mitch Kupchak~5398~27;Ron Lee;John Lucas~5473~10;Scott May~5526~4	JWK=Dave Bing
+season.nba.1976	MVP=Kareem Abdul-Jabbar~4145~13	FMVP=Jo Jo White	ROY=Alvan Adams~4417~21	COACH=Bill Fitch	EXEC=Jerry Colangelo	STAR=Dave Bing~4146~27	ALL1=Rick Barry~4122~9;George McGinnis~5560~20;Kareem Abdul-Jabbar~4145~13;Pete Maravich~4150~26;Tiny Archibald	ALL2=John Havlicek~4120~2;Elvin Hayes~4134~27;Dave Cowens~4132~2;Phil Smith;Randy Smith	STOP1=Dave Cowens~4132~2;John Havlicek~4120~2;Paul Silas~6042~2;Norm Van Lier;Slick Watts	STOP2=Jim Brewer;Phil Smith;Jim Cleamons~4704~5;Jamaal Wilkes~6340~9;Kareem Abdul-Jabbar~4145~13	ROOK1=Alvan Adams~4417~21;Lionel Hollins~5181~22;Joe Meriweather~5603~10;John Shumate~6034~12;Gus Williams~6352~9	JWK=Slick Watts
+season.nba.1975	MVP=Bob McAdoo~5533~12	FMVP=Rick Barry~4122~9	ROY=Jamaal Wilkes~6340~9	COACH=Phil Johnson	EXEC=Dick Vertlieb	STAR=Walt Frazier~4129~18	ALL1=Rick Barry~4122~9;Elvin Hayes~4134~27;Bob McAdoo~5533~12;Tiny Archibald;Walt Frazier~4129~18	ALL2=John Havlicek~4120~2;Spencer Haywood~5131~25;Dave Cowens~4132~2;Phil Chenier~4695~27;Jo Jo White	STOP1=Kareem Abdul-Jabbar~4145~15;John Havlicek~4120~2;Paul Silas~6042~2;Walt Frazier~4129~18;Jerry Sloan	STOP2=Don Chaney~4689~2;Dave Cowens~4132~2;Elvin Hayes~4134~27;Bob Love;Norm Van Lier	ROOK1=Tom Burleson~4632~25;John Drew~4850~1;Scott Wedman~6305~23;Jamaal Wilkes~6340~9;Brian Winters~6387~13	JWK=Wes Unseld
+season.nba.1974	MVP=Kareem Abdul-Jabbar~4145~15	FMVP=John Havlicek~4120~2	ROY=Ernie DiGregorio~4826~12	COACH=Ray Scott	EXEC=Eddie Donovan	STAR=Bob Lanier~5410~8	ALL1=Rick Barry~4122~9;John Havlicek~4120~2;Kareem Abdul-Jabbar~4145~15;Gail Goodrich~5022~13;Walt Frazier~4129~18	ALL2=Elvin Hayes~4134~27;Spencer Haywood~5131~25;Bob McAdoo~5533~12;Dave Bing~4146~8;Norm Van Lier	STOP1=Kareem Abdul-Jabbar~4145~15;John Havlicek~4120~2;Norm Van Lier;Dave DeBusschere~4124~18;Jerry Sloan;Walt Frazier~4129~18	STOP2=Don Chaney~4689~2;Nate Thurmond~4139~9;Elvin Hayes~4134~27;Bob Love;Dick Van Arsdale;Jim Price	ROOK1=Mike Bantom;Ron Behagen~4506~23;John Brown~4606~1;Ernie DiGregorio~4826~12;Nick Weatherspoon~6300~27
+season.nba.1973	MVP=Dave Cowens~4132~2	FMVP=Willis Reed~4141~18	ROY=Bob McAdoo~5533~12	COACH=Tom Heinsohn	EXEC=Joe Axelson	STAR=Dave Cowens~4132~2	ALL1=Spencer Haywood~5131~25;John Havlicek~4120~2;Kareem Abdul-Jabbar~4145~15;Tiny Archibald;Jerry West~4151~13	ALL2=Elvin Hayes~4134~27;Rick Barry~4122~9;Dave Cowens~4132~2;Walt Frazier~4129~18;Pete Maravich~4150~1	STOP1=Wilt Chamberlain~4142~13;John Havlicek~4120~2;Jerry West~4151~13;Dave DeBusschere~4124~18;Walt Frazier~4129~18	STOP2=Don Chaney~4689~2;Nate Thurmond~4139~9;Mike Riordan;Paul Silas~6042~2;Norm Van Lier	ROOK1=Freddie Boyd;Dwight Davis~4788~5;Bob McAdoo~5533~12;Lloyd Neal~5689~22;Jim Price
+season.nba.1972	MVP=Kareem Abdul-Jabbar~4145~15	FMVP=Wilt Chamberlain~4142~13	ROY=Sidney Wicks~6330~22	COACH=Bill Sharman	STAR=Jerry West~4151~13	ALL1=Spencer Haywood~5131~25;John Havlicek~4120~2;Kareem Abdul-Jabbar~4145~15;Walt Frazier~4129~18;Jerry West~4151~13	ALL2=Billy Cunningham~4125~20;Bob Love;Wilt Chamberlain~4142~13;Tiny Archibald;Archie Clark~4702~27	STOP1=Wilt Chamberlain~4142~13;John Havlicek~4120~2;Jerry West~4151~13;Dave DeBusschere~4124~18;Walt Frazier~4129~18;Jerry Sloan	STOP2=Don Chaney~4689~2;Nate Thurmond~4139~9;Bob Love;Paul Silas~6042~21;Norm Van Lier	ROOK1=Austin Carr~4666~5;Phil Chenier~4695~27;Clifford Ray~5866~4;Elmore Smith~6074~12;Sidney Wicks~6330~22
+season.nba.1971	MVP=Kareem Abdul-Jabbar~4145~15	FMVP=Kareem Abdul-Jabbar~4145~15	ROY=Geoff Petrie~5806~22;Dave Cowens~4132~2	COACH=Dick Motta	STAR=Lenny Wilkens~4121~25	ALL1=Billy Cunningham~4125~20;John Havlicek~4120~2;Kareem Abdul-Jabbar~4145~15;Dave Bing~4146~8;Jerry West~4151~13	ALL2=Gus Johnson~5260~27;Bob Love;Willis Reed~4141~18;Walt Frazier~4129~18;Oscar Robertson~4119~15	STOP1=Gus Johnson~5260~27;Nate Thurmond~4139~9;Jerry West~4151~13;Dave DeBusschere~4124~18;Walt Frazier~4129~18	STOP2=Lew Alcindor;John Havlicek~4120~2;Jerry Sloan;Paul Silas~6042~21;Norm Van Lier	ROOK1=Dave Cowens~4132~2;Bob Lanier~5410~8;Pete Maravich~4150~1;Calvin Murphy~5668~10;Geoff Petrie~5806~22
+season.nba.1970	MVP=Willis Reed~4141~18	FMVP=Willis Reed~4141~18	ROY=Lew Alcindor	COACH=Red Holzman	STAR=Willis Reed~4141~18	ALL1=Billy Cunningham~4125~20;Connie Hawkins;Willis Reed~4141~18;Walt Frazier~4129~18;Jerry West~4151~13	ALL2=Gus Johnson~5260~27;John Havlicek~4120~2;Kareem Abdul-Jabbar~4145~15;Lou Hudson;Oscar Robertson~4119~23	STOP1=Gus Johnson~5260~27;Willis Reed~4141~18;Jerry West~4151~13;Dave DeBusschere~4124~18;Walt Frazier~4129~18	STOP2=Lew Alcindor;John Havlicek~4120~2;Bill Bridges;Joe Caldwell~4649~1;Jerry Sloan	ROOK1=Kareem Abdul-Jabbar~4145~15;Bob Dandridge~4775~15;Mike Davis;Dick Garrett;Jo Jo White
+season.nba.1969	MVP=Wes Unseld~4148~27	FMVP=Jerry West~4151~13	ROY=Wes Unseld~4148~27	COACH=Gene Shue	STAR=Oscar Robertson~4119~23	ALL1=Billy Cunningham~4125~20;Elgin Baylor~4135~13;Wes Unseld~4148~27;Earl Monroe~4136~27;Oscar Robertson~4119~23	ALL2=Dave DeBusschere~4124~18;John Havlicek~4120~2;Willis Reed~4141~18;Hal Greer~4143~20;Jerry West~4151~13	STOP1=Nate Thurmond~4139~9;Bill Russell~4152~2;Jerry Sloan;Dave DeBusschere~4124~18;Walt Frazier~4129~18	STOP2=Rudy LaRusso~5413~9;John Havlicek~4120~2;Bill Bridges;Tom Sanders;Jerry West~4151~13	ROOK1=Gary Gregor~5056~21;Art Harris;Elvin Hayes~4134~10;Bill Hewitt;Wes Unseld~4148~27
+season.nba.1968	MVP=Wilt Chamberlain~4142~20	ROY=Earl Monroe~4136~27	COACH=Richie Guerin	STAR=Hal Greer~4143~20	ALL1=Jerry Lucas~4137~23;Elgin Baylor~4135~13;Wilt Chamberlain~4142~20;Dave Bing~4146~8;Oscar Robertson~4119~23	ALL2=Willis Reed~4141~18;John Havlicek~4120~2;Bill Russell~4152~2;Hal Greer~4143~20;Jerry West~4151~13	ROOK1=Walt Frazier~4129~18;Phil Jackson~5231~18;Earl Monroe~4136~27;Bob Rule Seattle SuperSonics;Al Tucker
+season.nba.1967	MVP=Wilt Chamberlain~4142~20	ROY=Dave Bing~4146~8	COACH=Johnny Kerr	STAR=Rick Barry~4122~9	ALL1=Rick Barry~4122~9;Elgin Baylor~4135~13;Wilt Chamberlain~4142~20;Jerry West~4151~13;Oscar Robertson~4119~23	ALL2=Willis Reed~4141~18;Jerry Lucas~4137~23;Bill Russell~4152~2;Hal Greer~4143~20;Sam Jones~4138~2	ROOK1=Dave Bing~4146~8;Lou Hudson;Jack Marin~5503~27;Erwin Mueller~5661~4;Cazzie Russell~5960~18
+season.nba.1966	MVP=Wilt Chamberlain~4142~20	ROY=Rick Barry~4122~9	COACH=Dolph Schayes	STAR=Adrian Smith~6064~23	ALL1=Rick Barry~4122~9;Jerry Lucas~4137~23;Wilt Chamberlain~4142~20;Jerry West~4151~13;Oscar Robertson~4119~23	ALL2=John Havlicek~4120~2;Gus Johnson~5260~27;Bill Russell~4152~2;Hal Greer~4143~20;Sam Jones~4138~2	ROOK1=Rick Barry~4122~9;Billy Cunningham~4125~20;Fred Hetzel~5154~9;Dick Van Arsdale;Tom Van Arsdale
+season.nba.1965	MVP=Bill Russell~4152~2	ROY=Willis Reed~4141~18	COACH=Red Auerbach	STAR=Jerry Lucas~4137~23	ALL1=Elgin Baylor~4135~13;Jerry Lucas~4137~23;Bill Russell~4152~2;Jerry West~4151~13;Oscar Robertson~4119~23	ALL2=Bob Pettit~4140~1;Gus Johnson~5260~27;Wilt Chamberlain~4142~20;Hal Greer~4143~20;Sam Jones~4138~2	ROOK1=Jim Barnes;Luke Jackson~5236~20;Howard Komives~5375~18;Willis Reed~4141~18;Joe Caldwell~4649~8;Wali Jones~5298~27
+season.nba.1964	MVP=Oscar Robertson~4119~23	ROY=Jerry Lucas~4137~23	COACH=Alex Hannum	STAR=Oscar Robertson~4119~23	ALL1=Elgin Baylor~4135~13;Bob Pettit~4140~1;Wilt Chamberlain~4142~9;Jerry West~4151~13;Oscar Robertson~4119~23	ALL2=Tom Heinsohn;Jerry Lucas~4137~23;Bill Russell~4152~2;Hal Greer~4143~20;John Havlicek~4120~2	ROOK1=Art Heyman;Gus Johnson~5260~27;Jerry Lucas~4137~23;Rod Thorn~6184~27;Nate Thurmond~4139~9
+season.nba.1963	MVP=Bill Russell~4152~2	ROY=Terry Dischinger~4833~27	COACH=Harry Gallatin	STAR=Bill Russell~4152~2	ALL1=Elgin Baylor~4135~13;Bob Pettit~4140~1;Bill Russell~4152~2;Jerry West~4151~13;Oscar Robertson~4119~23	ALL2=Tom Heinsohn;Bailey Howell~5203~8;Wilt Chamberlain~4142~9;Hal Greer~4143~20;Bob Cousy~4133~2	ROOK1=Zelmo Beatty;Dave DeBusschere~4124~8;Terry Dischinger~4833~27;John Havlicek~4120~2;Chet Walker
+season.nba.1962	MVP=Bill Russell~4152~2	ROY=Walt Bellamy~4510~27	STAR=Bob Pettit~4140~1	ALL1=Elgin Baylor~4135~13;Bob Pettit~4140~1;Wilt Chamberlain~4142~9;Jerry West~4151~13;Oscar Robertson~4119~23	ALL2=Tom Heinsohn;Jack Twyman~6224~23;Bill Russell~4152~2;Richie Guerin;Bob Cousy~4133~2
+season.nba.1961	MVP=Bill Russell~4152~2	ROY=Oscar Robertson~4119~23	STAR=Oscar Robertson~4119~23	ALL1=Elgin Baylor~4135~13;Bob Pettit~4140~1;Wilt Chamberlain~4142~9;Bob Cousy~4133~2;Oscar Robertson~4119~23	ALL2=Tom Heinsohn;Dolph Schayes~4128~20;Bill Russell~4152~2;Larry Costello;Gene Shue
+season.nba.1960	MVP=Wilt Chamberlain~4142~9	ROY=Wilt Chamberlain~4142~9	STAR=Wilt Chamberlain~4142~9	ALL1=Elgin Baylor~4135~13;Bob Pettit~4140~1;Wilt Chamberlain~4142~9;Bob Cousy~4133~2;Gene Shue	ALL2=Jack Twyman~6224~23;Dolph Schayes~4128~20;Bill Russell~4152~2;Richie Griffin;Bill Sharman~4126~2
+season.nba.1959	MVP=Bob Pettit~4140~1	ROY=Elgin Baylor~4135~13	STAR=Bob Pettit	ALL1=Elgin Baylor~4135~13;Bob Pettit~4140~1;Bill Russell~4152~2;Bob Cousy~4133~2;Bill Sharman~4126~2	ALL2=Paul Arizin~4123~9;Cliff Hagan~5081~1;Dolph Schayes~4128~20;Richie Guerin;Slater Martin~5517~1
+season.nba.1958	MVP=Bill Russell~4152~2	ROY=Wood Sauldsberry	STAR=Bob Pettit~4140~1	ALL1=Dolph Schayes~4128~20;George Yardley~6407~8;Bob Pettit~4140~1;Bob Cousy~4133~2;Bill Sharman~4126~2	ALL2=Maurice Stokes~6128~23;Cliff Hagan~5081~1;Bill Russell~4152~2;Tom Gola~5018~9;Slater Martin~5517~1
+season.nba.1957	MVP=Bob Cousy~4133~2	ROY=Tom Heinsohn	STAR=Bob Cousy~4133~2	ALL1=Dolph Schayes~4128~20;Paul Arizin~4123~9;Bob Pettit~4140~1;Bob Cousy~4133~2;Bill Sharman~4126~2	ALL2=Maurice Stokes~6128~23;George Yardley~6407~8;Neil Johnston;Dick Garmaker;Slater Martin~5517~1
+season.nba.1956	MVP=Bob Pettit~4140~1	ROY=Maurice Stokes~6128~23	STAR=Bob Pettit~4140~1	ALL1=Bob Pettit~4140~1;Paul Arizin~4123~9;Neil Johnston;Bob Cousy~4133~2;Bill Sharman~4126~2	ALL2=Maurice Stokes~6128~23;Dolph Schayes~4128~20;Clyde Lovellette~5468~13;Jack George~4995~9;Slater Martin~5517~13
+season.nba.1955	ROY=Bob Pettit~4140~1	STAR=Bill Sharman~4126~2	ALL1=Bob Pettit~4140~1;Dolph Schayes~4128~20;Neil Johnston;Bob Cousy~4133~2;Larry Foust~4955~8	ALL2=Bill Sharman~4126~2;Paul Seymour~6013~20;Vern Mikkelsen;Harry Gallatin~4978~18;Slater Martin~5517~13
+season.nba.1954	ROY=Ray Felix	STAR=Bob Cousy~4133~2	ALL1=George Mikan~5611~13;Dolph Schayes~4128~20;Neil Johnston;Bob Cousy~4133~2;Harry Gallatin~4978~18	ALL2=Carl Braun~4582~18;Ed Macauley;Jim Pollard;Paul Seymour~6013~20;Bobby Wanzer
+season.nba.1953	ROY=Don Meineke	STAR=George Mikan~4147~13	ALL1=George Mikan~5611~13;Dolph Schayes~4128~20;Neil Johnston;Bob Cousy~4133~2;Ed Macauley	ALL2=Bob Davies~4782~23;Vern Mikkelsen;Andy Phillip;Bill Sharman~4126~2;Bobby Wanzer
+season.nba.1952	STAR=Paul Arizin~4123~9	ALL1=George Mikan~5611~13;Bob Cousy~4133~2;Ed Macauley;Paul Arizin~4123~9;Bob Davies~4782~23;Dolph Schayes~4128~20	ALL2=Larry Foust~4955~8;Vern Mikkelsen;Andy Phillip;Jim Pollard;Bobby Wanzer
+season.nba.1951	STAR=Ed Macauley	ALL1=Ralph Beard;Bob Davies~4782~23;Alex Groza;Ed Macauley;George Mikan~5611~13	ALL2=Frankie Brian;Vern Mikkelsen;Joe Fulks~4972~9;Dick McGuire;Dolph Schayes~4128~20
+season.nba.1950	ALL1=Max Zaslofsky;Bob Davies~4782~23;Alex Groza;Jim Pollard;George Mikan~5611~13	ALL2=Ralph Beard;Frankie Brian;Al Cervi~4685~20;Fred Schaus~5982~8;Dolph Schayes~4128~20
+season.nba.1949	ALL1=Max Zaslofsky;Bob Davies;Joe Fulks;Jim Pollard;George Mikan	ALL2=Bob Feerick;John Logan;Bones McKinney;Arnie Risen;Kenny Sailors
+season.nba.1948	ALL1=Max Zaslofsky;Howie Dallmar;Joe Fulks;Bob Feerick;Ed Sadowski	ALL2=Carl Braun;Buddy Jeannette;John Logan;Stan Miasek;Fred Scolari
+season.nba.1947	ALL1=Max Zaslofsky;Bones McKinney;Joe Fulks;Bob Feerick;Stan Miasek	ALL2=Frankie Baumholtz;Ernie Calverley;Chick Halbert;John Logan;Fred Scolari
+season.uefa.champions.2026	BEST=Khvicha Kvaratskhelia~274745~160	BREAKOUT=Arda Güler~310452~86	XI=David Raya~196176~359;Marcos Llorente~206474~1068;Marquinhos~159047~160;Gabriel~236322~359;Nuno Mendes~290591~160;Michael Olise~286831~132;Declan Rice~238262~359;Vitinha~288897~160;Khvicha Kvaratskhelia~274745~160;Ousmane Dembélé~229744~160;Harry Kane~142200~132
+season.uefa.champions.2025	BEST=Ousmane Dembélé~229744~160	YOUNG=Désiré Doué~336388~160	XI=Gianluigi Donnarumma~217092~160;Achraf Hakimi~240233~160;Marquinhos~159047~160;Alessandro Bastoni~249280~110;Nuno Mendes~290591~160;Vitinha~288897~160;Declan Rice~238262~359;Lamine Yamal~362150~83;Désiré Doué~336388~160;Ousmane Dembélé~229744~160;Raphinha~231050~83
+season.uefa.champions.2024	BEST=Vinícius Júnior~252107~86	YOUNG=Jude Bellingham~291281~86	XI=Gregor Kobel~238544~124;Dani Carvajal~168531~86;Antonio Rüdiger~169438~86;Mats Hummels~84627~124;Ian Maatsen~281125~124;Marcel Sabitzer~173907~124;Vitinha~288897~160;Jude Bellingham~291281~86;Phil Foden~250787~382;Harry Kane~142200~132;Vinícius Júnior~252107~86
+season.uefa.champions.2023	BEST=Rodri~231828~382	YOUNG=Khvicha Kvaratskhelia~274745~114
+season.uefa.champions.2022	BEST=Karim Benzema~46858~86	YOUNG=Vinícius Júnior~252107~86
+season.uefa.euro.2024	BEST=Rodri~231828~164	YOUNG=Lamine Yamal~362150~164
+season.uefa.euro.2020	BEST=Gianluigi Donnarumma~217092~162	YOUNG=Pedri~250465~164
+season.uefa.euro.2016	BEST=Antoine Griezmann~140416~478	YOUNG=Renato Sanches~227217~482
+season.uefa.euro.2012	BEST=Andrés Iniesta~17566~164
+season.uefa.euro.2008	BEST=Xavi Hernández~12907~164
+season.uefa.euro.2004	BEST=Theodoros Zagorakis~@theodoroszagorakis~455
+season.uefa.euro.2000	BEST=Zinédine Zidane~11066~478
+season.uefa.euro.1996	BEST=Matthias Sammer~@matthiassammer~481
+season.uefa.europa.2026	BEST=Morgan Rogers~265653~362
+season.uefa.europa.2025	BEST=Cristian Romero~96970~367
+season.uefa.europa.2024	BEST=Pierre-Emerick Aubameyang~122260~176
+season.uefa.europa.2023	BEST=Jesús Navas~37449~243
+season.uefa.europa.2022	BEST=Filip Kostić~174496~125
+season.uefa.europa.2021	BEST=Gerard Moreno~156172~102
+season.uefa.europa.2020	BEST=Romelu Lukaku~139437~110
+season.uefa.europa.2019	BEST=Eden Hazard~101390~363
+season.uefa.europa.2018	BEST=Antoine Griezmann~140416~1068
+season.uefa.europa.2017	BEST=Paul Pogba~138860~360
+season.uefa.europa.conf.2026	BEST=Ismaïla Sarr~241012~384	YOUNG=Kees Smit~353365~140	XI=Dean Henderson~234172~384;Andrei Rațiu~287224~101;Florian Lejeune~140754~101;Maxence Lacroix~265918~384;Pedro Henrique~313078~493;Kees Smit~353365~140;Adam Wharton~333419~384;Isi Palazón~264197~101;Ismaïla Sarr~241012~384;Marius Mouandilmadji~276831~11429;Martial Godo~348301~180
+season.uefa.europa.conf.2025	BEST=Isco~143564~244	YOUNG=Tobias Gulliksen~295863~2339	XI=Filip Jørgensen~304256~363;Youssouf Sabaly~187608~244;Tosin Adarabioyo~231198~363;Natan~301526~244;Robin Gosens~198087~109;Svit Sešlar~306199~3362;Isco~143564~244;Enzo Fernández~285450~363;Cole Palmer~296395~363;Afimico Pululu~259154~11505;Tokmac Nguen~164556~2339
+season.uefa.europa.conf.2024	BEST=Ayoub El Kaabi~269562~435	YOUNG=Thiago~301894~570	XI=Pietro Terracciano~143100~109;Dodô~168453~109;Robin Hranáč~322510~11706;David Carmo~236301~435;Cristiano Biraghi~152044~109;Hans Vanaken~193849~570;Kostas Fortounis~160020~435;John McGinn~162843~362;Leon Bailey~224809~362;Ayoub El Kaabi~269562~435;Daniel Podence~213924~435
+season.uefa.europa.conf.2023	BEST=Declan Rice~238262~371	YOUNG=Andy Diouf~319167~989	XI=Alphonse Areola~148987~371;Dan Ndoye~275842~989;Nikola Milenković~238990~109;Nayef Aguerd~245243~371;Cristiano Biraghi~152044~109;Andy Diouf~319167~989;Lucas Paquetá~234715~371;Declan Rice~238262~371;Nicolás González~76017~109;Michail Antonio~129737~371;Jarrod Bowen~201089~371
+season.uefa.europa.conf.2022	BEST=Lorenzo Pellegrini~204320~104	YOUNG=Luis Sinisterra~235116~142	XI=Rui Patrício~86758~104;Lutsharel Geertruida~264828~142;Chris Smalling~123605~104;Gernot Trauner~149904~142;Tyrell Malacia~259863~142;Lorenzo Pellegrini~204320~104;Dimitri Payet~84877~176;Kiernan Dewsbury-Hall~252389~375;Luis Sinisterra~235116~142;Cyriel Dessers~212250~142;Tammy Abraham~236209~104
+season.usa.1.2026	BEST=Lionel Messi~45843~20232
+season.usa.1.2025	BEST=Lionel Messi~45843~20232
+season.usa.1.2024	BEST=Lionel Messi~45843~20232
+season.usa.1.2023	BEST=Luciano Acosta~199958~18267
+season.usa.1.2022	BEST=Hany Mukhtar~174548~18986
+season.usa.1.2021	BEST=Carles Gil~152168~189
+season.usa.1.2020	BEST=Alejandro Pozuelo~158604~7318
+season.usa.1.2019	BEST=Carlos Vela~76098~18966
+season.usa.1.2018	BEST=Josef Martínez~172688~18418
+season.usa.1.2017	BEST=Diego Valeri~86179~9723
+season.usa.1.2016	BEST=David Villa~28600~17606
+season.usa.1.2015	BEST=Sebastian Giovinco~104336~7318
+season.usa.1.2014	BEST=Robbie Keane~7832~187
+season.usa.1.2013	BEST=Mike Magee~36130~182
+season.usa.1.2012	BEST=Chris Wondolowski~56997~191
+season.usa.1.2011	BEST=Dwayne De Rosario~36402~193
+season.usa.1.2010	BEST=David Ferreira~99166~185
+season.usa.1.2009	BEST=Landon Donovan~19107~187
+season.usa.1.2008	BEST=Guillermo Barros Schelotto~43161~183
+season.usa.1.2007	BEST=Luciano Emilio~94407~193
+season.usa.1.2006	BEST=Christian Gómez~44101~193
+season.usa.1.2005	BEST=Taylor Twellman~36481~189
+season.usa.1.2004	BEST=Amado Guevara~@amadoguevara~190
+season.usa.1.2003	BEST=Preki~@preki~186
+season.usa.1.2002	BEST=Carlos Ruiz~36420~187
+season.usa.1.2001	BEST=Alex Pineda Chacón~@alexpinedachacon~188
+season.usa.1.2000	BEST=Tony Meola~@tonymeola~186
+season.usa.1.1999	BEST=Jason Kreis~@jasonkreis~185
+season.usa.1.1998	BEST=Marco Etcheverry~@marcoetcheverry~193
+season.usa.1.1997	BEST=Preki~@preki~186
+season.usa.1.1996	BEST=Carlos Valderrama~@carlosvalderrama~192
+soccer.11429	萨姆松体育	Samsunspor

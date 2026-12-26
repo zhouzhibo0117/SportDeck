@@ -317,14 +317,36 @@ final class DesktopSurface implements Surface {
   }
 
   void supply(String url, BufferedImage image) {
+    if (HistoricalTeams.allowed(url)) image = seasonCrest(image);
     decoded.put(url, image);
     measurements.remove(url);
+  }
+
+  private static BufferedImage seasonCrest(BufferedImage src) {
+    int w = src.getWidth(), h = src.getHeight();
+    int[] pixels = CrestMatte.extract(w, h, data -> src.getRGB(0, 0, w, h, data, 0, w));
+    if (pixels == null) return src;
+    BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+    out.setRGB(0, 0, w, h, pixels, 0, w);
+    return out;
   }
 
   @Override
   public boolean image(String url, float x, float y, float w, float h, ImageFit fit) {
     boolean round = fit == ImageFit.PORTRAIT, cover = round || fit == ImageFit.BACKDROP;
     if (url.isEmpty()) return false;
+    if (fit == ImageFit.DARK_CREST) {
+      String key = SeasonMarks.resource(url);
+      String local = "crest_" + key + "_night";
+      if (key != null
+          && (decoded.containsKey(local) || media.containsKey(local))
+          && image(local, x, y, w, h, ImageFit.CREST)) return true;
+    }
+    String hd = SeasonMarks.preferred(url);
+    if (hd != null
+        && (decoded.containsKey(hd) || media.containsKey(hd))
+        && !failed(hd)
+        && image(hd, x, y, w, h, fit)) return true;
     requested.add(url);
     if (failed(url)) return false;
     BufferedImage image = decoded.get(url);
@@ -337,19 +359,20 @@ final class DesktopSurface implements Surface {
         return false;
       }
       if (image == null) return false;
-      decoded.put(url, image);
+      supply(url, image);
+      image = decoded.get(url);
     }
     float sx = w / image.getWidth(),
         sy = h / image.getHeight(),
         scale = cover ? Math.max(sx, sy) : Math.min(sx, sy);
     Artwork sample = null;
-    if (fit == ImageFit.CREST || fit == ImageFit.BACKDROP) {
+    if (fit.crest() || fit == ImageFit.BACKDROP) {
       BufferedImage src = image;
       sample =
           measurements.computeIfAbsent(
               url,
               ignored ->
-                  fit == ImageFit.CREST
+                  fit.crest()
                       ? Artwork.crest(
                           src.getWidth(),
                           src.getHeight(),
@@ -358,11 +381,19 @@ final class DesktopSurface implements Surface {
     }
     if (sample != null) {
       if (fit == ImageFit.BACKDROP) light = sample.light;
-      if (fit == ImageFit.CREST) {
+      if (fit.crest()) {
         scale = sample.scale(w, h);
         x += sample.offsetX * scale;
         y += sample.offsetY * scale;
       }
+    }
+    if (fit == ImageFit.WHITE_CREST) {
+      BufferedImage white =
+          new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+      for (int row = 0; row < image.getHeight(); row++)
+        for (int col = 0; col < image.getWidth(); col++)
+          white.setRGB(col, row, image.getRGB(col, row) | 0x00ffffff);
+      image = white;
     }
     float dw = image.getWidth() * scale, dh = image.getHeight() * scale;
     Shape old = g.getClip();

@@ -8,6 +8,11 @@ import org.json.*;
 public final class EspnFeed implements Feed {
   private final Catalog names;
   private final ArchiveFeed archive;
+  private final SquadFeed squads;
+
+  public SquadFeed squads() {
+    return squads;
+  }
 
   public ArchiveFeed archive() {
     return archive;
@@ -15,7 +20,7 @@ public final class EspnFeed implements Feed {
 
   private final Disk cache;
   private final SummaryParser summary;
-  private final RankingParser rankingParser;
+  private final RankingArchive rankings;
   final SeasonFeed tournaments =
       new SeasonFeed(
           this,
@@ -25,9 +30,10 @@ public final class EspnFeed implements Feed {
   public EspnFeed(Catalog names, Disk cache) {
     this.names = names;
     archive = new EspnArchive(names);
+    squads = new SquadFeed(names, url -> Archive.json(Web.get(url, false).bytes));
     this.cache = cache;
     this.summary = new SummaryParser(names);
-    this.rankingParser = new RankingParser(names);
+    this.rankings = new RankingArchive(names, url -> Archive.json(Web.get(url, false).bytes));
   }
 
   @Override
@@ -54,18 +60,12 @@ public final class EspnFeed implements Feed {
 
   @Override
   public Rankings rankings(League league, Rankings.Metric metric) throws IOException {
-    if (!Rankings.Metric.forLeague(league).contains(metric))
-      throw new IOException("Unsupported ranking");
-    String url;
-    if (metric == Rankings.Metric.TABLE) {
-      url = base(league).replace("/apis/site/v2/", "/apis/v2/") + "standings";
-    } else if (league.basketball()) {
-      url =
-          "https://site.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?limit=20&sort="
-              + metric.field
-              + ":desc";
-    } else url = base(league) + "statistics";
-    return rankingParser.parse(league, metric, Web.get(url, false).bytes);
+    return rankings(league, metric, 0);
+  }
+
+  @Override
+  public Rankings rankings(League league, Rankings.Metric metric, int season) throws IOException {
+    return rankings.load(league, metric, season);
   }
 
   @Override
@@ -132,6 +132,21 @@ public final class EspnFeed implements Feed {
         if ("away".equals(t.optString("homeAway"))) away = team(l, t, state);
       }
       if (home == null || away == null || home.id.equals(away.id)) continue;
+      if (l == League.CHAMPIONS
+          && state == Match.State.FINAL
+          && FootballStages.missingShootout(e, phase, home, away)) {
+        home = FootballStages.kicks(home, 3);
+        away = FootballStages.kicks(away, 2);
+      } else if ((l == League.MLS || l == League.ASIAN)
+          && state == Match.State.FINAL
+          && home.pens == -1
+          && away.pens == -1) {
+        String kicks = FootballCorrections.shootout(l, e, home, away);
+        if (!kicks.isEmpty()) {
+          home = FootballStages.kicks(home, kicks.charAt(0) - '0');
+          away = FootballStages.kicks(away, kicks.charAt(1) - '0');
+        }
+      }
       String venue = Venue.name(v.optString("fullName"), v.optString("shortName")),
           venueId = v.optString("id"),
           key = "venue." + l.sport() + "." + venueId;
@@ -175,7 +190,7 @@ public final class EspnFeed implements Feed {
         if ("default".equalsIgnoreCase(tag)) standard = true;
       }
       if (night != dark) continue;
-      String url = entry.optString("href").trim();
+      String url = CompetitionMarks.secure(entry.optString("href").trim());
       if (url.isEmpty() || !Web.allowed(url, true)) continue;
       if (night || standard) return url;
       if (unlabelled.isEmpty()) unlabelled = url;

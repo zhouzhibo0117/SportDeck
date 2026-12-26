@@ -41,20 +41,19 @@ final class HomePickerPainter extends Painter {
     for (int i = 0; i < League.ALL.size(); i++) {
       League l = League.ALL.get(i);
       boolean checked = home.includes(l);
-      float x = 88 + i % COLUMNS * 441, y = 353 + i / COLUMNS * 103;
-      s.box(x, y, 420, 86, 22, checked ? blend(card, blue, dark ? .115f : .075f) : card);
-      if (home.cursor == i + FIRST) ring(x, y, 420, 86, 22);
-      if (!d.boards.games(l).isEmpty()) league(d.boards.games(l).get(0), x + 43, y + 43, 45);
-      else {
+      float x = 88 + i % COLUMNS * 441, y = 347 + i / COLUMNS * 79;
+      s.box(x, y, 420, 68, 19, checked ? blend(card, blue, dark ? .115f : .075f) : card);
+      if (home.cursor == i + FIRST) ring(x, y, 420, 68, 19);
+      if (!competitionBadge(l, x + 43, y + 34, 45)) {
         Trophy trophy = Trophy.find(l.key);
-        if (trophy != null) trophy.drawForYear(s, x + 43, y + 43, 42, dark, "");
-        else Icon.BALL.draw(s, x + 43, y + 43, 37, muted);
+        if (trophy != null) trophy.drawForYear(s, x + 43, y + 34, 42, dark, "");
+        else Icon.BALL.draw(s, x + 43, y + 34, 37, muted);
       }
-      left(l.label(en), x + 84, y + 43, 264, 28, checked ? ink : muted);
+      left(l.label(en), x + 84, y + 34, 264, 28, checked ? ink : muted);
       if (checked) {
-        disc(x + 376, y + 43, 18, blue);
-        Icon.CHECK.draw(s, x + 376, y + 43, 26, bg);
-      } else s.border(x + 359, y + 26, 34, 34, 17, 2, muted);
+        disc(x + 376, y + 34, 18, blue);
+        Icon.CHECK.draw(s, x + 376, y + 34, 26, bg);
+      } else s.border(x + 359, y + 17, 34, 34, 17, 2, muted);
     }
     footer(
         Icon.CHECK,

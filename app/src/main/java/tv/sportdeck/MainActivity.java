@@ -24,6 +24,14 @@ public final class MainActivity extends Activity {
   private ViewerPreferences settings;
   private AppUpdates updates;
   private boolean foreground;
+  private final Runnable settled =
+      () -> {
+        if (foreground) {
+          pictures.cacheOnly = false;
+          live.checkDetail(System.currentTimeMillis());
+          stage.update();
+        }
+      };
   private long lastPoll;
   private MotionView motion;
   private SceneView content;
@@ -38,6 +46,7 @@ public final class MainActivity extends Activity {
   }
 
   private void dataChanged() {
+    if (pictures.cacheOnly) return; // The pending tab settle will paint the latest snapshots.
     if (deck.page == Deck.Page.SETTINGS
         && !deck.about.showingStatus()
         && deck.studio.screen == null
@@ -105,7 +114,7 @@ public final class MainActivity extends Activity {
             });
     settings.appearance(this);
     deck.paused = deck.reduceMotion;
-    pictures = new Pictures(getCacheDir(), getFilesDir(), () -> stage.invalidate());
+    pictures = new Pictures(this, () -> stage.invalidate());
     deck.directory.images = pictures::failed;
     stage = new BoardView(this, pictures);
     updates = new AppUpdates(this, deck.about, stage::update);
@@ -147,6 +156,8 @@ public final class MainActivity extends Activity {
   @Override
   protected void onPause() {
     foreground = false;
+    main.removeCallbacks(settled);
+    pictures.cacheOnly = false;
     updates.pause();
     main.removeCallbacks(tick);
     main.removeCallbacks(publish);
@@ -224,7 +235,7 @@ public final class MainActivity extends Activity {
         && key != Key.LEFT
         && key != Key.RIGHT) return true;
     long at = SystemClock.uptimeMillis();
-    stage.rapid = (at - stage.inputAt < 105 || event.getRepeatCount() > 0);
+    stage.rapid = (at - stage.inputAt < 145 || event.getRepeatCount() > 0);
     stage.inputAt = at;
     motion.inputAt = at;
     Trace.beginSection("SportDeck.input");
@@ -310,7 +321,11 @@ public final class MainActivity extends Activity {
             stage.invalidate();
           });
     }
-    live.checkDetail(now);
+    // Render every destination immediately. Coalesce only work for tabs crossed in a held key.
+    main.removeCallbacks(settled);
+    pictures.cacheOnly = deck.navigation && horizontal != 0 && stage.rapid;
+    if (pictures.cacheOnly) main.postDelayed(settled, 125);
+    else live.checkDetail(now);
     stage.update();
     horizontal = vertical = 0;
   }
@@ -380,31 +395,13 @@ public final class MainActivity extends Activity {
       main.removeCallbacks(prepareCharts);
       if (showingOverview() && m != null && m.nba() && deck.boards.details(m) != null)
         main.postDelayed(prepareCharts, 320);
-      String id = m == null ? "" : m.key;
+
       if (queued) {
         main.removeCallbacks(publish);
         queued = false;
       }
-      String next = deck.page.name() + "/" + deck.mode;
-      if (deck.page == Deck.Page.DETAIL)
-        next += "/" + deck.tab + "/" + deck.extra + "/" + deck.profiles;
-      else if (deck.page == Deck.Page.HOME && deck.mode != 1 && deck.hero() != null)
-        next += "/" + deck.hero().key;
-      else if (deck.about.isOpen())
-        next += "/about/" + deck.about.topic() + "/" + deck.about.page();
-      else if (deck.page == Deck.Page.RANKINGS)
-        next += "/" + deck.browse.page + "/" + deck.browse.metricIndex;
-      else if (deck.page == Deck.Page.HISTORY) next += "/" + deck.browse.weeksAgo;
-      Directory.Entry entry = deck.directory.current;
-      if (entry != null) next = "directory/" + entry.key + "/" + entry.tab + "/" + entry.offset();
-      String section = deck.page.name() + "/";
-      if (entry != null) section = "directory/" + entry.key + "/";
-      if (deck.studio.screen != null) {
-        section = "center/" + deck.studio.screen.view + "/";
-        BracketView draw = deck.studio.screen.bracket;
-        if (draw != null) section += draw.mode + "/";
-        next = section + (draw == null ? deck.studio.screen.cursor / 7 : draw.frame());
-      }
+      String section = SceneKey.section(deck);
+      String next = SceneKey.frame(deck, section);
       boolean pageChange = !frame.startsWith(section);
       if (!deck.animated() && content != null) content.reset();
       if (!frame.equals(next)) {
@@ -435,7 +432,7 @@ public final class MainActivity extends Activity {
                       || frame.startsWith("HISTORY/")
                       || frame.startsWith("FOLLOWING/"));
           long at = SystemClock.uptimeMillis();
-          boolean quick = at - lastSwitch < 135 || at < slowUntil || rapid && at - inputAt < 120;
+          boolean quick = at - lastSwitch < 165 || at < slowUntil || rapid && at - inputAt < 120;
           lastSwitch = at;
           if (content != null) {
             if (home || lift || quick) content.transition(home, lift, quick);
@@ -475,14 +472,14 @@ public final class MainActivity extends Activity {
       canvas.translate((getWidth() - 1920 * scale) / 2, (getHeight() - 1080 * scale) / 2);
       canvas.scale(scale, scale);
       canvas.clipRect(0, 0, 1920, 1080);
-      surface.start(canvas, content, deck.animated());
+      surface.start(canvas, content, deck.animated() && !pictures.cacheOnly);
       long paintStart = SystemClock.uptimeMillis();
       motion.trace(paintStart);
       Trace.beginSection("SportDeck.paint");
       pictures.begin();
       try {
         new DeckPainter(surface, deck, now, true).draw();
-        if (foreground && deck.motion.running) postInvalidateOnAnimation();
+        if (foreground && !pictures.cacheOnly && deck.motion.running) postInvalidateOnAnimation();
       } finally {
         Trace.endSection();
         pictures.end();

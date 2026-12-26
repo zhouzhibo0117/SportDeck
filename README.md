@@ -4,30 +4,38 @@
 Track six games at once, follow playoff brackets and watch live video.</p>
 
 <p align="center">
-  <a href="../../releases/tag/v0.15.0"><kbd>v0.15.0</kbd></a>
+  <a href="../../releases/tag/v1.0.0"><kbd>v1.0.0</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v0.15.0/SportDeck-0.15.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v1.0.0/SportDeck-1.0.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
+
+## Explore teams, players and seasons
+
+**Games** combines results, live scores and upcoming games in kickoff order. **Discover** shuffles classics and links each game to its teams and players.
+
+**Data** opens with a table already visible. Press **Right** from Search for **Teams** and again for **Players**. Filter by surname initial or position, including unranked players. Choose a season and press **Left** from a team overview for that squad. Press **OK** on an NBA player metric to switch between averages and totals.
+
+**Data → Awards** groups champions, individual honours and lineups. Select a recipient to open their profile. Press **Up** above the first row to choose an edition. Select **Past winners** in the category menu for a historical list. [Award coverage](docs/CHAMPIONS.md#逐项收录范围) · [Remote guide](docs/REMOTE.md)
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four more games along the bottom](docs/images/spotlight-en.webp)
 
 ## Install
 
-**New in 0.15.0** · Follow a team from the first round to the final. Open **Rankings → Bracket** for the [NBA playoffs and football cups](#playoff-and-cup-brackets).
+If you also use the private Beta, open **SportDeck** to check for stable updates. Each app keeps its own preferences.
 
-**Version 0.15.0 (45)** · Android TV 6.0+ · 951,495 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#0150-checks)
+**Version 1.0.0 (46)** · Android TV 6.0+ · 1,135,889 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#100-checks)
 
 **Compatible devices** · Android TV and Google TV sets, boxes and streaming sticks that allow APK installation. Use the directional pad, OK and Back. Live video also requires a working system WebView and support for the stream’s audio and video codecs.
 
 **Running 0.13.0 or later?** Open **Settings → About SportDeck → Updates & feedback** and press **OK** to [check for updates](#check-for-updates).
 
-1. Download the [signed APK](../../releases/download/v0.15.0/SportDeck-0.15.0.apk) and [SHA-256 file](../../releases/download/v0.15.0/SportDeck-0.15.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Transfer `SportDeck-0.15.0.apk` to the device over the network or by USB. Open the file and confirm installation.
+1. Download the [signed APK](../../releases/download/v1.0.0/SportDeck-1.0.0.apk) and [SHA-256 file](../../releases/download/v1.0.0/SportDeck-1.0.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Transfer `SportDeck-1.0.0.apk` to the device over the network or by USB. Open the file and confirm installation.
 3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 **Upgrading from 0.12.1 or earlier?** Install the APK over your existing release to keep your follows, layouts and settings. In-app updates start with 0.13.0.
@@ -35,7 +43,7 @@ Track six games at once, follow playoff brackets and watch live video.</p>
 <details>
 <summary>Alternative download and ADB installation</summary>
 
-The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-0.15.0.apk`.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-1.0.0.apk`.
 
 Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 
@@ -62,9 +70,9 @@ SportDeck checks the file before Android asks you to confirm installation. If An
 | --- | --- |
 | ![The 2024/25 NBA draw with the Bucks–Pacers series selected and the path to the Finals in blue](docs/images/playoffs-en.webp) | ![Liverpool and Paris Saint-Germain tied 1–1 on aggregate. Paris won 4–1 on penalties](docs/images/champions-en.webp) |
 
-- **Find a draw.** Choose a competition in **Rankings**, then press **Right → Right → OK**. NBA and MLS brackets put the final in the middle. Move to either edge for play-ins or wild cards.
+- Choose the competition and season in **Data**. Move right to the draw or playoffs. Move vertically between matchups and horizontally along the path to the final.
 - **Open a matchup.** Move up or down within a round and left or right along the draw. Press **OK** to see every game or leg, then choose one for details. **Back** restores your place.
-- **Revisit a season.** Use the channel buttons or press **Up** above the first matchup to choose a season. In **Results**, the latest week also offers **Bracket**, **Season** and **Rounds**.
+- Use the channel buttons to revisit a season or press **Up** from the first matchup for the season picker.
 
 Brackets cover 19 competitions. Earlier seasons and qualifiers can have gaps. A path stays open until the result confirms who advanced. [Remote guide](docs/REMOTE.md#brackets) · [Archive coverage](docs/SOURCES.md#tournament-archives)
 
@@ -76,7 +84,7 @@ Brackets cover 19 competitions. Earlier seasons and qualifiers can have gaps. A 
 
 Scores and stats use fixed-width digits. Long player names can wrap onto a second line. Choose **Settings → Ranking text → Large** for six rows per page instead of eight.
 
-The schedule groups games by the TV’s local day. Cards show Today, Tomorrow or Yesterday for nearby games. In **Results**, move **Left** on the date range for the previous week and **Right** to return. Press **OK** to pick a date or open a bracket from an earlier week.
+Games are grouped by local day. Press **Down** from the Games tab to choose this week, a previous or next week, or a date. The channel keys switch between weeks, days and months.
 
 | Multiview · Six games | NBA · Shot charts |
 | --- | --- |
@@ -85,9 +93,9 @@ The schedule groups games by the TV’s local day. Cards show Today, Tomorrow or
 | ![NBA scoring leaders with player names, teams and per-game averages](docs/images/leaders-en.webp) | ![Atlanta and Denver compared by shooting efficiency, rebounding and possessions](docs/images/insights-en.webp) |
 | **Football · Starting lineups** | **Player focus · Recent games** |
 | ![Bayern Munich and Werder Bremen formations](docs/images/lineup-en.webp) | ![Jamal Murray’s recent games and scoring target](docs/images/player-en.webp) |
-| **Football · Shots and corners** | **Rankings · League table** |
+| **Football · Shots and corners** | **Data · League table** |
 | ![Charlotte and Orlando shots in five-minute intervals](docs/images/football-en.webp) | ![Premier League standings with Arsenal selected](docs/images/table-en.webp) |
-| **Schedule · Local time** | **Results · Premier League** |
+| **Games · Local time** | **Games · Premier League** |
 | ![Schedule with the local day above each group of games](docs/images/schedule-en.webp) | ![Weekly results with one calendar badge per matchday](docs/images/history-en.webp) |
 
 <details>
@@ -101,7 +109,7 @@ Four [desktop previews](docs/MEDIA.md#readme-images), two seconds per frame.
 
 - **NBA** shows visitors first. In **Overview**, press **OK** to choose a quarter. In **Insights**, press **Down** twice for a scoring breakdown and **OK** to switch sides. In **Tactics**, filter shots by period or player.
 - **Football** shows the home team first. In **Tactics**, press **OK** to move between starters and **OK** again to open a profile.
-- **Player history** opens with **Right** on a profile’s **Overview**. Select a team and press **OK** to open its records. **Back** returns to the same row. [Honours](docs/CHAMPIONS.md#player-honours) · [Remote guide](docs/REMOTE.md#inside-a-game)
+- Press **Down** on a player overview to browse the most recent teams first. Press **OK** for the team, then **Back** for the original row. Football profiles separate club and national careers.
 
 ## Version and help
 
@@ -110,8 +118,8 @@ Open **Settings → About SportDeck**. Up and Down select a topic. Left and Righ
 | Topic | Contents |
 | --- | --- |
 | Overview | Installed version, Android version, live rules and release notes |
-| Service status | Last sync, failures and cached scores for each of the 24 competitions |
-| Remote guide | Home, live feeds, schedule, results and player profiles |
+| Service status | Last sync, failures and cached scores for each of the 29 competitions |
+| Remote guide | Home, live feeds, Games, Data and player profiles |
 | Privacy & storage | Network requests, local records and cache controls |
 | Credits & licence | Data, artwork, maps, fonts and the MIT licence |
 | Updates & feedback | Check for app updates or scan the QR code for releases and issues |
@@ -136,9 +144,9 @@ Feed numbers and picture quality vary by game. Both Chinese feeds decoded at 720
 | --- | --- |
 | ![Competition picker in light mode](docs/images/filter-en.webp) | ![Game Center with the current score and quick actions](docs/images/center-en.webp) |
 
-- **Home competitions** · From the main score, press **Up → Left → OK** to open the filter. All 24 competitions start enabled. The score strip, Multiview and Auto Director share your selection. Schedule keeps every game.
+- **Home competitions** · From the main score, press **Up → Left → OK** to open the filter. All 29 competitions start enabled. The score strip, Multiview and Auto Director share your selection. Schedule keeps every game.
 - **Layout** · Open the layout icon beside the filter. Pin games to a wall, change the rotation interval or enable smart rotation for close finishes.
-- **Player profiles** · Use **Center → Search** to find past seasons and honours. Set a game target in **Player focus**. The star on a matchup saves that game.
+- **Player profiles** · Use **Data → Players** to find past seasons and honours. Set a game target in **Player focus**. The star on a matchup saves that game.
 - **Match analysis** · Choose **Match center** beside the star in the game toolbar. Set your preferred tab with the pin. Review shootouts, scoring runs or five-player lineups. **Insights** adds true shooting and estimated points per 100 possessions for NBA games.
 - **Score replay** · Add two to four completed games to **Parallel matchday**. Replay scoring events on a shared clock. With only football games selected, a temporary table shows the standings for those games.
 
@@ -147,12 +155,13 @@ Feed numbers and picture quality vary by game. Both Chinese feeds decoded at 720
 | Category | Coverage |
 | --- | --- |
 | Basketball | NBA |
+| Second divisions | Championship, LaLiga 2, Serie B, 2. Bundesliga, Ligue 2 |
 | Football leagues | Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, MLS |
 | International clubs | Champions League, Europa League, Conference League, Club World Cup |
 | Domestic cups | FA Cup, EFL Cup, Copa del Rey, Coppa Italia, DFB-Pokal, Coupe de France |
 | National teams | World Cup, EURO, Asian Cup, Copa América, UEFA Nations League, European World Cup qualifiers, EURO Qualifiers |
 
-All 24 competitions have score feeds. Standings, player records, injuries and shot locations vary by competition and season. [Data sources and formulas](docs/SOURCES.md)
+All 29 competitions have score feeds. Standings, player records, injuries and shot locations vary by competition and season. [Data sources and formulas](docs/SOURCES.md)
 
 ## Common questions
 
@@ -161,7 +170,7 @@ All 24 competitions have score feeds. Standings, player records, injuries and sh
 | Scores without video | Select a live game for a few seconds. Check Android System WebView and the live rules. |
 | Stale score | Live competitions normally refresh every 15 seconds in the foreground. Check the competition in Service status. |
 | Missing seasons | Each request covers up to five seasons. Open Seasons → OK → Choose years. |
-| Older results | Press Right on a result to choose a date, or enter a local date in Search. |
+| Older results | Choose a date in Games or enter a local date in Search. |
 | Empty rankings | Try another category. Press OK to retry a failed request. |
 | Shirt icon | The portrait is missing or the player identity is unconfirmed. |
 | Image storage | Logos can use up to 96 MiB on disk and other images up to 32 MiB. Settings → Image cache shows usage and lets you clear photos while keeping logos. |
@@ -174,7 +183,7 @@ Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, ima
 
 [Android TV emulator tests](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[0.15.0 source ZIP](../../releases/download/v0.15.0/SportDeck-0.15.0-source.zip) · [SHA-256 checksum](../../releases/download/v0.15.0/SportDeck-0.15.0-source.zip.sha256)
+[1.0.0 source ZIP](../../releases/download/v1.0.0/SportDeck-1.0.0-source.zip) · [SHA-256 checksum](../../releases/download/v1.0.0/SportDeck-1.0.0-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 

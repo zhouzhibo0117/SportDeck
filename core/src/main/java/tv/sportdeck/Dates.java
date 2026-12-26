@@ -129,20 +129,21 @@ public final class Dates {
     return formats.day.format(c.getTime());
   }
 
+  // Zero is the feed's missing-date sentinel. Older editions have valid negative timestamps.
   static String shortDate(long time, boolean en) {
-    return time <= 0 ? "—" : format(time, en ? "MMM d" : "M月d日");
+    return time == 0 ? "—" : format(time, en ? "MMM d" : "M月d日");
   }
 
   static String full(long time, boolean en) {
-    return time <= 0 ? "—" : format(time, en ? "MMM d, yyyy" : "yyyy年M月d日");
+    return time == 0 ? "—" : format(time, en ? "MMM d, yyyy" : "yyyy年M月d日");
   }
 
   static String stamp(long time, boolean en) {
-    return time <= 0 ? "—" : full(time, en) + "  " + format(time, "HH:mm");
+    return time == 0 ? "—" : full(time, en) + "  " + format(time, "HH:mm");
   }
 
   static String compact(long time, long now, boolean en) {
-    if (time <= 0) return "—";
+    if (time == 0) return "—";
     Formats f = formats();
     f.setDay(now);
     if (time >= f.today && time < f.tomorrow) return en ? "Today" : "今天";
@@ -152,7 +153,7 @@ public final class Dates {
   }
 
   static String kickoff(long time, long now, boolean en) {
-    return time <= 0 ? "—" : compact(time, now, en) + "  " + format(time, "HH:mm");
+    return time == 0 ? "—" : compact(time, now, en) + "  " + format(time, "HH:mm");
   }
 
   private static String weekday(long time, boolean en) {
@@ -163,7 +164,7 @@ public final class Dates {
   }
 
   static String relative(long time, long now, boolean en) {
-    return time <= 0 ? "—" : compact(time, now, en) + "  " + weekday(time, en);
+    return time == 0 ? "—" : compact(time, now, en) + "  " + weekday(time, en);
   }
 
   // Birthdays and calendar selections are civil dates, independent of the TV's time zone.

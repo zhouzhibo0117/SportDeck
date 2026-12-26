@@ -159,7 +159,13 @@ public interface Surface {
     CONTAIN,
     PORTRAIT,
     BACKDROP,
-    CREST
+    CREST,
+    DARK_CREST,
+    WHITE_CREST;
+
+    public boolean crest() {
+      return this == CREST || this == DARK_CREST || this == WHITE_CREST;
+    }
   }
 
   /** Non-blocking image lookup during drawing. */

@@ -23,30 +23,30 @@ final class BrowseActions {
 
   boolean input(Key key, long now) {
     if (d.navigation || d.directory.current != null || d.studio.screen != null) return false;
-    boolean schedule = d.page == SCHEDULE, results = d.page == HISTORY, table = d.page == RANKINGS;
-    if ((results || table)
-        && b.focus == OPTIONS
-        && BracketSeason.supports(b.league)
-        && shortcut(key, results, now)) return true;
-    if (results && key == Key.BACK && !b.day.isEmpty() && b.focus == OPTIONS) {
-      b.changeWeek(0, now);
-      return true;
-    }
-    if (key == Key.LEFT
-        && ((schedule && d.filterFocus) || ((results || table) && b.focus == LEAGUE))) {
+    boolean schedule = d.page == SCHEDULE, table = d.page == RANKINGS;
+    if (key == Key.LEFT && ((schedule && d.filterFocus) || (table && b.focus == LEAGUE))) {
       menu.start(Icon.GRID, t("赛事分类", "Competition groups"));
       if (schedule)
         menu.add(
             Icon.GRID,
             t("全部", "All"),
             () -> {
+              d.timeline.autoSelect = true;
               d.filter = 0;
               d.reconcile(now);
             });
-      League[] marks = {League.NBA, League.PREMIER, League.CHAMPIONS, League.FA_CUP, League.WORLD};
+      League[] marks = {
+        League.NBA,
+        League.PREMIER,
+        League.CHAMPIONSHIP,
+        League.CHAMPIONS,
+        League.FA_CUP,
+        League.WORLD
+      };
       String[] names = {
         t("篮球", "Basketball"),
-        t("足球联赛", "Domestic leagues"),
+        t("顶级联赛", "Top divisions"),
+        t("次级联赛", "Second divisions"),
         t("洲际俱乐部", "Club tournaments"),
         t("国内杯赛", "Domestic cups"),
         t("国家队", "National teams")
@@ -59,11 +59,10 @@ final class BrowseActions {
                 Icon.SHIELD,
                 names[i],
                 () -> {
-                  if (schedule) d.filter = target.position() + 1;
-                  else {
-                    b.enter(target, now, results);
-                    if (results) b.suggestWeek(d.boards.games(), now);
-                  }
+                  if (schedule) {
+                    d.timeline.autoSelect = true;
+                    d.filter = target.position() + 1;
+                  } else b.enter(target);
                   d.reconcile(now);
                 })
             .league(target)
@@ -87,31 +86,6 @@ final class BrowseActions {
       menu.add(Icon.PEOPLE, t("切换分区或小组", "Groups and conferences"), this::groups);
       return true;
     }
-    if (results
-        && ((b.focus == RESULTS && key == Key.RIGHT)
-            || (b.focus == OPTIONS && key == Key.OK && b.datesOnOk()))) {
-      menu.start(Icon.HISTORY, t("历史赛果", "Results"));
-      menu.add(Icon.HISTORY, t("最近七天", "Latest seven days"), () -> b.changeWeek(-b.weeksAgo, now));
-      menu.add(Icon.CALENDAR, t("选择日期", "Choose date"), () -> new DatePicker(d, true, now).year());
-      if (b.weeksAgo == 0) menu.cursor = 1;
-      if (b.day.isEmpty()) {
-        if (!b.results.isEmpty())
-          menu.add(Icon.PLAY, t("查看本周", "This week"), () -> b.focus = RESULTS);
-      } else {
-        if (!b.results.isEmpty())
-          menu.add(Icon.PLAY, t("查看当天", "View day"), () -> b.focus = RESULTS);
-        menu.add(Icon.CALENDAR, t("查看整周", "Whole week"), () -> b.changeWeek(0, now));
-      }
-      if (BracketSeason.supports(b.league))
-        for (int i = 1; i <= 3; i++) {
-          int choice = i;
-          menu.add(
-              i == Browse.DRAW ? Icon.BRACKET : Icon.CUP,
-              Browse.shortcutLabel(i, d.english),
-              () -> openSeason(choice, now));
-        }
-      return true;
-    }
     if (table
         && key == Key.RIGHT
         && b.focus == RESULTS
@@ -125,54 +99,6 @@ final class BrowseActions {
         groups();
         return menu.active();
       }
-    }
-    return false;
-  }
-
-  private void openSeason(int choice, long now) {
-    Match game = d.page == HISTORY ? b.current() : null;
-    int year =
-        choice == Browse.DRAW
-            ? BracketSeason.latest(b.league, now)
-            : BracketSeason.newest(b.league, now);
-    if (game != null
-        && (BracketSeason.knockout(game)
-            || !b.league.basketball() && b.league != League.MLS && choice != Browse.DRAW))
-      year = BracketSeason.forGame(game);
-    else if (d.page == HISTORY && b.week != null && b.weeksAgo > 0)
-      year = BracketSeason.latest(b.league, b.week.end - 1);
-    int mode =
-        choice == Browse.DRAW
-            ? BracketView.TREE
-            : choice == Browse.SEASON ? BracketView.SEASON : BracketView.ROUNDS;
-    BracketView.open(d.studio, b.league, year, mode, game == null ? "" : game.key);
-  }
-
-  private boolean shortcut(Key key, boolean history, long now) {
-    if (b.shortcut > 0) {
-      if (key == Key.OK || key == Key.DOWN) openSeason(b.shortcut, now);
-      else if (key == Key.RIGHT || key == Key.LEFT) {
-        if (history)
-          b.shortcut =
-              Math.max(0, Math.min(Browse.ROUNDS, b.shortcut + (key == Key.RIGHT ? 1 : -1)));
-        else {
-          int next = key == Key.RIGHT ? 1 : 0;
-          b.shortcut = 0;
-          if (next != b.metricIndex) {
-            b.metricIndex = next;
-            b.reset();
-          }
-        }
-      } else {
-        b.shortcut = 0;
-        return false;
-      }
-      return true;
-    }
-    if (key == Key.RIGHT && (history ? b.weeksAgo == 0 : b.metricIndex == 0)
-        || !history && key == Key.LEFT && b.metricIndex == 1) {
-      b.shortcut = Browse.DRAW;
-      return true;
     }
     return false;
   }
@@ -279,26 +205,19 @@ final class BrowseActions {
         return;
       }
     }
-    League previous = d.browse.league;
-    if (d.page == Page.HISTORY
-        && d.browse.focus == Browse.Focus.RESULTS
-        && ok
-        && d.current() != null) d.openMatch(d.current());
-    else if (d.page == Page.RANKINGS
+    if (d.page == Page.RANKINGS
         && d.browse.focus == Browse.Focus.RESULTS
         && ok
         && !d.rankingRows().isEmpty()) {
       d.pick = 0;
       d.pickTeam = false;
-    } else if (d.browse.move(d.page == Page.HISTORY, dx, dy, pg, ok, now)) d.top(now);
-    if (d.page == Page.HISTORY && previous != d.browse.league)
-      d.browse.suggestWeek(d.boards.games(), now);
+    } else if (b.move(dx, dy, pg, ok)) d.top(now);
   }
 
   public void largeRankings(boolean value) {
     if (value == d.browse.large) return;
     d.browse.large = value;
-    d.browse.more = false;
+    d.browse.more = d.browse.startOnExtraColumns();
     if (d.browse.ranking == null || d.rankingRows().isEmpty()) return;
     Rankings.Row anchor =
         d.rankingRows().get(Math.max(0, Math.min(d.pick, d.rankingRows().size() - 1)));

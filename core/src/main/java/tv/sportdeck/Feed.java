@@ -25,8 +25,16 @@ public interface Feed extends RankingFeed {
 
   List<Match> board(League league, String date) throws IOException;
 
+  default Explorer.Data period(League league, GamePeriod period) throws IOException {
+    return explorer().period(league, period);
+  }
+
   default Explorer explorer() throws IOException {
     throw new IOException("Explorer unavailable");
+  }
+
+  default SquadFeed squads() {
+    return null;
   }
 
   default ArchiveFeed archive() {

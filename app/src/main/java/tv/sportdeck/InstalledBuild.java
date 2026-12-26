@@ -10,6 +10,7 @@ final class InstalledBuild {
   private InstalledBuild() {}
 
   static void read(Context context, About about) {
+    about.update.isolated = context.getPackageName().startsWith("tv.sportdeck.live.beta");
     about.platform = "Android " + Build.VERSION.RELEASE + "  ·  API " + Build.VERSION.SDK_INT;
     try {
       PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);

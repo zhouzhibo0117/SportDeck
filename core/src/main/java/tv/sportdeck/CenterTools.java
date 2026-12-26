@@ -87,17 +87,18 @@ final class CenterTools {
     if (ui.replay.games.size() < 2)
       ui.action(
           Icon.HISTORY,
-          ui.t("从历史添加比赛", "Add from History"),
+          ui.t("添加已结束的比赛", "Add a completed game"),
           ui.replay.games.size() + " / 2",
           () -> {
             ui.close();
-            d.go(2, System.currentTimeMillis());
+            d.go(1, System.currentTimeMillis());
+            d.timeline.bar = 1;
           });
     else
       ui.action(
           Icon.PLAY,
           ui.t("同步开始", "Start together"),
-          ui.t("历史 → 比赛详情 → 观赛中心", "Results → Game details → Center"),
+          ui.t("比赛 → 比赛详情 → 观赛中心", "Games → Game details → Center"),
           () -> {
             if (ui.replay.games.size() < 2) {
               d.message(

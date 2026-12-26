@@ -62,19 +62,25 @@ public final class DeckPainter extends Painter {
     else {
       header(photo);
       s.beginContent();
-      if (d.page == HISTORY || d.page == RANKINGS) new BrowsePainter(s, d, now).draw(map);
+      if (d.page == DISCOVER) new DiscoverPainter(s, d, now).draw();
+      else if (d.page == RANKINGS && d.data.view == DataHub.AWARDS)
+        new AwardsPainter(s, d, now).draw();
+      else if (d.page == RANKINGS && d.data.view == DataHub.BOOK)
+        new SquadPainter(s, d, now).draw();
+      else if (d.page == RANKINGS && d.data.view > DataHub.HUB) new DataPainter(s, d, now).draw();
+      else if (d.page == RANKINGS) new BrowsePainter(s, d, now).draw();
       else if (d.page == HOME_FILTER) new HomePickerPainter(s, d, now).draw();
       else if (d.about.isOpen()) new AboutPainter(s, d, now).draw();
       else if (ViewerOptions.active(d.page)) new OptionsPainter(s, d, now).draw();
-      else if (d.page == SCHEDULE) new MatchCards(s, d, now).schedule(map.regionLabel());
+      else if (d.page == SCHEDULE) new MatchCards(s, d, now).schedule();
       else if (d.page == FOLLOWING || d.mode == 1) new MatchCards(s, d, now).wall();
       else if (main != null) hero(main);
       else new MatchCards(s, d, now).noGames(960, 515);
     }
-    if (d.studio.screen != null && d.studio.screen.view == Studio.View.LEAGUES)
-      new BoardEffects(s, d, now).calendar(false);
-    else if (d.page == HISTORY && !d.browse.day.isEmpty())
-      new BoardEffects(s, d, now).calendar(true);
+    if (d.page == SCHEDULE
+        && d.studio.screen == null
+        && d.timeline.period != null
+        && d.timeline.period.unit == GamePeriod.Unit.DAY) new BoardEffects(s, d, now).calendar();
     if (d.toastUntil > now) {
       s.box(642, 918, 636, 78, 39, ink);
       mid(d.toast, 960, 957, 588, 29, bg);
@@ -85,7 +91,7 @@ public final class DeckPainter extends Painter {
   }
 
   private static final Icon[] NAV = {
-    Icon.ARENA, Icon.CALENDAR, Icon.HISTORY, Icon.PODIUM, Icon.STAR, Icon.CENTER_HUB
+    Icon.ARENA, Icon.CALENDAR, Icon.SPARK, Icon.INSIGHTS, Icon.STAR, Icon.CENTER_HUB
   };
 
   private float navWidth() {
@@ -112,7 +118,7 @@ public final class DeckPainter extends Painter {
     for (int i = 0; i < NAV.length; i++) {
       float step = TabNavigation.width(en, i);
       float x = TabNavigation.edge(en, i) + step / 2;
-      boolean chosen = (center ? STUDIO : d.page) == Deck.SECTIONS.get(i);
+      boolean chosen = d.tabs.selected() == i;
       if (chosen) s.box(x - step / 2, 56, step, 66, 33, ink);
       caption(
           chosen && i == 4 ? Icon.STARRED : NAV[i],
@@ -128,9 +134,13 @@ public final class DeckPainter extends Painter {
     }
     Match m = center ? d.studio.screen.game : over ? d.hero() : null;
     String state = sync(m);
-    boolean browse = d.page == HISTORY || d.page == RANKINGS;
+    boolean browse = d.page == RANKINGS;
     boolean stale =
-        browse ? d.browse.failed > 0 : updateFailed() || m != null && d.boards.stale(m, now);
+        browse
+            ? d.browse.failed > 0
+            : d.page == SCHEDULE
+                ? d.timeline.failed > 0
+                : updateFailed() || m != null && d.boards.stale(m, now);
     // The right cluster keeps the time at a fixed position in either language.
     if (!state.isEmpty()) {
       int syncX = en ? 1632 : 1590;

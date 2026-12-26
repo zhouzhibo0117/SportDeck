@@ -110,8 +110,7 @@ final class DirectoryEngine {
           e.bio = b;
           PlayerHonours.merge(e, b.awards);
         });
-    if (e.tab == 1)
-      request("season", () -> archive.seasons(l, id, e.team.id), rows -> e.history.addAll(rows));
+    if (e.tab == 1) request("season", () -> archive.seasons(l, id, e.team.id), e::loadCareer);
     Archive.Identity who = deck.directory.identities.get(e.key);
     if (profile != null
         && who == null
@@ -134,21 +133,70 @@ final class DirectoryEngine {
     return years;
   }
 
+  private static Archive.Roster squad(League league, int edition, List<Match.Player> people) {
+    Archive.Roster result = new Archive.Roster();
+    result.year = RankingSeason.provider(league, edition);
+    result.record = "";
+    result.players.addAll(people);
+    return result;
+  }
+
   private void team(Directory.Entry e) {
     League l = e.league;
     String team = e.team.id;
     if (!team.matches("[0-9]{1,16}")) return;
-    if (e.loaded.add("titles")) e.awards.addAll(archive.titles(l, team));
-    if (e.tab == 0) request("club", () -> archive.club(l, e.team), club -> e.club = club);
-    request("roster", () -> archive.roster(l, team), roster -> e.roster = roster);
-    if (e.tab != 1) return;
-    if (e.requestedYears.isEmpty()) {
-      for (int year : seasons(l, Calendar.getInstance())) e.requestedYears.add(year);
+    if (e.loaded.add("titles"))
+      for (Archive.Award award : archive.titles(l, team)) {
+        if (e.era == null
+            || award.years.matches("[0-9]{4}") && e.era.includes(Integer.parseInt(award.years)))
+          e.awards.add(award);
+      }
+    if (e.squadEdition > 0) {
+      int edition = e.squadEdition;
+      SquadBook book = deck.data.book;
+      // A team opened from the directory already has a validated, edition-scoped snapshot.
+      List<Match.Player> known =
+          book.league == l && book.edition == edition ? book.squads.get(team) : null;
+      if (known != null
+          && !known.isEmpty()
+          && !e.pending.contains("roster")
+          && e.loaded.add("roster")) e.roster = squad(l, edition, known);
+      if (e.tab == 3 || e.tab == 0 && e.era == null)
+        request(
+            "roster",
+            () -> {
+              SquadFeed source = feed.squads();
+              if (source == null) throw new IOException("No historical squad source");
+              return squad(l, edition, source.participants(l, e.team, edition));
+            },
+            roster -> e.roster = roster);
+    } else if (e.era == null) {
+      if (e.tab == 0) request("club", () -> archive.club(l, e.team), club -> e.club = club);
+      request("roster", () -> archive.roster(l, team), roster -> e.roster = roster);
     }
+    if (e.tab != 1 && !(e.tab == 0 && e.badgeYear > 0)) return;
+    if (e.requestedYears.isEmpty()) {
+      if (e.era == null) {
+        for (int year : seasons(l, Calendar.getInstance())) e.requestedYears.add(year);
+      } else {
+        List<Integer> years = e.teamYears();
+        e.requestedYears.addAll(years.subList(0, Math.min(years.size(), SeasonIndex.BATCH)));
+      }
+    }
+    Rankings selected = deck.browse.ranking;
     for (int year : e.requestedYears) {
+      if (e.era != null && (!e.era.includes(year) || e.tab == 0 && year != e.badgeYear)) continue;
       request(
           "season" + year,
-          () -> archive.record(l, team, year),
+          () ->
+              e.era != null
+                      || l.basketball()
+                          && selected != null
+                          && selected.league == l
+                          && selected.metric == Rankings.Metric.TABLE
+                          && selected.edition == year
+                  ? HistoricalTeams.record(feed, selected, e.team, year)
+                  : archive.record(l, team, year),
           record -> {
             if (record != null && record.year == year && l.key.equals(record.competition)) {
               e.addSeason(record);

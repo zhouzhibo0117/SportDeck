@@ -9,12 +9,13 @@ final class TabNavigation {
   private final Deck d;
   private int filter;
   private String scheduleKey = "", followingKey = "";
-  private final Browse history = new Browse(), rankings = new Browse();
-  private boolean seenHistory, seenRankings, returnToBar;
+  private final Browse rankings = new Browse();
+  private boolean seenRankings, returnToBar;
+  private League selectedLeague;
   private Match context;
 
   // Allow the longer English labels the same clearance from the moving focus ring.
-  private static final int[] ENGLISH_EDGES = {432, 578, 772, 940, 1132, 1328, 1488};
+  private static final int[] ENGLISH_EDGES = {432, 582, 752, 954, 1102, 1316, 1488};
 
   static int edge(boolean english, int index) {
     return english ? ENGLISH_EDGES[index] : 510 + 150 * index;
@@ -30,6 +31,39 @@ final class TabNavigation {
 
   int selected() {
     return SECTIONS.indexOf(d.studio.atRoot() ? STUDIO : d.page);
+  }
+
+  void prepare(Page destination, long now) {
+    d.timeline.leave();
+    if (destination == SCHEDULE) d.timeline.ensure(now);
+    if (destination != RANKINGS) return;
+    League league = selectedLeague;
+    if (league == null) {
+      Match match = context != null ? context : d.hero();
+      league = match == null ? League.NBA : match.league;
+    }
+    d.browse.enter(league);
+    if (seenRankings && rankings.league == league) d.browse.copyFrom(rankings);
+    d.data.enter();
+  }
+
+  boolean contentInput(Key key, long now) {
+    if (d.navigation) return false;
+    if (d.page == DISCOVER) return d.discover.input(key, now);
+    if (d.page == RANKINGS) return d.data.input(key, now);
+    if (d.page == SCHEDULE) return d.timeline.input(key, now);
+    return false;
+  }
+
+  boolean search(long now) {
+    if (d.directory.current != null
+        || d.studio.screen != null && !d.studio.atRoot()
+        || selected() < 0) return false;
+    if (selected() != SECTIONS.indexOf(RANKINGS)) show(SECTIONS.indexOf(RANKINGS), now);
+    d.data.enter();
+    d.navigation = false;
+    d.studio.wantsKeyboard = true;
+    return true;
   }
 
   void top(long now) {
@@ -53,18 +87,16 @@ final class TabNavigation {
     }
     switch (d.page) {
       case SCHEDULE:
+        d.timeline.leave();
+        if (d.filter > 0) selectedLeague = League.ALL.get(d.filter - 1);
         filter = d.filter;
         scheduleKey = d.current() == null ? "" : d.current().key;
         break;
       case FOLLOWING:
         followingKey = d.current() == null ? "" : d.current().key;
         break;
-      case HISTORY:
-        seenHistory = true;
-        history.large = d.browse.large;
-        history.copyFrom(d.browse);
-        break;
       case RANKINGS:
+        selectedLeague = d.browse.league;
         seenRankings = true;
         rankings.large = d.browse.large;
         rankings.copyFrom(d.browse);
@@ -76,7 +108,6 @@ final class TabNavigation {
 
   private void show(int index, long now) {
     if (index == selected()) return;
-    Page from = d.studio.atRoot() ? STUDIO : d.page;
     save();
     d.pick = -1;
     d.pickTeam = false;
@@ -88,19 +119,6 @@ final class TabNavigation {
         break;
       case FOLLOWING:
         d.restoreRow(followingKey, now);
-        break;
-      case HISTORY:
-      case RANKINGS:
-        boolean results = d.page == HISTORY;
-        Browse saved = results ? history : rankings;
-        boolean inherit = from == HISTORY || from == RANKINGS || from == SCHEDULE && d.filter != 0;
-        if ((results ? seenHistory : seenRankings)
-            && (!inherit || saved.league == d.browse.league)) {
-          d.browse.copyFrom(saved);
-        } else if (!inherit && context != null && d.browse.league != context.league) {
-          d.browse.enter(context.league, now, results);
-          if (results) d.browse.suggestWeek(d.boards.games(), now);
-        }
         break;
       case STUDIO:
         if (context == null) context = d.hero();
@@ -161,6 +179,7 @@ final class TabNavigation {
       else if (key == DOWN && d.page == FOLLOWING && !d.studio.atRoot()) d.nav = MANAGE_FOLLOWS;
       else {
         d.navigation = false;
+        if (key == DOWN && d.page == SCHEDULE) d.timeline.bar = 0;
         d.resetTime(now);
       }
     }

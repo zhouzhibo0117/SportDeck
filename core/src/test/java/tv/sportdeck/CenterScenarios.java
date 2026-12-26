@@ -288,7 +288,11 @@ final class CenterScenarios {
     deck.search("20260230");
     check(center.screen.view == FIND, "invalid date rejected");
     deck.search("20240210");
-    check(center.screen.view == LEAGUES, "search by date");
+    check(
+        center.screen == null
+            && deck.page == Deck.Page.SCHEDULE
+            && deck.timeline.period.key.equals("20240210"),
+        "search by date");
     keys(BACK);
     deck.search("Jamal");
     center.screen.data = search();
@@ -425,7 +429,7 @@ final class CenterScenarios {
     StudioEngine worker = new StudioEngine(data.feed, deck, queue::add, () -> {});
     try {
       deck.library.following.clear();
-      center.read(SEARCH, f -> new Explorer.Data());
+      center.read(Studio.View.SEARCH, f -> new Explorer.Data());
       worker.check(data.now);
       Runnable late = queue.poll(3, TimeUnit.SECONDS);
       check(late != null, "worker response");

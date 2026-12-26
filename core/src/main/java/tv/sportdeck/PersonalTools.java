@@ -99,7 +99,7 @@ final class PersonalTools {
       d.menu.add(Icon.CALENDAR, Dates.pretty(date, d.english), () -> u.results(date));
       c.add(Calendar.DATE, -1);
     }
-    d.menu.add(Icon.HISTORY, t("其他日期", "More dates"), () -> new DatePicker(d, false, now).year());
+    d.menu.add(Icon.HISTORY, t("其他日期", "More dates"), () -> new DatePicker(d, null, now).year());
   }
 
   void follows(Screen s) {

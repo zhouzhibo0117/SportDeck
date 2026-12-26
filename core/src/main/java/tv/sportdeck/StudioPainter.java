@@ -9,11 +9,13 @@ import java.util.*;
 final class StudioPainter extends Painter {
   private final Studio ui;
   private final Screen screen;
+  private final CenterRows rows;
 
   StudioPainter(Surface surface, Deck deck, long now) {
     super(surface, deck, now);
     ui = d.studio;
     screen = ui.screen;
+    rows = new CenterRows(surface, deck, now);
   }
 
   void draw(AtlasPainter map) {
@@ -30,7 +32,7 @@ final class StudioPainter extends Painter {
           false,
           new int[] {blend(bg, blue, dark ? .09f : .08f), bg},
           new float[] {0, 1});
-    heading(Icon.CENTER_HUB, t("观赛中心", "Game Center"), 88, 84, 520, 30, blue);
+    rows.heading();
     right(Dates.format(now, "HH:mm"), 1832, 84, 165, 36, ink);
     s.beginContent();
     if (screen.view == View.AVAILABILITY
@@ -65,7 +67,7 @@ final class StudioPainter extends Painter {
           25,
           blue);
       heading(Icon.FILTER, t("左右切换 · 含全场", "Left / right · All plays"), 88, 278, 636, 26, muted);
-    } else left(ui.caption, 88, 278, 666, 29, muted);
+    } else left(rows.caption(), 88, 278, 666, 29, muted);
     if (screen.view == View.UNITS)
       right(
           screen.option == 1 ? t("在场 / 离场", "On / Off") : t("时间    净胜", "Time    +/-"),
@@ -74,8 +76,6 @@ final class StudioPainter extends Painter {
           456,
           20,
           muted);
-    if (screen.view == View.MATCH && ui.selected() != null)
-      mid(ui.selected().section, 415, 372, 536, 23, blue);
     int begin = screen.cursor / 7 * 7;
     right(
         (begin / 7 + 1) + "  /  " + Math.max(1, (ui.rows.size() + 6) / 7),
@@ -86,25 +86,7 @@ final class StudioPainter extends Painter {
         muted);
     panelBox(88, 344, 650, 580, 38);
     feature(ui.selected());
-    for (int i = begin; i < Math.min(ui.rows.size(), begin + 7); i++) {
-      Row r = ui.rows.get(i);
-      float x = 784, y = filtered ? 224 + (i - begin) * 105 : 145 + (i - begin) * 116, w = 1046;
-      boolean active = i == screen.cursor;
-      if (active) {
-        control(x, y, w, 99, 26, false);
-        ring(x, y, w, 99, 26);
-        s.movable(r.icon, x + 53, y + 50, 41, blue);
-      } else {
-        s.box(x, y, w, 99, 26, card);
-        r.icon.draw(s, x + 53, y + 50, 38, muted);
-      }
-      float valueW = r.value.isEmpty() ? 0 : Math.min(294, s.measure(r.value, 31, true) + 10);
-      float textW = w - 142 - (valueW == 0 ? 10 : valueW + 32);
-      left(r.name, x + 100, y + (r.note.isEmpty() ? 50 : 34), textW, 32, ink);
-      if (!r.note.isEmpty()) text(r.note, x + 100, y + 71, textW, 24, false, LEFT, muted);
-      if (valueW > 0) right(r.value, x + w - 34, y + 50, valueW, 31, active ? blue : ink);
-      else if (r.select != null) Icon.RIGHT.draw(s, x + w - 37, y + 50, 27, active ? blue : muted);
-    }
+    rows.draw(begin, filtered);
     footer(
         ui.tip.isEmpty() ? Icon.INFO : Icon.LEFTRIGHT,
         ui.tip.isEmpty() ? "" : filtered ? t("切换节次", "Change period") : ui.tip,
@@ -139,29 +121,13 @@ final class StudioPainter extends Painter {
   }
 
   private void feature(Row row) {
-    if (screen.view == View.TONIGHT) {
+    if (screen.view == View.TONIGHT && (row == null || row.game == null)) {
       Icon.CLOCK.draw(s, 413, 497, 93, blue);
       mid(ui.caption, 413, 643, 572, 34, ink);
       mid(ui.coverage(), 413, 737, 558, 27, muted);
       return;
     }
 
-    if (screen.view == View.FIND && !ui.personal.shelf.isEmpty()) {
-      for (int j = 0; j < ui.personal.shelf.size(); j++) {
-        Subject item = ui.personal.shelf.get(j);
-        float x = 211 + j * 202;
-        boolean chosen = screen.cursor == 0 && screen.option == j;
-        s.box(x - 92, 489, 184, 217, 25, chosen ? blend(card, blue, .32f) : soft);
-        if (item.player != null) {
-          if (portrait(item.league, item.player, x, 563, 111) != Portrait.READY)
-            Icon.JERSEY.draw(s, x, 563, 68, muted);
-        } else if (item.team != null) badge(item.team, x, 563, 99);
-        else Icon.CUP.draw(s, x, 563, 67, muted);
-        playerLabel(item.name(en), x, 660, 165, 24, CENTER);
-      }
-      if (row != null) mid(row.name, 413, 803, 567, 28, ink);
-      return;
-    }
     if (screen.view == View.WALL) {
       int n = d.library.capacity();
       for (int i = 0; i < n; i++) {
@@ -234,77 +200,7 @@ final class StudioPainter extends Painter {
       new PlayPanel(s, d, now).penalties(screen.game, detail.analysis.shootout, screen.cursor);
       return;
     }
-    Subject who =
-        screen.view == View.RACE
-                || screen.view == View.PERSON
-                || screen.view == View.RECENT
-                || screen.view == View.TARGET
-            ? screen.subject
-            : row == null ? null : row.subject;
-    if (who != null) {
-      disc(413, 542, 138, blend(soft, blue, .1f));
-      if (who.player != null) {
-        if (portrait(who.league, who.player, 413, 542, 264) != Portrait.READY)
-          Icon.JERSEY.draw(s, 413, 542, 136, muted);
-      } else if (who.team != null) badge(who.team, 413, 542, 274, 208);
-      else {
-        Trophy trophy = Trophy.find(who.league.key);
-        if (trophy == null) Icon.BALL.draw(s, 413, 542, 131, blue);
-        else if (who.league == League.LIGUE_1) Trophy.modernCup(s, 413, 542, 214, dark);
-        else trophy.draw(s, 413, 542, 214, dark);
-      }
-      String identity = screen.view == View.SEARCH ? who.meta(en) : who.name(en);
-      playerLabel(identity, 413, 756, 568, 42, CENTER);
-      mid(
-          screen.view == View.RACE
-              ? screen.data == null || ui.rows.isEmpty()
-                  ? who.meta(en)
-                  : who.league.label(en) + "    " + ui.rows.get(0).value
-              : d.library.has(who)
-                  ? t("已关注", "Following")
-                  : screen.view == View.SEARCH ? t("确认查看", "OK for details") : who.meta(en),
-          413,
-          854,
-          563,
-          29,
-          blue);
-      return;
-    }
-    Match m =
-        row != null && row.game != null
-            ? row.game
-            : screen.view == View.SEARCH
-                    || screen.view == View.RACE
-                    || screen.view == View.TONIGHT
-                    || screen.view == View.REPLAY
-                    || screen.view == View.UPDATES
-                    || screen.view == View.MONTH
-                    || screen.view == View.SLOT
-                    || screen.view == View.TEAM
-                    || screen.view == View.BRACKET
-                    || screen.view == View.WALL
-                ? null
-                : screen.game;
-    if (m != null
-        && screen.view != View.FIND
-        && screen.view != View.FOLLOW
-        && screen.view != View.LEAGUES) {
-      mid(m.league.label(en), 413, 420, 548, 30, blue);
-      badge(m.teamAt(0), 251, 557, 184, 144);
-      badge(m.teamAt(1), 576, 557, 184, 144);
-      playerLabel(m.teamAt(0).name(en), 251, 681, 270, 32, CENTER);
-      playerLabel(m.teamAt(1).name(en), 576, 681, 270, 32, CENTER);
-      mid(m.scored() ? m.displayScore() : Dates.format(m.start, "HH:mm"), 413, 770, 563, 62, ink);
-      String series = m.context.seriesLabel(m, en);
-      mid(
-          series.isEmpty() ? Dates.full(m.start, en) + "   ·   " + m.status(en) : series,
-          413,
-          859,
-          572,
-          26,
-          muted);
-      return;
-    }
+    if (new CenterAside(s, d, now, rows).preview(row)) return;
     if (row == null) return;
     disc(413, 540, 123, blend(soft, blue, .15f));
     row.icon.draw(s, 413, 540, 126, blue);

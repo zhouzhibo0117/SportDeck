@@ -22,18 +22,25 @@ final class RoundName {
         return side + (en ? "Play-in" : "附加赛");
       case "play-in-final":
         return side + (en ? "8th seed" : "八号种子战");
+      case "round-1":
       case "first-round":
         return side + (en ? "First Round" : "首轮");
+      case "round-2":
       case "second-round":
         return en ? "Second round" : "第二轮";
+      case "round-3":
       case "third-round":
         return en ? "Third round" : "第三轮";
+      case "round-4":
       case "fourth-round":
         return en ? "Fourth round" : "第四轮";
+      case "round-5":
       case "fifth-round":
         return en ? "Fifth round" : "第五轮";
+      case "round-8":
       case "eighth-round":
         return en ? "Eighth round" : "第八轮";
+      case "round-7":
       case "seventh-round":
         return en ? "Seventh round" : "第七轮";
       case "qualifying-first-round":
@@ -47,6 +54,7 @@ final class RoundName {
       case "playoff":
       case "playoffs":
         return en ? "Play-offs" : "附加赛";
+      case "round-6":
       case "sixth-round":
         return en ? "Sixth round" : "第六轮";
       case "preliminary-round":
@@ -72,6 +80,8 @@ final class RoundName {
       case "third-place-match":
       case "third-place":
         return en ? "Third place" : "季军赛";
+      case "fifth-place":
+        return en ? "Fifth place" : "第五名争夺战";
       case "playoff-semifinals":
       case "playoff---semifinals":
         return en ? "Play-off semis" : "附加赛半决赛";
@@ -84,6 +94,18 @@ final class RoundName {
         return en ? "League phase" : "联赛阶段";
       case "group-stage":
         return en ? "Group stage" : "小组赛";
+      case "final-group":
+        return en ? "Final group" : "决赛小组赛";
+      case "second-group-stage":
+        return en ? "Second group stage" : "第二阶段小组赛";
+      case "conference-playoffs---playoffs":
+        return en ? "Playoffs" : "季后赛";
+      case "conference-playoffs---round-one":
+        return en ? "First round" : "首轮";
+      case "conference-playoffs---semifinals":
+        return en ? "Conference semis" : "分区半决赛";
+      case "conference-playoffs---final":
+        return en ? "Conference finals" : "分区决赛";
       case "regular-season":
         return en ? "Regular season" : "常规赛";
       case "knockout-round-playoffs":

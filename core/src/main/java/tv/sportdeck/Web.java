@@ -48,7 +48,12 @@ public final class Web {
       URI u = new URI(address);
       if (!"https".equals(u.getScheme()) || u.getRawUserInfo() != null || u.getPort() != -1)
         return false;
-      if (media && HonourArt.allowed(address)) return true;
+      if (media
+          && (HonourArt.allowed(address)
+              || SeasonMarks.allowed(address)
+              || ClubMarks.digest(address) != null)) return true;
+      if (media && "cdn.ssref.net".equals(u.getHost())) return HistoricalTeams.allowed(address);
+      if (media && "cdn.nba.com".equals(u.getHost())) return NbaPortraits.allowed(address);
       if (media && "r2.thesportsdb.com".equals(u.getHost()))
         return TROPHY.matcher(address).matches() || PORTRAIT.matcher(address).matches();
       if (!media && "www.thesportsdb.com".equals(u.getHost()))
@@ -82,6 +87,7 @@ public final class Web {
     return url.startsWith("https://img.uefa.com/imgml/TP/players/")
         || url.startsWith("https://images.fotmob.com/image_resources/playerimages/")
         || url.startsWith("https://a.espncdn.com/i/headshots/")
+        || NbaPortraits.allowed(url)
         || url.startsWith("https://r2.thesportsdb.com/images/media/player/");
   }
 
@@ -140,8 +146,14 @@ public final class Web {
               c.getHeaderField("ETag"),
               c.getHeaderField("Last-Modified"));
         if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {
+          if (HistoricalTeams.allowed(address)
+              || SeasonMarks.allowed(address)
+              || ClubMarks.mapped(address)) throw new IOException("Unexpected logo redirect");
           prior = null;
-          address = new URL(c.getURL(), c.getHeaderField("Location")).toString();
+          String next = new URL(c.getURL(), c.getHeaderField("Location")).toString();
+          if (NbaPortraits.allowed(address) || NbaPortraits.allowed(next))
+            throw new IOException("Unexpected portrait redirect");
+          address = next;
           continue;
         }
         if (media && (code == 404 || code == 410)) throw new MissingImage();
@@ -153,8 +165,11 @@ public final class Web {
         try (InputStream raw = c.getInputStream();
             InputStream stream =
                 "gzip".equalsIgnoreCase(c.getContentEncoding()) ? new GZIPInputStream(raw) : raw) {
+          byte[] content = read(stream, media ? 5 * 1024 * 1024 : 6 * 1024 * 1024);
+          if (NbaPortraits.allowed(address)) NbaPortraits.verify(address, content);
+          SeasonMarks.verify(address, content);
           return new Response(
-              read(stream, media ? 5 * 1024 * 1024 : 6 * 1024 * 1024),
+              content,
               ttl(c.getHeaderField("Cache-Control")),
               i == 0 ? c.getHeaderField("ETag") : null,
               i == 0 ? c.getHeaderField("Last-Modified") : null);

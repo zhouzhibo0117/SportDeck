@@ -2,7 +2,7 @@ package tv.sportdeck;
 
 import android.graphics.*;
 
-/** Draw a cropped photo directly into an oval or rounded rectangle, without a path mask. */
+/** Draw a cropped portrait directly into an oval, without a path mask. */
 final class ImageBrush {
   private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
   private final RectF last = new RectF();

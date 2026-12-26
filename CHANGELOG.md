@@ -1,5 +1,112 @@
 # Release history
 
+## 1.0.0
+
+Android TV · version code 46 · 2026-12-27 · [Verification](docs/VERIFICATION.md#100-checks)
+
+- Browse past, live and upcoming games on one timeline. Discover classics and related games. Explore standings, season rosters, unranked players, NBA totals, brackets and awards in Data.
+- Add five second divisions. Normalize approved league artwork URLs, supply missing marks and use theme-aware team crests. Historical names and badges follow the selected edition.
+- Open [football award recipients](docs/CHAMPIONS.md#逐项收录范围) and return to the same row. Show repeat stints separately in NBA career histories. Keep club marks, names and years in their own space in both sports.
+- Coalesce rapid navigation, prioritize the selected game on return from playback and ignore initial HLS timestamp discontinuities when checking for stalls.
+- Retain the public application ID, signing identity and user-confirmed update path. Private Beta builds and their media packs remain separate.
+
+## 0.16.0-beta.11
+
+Local Android TV Beta · version code 11 · 2026-12-27 · [Verification](docs/VERIFICATION.md#beta-11)
+
+- Allow the first stream timestamp to settle before judging sustained playback for automatic quality selection.
+- Prioritize the visible game on return from playback. Keep successful refresh deadlines for other competitions on the same day and allow retries after errors or a clock change.
+- Skip redundant cursor animation and background redraws while moving quickly across the top navigation.
+
+## 0.16.0-beta.10
+
+Local Android TV Beta · version code 10 · 2026-12-26 · [Verification](docs/VERIFICATION.md#beta-10)
+
+- Expand the Data championship shortcut into a season award browser. Keep all champions one action away and support joint winners, lineups, verified profile links and individual award histories.
+- Carry the selected year into the roster from the table, team directory and title history. Include former NBA names. Show actual regular-season participants or an explicit missing state.
+- Add the second divisions in England, Spain, Germany, Italy and France with 102 historical titles, Chinese club names and season-aware directories.
+- Defer speculative video comparisons until the native media clock advances. Coalesce image and data work during rapid top navigation.
+
+## 0.16.0-beta.9
+
+Local Android TV Beta · version code 9 · 2026-12-26 · [TV regression checklist](docs/EMULATOR_QA.md) · [Physical TV checks](docs/VERIFICATION.md#beta-9-on-the-physical-tv)
+
+- Use the season of the populated standings groups when the provider rolls the header forward early. Reject mixed years and support a single ungrouped table.
+- Map the provider’s 2020 Copa América season key to the 2021 edition in tables, team records and draws.
+- Recover historical NBA rankings that arrive out of order. Check the complete page set, then calculate rankings using the existing appearance rules and exact totals.
+- Offer another season directly from an empty football category. Keep retry for failed requests.
+- Open the same edition's bracket from a verified Club World Cup edition without a group table.
+- Run shared cases on Android TV, check accessible controls and championship links, drive the installed Beta and replay private score and ranking snapshots in a disposable test APK.
+- Exercise held D-pad keys across tab and standings page boundaries. Check the 2011/12 Charlotte Bobcats identity, roster, badge year and Back in the installed Beta on the emulator.
+
+## 0.16.0-beta.8
+
+Local Android TV Beta · version code 8 · 2026-12-26 · [Walkthrough](docs/BETA.md)
+
+- Add dark versions of 62 NBA and five football designs to the private pack. Nine use NBA dark SVGs. The other versions use reviewed display colours for the original season artwork.
+- Keep the app's light theme, team identity and saved season unchanged. Give dark rows and profiles independent bitmap cache keys. Fall back to the ordinary season resource when a dark drawable is unavailable.
+
+## 0.16.0-beta.7
+
+Local Android TV Beta · version code 7 · 2026-12-26 · [Walkthrough](docs/BETA.md)
+
+- Load season-specific NBA and football artwork locally in the private Beta. Draw fine paths at the size needed by the list or profile. Keep transparent PNGs for complex drawings. The default build retains network fallbacks.
+- Restore Manchester City's eagle through 2015/16, preserve the round crest from 2016/17, and fill gaps in qualifying rounds and group tables. Handle Juventus's historical wordmark on dark backgrounds. Keep the original badge across saved items.
+- Add Chinese team and bracket labels, including early European qualifiers. Keep names in Chinese when a column is narrow. Match a football subtitle without a team ID only when the full label has a unique translation.
+
+## 0.16.0-beta.6
+
+Local Android TV Beta · version code 6 · 2026-12-26 · [Walkthrough](docs/BETA.md)
+
+- Add **Teams** and **Players** next to Search. Preview a squad by moving between clubs, enter a player profile with the D-pad and return to the same row. Keep the selected table and statistic. Show the selected team and position in historical player headers.
+- Browse players independently of leaderboard cutoffs. Filter by surname initial and position, see team-loading progress and retry missing squads. Selected NBA seasons use recorded regular-season appearances, including documented trades.
+- Prefer reviewed, season-specific high-resolution NBA marks. Use separate thumbnails for lists, retain the original season identity in saved items and remove the artificial pale outline on older artwork.
+
+## 0.16.0-beta.5
+
+Local Android TV Beta · version code 5 · 2026-12-26 · [Walkthrough](docs/BETA.md)
+
+- Open Data on a browsable table. Remove the six menu tiles and the read-only first-page preview. Keep search, season and date above the available statistics.
+- Show playoffs, knockouts, rounds and champions according to competition format and title coverage. Put rounds inside the draw where possible. Cups without standings retain a separate team directory.
+- Select a row directly, expand the current list or switch conferences from the standings category. Keep the active season, statistic and relevant page on return. Share the visible team totals and group row positions with accessibility controls.
+
+## 0.16.0-beta.4
+
+Local Android TV Beta · version code 4 · 2026-12-26 · [Walkthrough](docs/BETA.md)
+
+- Remove the exterior white background from historical NBA crests and size each crest by its visible shape. Preserve enclosed white details and keep dark lettering legible in both themes.
+- Apply the same treatment to new downloads and existing cache entries. The original files, current team marks and player photos stay unchanged.
+
+## 0.16.0-beta.3
+
+Local Android TV Beta · version code 3 · 2026-12-26 · [Walkthrough](docs/BETA.md)
+
+- Show player portraits on the visible ranking rows. The selected NBA year and metric follow the player into the profile.
+- Switch between per-game and cumulative NBA leaders, team scoring and season records. Show the provider’s career row separately. Handle multi-team seasons and apply the eligibility rules for historical leaders.
+- Restore NBA playoff stages, best-of-five opening rounds and missing or conflicting historical results. The draw picker covers the 16-team format from 1983/84.
+- Search for draws directly by edition. Correct historical football stage names, competition boundaries and shootout decisions. Include the 1960–2000 European Championship finals in the local archive.
+
+## 0.16.0-beta.2
+
+Local Android TV Beta · version code 2 · 2026-12-26 · [Walkthrough](docs/BETA.md)
+
+- Use one kickoff-ordered Games list for local weeks, days and months. Date searches from Data and Center use the same controls. Keep historical responses separate from live scores.
+- Align team, player and champion records in lists. Keep group boundaries, tied ranks, metric labels, large text and profile return positions.
+- Give dense football bracket columns more space, show six ties at a time and keep the remaining ties reachable. Separate round and series scores.
+- Pair historical NBA names with season-specific marks in games, rankings and champion records. Keep former identities separate from present-day rosters. See [historical teams](docs/SOURCES.md#historical-teams) for coverage.
+- Keep the existing Beta package and signing identity. Public downloads and the stable update feed stay at 0.15.0.
+
+## 0.16.0-beta.1
+
+Local Android TV Beta · version code 1 · 2026-12-26 · [Walkthrough](docs/BETA.md)
+
+- Combine dates, schedules and completed games in Games. Keep live refresh and the results cache separate.
+- Add Data with search, historical rankings, player categories, team and player profiles, tournament paths and a local index of champions.
+- Add Discover with 30 verified football and NBA classics, shared teams and players, and dated recommendations based on recent games and leaderboard data.
+- Redesign Center and the match reports around visual previews, score and period charts and focus-preserving navigation.
+- Include adjacent provider days when searching a local month. Support dates before 1970 and retain the selected search result when returning from a profile.
+- Install under `tv.sportdeck.live.beta`. Stable downloads and application updates stay on 0.15.0.
+
 ## [0.15.0](../../releases/tag/v0.15.0)
 
 Android version code 45 · 2026-12-26 · [Download APK](../../releases/download/v0.15.0/SportDeck-0.15.0.apk) · [Verification](docs/VERIFICATION.md#0150-checks)

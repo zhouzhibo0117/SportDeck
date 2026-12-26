@@ -40,6 +40,8 @@ final class RemoteKeys {
       case KeyEvent.KEYCODE_BUTTON_B:
       case KeyEvent.KEYCODE_ESCAPE:
         return Key.BACK;
+      case KeyEvent.KEYCODE_SEARCH:
+        return Key.SEARCH;
       case KeyEvent.KEYCODE_MENU:
       case KeyEvent.KEYCODE_S:
         return Key.MENU;

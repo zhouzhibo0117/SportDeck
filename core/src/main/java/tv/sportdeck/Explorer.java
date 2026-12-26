@@ -124,7 +124,7 @@ final class Explorer {
                 : null;
         Match.Team team =
             player
-                ? Subject.team("", desc, desc, "", "")
+                ? Subject.team("", desc, names.get(l.sport() + ".", 1, desc), "", "")
                 : Subject.team(
                     id,
                     name,
@@ -211,36 +211,102 @@ final class Explorer {
             + s.team.id
             + "/schedule"
             + (season > 0 ? "?season=" + season : "");
+    return schedule(s, season, load(url));
+  }
+
+  List<Match> schedule(Subject s, int season, JSONObject root) throws IOException {
+    // An archive schedule can still identify the current season at the root. Only event years
+    // identify the requested edition, including postponed competitions such as EURO 2020.
+    boolean football = !s.league.basketball();
+    Set<String> foreign = new HashSet<>(), seen = new HashSet<>();
+    if (football) {
+      String team = obj(root, "team").optString("id");
+      if (!team.isEmpty() && !team.equals(s.team.id)) throw new IOException("Wrong team");
+      for (JSONObject event : list(root, "events")) {
+        String slug = obj(event, "league").optString("slug");
+        if (!slug.isEmpty() && !s.league.key.equals(slug)) foreign.add(event.optString("id"));
+      }
+    }
     List<Match> answer = new ArrayList<>();
-    for (Match m : feed.parse(s.league, Web.get(url, false).bytes))
+    for (Match m : feed.parseBoard(s.league, root)) {
+      if (football
+          && (season > 0 && m.context.year != season || foreign.contains(m.id) || !seen.add(m.key)))
+        continue;
       if (s.team.id.equals(m.home.id) || s.team.id.equals(m.away.id)) answer.add(m);
+    }
     Collections.sort(answer, (a, b) -> Long.compare(b.start, a.start));
     return answer;
   }
 
   Data team(Subject s, int year) throws IOException {
     Data data = new Data();
-    data.games.addAll(schedule(s, year));
+    if (FootballEuro.covers(s.league, year) && s.team != null) {
+      for (Match game : rounds(s.league, year).games)
+        if (s.team.id.equals(game.home.id) || s.team.id.equals(game.away.id)) data.games.add(game);
+      Collections.reverse(data.games);
+    } else data.games.addAll(schedule(s, year));
     return data;
   }
 
+  interface CalendarRead {
+    List<Match> load(String key, Data result) throws IOException;
+  }
+
   static Data day(Feed feed, League league, String date) throws IOException {
-    Calendar local = Calendar.getInstance(TimeZone.getDefault(), Locale.US);
-    local.clear();
-    local.set(
-        Integer.parseInt(date.substring(0, 4)),
-        Integer.parseInt(date.substring(4, 6)) - 1,
-        Integer.parseInt(date.substring(6)));
-    long start = local.getTimeInMillis();
-    local.add(Calendar.DATE, 1);
-    long end = local.getTimeInMillis();
+    if (date.length() != 8) throw new IOException("Invalid day");
+    return calendar(league, date, (key, result) -> feed.board(league, key));
+  }
+
+  Data month(League league, String date) throws IOException {
+    if (date.length() != 6 || Dates.pretty(date, true).isEmpty())
+      throw new IOException("Invalid month");
+    return period(league, GamePeriod.date(date));
+  }
+
+  Data period(League league, GamePeriod period) throws IOException {
+    return calendar(
+        league,
+        period,
+        (key, result) -> {
+          // A regular NBA month can exceed 220 games. Flag a capped or incomplete response.
+          int limit = 280;
+          JSONObject root = load(base(league) + "scoreboard?dates=" + key + "&limit=" + limit);
+          List<Match> games = feed.parseBoard(league, root);
+          int count = root.optJSONArray("events").length();
+          if (count >= limit || games.size() < count) result.partial = true;
+          return games;
+        });
+  }
+
+  private static List<String> providerDays(long start, long last) {
+    LinkedHashSet<String> keys = new LinkedHashSet<>();
+    for (long t = last; t > start; t -= 12 * 3600000L) keys.add(Dates.eventDate(t, 0));
+    keys.add(Dates.eventDate(start, 0));
+    return Collections.unmodifiableList(new ArrayList<>(keys));
+  }
+
+  /** ESPN groups games in Eastern time. Filter both calendar views by the same local interval. */
+  static Data calendar(League league, String date, CalendarRead read) throws IOException {
+    if (Dates.pretty(date, true).isEmpty()) throw new IOException("Invalid calendar date");
+    return calendar(league, GamePeriod.date(date), read);
+  }
+
+  // The scoreboard accepts a provider day or month. A week needs at most two month slices.
+  static Data calendar(League league, GamePeriod period, CalendarRead read) throws IOException {
+    long start = period.start, end = period.end;
+    Set<String> queries = new LinkedHashSet<>();
+    if (period.unit == GamePeriod.Unit.MONTH) queries.add(period.key);
+    for (String day : providerDays(start, end - 1)) {
+      if (period.unit == GamePeriod.Unit.WEEK) queries.add(day.substring(0, 6));
+      else if (period.unit == GamePeriod.Unit.DAY || !day.startsWith(period.key)) queries.add(day);
+    }
     Data result = new Data();
     Set<String> keys = new HashSet<>();
     int loaded = 0;
-    for (String day : HistoryWeek.providerDays(start, end - 1)) {
+    for (String query : queries) {
       if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
       try {
-        for (Match m : feed.board(league, day))
+        for (Match m : read.load(query, result))
           if (league == m.league && m.start >= start && m.start < end && keys.add(m.key))
             result.games.add(m);
         loaded++;
@@ -251,23 +317,6 @@ final class Explorer {
     if (loaded == 0) throw new IOException("Date unavailable");
     Collections.sort(result.games, (a, b) -> Long.compare(a.start, b.start));
     return result;
-  }
-
-  Data month(League l, String date) throws IOException {
-    Data data = new Data();
-    data.games.addAll(calendar(l, date));
-    return data;
-  }
-
-  List<Match> calendar(League l, String date) throws IOException {
-    if (!date.matches("[0-9]{4}([0-9]{2})?")) throw new IOException("Invalid calendar");
-    String url =
-        EspnFeed.base(l)
-            + "scoreboard?dates="
-            + date
-            + "&limit="
-            + (date.length() == 4 ? 280 : 160);
-    return feed.parse(l, Web.get(url, false).bytes);
   }
 
   Data rounds(League l, int year) throws IOException {

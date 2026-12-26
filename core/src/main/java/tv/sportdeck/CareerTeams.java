@@ -3,53 +3,102 @@ package tv.sportdeck;
 import static tv.sportdeck.Archive.Side.NATIONAL;
 import static tv.sportdeck.Deck.Key.*;
 
-import java.util.List;
+import java.util.*;
+import java.util.regex.*;
 
 /** Focus moves through the columns in the same order as the player overview. */
 final class CareerTeams {
+  private static final Pattern PERIOD =
+      Pattern.compile("([0-9]{4}[*]?)(?:[-–—]([0-9]{4}[*]?|CURRENT))?");
+  private static final int PRESENT = 10000;
+
   static final class Stint {
     final Match.Team team;
-    final List<String> years;
     final League route;
     final boolean valid;
+    final String term;
+    final int start, end;
 
-    Stint(Match.Team team, String years, League route) {
+    Stint(Match.Team team, String dates, League route) {
       this.team = team;
-      this.years = Archive.stintLines(years);
       this.route = route;
       valid = team.id.matches("[1-9][0-9]{0,15}");
+      Matcher m = PERIOD.matcher(dates);
+      if (m.matches()) {
+        String from = m.group(1), until = m.group(2) == null ? from : m.group(2);
+        start = Integer.parseInt(from.substring(0, 4));
+        end = until.equals("CURRENT") ? PRESENT : Integer.parseInt(until.substring(0, 4));
+        term = from.equals(until) ? from : from + "–" + until;
+      } else {
+        start = end = dates.equals("CURRENT") ? PRESENT : 0;
+        term = dates.isEmpty() ? "–" : dates;
+      }
     }
 
     String label(Deck d) {
-      return join(years).replace("CURRENT", d.tr("至今", "present"));
+      return term.replace("CURRENT", d.tr("至今", "present"));
+    }
+
+    boolean active() {
+      return end == PRESENT;
     }
   }
 
-  private static String join(Iterable<String> values) {
-    StringBuilder text = new StringBuilder();
-    for (String s : values) {
-      if (text.length() > 0) text.append(", ");
-      text.append(s);
+  // Split at real breaks before choosing the season-specific name and badge.
+  static void add(
+      List<Stint> rows,
+      Match.Team team,
+      String years,
+      League route,
+      League source,
+      Archive.Side side) {
+    for (String value : years.split("[,;，]")) {
+      String raw = value.trim().replace('–', '-').replace('—', '-').replaceAll(" *- *", "-");
+      Match.Team dated =
+          source.basketball()
+              ? HistoricalTeams.stint(team, raw)
+              : side == Archive.Side.CLUB ? FootballCrests.stint(team, raw) : team;
+      Stint next = new Stint(dated, raw, route);
+      boolean seen = false;
+      for (Stint previous : rows)
+        if (next.valid
+            && previous.team.id.equals(team.id)
+            && previous.term.equals(next.term)
+            && previous.team.en.equals(dated.en)) {
+          seen = true;
+          break;
+        }
+      if (!seen) rows.add(next);
     }
-    return text.toString();
   }
 
-  // A provider can return one long season string or separate rows for a returning player.
-  // Keep the gaps and order, but wrap the dates without creating additional focus targets.
-  static void add(List<Stint> rows, Match.Team team, String years, League route) {
-    Stint next = new Stint(team, years, route);
-    if (next.valid)
-      for (Stint item : rows) {
-        if (!item.team.id.equals(team.id)) continue;
-        java.util.Set<String> terms = new java.util.LinkedHashSet<>();
-        for (List<String> source : java.util.Arrays.asList(item.years, next.years))
-          for (String line : source)
-            for (String term : line.split(", ")) if (!term.isEmpty()) terms.add(term);
-        item.years.clear();
-        item.years.addAll(Archive.stintLines(join(terms)));
-        return;
-      }
-    rows.add(next);
+  static void order(List<Stint> rows, Archive.Side side) {
+    // Keep the supplied order for moves within the same transfer window.
+    Collections.sort(
+        rows,
+        (a, b) ->
+            a.end != b.end ? Integer.compare(b.end, a.end) : Integer.compare(b.start, a.start));
+    // The international feed often splits a continuous run at every tournament.
+    if (side != Archive.Side.NATIONAL) return;
+    for (int i = 1; i < rows.size(); ) {
+      Stint recent = rows.get(i - 1), earlier = rows.get(i);
+      if (earlier.valid
+          && earlier.start > 0
+          && recent.start > 0
+          && earlier.team.id.equals(recent.team.id)
+          && earlier.end + 1 >= recent.start
+          && !earlier.term.contains("*")
+          && !recent.term.contains("*")) {
+        int start = Math.min(earlier.start, recent.start);
+        rows.set(
+            i - 1,
+            new Stint(
+                recent.team,
+                start + "-" + (recent.active() ? "CURRENT" : Integer.toString(recent.end)),
+                recent.route));
+        rows.remove(i);
+      } else i++;
+    }
   }
 
   static League route(
@@ -108,6 +157,7 @@ final class CareerTeams {
     Stint row = selected();
     String id = row.team.id;
     if (!row.valid) return null;
+    if (row.team.former && row.route != null) return new Subject(row.route, row.team, null);
     for (Match m : d.boards.games()) {
       if (m.nba() != e.league.basketball() || m.league.nationalTeams() != (column == NATIONAL))
         continue;

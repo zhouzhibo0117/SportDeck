@@ -122,20 +122,14 @@ public final class ReadmeGallery {
   }
 
   private void calendar() throws Exception {
-    deck.navigation = false;
-    deck.page = Deck.Page.SCHEDULE;
-    deck.filter = 0;
-    deck.filterFocus = true;
+    deck.go(1, data.now);
     capture("schedule");
-    deck.page = Deck.Page.HISTORY;
-    Browse b = deck.browse;
-    b.enter(League.PREMIER, data.now, true);
-    List<Match> results =
-        new ArrayList<>(data.feed.parse(League.PREMIER, TestData.bytes("results-eng")));
-    results.removeIf(game -> !b.week.contains(game));
-    results.sort((a, z) -> Long.compare(z.start, a.start));
-    b.publish(results, data.now);
-    b.focus = Browse.Focus.OPTIONS;
+    List<Match> results = data.feed.parse(League.PREMIER, TestData.bytes("results-eng"));
+    Match latest = results.get(results.size() - 1);
+    deck.timeline.jump(League.PREMIER, Dates.format(latest.start, "yyyyMM"), data.now);
+    deck.timeline.publish(League.PREMIER, results, data.now);
+    deck.timeline.bar = -1;
+    deck.focusGame(latest);
     capture("history");
   }
 
@@ -156,16 +150,17 @@ public final class ReadmeGallery {
     ranking(b, League.NBA, Rankings.Metric.PTS, "leaders-nba", "leaders");
   }
 
-  private void ranking(
-      Browse b, League league, Rankings.Metric metric, String fixture, String view)
+  private void ranking(Browse b, League league, Rankings.Metric metric, String fixture, String view)
       throws Exception {
-    b.enter(league, data.now, false);
+    b.enter(league);
     b.metricIndex = Rankings.Metric.forLeague(league).indexOf(metric);
     b.replaceRanking(
-        deck, new RankingParser(data.names).parse(league, metric, TestData.bytes(fixture)), data.now);
+        deck,
+        new RankingParser(data.names).parse(league, metric, TestData.bytes(fixture)),
+        data.now);
     b.page = 0;
     b.focus = Browse.Focus.OPTIONS;
-    capture(view, DOWN, OK);
+    capture(view, DOWN);
   }
 
   public static void main(String[] args) throws Exception {

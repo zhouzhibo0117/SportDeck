@@ -35,19 +35,24 @@ enum Geography {
       case NBA:
       case MLS:
         return NORTH;
+      case CHAMPIONSHIP:
       case PREMIER:
       case FA_CUP:
       case EFL_CUP:
         return GBR;
+      case BUNDESLIGA_2:
       case BUNDESLIGA:
       case POKAL:
         return GER;
+      case SEGUNDA:
       case LIGA:
       case COPA:
         return ESP;
+      case SERIE_B:
       case SERIE_A:
       case COPPA:
         return ITA;
+      case LIGUE_2:
       case LIGUE_1:
       case COUPE:
         return FRA;

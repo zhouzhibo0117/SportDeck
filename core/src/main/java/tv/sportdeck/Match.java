@@ -79,8 +79,14 @@ public final class Match {
     this.phase = phase;
     this.clock = clock;
     this.period = period;
-    this.home = home;
-    this.away = away;
+    this.home =
+        league.basketball()
+            ? HistoricalTeams.season(home, context.year)
+            : FootballCrests.game(league, home, start, context.year);
+    this.away =
+        league.basketball()
+            ? HistoricalTeams.season(away, context.year)
+            : FootballCrests.game(league, away, start, context.year);
     this.venue = venue;
     this.background = background;
     this.logo = logo;
@@ -154,6 +160,8 @@ public final class Match {
       case PAUSED:
         return en ? "Suspended" : "暂停";
       case FINAL:
+        if (phase.equals("STATUS_FINAL_COIN_TOSS")) return en ? "Coin toss" : "掷币决胜";
+        if (phase.equals("STATUS_FINAL_AET_GOLDEN_GOAL")) return en ? "Golden goal" : "加时金球";
         if (home.pens >= 0 && away.pens >= 0 && home.pens != away.pens)
           return (en ? "Pens " : "点球 ") + home.pens + "–" + away.pens;
         if (phase.contains("AET")) return en ? "AET" : "加时完场";
@@ -175,6 +183,7 @@ public final class Match {
   public static final class Team {
     public final String id, en, zh, shortEn, abbr, logo, record;
     public final int color, score, pens;
+    final boolean former;
     public final List<String> periods;
     public final Map<String, String> stats;
 
@@ -191,6 +200,24 @@ public final class Match {
         int pens,
         List<String> periods,
         Map<String, String> stats) {
+      this(id, en, zh, shortEn, abbr, logo, record, color, score, pens, periods, stats, false);
+    }
+
+    Team(
+        String id,
+        String en,
+        String zh,
+        String shortEn,
+        String abbr,
+        String logo,
+        String record,
+        int color,
+        int score,
+        int pens,
+        List<String> periods,
+        Map<String, String> stats,
+        boolean former) {
+      this.former = former;
       this.id = id;
       this.en = en;
       this.zh = zh;

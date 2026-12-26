@@ -416,25 +416,24 @@ final class MatchReports {
       ui.rebuild();
       return true;
     }
-    if (s.view == MONTH && s.text.length() >= 6) {
-      Calendar c = Calendar.getInstance();
-      c.set(
-          Integer.parseInt(s.text.substring(0, 4)),
-          Integer.parseInt(s.text.substring(4, 6)) - 1,
-          1);
-      c.add(Calendar.MONTH, dx);
-      ui.screen = s.parent;
-      ui.month(s.league, Dates.format(c.getTimeInMillis(), "yyyyMM"));
-      return true;
-    }
     if (s.view == TEAM) {
       int year = s.year;
-      if (year == 0) {
-        int[] years = DirectoryEngine.seasons(s.league, Calendar.getInstance());
-        if (years.length == 0) return false;
-        year = years[0];
+      if (!s.league.basketball()) {
+        List<Integer> seasons = SeasonIndex.years(s.league, Calendar.getInstance());
+        if (seasons.isEmpty()) return true;
+        if (year == 0 && s.data != null && !s.data.games.isEmpty())
+          year = s.data.games.get(0).context.year;
+        int index = year == 0 ? 0 : seasons.indexOf(year);
+        if (index < 0 || index - dx < 0 || index - dx >= seasons.size()) return true;
+        year = seasons.get(index - dx);
+      } else {
+        if (year == 0) {
+          int[] years = DirectoryEngine.seasons(s.league, Calendar.getInstance());
+          if (years.length == 0) return false;
+          year = years[0];
+        }
+        year = Math.max(1900, Math.min(Calendar.getInstance().get(Calendar.YEAR) + 1, year + dx));
       }
-      year = Math.max(1900, Math.min(Calendar.getInstance().get(Calendar.YEAR) + 1, year + dx));
       ui.screen = s.parent;
       ui.team(s.subject, year);
       return true;

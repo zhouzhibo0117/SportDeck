@@ -32,7 +32,7 @@ public final class Preview {
       throws Exception {
     d.page = Deck.Page.RANKINGS;
     Browse b = d.browse;
-    b.enter(league, data.now, false);
+    b.enter(league);
     b.metricIndex = Rankings.Metric.forLeague(league).indexOf(metric);
     b.ranking = new RankingParser(data.names).parse(league, metric, TestData.bytes(fixture));
     b.page = page;
@@ -42,18 +42,14 @@ public final class Preview {
   }
 
   private void additions() throws Exception {
-    d.input(UP, data.now);
-    d.input(RIGHT, data.now);
-    d.input(RIGHT, data.now);
-    d.input(OK, data.now);
-    for (int i = d.browse.league.position(); i > League.PREMIER.position(); i--)
-      d.input(UP, data.now);
-    List<Match> games =
-        new ArrayList<>(data.feed.parse(League.PREMIER, TestData.bytes("results-eng")));
-    games.removeIf(m -> !d.browse.week.contains(m));
-    games.sort((a, b) -> Long.compare(b.start, a.start));
-    d.browse.publish(games, data.now);
-    show("13-results", RIGHT, DOWN);
+    d.go(1, data.now);
+    List<Match> games = data.feed.parse(League.PREMIER, TestData.bytes("results-eng"));
+    Match latest = games.get(games.size() - 1);
+    d.timeline.jump(League.PREMIER, Dates.format(latest.start, "yyyyMM"), data.now);
+    d.timeline.publish(League.PREMIER, games, data.now);
+    d.timeline.bar = -1;
+    d.focusGame(latest);
+    show("13-results");
     rankings("14-pl-table", League.PREMIER, Rankings.Metric.TABLE, "standings-eng", 0);
     show("14a-club-city", DOWN, OK);
     FooterNote.Timeline timeline = new FooterNote.Timeline();
@@ -374,7 +370,7 @@ public final class Preview {
     p.data.choose("401910133");
     p.show("08-long-name");
     p.show("08a-tab", UP, RIGHT);
-    p.show("09-schedule", DOWN);
+    p.show("09-schedule", OK);
     p.show("09a-munich", RIGHT);
     p.d.input(LEFT, p.data.now);
     p.d.english = false;
@@ -458,7 +454,7 @@ public final class Preview {
     show("88-preview-contrast");
     d.input(BACK, data.now);
     d.go(0, data.now);
-    new DatePicker(d, false, data.now).year();
+    new DatePicker(d, null, data.now).year();
     show("91-month-grid", OK);
     show("92-day-grid", OK);
     d.input(BACK, data.now);

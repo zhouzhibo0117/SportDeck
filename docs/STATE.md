@@ -1,18 +1,18 @@
 # Project state
 
-Updated 2026-12-26 · SportDeck 0.15.0 · version code 45 · `tv.sportdeck.live`
+Updated 2026-12-27 · SportDeck 1.0.0 · version code 46 · `tv.sportdeck.live`
 
-| Target | Version |
-| --- | --- |
-| [Android TV emulator](VERIFICATION.md#0150-checks) | Signed 0.15.0 (45) over 0.14.2 on API 36 |
-| [Last physical TV check](VERIFICATION.md#0142-checks) | Signed 0.14.2 (44) over 0.14.1, API 34. Separate tests covered 44 paired sequences, 4 online samples and 18 targeted follow-ups. |
-| [GitHub release](../../../releases/tag/v0.15.0) | 0.15.0 (45) |
-| [App update channel](APP_UPDATES.md) | 0.15.0 (45) · Both APK routes verified. [Legacy cache status](VERIFICATION.md#published-files-and-updates). |
-| [Signed live rules](LIVE_RULES.md) | v1 |
+## Public release 1.0.0
+
+The [1.0.0 release](../../../releases/tag/v1.0.0) carries the six-tab design into the stable app. Games combines results and fixtures. Discover links classic games, teams and players. Data includes search, teams, players, season selection, rankings, cumulative statistics where supported, draws and awards. The [remote guide](REMOTE.md) lists the controls.
+
+All 29 competitions have score feeds. Historical identities and squads depend on edition coverage. [Season awards](CHAMPIONS.md#逐项收录范围) cover 13 competitions beyond team titles. The other 14 title competitions and two qualifying routes have no individual award series. Archive-only cards do not imply an online biography. Dark palettes are tied to a particular original image. The public APK loads remote art for visible records and does not include private Beta resources.
+
+Use the stable app's [update screen](APP_UPDATES.md). Private Beta packages remain independent. The [1.0.0 checks](VERIFICATION.md#100-checks) use a dedicated Android TV emulator and desktop probes. No physical installation or new hardware measurements are claimed. The [historical Beta notes](BETA.md) record the design iterations. Create tags only for GitHub Releases.
 
 ## Tournament draws
 
-Open [brackets](REMOTE.md#brackets) from Rankings, Results or Match Center for 19 competitions. Historical requests run separately from live scores. [Source coverage](SOURCES.md#tournament-archives) varies by competition and season. When a request fails, the remaining results stay visible and the missing data can be retried.
+Open [brackets](REMOTE.md#brackets) from Data or Match Center for 19 competitions. Historical requests run separately from live scores. [Source coverage](SOURCES.md#tournament-archives) varies by competition and season. When a request fails, the remaining results stay visible and the missing data can be retried.
 
 ## Image cache and rendering
 
@@ -30,7 +30,7 @@ Motion state belongs to the visible board. A new key can end a transition. Curre
 
 ## Home
 
-The competition filter defaults to all 24 competitions. It applies to Home, Multiview and Auto Director. Schedule, Results and Rankings retain the full catalogue. Focusing a top tab selects the page. Back restores the previous selection.
+The competition filter defaults to all 29 competitions. It applies to Home, Multiview and Auto Director. Games and Data retain the full catalogue. Focusing a top tab selects the page. Back restores the previous selection.
 
 - Spotlight and Auto Director only allocate space for Watch live after verification. The action row stays centered as feeds appear or expire.
 - NBA games show visitors first. The source model stores the home side at index zero.
@@ -44,7 +44,7 @@ The board, search dialog and player share local [typefaces](SOURCES.md#typefaces
 
 ## Dates
 
-Schedule and Results group games by local calendar day. A new page repeats the day label. Game cards use relative dates near kickoff. Archives retain the year. Birthdays are civil dates. The feed keeps its own event-day keys.
+Games groups fixtures and results by local calendar day. A new page repeats the day label. Game cards use relative dates near kickoff. Archives retain the year. Birthdays are civil dates. The feed keeps its own event-day keys.
 
 ## Live video
 

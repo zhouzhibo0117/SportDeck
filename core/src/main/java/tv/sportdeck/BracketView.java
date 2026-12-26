@@ -19,7 +19,7 @@ final class BracketView {
   int header = -1;
   private String focusKey = "";
   private List<Match> fixtures;
-  private String subtitle = "";
+  private String stage = "";
   private Bracket.Tie series;
   private BracketLayout viewport;
   private final List<Row> cached = new ArrayList<>();
@@ -55,7 +55,7 @@ final class BracketView {
     ui.rebuild();
   }
 
-  private void games(List<Match> matches, String label, String anchor) {
+  private void games(List<Match> matches, String stage, String anchor) {
     ui.open(View.BRACKET);
     Screen child = ui.screen;
     child.league = s.league;
@@ -64,14 +64,14 @@ final class BracketView {
     BracketView detail = child.bracket;
     detail.mode = GAMES;
     detail.fixtures = matches;
-    detail.subtitle = label;
+    detail.stage = stage;
     detail.focusKey = anchor;
     detail.invalidate();
   }
 
   private void openTie(Bracket.Tie tie) {
     String anchor = graph.byGame.get(focusKey) == tie ? focusKey : tie.game.key;
-    games(tie.games, RoundName.name(tie.stage, d.english), anchor);
+    games(tie.games, tie.stage, anchor);
     ui.screen.bracket.series = tie;
   }
 
@@ -102,7 +102,7 @@ final class BracketView {
     ui.tip = "";
     if (!incomplete() && header > 2) header = 2;
     if (s.data == null) return;
-    if (s.data.tree == null) s.data.tree = new Bracket(s.league, s.data.games);
+    if (s.data.tree == null) s.data.tree = new Bracket(s.league, s.data.games, s.data.partial);
     if (rendered == s.data && english == d.english) {
       ui.rows.addAll(cached);
       return;
@@ -145,24 +145,29 @@ final class BracketView {
             round = t("第 " + game.context.leg + " 回合", "Leg " + game.context.leg);
           else if (mode == GAMES) {
             Bracket.Tie pair = graph.byGame.get(game.key);
-            if (pair != null && pair.games.size() > 1) {
+            if (pair != null && pair.games.size() > 1 && !pair.incomplete) {
               int number = pair.games.indexOf(game) + 1;
               round = t("第 " + number + " 场", "Game " + number);
             }
           }
-          String date = Dates.shortDate(game.start, english);
+          boolean only = scoreOnly(game);
+          String date =
+              civilDate(game) || game.nba() && NbaPlayoffs.archived(game.context.year)
+                  ? date(game, english, false)
+                  : Dates.shortDate(game.start, english);
           String detail =
               game.home.pens >= 0 && game.away.pens >= 0
                   ? game.status(english)
                   : game.state == Match.State.FINAL && game.context.series()
                       ? game.context.seriesLabel(game, english)
                       : game.status(english);
+          if (only) detail = resultLabel(game, english);
           ui.row(
                       game.nba() ? Icon.BASKETBALL : Icon.BALL,
                       ui.pair(game),
                       round + "   ·   " + date + "   ·   " + detail,
                       game.scored() ? game.displayScore() : Dates.format(game.start, "HH:mm"),
-                      () -> d.visit(game))
+                      only ? null : () -> d.visit(game))
                   .game =
               game;
         }
@@ -171,6 +176,30 @@ final class BracketView {
         ui.info(Icon.INFO, t("暂无赛果", "No results"), ui.caption, "");
     }
     cached.addAll(ui.rows);
+  }
+
+  // These source keys identify real game records outside the ESPN detail service.
+  static boolean scoreOnly(Match m) {
+    return m.nba() && m.id.startsWith("br-") || m.league == League.EURO && m.id.startsWith("eu-");
+  }
+
+  static String resultLabel(Match m, boolean en) {
+    if (!scoreOnly(m)) return m.status(en);
+    String note = en ? "Score only" : "仅有赛果";
+    // Preserve the actual tie-break (including historical rules) on results without details.
+    return m.phase.contains("AET") || m.phase.contains("COIN_TOSS") || m.home.pens >= 0
+        ? m.status(en) + "  ·  " + note
+        : note;
+  }
+
+  private static boolean civilDate(Match m) {
+    // ESPN lists a date with midnight ET for every game in these older seasons.
+    return scoreOnly(m) || m.nba() && m.context.year > 0 && m.context.year < 1994;
+  }
+
+  static String date(Match m, boolean en, boolean time) {
+    if (civilDate(m)) return Dates.civil(Dates.eventDate(m.start, 0), en, false);
+    return time ? Dates.stamp(m.start, en) : Dates.full(m.start, en);
   }
 
   private void rounds() {
@@ -187,15 +216,17 @@ final class BracketView {
       list.add(game);
     }
     for (Map.Entry<String, List<Match>> entry : grouped.entrySet()) {
-      String name = RoundName.name(entry.getKey(), english);
+      String stage = entry.getKey();
       List<Match> matches = entry.getValue();
       int count = matches.size();
+      String first = date(matches.get(0), english, false);
+      String last = date(matches.get(count - 1), english, false);
       ui.row(
           Icon.CUP,
-          name,
-          Dates.full(matches.get(0).start, english),
+          RoundName.name(stage, english),
+          first.equals(last) ? first : first + "  –  " + last,
           t(count + " 场", count + (count == 1 ? " game" : " games")),
-          () -> games(matches, name, ""));
+          () -> games(matches, stage, ""));
     }
   }
 
@@ -207,8 +238,28 @@ final class BracketView {
   }
 
   String subtitle(Match m) {
-    if (series == null || series.games.size() < 2) return subtitle;
-    return subtitle + "   ·   " + series.result(d.english, m);
+    return stage.isEmpty() ? m.context.label(d.english) : RoundName.name(stage, d.english);
+  }
+
+  String seriesScore(Match m) {
+    return series == null || series.games.size() < 2 ? "" : series.result(d.english, m);
+  }
+
+  boolean finalGroup() {
+    return s.league == League.WORLD && s.year == 1950 && s.data != null && !s.data.games.isEmpty();
+  }
+
+  String emptyTitle() {
+    if (s.year < BracketSeason.latest(s.league, System.currentTimeMillis()) && !finalGroup())
+      return season() + t(" 暂无可核实的对阵记录", " · No verified draw available");
+    return finalGroup()
+        ? t("本届采用决赛小组赛，请按轮次查看", "Final group format · See Rounds")
+        : t("本赛季暂无淘汰赛对阵", "No knockout fixtures this season");
+  }
+
+  String emptyAction() {
+    if (finalGroup() && !incomplete()) return control(1);
+    return incomplete() ? t("重试", "Retry") : t("选择赛季", "Select season");
   }
 
   BracketLayout layout() {
@@ -223,7 +274,7 @@ final class BracketView {
           + "  "
           + (incomplete()
               ? t("读取失败，确定重试", "Unavailable, OK to retry")
-              : s.data == null ? t("正在读取", "Loading") : t("暂无对阵", "No fixtures"));
+              : s.data == null ? t("正在读取", "Loading") : emptyTitle());
     if (mode == TREE && header >= 0) return ui.caption + "  " + control(header);
     Row r = ui.selected();
     return ui.title
@@ -261,7 +312,11 @@ final class BracketView {
     QuickMenu menu = d.menu;
     menu.start(Icon.CALENDAR, t("选择赛季", "Select season"));
     int last = Math.max(s.year, BracketSeason.newest(s.league, System.currentTimeMillis()));
-    for (int i = last; menu.items.size() < 25 || i >= s.year - 8; ) {
+    if (s.league == League.NBA) menu.columns = 4;
+    for (int i = last;
+        menu.items.size() < 25
+            || i >= s.year - 8
+            || s.league == League.NBA && i >= NbaPlayoffs.FIRST; ) {
       int y = i;
       if (s.year == y) menu.cursor = menu.items.size();
       menu.add(Icon.CALENDAR, BracketSeason.label(s.league, y), () -> changeYear(y))
@@ -290,7 +345,13 @@ final class BracketView {
           control(i), headerLeft() + 231 * i + 2, 47, 218, 68, header == i, () -> header = index);
       controls.identify("bracket/" + s.league.key + "/" + s.year + "/control/" + i);
     }
-    if (selected == null) return;
+    if (selected == null) {
+      if (incomplete() || s.data != null) {
+        controls.button(emptyAction(), 774, 610, 372, 72, header < 0, () -> header = -1);
+        controls.identify("bracket/" + s.league.key + "/" + s.year + "/empty/" + incomplete());
+      }
+      return;
+    }
     BracketLayout layout = layout();
     for (Bracket.Tie t : graph.ties)
       if (layout.visible(t)) {
@@ -350,6 +411,7 @@ final class BracketView {
     }
     if (selected == null) {
       if (key == OK && incomplete()) retry();
+      else if (key == OK && finalGroup()) switchMode(ROUNDS);
       else if (key == OK) years();
       else if (key == UP) header = 0;
       return true;

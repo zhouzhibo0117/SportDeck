@@ -126,6 +126,11 @@ enum Trophy {
       false,
       "M7 3 Q12 0 17 3 L14 15 10 15 Z M8 5 L4 2 10 16 12 19 14 16 20 2 16 5 M9 19 L15 19 17 22 7 22"
           + " Z"),
+  CHAMPIONSHIP(League.CHAMPIONSHIP),
+  SEGUNDA(League.SEGUNDA),
+  SERIE_B(League.SERIE_B),
+  BUNDESLIGA_2(League.BUNDESLIGA_2),
+  LIGUE_2(League.LIGUE_2),
   COUPE(
       League.COUPE,
       "ge50231779493990",
@@ -184,13 +189,25 @@ enum Trophy {
   private final boolean gold;
   final String url;
 
+  // A neutral local cup avoids misrepresenting a top-flight trophy.
+  Trophy(League league) {
+    this(
+        league,
+        "",
+        true,
+        "M6 3 L18 3 Q18 15 12 15 Q6 15 6 3 M6 5 L2 5 Q3 12 9 12 M18 5 L22 5 Q21 12 15 12 M12 15 L12"
+            + " 20 M7 21 L17 21");
+  }
+
   Trophy(League league, String key, boolean gold, String path) {
     this.league = league;
     this.gold = gold;
     url =
         league == League.AMERICAS
             ? Web.COPA_TROPHY
-            : "https://r2.thesportsdb.com/images/media/league/trophy/" + key + ".png/small";
+            : key.isEmpty()
+                ? ""
+                : "https://r2.thesportsdb.com/images/media/league/trophy/" + key + ".png/small";
     outline = new VectorPath(path);
   }
 
@@ -223,7 +240,8 @@ enum Trophy {
   }
 
   void draw(Surface s, float cx, float cy, float size, boolean dark) {
-    if (!s.image(url, cx - size / 2, cy - size / 2, size, size, Surface.ImageFit.CONTAIN))
+    if (url.isEmpty()
+        || !s.image(url, cx - size / 2, cy - size / 2, size, size, Surface.ImageFit.CONTAIN))
       outline(s, cx, cy, size, dark);
   }
 

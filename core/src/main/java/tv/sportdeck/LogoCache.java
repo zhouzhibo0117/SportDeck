@@ -11,7 +11,11 @@ public final class LogoCache {
       java.util.regex.Pattern.compile(
           "(?:leaguelogos/soccer/500(?:-dark)?/[0-9]{1,16}|teamlogos/leagues/500(?:-dark)?/nba)[.]png(?:&w=500&h=500&transparent=true)?");
 
-  private static final int MAX_IMAGE = 512 * 1024;
+  private static int maxImage(String url) {
+    // Three reviewed transparent New York marks are slightly larger than 512 KiB.
+    return (SeasonMarks.allowed(url) ? 544 : 512) * 1024;
+  }
+
   static final int DISK_MIB = 96;
   static final int DECODE_SIZE = 256;
   private static final java.util.regex.Pattern TEAM =
@@ -27,7 +31,10 @@ public final class LogoCache {
   }
 
   public static boolean accepts(String url) {
-    if (Web.trophy(url)) return true;
+    if (Web.trophy(url)
+        || HistoricalTeams.allowed(url)
+        || SeasonMarks.allowed(url)
+        || ClubMarks.mapped(url)) return true;
     if (url != null && url.startsWith(ESPN_RESIZE))
       return COMPETITION.matcher(url.substring(ESPN_RESIZE.length())).matches();
     return url != null
@@ -88,10 +95,11 @@ public final class LogoCache {
     try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(e.data))) {
       String tag = in.readUTF(), modified = in.readUTF();
       int size = in.readInt();
-      if (size <= 0 || size > MAX_IMAGE || size != in.available())
+      if (size <= 0 || size > maxImage(url) || size != in.available())
         throw new IOException("Corrupt logo");
       byte[] bytes = new byte[size];
       in.readFully(bytes);
+      SeasonMarks.verify(url, bytes);
       Web.Response result = new Web.Response(bytes, (e.expires - e.saved) / 1000, tag, modified);
       Saved saved = new Saved(url, result, e.expires);
       if (saved.fresh(now) || saved.canValidate()) return saved;
@@ -111,7 +119,7 @@ public final class LogoCache {
     if (!accepts(url)) return;
     if (response.cacheSeconds <= 0
         || response.bytes.length == 0
-        || response.bytes.length > MAX_IMAGE) {
+        || response.bytes.length > maxImage(url)) {
       disk.remove(url);
       return;
     }

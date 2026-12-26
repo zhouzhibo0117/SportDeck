@@ -41,6 +41,10 @@ final class ArchiveTools {
   }
 
   boolean handle(Key k) {
+    if (e.era != null && e.tab == 0 && k == Key.OK) {
+      e.tab = 1;
+      return true;
+    }
     if (e.tab == 3 && e.position != 0 && k == Key.BACK) {
       e.position = e.cursor[3] = 0;
       return true;
@@ -70,6 +74,7 @@ final class ArchiveTools {
       d.menu.add(Icon.CALENDAR, t("选择年份范围", "Choose years"), this::years);
       if (e.rangeStart > 0)
         d.menu.add(Icon.HISTORY, t("显示所有已加载赛季", "All loaded seasons"), e::allLoaded);
+      basis();
       if (!e.records().isEmpty())
         d.menu.add(Icon.INSIGHTS, t("选择指标 · 历年走势", "Choose a stat · Career trend"), this::columns);
       if (e.failed()) d.menu.add(Icon.SYNC, t("重试", "Retry"), () -> d.directory.input(Key.OK));
@@ -78,6 +83,7 @@ final class ArchiveTools {
     if (k != Key.OK) return false;
     if (e.tab == 1 && !e.history.isEmpty()) {
       d.menu.start(Icon.HISTORY, t("历年数据", "Seasons"));
+      basis();
       if (e.splitCareer()) {
         for (Archive.Side side : Archive.Side.values()) {
           if (!e.includes(side)) continue;
@@ -104,6 +110,16 @@ final class ArchiveTools {
     return false;
   }
 
+  private void basis() {
+    if (e.hasTotals())
+      d.menu
+          .add(
+              Icon.SWAP,
+              e.totals ? t("切换到场均", "Show per game") : t("切换到赛季累计", "Show season totals"),
+              () -> e.totals = !e.totals)
+          .value(e.totals ? t("累计", "Totals") : t("场均", "Per game"));
+  }
+
   private int squadCount(int index) {
     int total = 0;
     for (Match.Player p : e.roster.players)
@@ -112,7 +128,7 @@ final class ArchiveTools {
   }
 
   void years() {
-    List<Integer> all = SeasonIndex.years(e.league, Calendar.getInstance());
+    List<Integer> all = e.teamYears();
     boolean byYear = e.league.groups() || e.league == League.MLS || e.league.basketball();
     d.menu.start(
         Icon.CALENDAR, byYear ? t("选择年份", "Select years") : t("选择赛季起始年", "Season starting years"));
@@ -135,7 +151,7 @@ final class ArchiveTools {
           labels[i],
           () -> {
             e.trend = column;
-            e.point = 0;
+            e.point = Math.min(e.cursor[1], Math.max(0, e.count() - 1));
           });
     }
   }

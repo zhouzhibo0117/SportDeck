@@ -113,7 +113,7 @@ final class BoardCursor {
     return index(list, railKey);
   }
 
-  void reconcile() {
+  void reconcile(long now) {
     List<Match> all = d.homeGames();
     Match main = d.boards.match(heroKey);
     if (main == null
@@ -133,6 +133,10 @@ final class BoardCursor {
         railKey = others().get(0).key;
     }
     if (d.page == Page.SCHEDULE || d.page == Page.FOLLOWING) {
+      if (d.page == Page.SCHEDULE) {
+        if (!d.filterFocus && d.timeline.bar < 0) d.timeline.autoSelect = false;
+        if (rowKey.isEmpty() || d.timeline.autoSelect) rowKey = d.timeline.nearest(now);
+      }
       Match selected = at(d.list(), rowKey);
       rowKey = selected == null ? "" : selected.key;
     }
@@ -148,6 +152,7 @@ final class BoardCursor {
   }
 
   static boolean scheduleFailed(Deck d) {
+    if (d.timeline.period != null) return d.timeline.failed > 0;
     return d.filter == 0 ? d.boards.failures() > 0 : d.boards.failed(League.ALL.get(d.filter - 1));
   }
 
@@ -156,12 +161,15 @@ final class BoardCursor {
       if (dy < 0 && d.filter == 0) d.top(now);
       else if (dy != 0) {
         d.filter = clamp(d.filter + dy, League.ALL.size() + 1);
+        d.timeline.autoSelect = true;
         rowKey = "";
         d.reconcile(now);
       }
       if (ok || dx > 0) {
-        if (!d.list().isEmpty()) d.filterFocus = false;
-        else if (ok && scheduleFailed(d)) d.retry = true;
+        if (!d.list().isEmpty()) {
+          d.timeline.autoSelect = false;
+          d.filterFocus = false;
+        } else if (ok && scheduleFailed(d)) d.retry = true;
       }
     } else if (d.list().isEmpty()) {
       if (dy < 0) d.top(now);

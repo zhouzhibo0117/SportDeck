@@ -2,7 +2,10 @@ package tv.sportdeck;
 
 import java.util.*;
 
-/** One focus target per team, independent of the number of displayed date lines. */
+/**
+ * One slot per spell, in reverse chronological order. The year never shares the name line in a
+ * narrow column.
+ */
 final class CareerPainter extends Painter {
   private final Directory.Entry e;
 
@@ -35,33 +38,19 @@ final class CareerPainter extends Painter {
           ink);
       int first = Math.min(e.offset(), (spells.size() - 1) / e.size() * e.size());
       int visible = Math.min(e.size(), spells.size() - first);
-      float cell = Math.min(146, 356f / visible);
-      for (int i = first; i < Math.min(first + e.size(), spells.size()); i++) {
+      for (int k = 0; k < visible; k++) {
+        int i = first + k;
         CareerTeams.Stint row = spells.get(i);
-        float top = 504 + (i - first) * cell;
-        int lines = row.years.size();
-        float height = Math.min(cell - 9, 80 + (lines - 1) * 28);
-        if (e.career.column == side && e.cursor[0] == i) careerRow(x - 12, top, width + 22, height);
-        float inset = row.team.logo.isEmpty() ? 0 : 60;
-        if (inset > 0) badge(row.team, x + 23, top + height / 2, 47);
-        float labelY = top + (height < 90 && lines > 1 ? 17 : 23);
-        left(
-            row.team.name(en),
-            x + inset,
-            labelY,
-            width - inset,
-            lines > 1 && height < 90 ? 24 : 29,
-            ink);
-        float step = (top + height - 19 - labelY) / lines;
-        for (int k = 0; k < lines; k++) {
-          String line = row.years.get(k).replace("CURRENT", t("至今", "present"));
-          left(
-              line.isEmpty() ? "–" : line,
-              x + inset,
-              labelY + (k + 1) * step,
-              width - inset,
-              Math.min(24, step * .94f),
-              muted);
+        float y = 544 + k * 88;
+        if (e.career.column == side && e.cursor[0] == i) careerRow(x - 12, y - 39, width + 22, 78);
+        badge(row.team, x + 24, y, 49);
+        float label = x + 64, room = width - 64;
+        if (sections.size() == 1) {
+          teamLabel(row.team.name(en), label, y, room - 315, 30, ink);
+          right(row.label(d), x + width, y, 295, 26, row.active() ? blue : muted);
+        } else {
+          teamLabel(row.team.name(en), label, y - 16, room, 27, ink);
+          left(row.label(d), label, y + 18, room, 23, row.active() ? blue : muted);
         }
       }
     }
@@ -73,23 +62,17 @@ final class CareerPainter extends Painter {
   }
 
   void basketball() {
-    for (int i = e.offset(); i < Math.min(e.offset() + e.size(), e.count()); i++) {
+    int stop = Math.min(e.offset() + e.size(), e.count());
+    for (int i = e.offset(); i < stop; i++) {
       CareerTeams.Stint row = e.bio.clubs.get(i);
-      float y = 546 + (i - e.offset()) * 82;
-      if (e.career.active() && e.cursor[0] == i) careerRow(839, y - 34, 964, 68);
-      disc(869, y, 7, blue);
-      if (i + 1 < Math.min(e.offset() + e.size(), e.count()))
-        s.line(869, y + 12, 869, y + 70, 2, soft);
-      teamLabel(row.team.name(en), 902, y, 476, 30, ink);
-      float step = Math.min(30, 62f / row.years.size());
-      for (int k = 0; k < row.years.size(); k++)
-        right(
-            row.years.get(k).replace("CURRENT", t("至今", "present")),
-            1788,
-            y + (k - (row.years.size() - 1) / 2f) * step,
-            396,
-            Math.min(25, step * .94f),
-            muted);
+      float y = 544 + (i - e.offset()) * 82;
+      boolean focused = e.career.active() && e.cursor[0] == i;
+      if (focused) careerRow(839, y - 36, 964, 72);
+      if (i + 1 < stop) s.line(865, y + 10, 865, y + 72, 2, soft);
+      disc(865, y, 6, focused || row.active() ? blue : muted);
+      badge(row.team, 923, y, 58);
+      teamLabel(row.team.name(en), 972, y, 512, 30, ink);
+      right(row.label(d), 1784, y, 282, 26, row.active() ? blue : muted);
     }
   }
 }

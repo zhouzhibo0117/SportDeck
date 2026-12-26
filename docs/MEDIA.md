@@ -12,13 +12,21 @@ Screen captures illustrate the app. The MIT license applies to SportDeck's own w
 
 ## Competition logos
 
+The second-division score feeds can omit an image or return a cleartext CDN URL. [CompetitionMarks](../core/src/main/java/tv/sportdeck/CompetitionMarks.java) upgrades only the known numeric logo path to HTTPS. The reviewed image IDs are 24 (Championship), 107 (LaLiga 2), 99 (Serie B), 97 (2. Bundesliga) and 96 (Ligue 2). These defaults also work when the competition has no games. Only Ligue 2 has a distinct verified night file in this set.
+
 The scoreboard can provide several images for one competition. SportDeck reads the `default` and `dark` tags in `leagues[].logos[].rel` and requests only the visible variant. Order does not matter. The dark theme uses the default if a dark variant is absent or fails. A ball icon follows the text colour while no image is available.
 
-Competition logos and team crests have separate rendering paths. Neither adds a tile, recolours white pixels or removes details from the original artwork. The Coppa Italia image includes its own white shape. Source artwork can change during a season.
+Competition logos and team crests have separate rendering paths. Both respect transparent backgrounds. The theme can select a different team variant. The Coppa Italia image includes its own white shape. Source artwork can change during a season.
 
 ## Team crests
 
+For 102 clubs checked across those divisions, ten had distinct provider dark versions. Seven more (QPR, Bolton, Metz, Reims, Modena, Preston and Millwall) have [contrast adjustments](../core/src/main/java/tv/sportdeck/CrestInk.java) applied after checking the source digest. Keep the original transparency, silhouette and historic design. A new source image invalidates its old colour mapping. The standard APK stores no private artwork pack.
+
 The [image sources](SOURCES.md#images-and-fixtures) describe the football crest fallback. The original ESPN logo, a usable entry from its logo list and a verified alternate can supply a team image. In dark mode, Juventus, Liverpool and Tottenham can use the provider’s dark-theme artwork. A failed request falls back to the standard crest. Compare the [black Juventus mark](https://a.espncdn.com/i/teamlogos/soccer/500/111.png) with the [white one](https://a.espncdn.com/i/teamlogos/soccer/500-dark/111.png).
+
+In the [private Beta build](DEVELOPMENT.md#local-crest-library), an exact season or team resource takes precedence over the image cache. The worker draws the bundled badge to a transparent surface at 128 or 512 pixels and measures the visible area. The 2017–20 Juventus crest with lettering is monochrome. Its ink changes from black to white on a dark surface while preserving the alpha channel. The knockout draw, list and detail screens share these rules. No background is added to the badge.
+
+The private pack also has 74 [dark-theme variants](../tools/beta_night.tsv). [CrestIndex](../core/src/main/java/tv/sportdeck/CrestIndex.java) looks up the exact team and year when the app selects its dark theme, independently of the system setting. A missing or unsupported variant falls back to the regular edition before any network request. The original reference stays in favourites. Separate size and theme keys prevent late results from painting the previous theme. Only the edition's selected paths or inks change in the local display palettes. The renderer adds no matte or glow.
 
 All team views retain transparency and the original aspect ratio. SportDeck computes the visible bounds and alpha-weighted area during decoding, then fits the crest within its slot. It never adds a background to a loaded team image. The [PSG crest](https://a.espncdn.com/i/teamlogos/soccer/500/160.png) has a white ring inside its blue edge. Initials stand in while a crest is unavailable.
 

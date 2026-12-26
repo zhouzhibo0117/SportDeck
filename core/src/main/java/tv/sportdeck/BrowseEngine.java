@@ -17,12 +17,15 @@ final class BrowseEngine {
   private final List<Future<?>> jobs = new ArrayList<>();
   private ScheduledThreadPoolExecutor pool;
   private String active = "";
-  private int serial;
+  private int serial, revision;
+  private final Set<String> fetching = new HashSet<>();
   private Rankings deferred;
   private long deferredAt;
   private long due;
-  private final Cache<List<Match>> days = new Cache<>(56);
+  private final Cache<Explorer.Data> periods = new Cache<>(56);
+  private GamePeriod selectedPeriod;
   private final Cache<Rankings> tables = new Cache<>(16);
+  private InForm.Leaders form;
 
   private static final class Entry<T> {
     final T value;
@@ -56,13 +59,21 @@ final class BrowseEngine {
     this.repaint = repaint;
   }
 
-  private void cancel() {
+  private void cancelJobs() {
     serial++;
-    deferred = null;
     for (Future<?> f : jobs) f.cancel(true);
     jobs.clear();
+    fetching.clear();
+    form = null;
+  }
+
+  private void cancel() {
+    cancelJobs();
+    deferred = null;
     active = "";
     browse.pending = 0;
+    deck.timeline.pending = 0;
+    selectedPeriod = null;
   }
 
   void stop() {
@@ -72,48 +83,106 @@ final class BrowseEngine {
   }
 
   void check(long now) {
-    boolean history = deck.page == Deck.Page.HISTORY;
-    if (!history && deck.page != Deck.Page.RANKINGS) {
+    InForm.Leaders visible = visibleLeaders();
+    if (form != null && form != visible) cancelJobs();
+    if (deck.page == Deck.Page.SCHEDULE
+        && deck.studio.screen == null
+        && deck.directory.current == null) {
+      if (deck.navigation || deck.menu.active()) {
+        if (!active.isEmpty()) cancel();
+        return;
+      }
+      schedule(now);
+      return;
+    }
+    if (deck.page != Deck.Page.RANKINGS) {
       if (!active.isEmpty()) cancel();
+      if (visible != null && visible != form) loadLeaders(visible, now);
+      return;
+    }
+    if (deck.data.view == DataHub.AWARDS || deck.data.view == DataHub.CHAMPIONS) return;
+    if (deck.data.view == DataHub.BOOK) {
+      if (deck.directory.current != null || deck.studio.screen != null || deck.navigation) {
+        if (!active.isEmpty()) cancel();
+      } else squads(deck.data.book);
       return;
     }
     League league = browse.league;
-    if (history && (browse.week == null || (browse.weeksAgo == 0 && now >= browse.week.end))) {
-      browse.week = new HistoryWeek(now, browse.weeksAgo);
-      browse.reset();
-      browse.focus = Browse.Focus.OPTIONS;
-    } else if (history
-        && browse.weeksAgo == 0
-        && !Dates.eventDate(now, 0).equals(browse.week.days.get(0))) {
-      // Provider midnight can occur in the middle of the viewer's day.
-      browse.week = new HistoryWeek(now, 0);
-      cancel();
-    }
-    String key =
-        league.key
-            + "/"
-            + (history ? browse.week.start + "/" + browse.day : browse.metric().name());
-    if (deferred != null
-        && active.equals(key)
-        && !deck.motion.settling(now)
-        && !deck.menu.active()) {
+    String key = league.key + "/" + browse.metric().name() + "/" + browse.season;
+    boolean sameSelection = revision == browse.revision && key.equals(active);
+    if (sameSelection && deferred != null && !deck.motion.settling(now) && !deck.menu.active()) {
       browse.replaceRanking(deck, deferred, deferredAt);
       deferred = null;
       repaint.run();
     }
     boolean retry = browse.retry;
-    if (key.equals(active) && !retry && (browse.pending > 0 || now < due)) return;
+    if (sameSelection && !retry && (browse.pending > 0 || now < due)) return;
     cancel();
+    revision = browse.revision;
     active = key;
     browse.retry = false;
     browse.failed = 0;
-    if (pool == null) {
-      pool = new ScheduledThreadPoolExecutor(3);
-      pool.setRemoveOnCancelPolicy(true);
+    due = now + 300000L;
+    loadRankings(league, browse.metric(), browse.season, key, now, retry);
+  }
+
+  private void squads(SquadBook book) {
+    League league = book.league;
+    int year = book.edition;
+    String key = "squads/" + book.generation + "/" + (book.historical() ? 0 : book.club);
+    if (!key.equals(active)) {
+      cancel();
+      active = key;
     }
-    due = now + (history && browse.weeksAgo == 0 ? 60000L : 300000L);
-    if (history) loadWeek(league, now);
-    else loadRankings(league, browse.metric(), key, now, retry);
+    SquadFeed source = feed.squads();
+    SquadFeed.Clubs clubs = book.clubs;
+    if (source == null) {
+      if (clubs == null) book.accept(null);
+      for (Match.Team t : book.clubs.teams) if (!book.done(t.id)) book.failed.add(t.id);
+      return;
+    }
+    if (clubs == null) {
+      if (fetching.add("clubs"))
+        enqueue(
+            () -> source.clubs(league, year, feed),
+            (value, at) -> {
+              fetching.clear();
+              book.accept(value);
+              check(at);
+              repaint.run();
+            });
+      return;
+    }
+    if (book.historical()) {
+      if (clubs.teams.isEmpty()
+          || !book.squads.isEmpty()
+          || !book.failed.isEmpty()
+          || !fetching.add("history")) return;
+      enqueue(
+          () -> source.historical(year, clubs),
+          (value, at) -> {
+            fetching.clear();
+            for (Match.Team t : clubs.teams)
+              book.receive(t, value == null ? null : value.byTeam.get(t.id));
+            book.refresh();
+            repaint.run();
+          });
+      return;
+    }
+    int last = book.club > 0 ? book.club : Math.min(book.count(), book.limit);
+    for (int i = Math.max(1, book.club); i <= last && fetching.size() < 2; i++) {
+      Match.Team t = book.team(i);
+      if (book.done(t.id) || !fetching.add(t.id)) continue;
+      enqueue(
+          () -> source.roster(league, t.id, year, clubs.providerYear),
+          (value, at) -> {
+            fetching.remove(t.id);
+            book.receive(t, value);
+            book.refresh();
+            check(at);
+            repaint.run();
+          });
+    }
   }
 
   private interface Task<T> {
@@ -125,8 +194,26 @@ final class BrowseEngine {
   }
 
   private <T> void fetch(Task<T> task, Result<T> result) {
-    int token = serial;
+    int expected = revision;
     browse.pending++;
+    enqueue(
+        task,
+        (answer, at) -> {
+          if (expected != browse.revision) return;
+          browse.pending--;
+          if (answer == null) browse.failed++;
+          else result.accept(answer, at);
+          if (browse.failed > 0) due = Math.min(due, at + 30000L);
+          repaint.run();
+        });
+  }
+
+  private <T> void enqueue(Task<T> task, Result<T> result) {
+    if (pool == null) {
+      pool = new ScheduledThreadPoolExecutor(3);
+      pool.setRemoveOnCancelPolicy(true);
+    }
+    int token = serial;
     jobs.add(
         pool.schedule(
             () -> {
@@ -139,20 +226,55 @@ final class BrowseEngine {
               final T answer = value;
               ui.execute(
                   () -> {
-                    if (token != serial) return;
-                    browse.pending--;
-                    if (answer == null) browse.failed++;
-                    else result.accept(answer, System.currentTimeMillis());
-                    if (browse.failed > 0) due = Math.min(due, System.currentTimeMillis() + 30000L);
-                    repaint.run();
+                    if (token == serial) result.accept(answer, System.currentTimeMillis());
                   });
             },
             170,
             TimeUnit.MILLISECONDS));
   }
 
+  private InForm.Leaders visibleLeaders() {
+    if (deck.page != Deck.Page.DISCOVER
+        || deck.navigation
+        || deck.directory.current != null
+        || deck.studio.screen != null
+        || deck.menu.active()
+        || deck.discover.form == null) return null;
+    return deck.discover.form.leaders;
+  }
+
+  // Share only the transport and current-season cache. Discover never publishes a browse selection.
+  private void loadLeaders(InForm.Leaders sample, long now) {
+    form = sample;
+    sample.started = true;
+    for (League league : sample.pending.clone()) {
+      Rankings.Metric metric = league.basketball() ? Rankings.Metric.PTS : Rankings.Metric.GOALS;
+      String key = league.key + "/" + metric.name() + "/0";
+      Entry<Rankings> saved = tables.get(key);
+      if (saved != null && now >= saved.at && now - saved.at < 300000L) {
+        sample.received(league, saved.value);
+        continue;
+      }
+      enqueue(
+          () -> ranking(league, metric, 0),
+          (response, at) -> {
+            if (sample != visibleLeaders()) return;
+            if (response != null) tables.put(key, new Entry<>(response, at));
+            sample.received(league, response);
+            repaint.run();
+          });
+    }
+  }
+
+  private Rankings ranking(League league, Rankings.Metric metric, int season) throws IOException {
+    Rankings result = feed.rankings(league, metric, season);
+    if (result.league != league || result.metric != metric || result.edition != season)
+      throw new IOException("Unexpected ranking response");
+    return result;
+  }
+
   private void loadRankings(
-      League league, Rankings.Metric metric, String key, long now, boolean retry) {
+      League league, Rankings.Metric metric, int season, String key, long now, boolean retry) {
     Entry<Rankings> saved = tables.get(key);
     if (saved != null) {
       show(saved.value, saved.at);
@@ -162,7 +284,7 @@ final class BrowseEngine {
       }
     }
     fetch(
-        () -> feed.rankings(league, metric),
+        () -> ranking(league, metric, season),
         (rankings, at) -> {
           tables.put(key, new Entry<>(rankings, at));
           show(rankings, at);
@@ -179,46 +301,51 @@ final class BrowseEngine {
     }
   }
 
-  private void loadWeek(League league, long now) {
-    HistoryWeek week = browse.week;
-    String today = Dates.eventDate(now, 0);
-    for (String day : week.days) {
-      String key = league.key + "/" + day;
-      Entry<List<Match>> cached = days.get(key);
-      long ttl = day.equals(today) || day.equals(Dates.eventDate(now, -1)) ? 60000L : 3600000L;
-      if (cached != null && now >= cached.at && now - cached.at < ttl) {
-        due = Math.min(due, cached.at + ttl);
-        continue;
+  private void schedule(long now) {
+    GameTimeline t = deck.timeline;
+    t.ensure(now);
+    GamePeriod period = t.period;
+    int filter = deck.filter;
+    String selection = "games/" + filter;
+    if (period == selectedPeriod
+        && selection.equals(active)
+        && !t.retry
+        && (t.pending > 0 || now < due)) return;
+    cancel();
+    selectedPeriod = period;
+    active = selection;
+    long ttl = period.contains(now) ? 120000L : period.start > now ? 600000L : 3600000L;
+    due = now + ttl;
+    t.retry = false;
+    t.failed = 0;
+    for (League league : League.ALL) {
+      if (filter != 0 && league.position() + 1 != filter) continue;
+      String key = league.key + "/" + period.start + "/" + period.end;
+      Entry<Explorer.Data> saved = periods.get(key);
+      if (saved != null) {
+        t.publish(league, saved.value.games, saved.at);
+        if (now >= saved.at && now - saved.at < ttl) {
+          due = Math.min(due, saved.at + ttl);
+          continue;
+        }
       }
-      fetch(
-          () -> feed.board(league, day),
-          (games, at) -> {
-            days.put(key, new Entry<>(games, at));
-            merge(league, week);
+      t.pending++;
+      enqueue(
+          () -> feed.period(league, period),
+          (response, at) -> {
+            if (deck.page != Deck.Page.SCHEDULE || t.period != period || deck.filter != filter)
+              return;
+            t.pending--;
+            if (response == null || response.partial) {
+              t.failed++;
+              due = Math.min(due, at + 30000L);
+            } else periods.put(key, new Entry<>(response, at));
+            if (response != null && (!response.partial || saved == null))
+              t.publish(league, response.games, at);
+            deck.reconcile(at);
+            repaint.run();
           });
     }
-    merge(league, week);
-  }
-
-  private void merge(League league, HistoryWeek week) {
-    Map<String, Match> games = new HashMap<>();
-    long at = 0;
-    for (String day : week.days) {
-      Entry<List<Match>> entry = days.get(league.key + "/" + day);
-      if (entry == null) continue;
-      at = Math.max(at, entry.at);
-      for (Match m : entry.value)
-        if (m.league == league
-            && week.contains(m)
-            && (browse.day.isEmpty() || browse.day.equals(Dates.format(m.start, "yyyyMMdd")))
-            && !games.containsKey(m.key)) games.put(m.key, m);
-    }
-    List<Match> sorted = new ArrayList<>(games.values());
-    Collections.sort(
-        sorted,
-        (a, b) -> a.start == b.start ? a.key.compareTo(b.key) : Long.compare(b.start, a.start));
-    if (browse.focus != Browse.Focus.RESULTS) browse.selected = "";
-    browse.publish(sorted, at);
-    if (deck.studio.atRoot()) deck.studio.rebuild();
+    deck.reconcile(now);
   }
 }

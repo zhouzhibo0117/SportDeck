@@ -1,6 +1,8 @@
 # App updates
 
-On 0.12.1 or earlier, install the [0.15.0 release](../../../releases/tag/v0.15.0) over the existing app using a USB drive or the TV’s transfer tool. From 0.13.0 onward, use the remote to check for updates. [Live playback rules](LIVE_RULES.md) update independently.
+These instructions apply to the public app. The [local Beta](BETA.md) uses a separate signing identity and package name. It accepts manual APK upgrades and has no action for checking the stable channel.
+
+On 0.12.1 or earlier, install the [1.0.0 release](../../../releases/tag/v1.0.0) over the existing app using a USB drive or the TV’s transfer tool. From 0.13.0 onward, use the remote to check for updates. [Live playback rules](LIVE_RULES.md) update independently.
 
 ## On the TV
 

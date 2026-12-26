@@ -185,7 +185,7 @@ public final class Scenarios {
     check(d.favorites.size() == 1, "star from details");
     press(LEFT);
     for (int i = 0; i <= League.BUNDESLIGA.position() + 1; i++) press(UP);
-    press(RIGHT, RIGHT, RIGHT, OK);
+    press(UP, RIGHT, RIGHT, RIGHT, OK);
     check(d.page == FOLLOWING && d.list().size() == 1, "following");
     press(OK, UP, RIGHT, RIGHT, OK, BACK);
     check(d.list().isEmpty(), "unfollow last item");

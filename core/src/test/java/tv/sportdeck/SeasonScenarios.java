@@ -88,6 +88,6 @@ final class SeasonScenarios {
     check(
         t.boards.match("nba:401910132").home.shortEn.equals("Denver Nuggets"),
         "missing short label keeps provider spelling");
-    return assertions;
+    return assertions + new FootballHistoryScenarios().run(canvas);
   }
 }

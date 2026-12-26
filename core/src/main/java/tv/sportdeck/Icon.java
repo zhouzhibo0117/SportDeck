@@ -4,6 +4,7 @@ package tv.sportdeck;
  * Original monoline television symbols. One coordinate system and optical weight in both renderers.
  */
 enum Icon {
+  EXPAND("M3 9 L3 3 9 3 M15 3 L21 3 21 9 M21 15 L21 21 15 21 M9 21 L3 21 3 15"),
   SEARCH("M16 10 Q16 16 10 16 Q4 16 4 10 Q4 4 10 4 Q16 4 16 10 M15 15 L21 21"),
   CENTER_HUB("M3 5 L21 5 21 19 3 19 Z M14 5 L14 19 M14 12 L21 12 M6 12 L8 12 9 9 11 15 12 12"),
   ARENA(
@@ -157,7 +158,7 @@ enum Icon {
   }
 
   static Icon forMetric(Rankings.Metric metric) {
-    switch (metric) {
+    switch (metric.average()) {
       case TABLE:
         return PODIUM;
       case GOALS:

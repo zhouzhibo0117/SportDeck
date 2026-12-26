@@ -76,24 +76,42 @@ final class DirectoryScenarios {
     check(
         entry.records().size() == 1 && entry.selectedSide() == Archive.Side.NATIONAL,
         "remote changes career scope");
-    List<String> years =
-        Archive.stintLines(
-            "2008-2009, 2010-2010, 2011-2014, 2015-2015, 2018-2018, 2020-2021, 2022-2022,"
-                + " 2023-2024, 2026-2026");
+    Archive.Bio spells =
+        Archive.bio(
+            new org.json.JSONObject(
+                "{teamHistory:[{id:5,displayName:'Cleveland Cavaliers',seasons:'2003-2010,"
+                    + " 2014-2018'},{id:14,displayName:'Miami"
+                    + " Heat',seasons:'2010-2014'},{id:5,displayName:'Cleveland"
+                    + " Cavaliers',seasons:'2014-2018'},{id:13,displayName:'Los Angeles"
+                    + " Lakers',seasons:'2018-CURRENT'},{id:1,displayName:'Atlanta Hawks'}]}"),
+            League.NBA,
+            data.names);
     check(
-        years.size() == 3
-            && String.join(", ", years)
-                .equals("2008–2009, 2010, 2011–2014, 2015, 2018, 2020–2021, 2022, 2023–2024, 2026"),
-        "preserve every international stint");
-    // Different desktop fonts have different advances. Verify the actual label after fitting.
-    DeckPainter painter = new DeckPainter(surface, d, data.now);
-    for (String row : years) {
-      surface.labels.clear();
-      painter.right(row, 1788, 546, 396, 25, painter.muted);
-      check(
-          surface.labels.contains(row) && surface.measure(row, 20, true) <= 396,
-          "all dates survive fitting in the TV year column");
-    }
+        spells.clubs.size() == 5
+            && spells.clubs.get(0).active()
+            && spells.clubs.get(4).term.equals("–"),
+        "ongoing first, unknown last and exact repeats collapsed");
+    check(
+        spells.clubs.get(1).team.id.equals("5")
+            && spells.clubs.get(1).term.equals("2014–2018")
+            && spells.clubs.get(2).team.id.equals("14")
+            && spells.clubs.get(3).term.equals("2003–2010")
+            && !spells.clubs.get(1).team.logo.equals(spells.clubs.get(3).team.logo),
+        "separate return visits and season-specific logos");
+    Archive.Bio international =
+        Archive.bio(
+            new org.json.JSONObject(
+                "{teamHistory:[{id:164,displayName:'Spain',seasons:'2008-2009, 2010-2010,"
+                    + " 2011-2014, 2015-2015, 2018-2018, 2020-2021, 2022-2022, 2023-2024,"
+                    + " 2026-2026'}]}"),
+            League.EURO,
+            data.names);
+    check(
+        international.national.size() == 4
+            && international.national.get(0).term.equals("2026")
+            && international.national.get(1).term.equals("2020–2024")
+            && international.national.get(3).term.equals("2008–2015"),
+        "no loss of international breaks");
     String nba = data.names.portrait(League.NBA, "3936299");
     check(
         Web.portrait(nba) && Web.compactPortrait(nba).endsWith("/3936299.png&w=300&h=218"),
@@ -177,7 +195,11 @@ final class DirectoryScenarios {
     check(surface.requested.contains(who.thumb), "failed primary advances to backup");
     surface.unavailable.clear();
     for (Trophy t : Trophy.values())
-      check(Web.allowed(t.url, true) && !Web.allowed(t.url, false), "trophy image");
+      check(
+          t.url.isEmpty()
+              ? t.name().matches("CHAMPIONSHIP|SEGUNDA|BUNDESLIGA_2|SERIE_B|LIGUE_2")
+              : Web.allowed(t.url, true) && !Web.allowed(t.url, false),
+          "trophy image");
     check(
         Trophy.modernFrench("fra.1", "2025") && !Trophy.modernFrench("fra.1", "2024"),
         "Ligue 1 transition");
@@ -395,7 +417,7 @@ final class DirectoryScenarios {
         "match stat row");
     press(BACK, BACK, BACK);
     d.page = Deck.Page.RANKINGS;
-    d.browse.enter(League.NBA, data.now, false);
+    d.browse.enter(League.NBA);
     d.browse.metricIndex = 1;
     d.browse.ranking =
         new RankingParser(data.names)
@@ -405,7 +427,7 @@ final class DirectoryScenarios {
     check(d.directory.current.athlete.id.equals("3945274"), "leader id");
     press(BACK, RIGHT, OK);
     check(!d.directory.current.person() && d.directory.current.team.id.equals("13"), "leader team");
-    press(BACK, BACK, BACK);
+    press(BACK, BACK);
     check(d.browse.focus == Browse.Focus.OPTIONS, "leave selected row");
   }
 

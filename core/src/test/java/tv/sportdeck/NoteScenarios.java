@@ -88,7 +88,7 @@ final class NoteScenarios {
           !timeline.bind(changed, 8000) && timeline.opacity(8000, true) == 0,
           "Clock updates stay quiet");
       deck.page = Deck.Page.RANKINGS;
-      deck.browse.enter(League.PREMIER, data.now, false);
+      deck.browse.enter(League.PREMIER);
       deck.browse.ranking =
           new RankingParser(data.names)
               .parse(League.PREMIER, Rankings.Metric.TABLE, TestData.bytes("standings-eng"));

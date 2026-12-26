@@ -43,7 +43,13 @@ public final class LiveEngine {
     pool = Executors.newFixedThreadPool(4);
     session++;
     deck.moments.resume();
-    due.clear();
+    // Returning from video should not start another batch of still-fresh competitions.
+    // Honor successful deadlines only, and never delay a retry, date rollover or clock reset.
+    long now = System.currentTimeMillis();
+    if (!Dates.eventDate(now, 0).equals(currentDay)) due.clear();
+    else
+      for (League l : League.ALL)
+        if (errors.containsKey(l) || deck.boards.fetched(l) > now) due.remove(l);
     loading.clear();
     errors.clear();
     recentBusy = false;
@@ -89,10 +95,9 @@ public final class LiveEngine {
 
   public void tick(long now) {
     if (pool == null) return;
-    for (League l : League.values()) {
-      Long next = due.get(l);
-      if (!loading.contains(l) && (next == null || next <= now)) request(l);
-    }
+    Match visible = deck.current();
+    if (visible != null) refresh(visible.league, now);
+    for (League l : League.values()) if (visible == null || l != visible.league) refresh(l, now);
     String today = Dates.eventDate(now, 0);
     if (!today.equals(currentDay)) {
       recentDue = 0;
@@ -100,6 +105,11 @@ public final class LiveEngine {
     }
     if (!recentBusy && recentDue <= now) previousNba(now);
     checkDetail(now);
+  }
+
+  private void refresh(League league, long now) {
+    Long next = due.get(league);
+    if (!loading.contains(league) && (next == null || next <= now)) request(league);
   }
 
   private void post(int token, Runnable event) {

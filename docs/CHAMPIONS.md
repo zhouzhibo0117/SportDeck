@@ -291,12 +291,146 @@ The [catalog](../app/src/main/assets/names.tsv) stores these results by team. Ke
 | 2018 | [Atlanta United FC](https://www.mlssoccer.com/news/mls-cup-winners) | 18418 |
 | 2017 | [Toronto FC](https://www.mlssoccer.com/news/mls-cup-winners) | 7318 |
 
+## EFL Championship
+
+| Year | Winner and source | ESPN ID |
+| --- | --- | --- |
+| 2026 | [Coventry City](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2025) | 388 |
+| 2025 | [Leeds United](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2024) | 357 |
+| 2024 | [Leicester City](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2023) | 375 |
+| 2023 | [Burnley](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2022) | 379 |
+| 2022 | [Fulham](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2021) | 370 |
+| 2021 | [Norwich City](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2020) | 381 |
+| 2020 | [Leeds United](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2019) | 357 |
+| 2019 | [Norwich City](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2018) | 381 |
+| 2018 | [Wolverhampton Wanderers](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2017) | 380 |
+| 2017 | [Newcastle United](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2016) | 361 |
+| 2016 | [Burnley](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2015) | 379 |
+| 2015 | [AFC Bournemouth](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2014) | 349 |
+| 2014 | [Leicester City](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2013) | 375 |
+| 2013 | [Cardiff City](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2012) | 347 |
+| 2012 | [Reading](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2011) | 338 |
+| 2011 | [Queens Park Rangers](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2010) | 334 |
+| 2010 | [Newcastle United](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2009) | 361 |
+| 2009 | [Wolverhampton Wanderers](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2008) | 380 |
+| 2008 | [West Bromwich Albion](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2007) | 383 |
+| 2007 | [Sunderland](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2006) | 366 |
+| 2006 | [Reading](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2005) | 338 |
+| 2005 | [Sunderland](https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings?season=2004) | 366 |
+
+## Segunda División
+
+| Year | Winner and source | ESPN ID |
+| --- | --- | --- |
+| 2026 | [Racing Santander](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2025) | 87 |
+| 2025 | [Levante](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2024) | 1538 |
+| 2024 | [Leganés](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2023) | 17534 |
+| 2023 | [Granada](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2022) | 3747 |
+| 2022 | [Almería](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2021) | 6832 |
+| 2021 | [Espanyol](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2020) | 88 |
+| 2020 | [Huesca](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2019) | 5413 |
+| 2019 | [Osasuna](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2018) | 97 |
+| 2018 | [Rayo Vallecano](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2017) | 101 |
+| 2017 | [Levante](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2016) | 1538 |
+| 2016 | [Alavés](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2015) | 96 |
+| 2015 | [Real Betis](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2014) | 244 |
+| 2014 | [Eibar](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2013) | 3752 |
+| 2013 | [Elche](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2012) | 3751 |
+| 2012 | [Deportivo](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2011) | 90 |
+| 2011 | [Real Betis](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2010) | 244 |
+| 2010 | [Real Sociedad](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2009) | 89 |
+| 2009 | [Xerez](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2008) | 3835 |
+| 2008 | [Numancia](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2007) | 100 |
+| 2007 | [Real Valladolid](https://site.api.espn.com/apis/v2/sports/soccer/esp.2/standings?season=2006) | 95 |
+
+## 2. Bundesliga
+
+| Year | Winner and source | ESPN ID |
+| --- | --- | --- |
+| 2026 | [Schalke 04](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2025) | 133 |
+| 2025 | [FC Cologne](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2024) | 122 |
+| 2024 | [St. Pauli](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2023) | 270 |
+| 2023 | [1. FC Heidenheim 1846](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2022) | 6418 |
+| 2022 | [Schalke 04](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2021) | 133 |
+| 2021 | [VfL Bochum](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2020) | 121 |
+| 2020 | [Arminia Bielefeld](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2019) | 2506 |
+| 2019 | [FC Cologne](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2018) | 122 |
+| 2018 | [Fortuna Düsseldorf](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2017) | 9707 |
+| 2017 | [VfB Stuttgart](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2016) | 134 |
+| 2016 | [SC Freiburg](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2015) | 126 |
+| 2015 | [FC Ingolstadt 04](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2014) | 6367 |
+| 2014 | [FC Cologne](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2013) | 122 |
+| 2013 | [Hertha Berlin](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2012) | 129 |
+| 2012 | [SpVgg Greuther Fürth](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2011) | 3070 |
+| 2011 | [Hertha Berlin](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2010) | 129 |
+| 2010 | [Kaiserslautern](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2009) | 130 |
+| 2009 | [SC Freiburg](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2008) | 126 |
+| 2008 | [Borussia Mönchengladbach](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2007) | 268 |
+| 2007 | [Karlsruher SC](https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings?season=2006) | 4471 |
+
+## Serie B
+
+| Year | Winner and source | ESPN ID |
+| --- | --- | --- |
+| 2026 | [Venezia](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2025) | 17530 |
+| 2025 | [Sassuolo](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2024) | 3997 |
+| 2024 | [Parma](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2023) | 115 |
+| 2023 | [Frosinone](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2022) | 4057 |
+| 2022 | [Lecce](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2021) | 113 |
+| 2021 | [Empoli](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2020) | 2574 |
+| 2020 | [Benevento](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2019) | 4059 |
+| 2019 | [Brescia](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2018) | 108 |
+| 2018 | [Empoli](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2017) | 2574 |
+| 2017 | [SPAL](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2016) | 3958 |
+| 2016 | [Cagliari](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2015) | 2925 |
+| 2015 | [Carpi](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2014) | 11126 |
+| 2014 | [Palermo](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2013) | 2923 |
+| 2013 | [Sassuolo](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2012) | 3997 |
+| 2012 | [Pescara](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2011) | 3290 |
+| 2011 | [Atalanta](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2010) | 105 |
+| 2010 | [Lecce](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2009) | 113 |
+| 2009 | [Bari](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2008) | 106 |
+| 2008 | [Chievo Verona](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2007) | 238 |
+| 2007 | [Juventus](https://site.api.espn.com/apis/v2/sports/soccer/ita.2/standings?season=2006) | 111 |
+
+## Ligue 2
+
+| Year | Winner and source | ESPN ID |
+| --- | --- | --- |
+| 2026 | [Troyes](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2025) | 170 |
+| 2025 | [Lorient](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2024) | 273 |
+| 2024 | [AJ Auxerre](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2023) | 172 |
+| 2023 | [Le Havre AC](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2022) | 3236 |
+| 2022 | [Toulouse](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2021) | 179 |
+| 2021 | [Troyes](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2020) | 170 |
+| 2020 | [Lorient](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2019) | 273 |
+| 2019 | [Metz](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2018) | 177 |
+| 2018 | [Stade de Reims](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2017) | 3243 |
+| 2017 | [Strasbourg](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2016) | 180 |
+| 2016 | [AS Nancy Lorraine](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2015) | 3267 |
+| 2015 | [Troyes](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2014) | 170 |
+| 2014 | [Metz](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2013) | 177 |
+| 2013 | [AS Monaco](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2012) | 174 |
+| 2012 | [Bastia](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2011) | 173 |
+| 2011 | [Evian Thonon Gaillard](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2010) | 11058 |
+| 2010 | [Caen](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2009) | 2927 |
+| 2009 | [Lens](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2008) | 175 |
+| 2008 | [Le Havre AC](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2007) | 3236 |
+| 2007 | [Metz](https://site.api.espn.com/apis/v2/sports/soccer/fra.2/standings?season=2006) | 177 |
+
+[FC Lorient confirms the shortened 2019/20 Ligue 2 title](https://www.fclorient.bzh/75860-2/). Some historical tables have incomplete clubs or matches. Only the title holder is indexed here. Promotion through playoffs does not award a second league title.
+
 ## Historical coverage
 
 The tables above document recent editions. The local index also includes earlier winners with a verified team ID. It counts seasons by the year of the final. Historical names follow the same club or franchise, including the English First Division before 1992 and the European Cup before 1992. The NBA list follows the franchise record. West Germany is included in Germany’s record. Defunct teams without a verified match, disputed successors and withdrawn titles are omitted. Two separate editions of the Copa América in 1959 went to Argentina and Uruguay. The Spanish cup series starts in 1914 to avoid parallel early competitions.
 
 | Competition key | First indexed year | Last indexed year | Titles | Historical register |
 | --- | ---: | ---: | ---: | --- |
+| eng.2 | 2005 | 2026 | 22 | [EFL Championship final tables](#efl-championship) |
+| esp.2 | 2007 | 2026 | 20 | [Segunda División final tables](#segunda-división) |
+| ger.2 | 2007 | 2026 | 20 | [2. Bundesliga final tables](#2-bundesliga) |
+| ita.2 | 2007 | 2026 | 20 | [Serie B final tables](#serie-b) |
+| fra.2 | 2007 | 2026 | 20 | [Ligue 2 final tables](#ligue-2) |
 | afc.asian.cup | 1956 | 2023 | 18 | [AFC Asian Cup](https://en.wikipedia.org/wiki/AFC_Asian_Cup) |
 | conmebol.america | 1916 | 2024 | 48 | [Copa América](https://en.wikipedia.org/wiki/Copa_América) |
 | eng.1 | 1889 | 2026 | 127 | [List of English football champions](https://en.wikipedia.org/wiki/List_of_English_football_champions) |
@@ -324,7 +458,7 @@ The [NBA register](https://www.nba.com/news/history-nba-champions), [UEFA list](
 
 The player index in [names.tsv](../app/src/main/assets/names.tsv) is separate from the team archive. Each key identifies a sport and an ESPN athlete. Each entry records the year the award was presented or the season ended, an award or competition key and, for team titles, a team ID. A roster entry alone cannot establish a title.
 
-The first record, `medals.soccer.231828`, covers [Rodri](https://site.api.espn.com/apis/common/v3/sports/soccer/athletes/231828). It includes seven individual honours and 18 senior team titles through December 20, 2026. Youth titles, shortlists and team-of-the-year selections fall outside this record.
+The individual record `medals.soccer.231828` and the season index jointly cover [Rodri](https://site.api.espn.com/apis/common/v3/sports/soccer/athletes/231828). It includes seven individual honours and 18 senior team titles through December 20, 2026. Youth titles, shortlists and team-of-the-year selections fall outside this record.
 
 | Record | Sources |
 | --- | --- |
@@ -334,3 +468,50 @@ The first record, `medals.soccer.231828`, covers [Rodri](https://site.api.espn.c
 | 2026 World Cup Golden Ball | [FIFA awards](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/award-winners) |
 | Atlético Madrid and Spain · one UEFA Super Cup and three senior international titles | [FC Barcelona player honours](https://www.fcbarcelona.com/en/football/primer-equipo/jugadores/16286/---------------rodri) · [Spain in the Nations League](https://www.uefa.com/uefanationsleague/news/027f-177c18dc744b-a28e40d3522a-1000--meet-the-2022-23-uefa-nations-league-winners-spain/) |
 | Manchester City · four league titles, two FA Cups, three League Cups, two Community Shields and three international titles | [City career record](https://beta.mancity.com/news/mens/rodri-leaves-manchester-city-to-join-barcelona-63922660) · [Premier League title years](https://www.premierleague.com/en/news/4019801) · [Community Shield wins](https://www.mancity.com/news/mens/manchester-city-community-shield-past-victories-63922217) |
+
+## Season awards
+
+The [catalog](../app/src/main/assets/names.tsv) contains 3,318 non-title recipient records in 348 editions of 13 competitions. The numbers count people. A shared award or an XI produces several rows. An unlisted award can be missing from this catalog even if it was presented.
+
+## 逐项收录范围
+
+下表按赛季结束年统计。杯赛沿用赛事届次。每项只列实际收录的年份，年份之间的空档不自动补齐。球队冠军见上方独立名录。下表没有把射手榜、阵容或球队冠军推算成个人奖。
+
+| 赛事 / Competition | 奖项和年份 / Award and edition |
+| --- | --- |
+| 德甲 · Bundesliga | 最佳球员 / Player of the Season 2020–2026 |
+| NBA | 常规赛 MVP / Most Valuable Player 1956–2026<br>总决赛 MVP / Finals MVP 1969–2026<br>最佳防守球员 / Defensive Player 1983–2026<br>最佳新秀 / Rookie of the Year 1953–2026<br>最佳第六人 / Sixth Man 1983–2026<br>进步最快球员 / Most Improved Player 1986–2026<br>关键球员 / Clutch Player 2023–2026<br>最佳教练 / Coach of the Year 1963–2026<br>最佳管理者 / Executive of the Year 1973–2026<br>东部决赛 MVP / East Finals MVP 2022–2026<br>西部决赛 MVP / West Finals MVP 2022–2026<br>全明星赛 MVP / All-Star Game MVP 1951–1998, 2000–2026<br>NBA 杯 MVP / NBA Cup MVP 2024–2026<br>最佳阵容 · 一阵 / All-NBA First Team 1947–2026<br>最佳阵容 · 二阵 / All-NBA Second Team 1947–2026<br>最佳阵容 · 三阵 / All-NBA Third Team 1989–2026<br>最佳防守 · 一阵 / All-Defensive First Team 1969–2026<br>最佳防守 · 二阵 / All-Defensive Second Team 1969–2026<br>最佳新秀 · 一阵 / All-Rookie First Team 1963–2026<br>最佳新秀 · 二阵 / All-Rookie Second Team 1989–2026<br>NBA 杯最佳阵容 / NBA Cup All-Tournament 2024–2026<br>最佳拼搏奖 / Hustle Award 2017–2026<br>最佳队友 / Teammate of the Year 2013–2026<br>体育道德奖 / Sportsmanship 1996–2026<br>肯尼迪公民奖 / J. Walter Kennedy Citizenship 1975–2020, 2023–2024<br>社会正义奖 / Social Justice Champion 2021–2026 |
+| 英超 · Premier League | 最佳球员 / Player of the Season 1995–2026<br>最佳教练 / Coach of the Year 1994–2026<br>金靴奖 / Golden Boot 1993–2026<br>金手套奖 / Golden Glove 2005–2026<br>助攻王 / Playmaker 2018–2026<br>最佳年轻球员 / Young Player 2020–2026 |
+| 意甲 · Serie A | 最佳球员 / Player of the Season 2019–2026 |
+| 西甲 · LaLiga | 最佳球员 / Player of the Season 2009–2016, 2024–2026<br>皮奇奇奖 / Pichichi Trophy 1929–1936, 1940–2026 |
+| 法甲 · Ligue 1 | 最佳球员 / Player of the Season 1994–2019, 2021–2026 |
+| 欧冠 · Champions League | 最佳球员 / Player of the Season 2022–2026<br>最佳年轻球员 / Young Player 2022–2025<br>最佳突破球员 / Revelation of the Season 2026<br>最佳阵容 / Team of the Season 2024–2026 |
+| 世界杯 · World Cup | 金球奖 / Golden Ball 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>金靴奖 / Golden Boot 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>金手套奖 / Golden Glove 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>最佳年轻球员 / Young Player 2006, 2010, 2014, 2018, 2022, 2026 |
+| 欧洲杯 · EURO | 最佳球员 / Player of the Season 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024<br>最佳年轻球员 / Young Player 2016, 2020, 2024 |
+| 欧联杯 · Europa League | 最佳球员 / Player of the Season 2017–2026 |
+| 欧协联 · Conference League | 最佳球员 / Player of the Season 2022–2026<br>最佳年轻球员 / Young Player 2022–2026<br>最佳阵容 / Team of the Season 2022–2026 |
+| 美职联 · MLS | 最佳球员 / Player of the Season 1996–2026 |
+| 英冠 · Championship | 最佳球员 / Player of the Season 2006–2026<br>最佳教练 / Coach of the Year 2021–2026<br>最佳年轻球员 / Young Player 2022–2026 |
+
+**只收录球队冠军的 14 项赛事** 包括西乙、意乙、德乙、法乙、欧国联、英格兰足总杯、英格兰联赛杯、西班牙国王杯、德国杯、意大利杯、法国杯、亚洲杯、世俱杯和美洲杯。欧洲杯预选赛、世预赛欧洲区是资格赛，没有单列冠军或个人奖项。部分球员个人档案有独立核验过的荣誉，例如罗德里的世俱杯金球奖。这不代表该赛事已收齐历届得主。
+
+**打开档案** 在「数据 → 赛季奖项」按确认。足球 501 条球员记录里，403 条直达 240 位球员的在线档案，98 条打开 65 位历史球员的本地资料，可查看获奖赛季并进入当时的球队。39 条教练记录可查历届得主。NBA 有 2,262 条直达球员的记录，另 516 条包含教练、管理者及未核准球员身份的记录，保留同奖历届名单。返回时保留赛季和焦点。
+
+## Award sources and identities
+
+The table gives the actual closing years in this release. The four second divisions outside England, six domestic cups, Nations League, Asian Cup, Club World Cup and Copa América have team titles only in this view. Neither European qualifier has a champion. Some player profiles have independently sourced honours that do not constitute an edition list.
+
+Football uses `name~athleteId~teamId` for 403 linked rows and `name~@localKey~teamId` with optional appearances and goals for 98 archival rows. Never send a local key to a remote athlete or portrait service. The 39 manager records use award history. For the NBA, 2,262 profile links have verified season and team identity. The other 516 records include coaches, executives and unverified identities. Team honours remain separate from personal awards.
+
+Historical spellings and clubs were checked against [Spanish top scorers](https://www.rsssf.org/tabless/spantops.html). The [2025/26 Conference League selection](https://www.uefa.com/uefaconferenceleague/news/02a5-20bbaea391dc-99c028b3e7fb-1000--202526-uefa-conference-league-team-of-the-season/) includes [Shakhtar defender Pedrinho](https://shakhtar.com/en/news/2023/july/19_news/19_pedrinho-is-shakhtar-player/). Keep his profile distinct from the midfielder with the same display name.
+
+| Competition | Coverage and source |
+| --- | --- |
+| NBA | [Award history](https://www.nba.com/news/history-all-time-awards), [All-NBA from 1947](https://www.nba.com/news/history-all-nba-teams), [All-Rookie](https://www.nba.com/news/history-all-rookie-teams), [All-Defensive](https://www.nba.com/news/history-all-defensive-team), [social justice](https://www.nba.com/news/history-kaj-social-justice-champion-award-winners), [ESPN season award IDs](https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026/awards?limit=100). Different series start in different years. |
+| Premier League | [Player](https://www.premierleague.com/en/news/3489431), [manager](https://www.premierleague.com/en/news/3489644), [young player](https://www.premierleague.com/en/news/2469110), [Golden Boot](https://www.premierleague.com/en/news/1206108), [Golden Glove](https://www.premierleague.com/en/news/1206130) and [Playmaker](https://www.premierleague.com/en/news/1206143). |
+| Championship | [EFL Awards](https://www.efl.com/eflawards/) including [Player of the Season](https://www.efl.com/news/2026/april/19/hayden-hackney-is-crowned-player-of-the-season-2026/) since 2006, manager from 2021 and young player from 2022. |
+| Spain and France | [Pichichi](https://en.wikipedia.org/wiki/Pichichi_Trophy), [LaLiga awards](https://en.wikipedia.org/wiki/La_Liga_Awards) and [Ligue 1 Player of the Year](https://en.wikipedia.org/wiki/Ligue_1_Player_of_the_Year). No French individual winner assigned for 2019/20. |
+| Italy and Germany | Selected seasonal MVPs. [Serie A 2025](https://img.legaseriea.it/vimages/6830ecca/P.R.%20171%20-%20Best%20Overall%20Serie%20A%202024-2025.pdf#page=1), [Serie A 2026](https://en.legaseriea.it/serie-a/news/federico-dimarco-mvp-best-overall-for-serie-a-2025-2026), [Bundesliga 2025](https://www.bundesliga.com/en/bundesliga/news/harry-kane-bundesliga-player-of-the-season-2024-25-32339) and [2026](https://www.bundesliga.com/en/bundesliga/news/player-of-the-month-2025-26-vote-winners-ea-sports-olise-34233). |
+| Champions League | Award series from 2022, [young player](https://www.uefa.com/uefachampionsleague/news/029a-1de593e81763-a1312db28c5a-1000--desire-doue-named-2024-25-uefa-champions-league-young-playe/) and UEFA XIs for [2024](https://www.uefa.com/uefachampionsleague/news/028e-1b0b073031ef-cb7193efc2dc-1000--2023-24-team-of-the-season/), [2025](https://www.uefa.com/uefachampionsleague/news/029a-1de594e11846-742ee836b971-1000--2024-25-champions-league-team-of-the-season/) and [2026](https://www.uefa.com/uefachampionsleague/news/02a5-20c1d7d33d69-be4f6ab11b0a-1000/). |
+| Other UEFA | [Europa League from 2017](https://www.uefa.com/uefaeuropaleague/news/02a5-20ada4582a19-a671041d6e0e-1000--morgan-rogers-named-2025-26-uefa-europa-league-player-of-/), [Conference League from 2022](https://www.uefa.com/uefaconferenceleague/news/0298-1d6e887134f4-450771540b4a-1000--uefa-conference-league-winners-best-players-goals-and-team/) and [EURO from 1996](https://www.uefa.com/uefaeuro/history/news/028f-1b5e5d20015d-63e00bbe0723-1000/). |
+| MLS and World Cup | [MLS MVP history](https://www.mlssoccer.com/news/inter-miami-cf-forward-lionel-messi-voted-2026-landon-donovan-mls-mvp) and [World Cup awards](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/award-winners). Golden Ball and top scorer from 1982, goalkeeper from 1994, young player from 2006. |

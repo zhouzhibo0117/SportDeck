@@ -64,7 +64,17 @@ final class CareerPlot extends Painter {
     MotionTimeline.Step draw =
         d.motion.reveal(
             "trend",
-            e.key + "/" + e.trend + "/" + e.selectedSide() + "/" + e.rangeStart + "/" + e.rangeEnd,
+            e.key
+                + "/"
+                + e.totals
+                + "/"
+                + e.trend
+                + "/"
+                + e.selectedSide()
+                + "/"
+                + e.rangeStart
+                + "/"
+                + e.rangeEnd,
             400);
     float front = draw.ease() * Math.max(count - 1, 1);
     Archive.Season last = null;

@@ -101,6 +101,7 @@ final class TableEffects extends Painter {
 
   private void cells(Rankings.Row row, float y, float h, int begin, float x) {
     int count = Math.min(4, labels.length - begin);
+    boolean teamTotals = d.browse.totals && d.browse.hasTeamScores();
     float step = (1808 - start) / count;
     for (int j = 0; j < count; j++) {
       int i = begin + j;
@@ -113,7 +114,7 @@ final class TableEffects extends Painter {
         mid(labels[i], cx, y, step - 7, 23, i == primary ? blue : muted);
       } else
         text(
-            i < row.cells.length ? row.cells[i] : "–",
+            row.value(i, teamTotals),
             cx,
             y,
             step - 8,

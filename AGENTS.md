@@ -9,4 +9,5 @@ Read the [remote guide](docs/REMOTE.md), [current state](docs/STATE.md) and [bui
 - Scope identities to a sport. Validate team and athlete matches before using alternate portraits. Keep individual awards separate from team titles. Update [title references](docs/CHAMPIONS.md) with the catalog.
 - Run `python3 tools/harness.py check` and `python3 tools/source_archive.py --check-git` for releases. Run the relevant network probes for feed changes. Keep desktop results separate from measurements on hardware.
 - Keep signing material, local paths, device identifiers, caches and raw media out of commits and source releases. Use the source archive allowlist.
+- Only create an annotated Git tag `v<versionName>` when building a GitHub Release. Verify the tag target against the tested source. Skip local builds, emulator tests and private TV Betas.
 - Keep both READMEs, the [release history](CHANGELOG.md) and [project state](docs/STATE.md) in sync. Record unresolved coverage limits. Do not infer an installation from a successful build.

@@ -34,12 +34,16 @@ final class BrowseScenarios {
       TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
       dates();
       count += new CalendarScenarios().run(canvas);
-      historyHeader();
       rankingRefresh();
       tables();
       remote();
       statistics();
       network();
+      count += new RankingSeasonScenarios().run();
+      count += new DiscoverScenarios().run(canvas);
+      count += DataScenarios.run();
+      count += new ArchiveSearchScenarios().run(canvas);
+      count += new StatScopeScenarios(canvas).run();
       return count;
     } finally {
       TimeZone.setDefault(saved);
@@ -69,7 +73,7 @@ final class BrowseScenarios {
     d.page = Deck.Page.RANKINGS;
     d.navigation = false;
     Browse b = d.browse;
-    b.enter(League.PREMIER, n, false);
+    b.enter(League.PREMIER);
     b.focus = Browse.Focus.RESULTS;
     b.large = true;
     b.metricIndex = 1;
@@ -105,7 +109,7 @@ final class BrowseScenarios {
             Collections.singletonList(new Rankings.Page("", rows.subList(0, 1)))),
         n + 2);
     check(d.pick == -1 && !d.pickTeam, "removed player exits row selection");
-    b.enter(League.CHAMPIONS, n, false);
+    b.enter(League.CHAMPIONS);
     b.focus = Browse.Focus.RESULTS;
     b.large = true;
     b.replaceRanking(
@@ -117,9 +121,11 @@ final class BrowseScenarios {
             Collections.singletonList(new Rankings.Page("League Phase", rows))),
         n);
     check(!b.hasGroups(), "a single named table does not have groups");
+    boolean priorColumns = b.more;
     d.input(RIGHT, n);
-    check(!d.menu.active() && b.more, "single table uses the right key for columns");
-    b.enter(League.NBA, n, false);
+    check(
+        !d.menu.active() && b.more != priorColumns, "single table uses the right key for columns");
+    b.enter(League.NBA);
     b.focus = Browse.Focus.RESULTS;
     b.large = true;
     Rankings divisions =
@@ -138,68 +144,51 @@ final class BrowseScenarios {
         "empty refreshed table closes stale group picker safely");
   }
 
-  private void historyHeader() throws Exception {
-    TestData sample = new TestData();
-    Deck deck = sample.deck;
-    deck.page = HISTORY;
-    Browse view = deck.browse;
-    view.enter(League.PREMIER, now, true);
-    deck.navigation = false;
-    view.focus = Browse.Focus.OPTIONS;
-    deck.input(OK, now);
-    check(deck.menu.active(), "empty current week offers the date picker");
-    deck.input(BACK, now);
-    view.failed = 1;
-    deck.input(OK, now);
-    check(view.retry && !deck.menu.active(), "a failed week keeps its retry action");
-    view.enter(League.PREMIER, now, true);
-    for (int weeks : new int[] {0, 1, 126}) {
-      view.changeWeek(weeks - view.weeksAgo, now);
-      if (weeks == 0)
-        view.publish(sample.feed.parse(League.PREMIER, TestData.bytes("results-eng")), now);
-      for (Browse.Focus focus : Browse.Focus.values())
-        for (boolean english : new boolean[] {false, true}) {
-          deck.english = english;
-          deck.appearance = english ? 1 : 2;
-          view.focus = focus;
-          new DeckPainter(canvas, deck, now).draw();
-          canvas.textBounds.check(171, 242);
-          count++;
-        }
-    }
-  }
-
   private void dates() throws Exception {
-    HistoryWeek week = new HistoryWeek(now, 0), prev = new HistoryWeek(now, 1);
-    check(week.start == prev.end, "no calendar gap");
+    GamePeriod week = GamePeriod.week(now);
+    check(week.start == week.next(-1).end && week.end == week.next(1).start, "no calendar gap");
     check(
-        week.days.size() == 7 && week.days.contains("20261212") && week.days.contains("20261218"),
-        "provider date translation");
-    check(
-        week.label(false).equals("2026年12月13日 – 19日") && week.label(true).equals("Dec 13–19, 2026"),
+        week.label(false).equals("2026年12月14日 – 12月20日")
+            && week.label(true).equals("Dec 14 – Dec 20, 2026"),
         "dates follow TV");
-    int finals = 0;
-    for (Match m : data.feed.parse(League.PREMIER, TestData.bytes("results-eng")))
-      if (week.contains(m)) finals++;
-    check(finals == 6, "after-midnight kickoff retained");
-    check(!week.contains(d.hero()), "live event excluded from results");
-    Browse cup = new Browse();
-    cup.enter(League.WORLD, now, true);
-    cup.suggestWeek(data.boards.games(), now);
+    List<Match> games = data.feed.parse(League.PREMIER, TestData.bytes("results-eng"));
+    Explorer.Data matches =
+        Explorer.calendar(
+            League.PREMIER,
+            week,
+            (query, result) -> {
+              check(query.equals("202612"), "bounded provider month query");
+              return games;
+            });
     check(
-        cup.weeksAgo > 10 && cup.week.contains(data.boards.match("fifa.world:760517")),
-        "off-season cup opens on the last known result");
-    cup.changeWeek(1, now);
-    long picked = cup.week.start;
-    cup.league = League.NBA;
-    cup.suggestWeek(data.boards.games(), now);
-    check(cup.week.start == picked, "explicit date survives league change");
+        matches.games.size() == 2 && matches.games.get(0).start >= week.start,
+        "after-midnight kickoff retained");
+    check(week.contains(d.hero().start), "live event appears in Games");
+    GamePeriod cross = GamePeriod.week(Dates.parse("2027-01-01T08:00Z"));
+    List<String> queries = new ArrayList<>();
+    Explorer.calendar(
+        League.PREMIER,
+        cross,
+        (query, result) -> {
+          queries.add(query);
+          return games;
+        });
+    check(
+        queries.size() == 2 && queries.containsAll(Arrays.asList("202612", "202701")),
+        "two months across the year");
     for (Match m : data.feed.parse(League.NBA, TestData.bytes("results-nba")))
-      check(week.contains(m) && Dates.shortDate(m.start, true).equals("Dec 16"), "NBA local day");
+      check(
+          week.contains(m.start) && Dates.shortDate(m.start, true).equals("Dec 16"),
+          "NBA local day");
     TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
-    HistoryWeek dst = new HistoryWeek(Dates.parse("2026-03-10T17:30Z"), 0);
-    check(dst.end - dst.start == 167L * 3600000, "week survives DST");
-    check(dst.start == new HistoryWeek(Dates.parse("2026-03-10T17:30Z"), 1).end, "DST continuity");
+    GamePeriod dst = GamePeriod.week(Dates.parse("2026-03-08T17:30Z"));
+    check(
+        dst.end - dst.start == 167L * 3600000 && dst.start == dst.next(-1).end,
+        "short week continuity");
+    dst = GamePeriod.week(Dates.parse("2026-11-01T18:00Z"));
+    check(
+        dst.end - dst.start == 169L * 3600000 && dst.end == dst.next(1).start,
+        "long week continuity");
     TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
   }
 
@@ -256,7 +245,7 @@ final class BrowseScenarios {
     }
     d.page = RANKINGS;
     for (Rankings r : Arrays.asList(pl, nba, cup, goals, assists, players)) {
-      b.enter(r.league, now, false);
+      b.enter(r.league);
       b.metricIndex = Rankings.Metric.forLeague(r.league).indexOf(r.metric);
       b.ranking = r;
       for (boolean en : new boolean[] {false, true}) {
@@ -269,7 +258,9 @@ final class BrowseScenarios {
         b.page = 0;
         render();
         check(
-            canvas.labels.contains(r.season) && canvas.labels.contains("1 / " + r.pages.size()),
+            canvas.labels.contains(d.data.label(DataHub.SEASON))
+                && d.data.label(DataHub.SEASON).contains(r.season)
+                && canvas.labels.contains("1 / " + r.pages.size()),
             "season visible");
         if (r == players && en) {
           check(
@@ -292,19 +283,16 @@ final class BrowseScenarios {
   }
 
   private void remote() throws Exception {
-    press(UP, RIGHT, RIGHT, OK);
-    check(d.page == HISTORY && b.league == League.BUNDESLIGA, "results from the hero league");
-    press(RIGHT, LEFT);
-    check(b.weeksAgo == 1, "previous week");
-    press(PREV);
-    check(b.weeksAgo == 5, "four-week jump");
-    press(NEXT, RIGHT, RIGHT);
-    check(b.weeksAgo == 0, "future disabled");
-    press(BACK, UP, UP, UP);
-    check(b.league == League.PREMIER, "choose league");
-    b.publish(data.feed.parse(League.PREMIER, TestData.bytes("results-eng")), now);
-    press(RIGHT, DOWN, NEXT);
-    check(b.index() == 6, "page of six results");
+    press(UP, RIGHT, DOWN, RIGHT, OK);
+    check(d.page == SCHEDULE && d.timeline.period.key.equals("20261207"), "previous week");
+    press(PREV, NEXT);
+    check(d.timeline.period.key.equals("20261207"), "channel keys change weeks");
+    press(BACK, OK, DOWN, DOWN);
+    check(d.timeline.league() == League.PREMIER, "choose league");
+    d.timeline.publish(
+        League.PREMIER, data.feed.parse(League.PREMIER, TestData.bytes("results-eng")), now);
+    press(RIGHT, NEXT);
+    check(d.selected(d.list()) == 6, "page of six results");
     String id = d.current().key;
     press(OK);
     check(d.archived() && d.current().key.equals(id), "archived game opens");
@@ -312,22 +300,24 @@ final class BrowseScenarios {
     check(d.current().key.equals(id) && d.boards.match(id) == null, "held outside live slate");
     press(BACK);
     check(
-        d.page == HISTORY && b.index() == 6 && d.current().key.equals(id),
+        d.page == SCHEDULE && d.selected(d.list()) == 6 && d.current().key.equals(id),
         "results back restores focus");
-    press(BACK, UP, RIGHT, OK);
+    press(BACK, BACK, RIGHT, RIGHT, OK);
     check(d.page == RANKINGS && b.league == League.PREMIER, "league follows across sections");
-    press(UP, RIGHT, RIGHT);
-    check(b.league == League.NBA && b.shortcut == Browse.DRAW, "bracket next to standings");
+    press(LEFT, UP, RIGHT, UP, RIGHT, RIGHT);
+    check(b.league == League.NBA && d.data.cursor == DataHub.DRAW, "bracket next to standings");
     press(OK);
     check(d.studio.screen.view == Studio.View.BRACKET, "open the playoff tree from Rankings");
-    press(BACK, RIGHT);
+    press(BACK, LEFT, LEFT, DOWN, RIGHT);
     check(b.league == League.NBA && b.metric() == PTS, "basketball categories");
     press(RIGHT, RIGHT, RIGHT, RIGHT);
     check(b.metric() == BLK, "blocks reachable");
     press(RIGHT);
-    check(b.metric() == TABLE, "wrap to conference ranks");
+    check(d.data.cursor == DataHub.CONTEXT, "basis reachable beside blocks");
+    press(LEFT, LEFT, LEFT, LEFT, LEFT, LEFT);
+    check(b.metric() == TABLE, "return to conference ranks");
     b.ranking = parse(League.NBA, TABLE, "standings-nba");
-    press(DOWN, DOWN, DOWN);
+    press(DOWN, NEXT, NEXT);
     check(b.page == 2 && b.ranking.pages.get(b.page).title(false).equals("西部"), "west via remote");
     press(BACK, BACK, BACK);
     check(d.page == RANKINGS && d.navigation, "return to ranking tab");
@@ -404,10 +394,18 @@ final class BrowseScenarios {
     Rankings table = parse(League.NBA, TABLE, "standings-nba");
     Feed controlled =
         new Feed() {
-          public List<Match> board(League l, String key) throws IOException {
+          public List<Match> board(League l, String key) {
+            throw new AssertionError("Periods must not replace the live board");
+          }
+
+          public Explorer.Data period(League l, GamePeriod period) throws IOException {
             requests.incrementAndGet();
-            if (key.equals("20261218") && partial.get()) throw new IOException("offline");
-            return games;
+            if (partial.get()) throw new IOException("offline");
+            Explorer.Data result = new Explorer.Data();
+            result.games.addAll(games);
+            result.games.addAll(games);
+            result.games.add(d.hero());
+            return result;
           }
 
           public Rankings rankings(League l, Rankings.Metric m) {
@@ -420,36 +418,43 @@ final class BrowseScenarios {
         };
     BrowseEngine engine = new BrowseEngine(controlled, d, ui::add, () -> {});
     try {
-      d.page = HISTORY;
-      b.enter(League.PREMIER, now, true);
+      d.go(1, now);
+      d.timeline.jump(League.PREMIER, "20261213", now);
       engine.check(now);
-      check(b.pending == b.week.days.size(), "requests for visible week only");
-      d.studio.root();
-      check(d.studio.screen.game == null, "Center opens while the archive is loading");
-      while (b.pending > 0) ui.poll(4, TimeUnit.SECONDS).run();
-      check(b.failed == 1 && b.results.size() == 6, "partial failure with deduplication");
+      check(d.timeline.pending == 1, "one request for selected league");
+      ui.poll(4, TimeUnit.SECONDS).run();
+      check(d.timeline.failed == 1 && d.list().isEmpty(), "unavailable historical day");
+      partial.set(false);
+      press(DOWN, OK);
+      engine.check(now);
+      ui.poll(4, TimeUnit.SECONDS).run();
+      check(d.timeline.failed == 0 && d.list().size() == 4, "retry deduplicated one local day");
+      check(d.list().get(0).start < d.list().get(3).start, "chronological games");
       check(
-          d.studio.screen.game == d.current() && d.current() != null,
-          "Center updates on archive delivery");
-      press(BACK);
-      check(b.results.get(0).start > b.results.get(5).start, "newest first");
-      check(d.boards.games().size() == 17, "archived records never enter live list");
+          d.boards.games().size() == 17 && d.boards.match(d.current().key) == null,
+          "archive stays separate");
       int before = requests.get();
       engine.check(now);
-      check(requests.get() == before && b.pending == 0, "no duplicate query");
-      partial.set(false);
-      press(OK);
+      check(requests.get() == before && d.timeline.pending == 0, "no duplicate query");
+      d.timeline.jump(League.PREMIER, "20261212", now);
       engine.check(now);
-      while (b.pending > 0) ui.poll(4, TimeUnit.SECONDS).run();
-      check(b.failed == 0 && b.results.size() == 6, "retry after partial data");
-      long later = Dates.parse("2026-12-19T06:00Z");
-      engine.check(later);
+      Runnable oldPeriod = ui.poll(4, TimeUnit.SECONDS);
+      d.timeline.jump(League.PREMIER, "20261213", now);
+      engine.check(System.currentTimeMillis());
+      oldPeriod.run();
       check(
-          b.week.days.get(0).equals("20261219") && b.week.start == new HistoryWeek(now, 0).start,
-          "provider midnight adds a date without moving the viewer week");
-      while (b.pending > 0) ui.poll(4, TimeUnit.SECONDS).run();
+          d.timeline.pending == 0 && d.list().size() == 4 && requests.get() == before + 1,
+          "cache hit and late response for previous day");
+      d.timeline.jump(League.PREMIER, "20261214", now);
+      engine.check(now);
+      Runnable afterStop = ui.poll(4, TimeUnit.SECONDS);
+      engine.stop();
+      afterStop.run();
+      check(d.timeline.pending == 0 && d.list().isEmpty(), "ignore late game results after stop");
+      d.timeline.leave();
       d.page = RANKINGS;
-      b.enter(League.NBA, now, false);
+      d.data.view = DataHub.TABLE;
+      b.enter(League.NBA);
       engine.check(now);
       Runnable stale = ui.poll(4, TimeUnit.SECONDS);
       press(RIGHT, RIGHT, RIGHT);

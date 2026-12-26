@@ -57,8 +57,10 @@ def suite(work, mode, rounds, selected=None):
     out.mkdir()
     run("javac", "--release", 8, "-encoding", "UTF-8", "-cp", jar, "-d", out,
         *java_files(CORE), *java_files(TEST))
-    name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "brackets": "BracketProbe", "preview": "Preview", "gallery": "ReadmeGallery", "bench": "NavigationBench", "updates": "UpdateProbe"}[mode]
+    name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "seasons": "RankingSeasonProbe", "classics": "ClassicProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "brackets": "BracketProbe", "nba-brackets": "BracketProbe", "nba-totals": "NbaTotalsProbe", "preview": "Preview", "gallery": "ReadmeGallery", "bench": "NavigationBench", "updates": "UpdateProbe"}[mode]
     extra = [rounds] if mode == "live" else ([selected] if selected is not None else [])
+    if mode == "nba-brackets":
+        extra = ["--nba"]
     if mode == "gallery":
         extra = [app_config()["versionName"]]
     run("java", "-Djava.awt.headless=true", "-cp", os.pathsep.join([str(out), str(jar)]),
@@ -73,6 +75,9 @@ def build(work, live_test=None):
     version_code = config["versionCode"]
     output = DIST
     signing_prefix = "SPORTDECK_"
+    if appid.endswith(".beta"):
+        output = DIST / "beta"
+        signing_prefix = "SPORTDECK_BETA_"
     if live_test is not None:
         # Isolate data and signing from the installed release. The app sources stay identical.
         appid += ".watchtest"
@@ -84,13 +89,25 @@ def build(work, live_test=None):
     manifest = manifest.replace("<manifest ", f'<manifest package="{appid}" ', 1)
     (work / "AndroidManifest.xml").write_text(manifest, encoding="utf-8")
     run(AAPT, "compile", "--dir", APP / "res", "-o", work / "res.zip")
+    resources = [work / "res.zip"]
+    # Only a private Beta can opt in. No network or raw team artwork in a source build.
+    local_crests = os.getenv("SPORTDECK_BETA_CRESTS")
+    if local_crests and appid.endswith(".beta"):
+        inputs = Path(local_crests).resolve()
+        if not inputs.is_dir() or inputs == ROOT or ROOT in inputs.parents:
+            raise SystemExit("Expected an external, verified Beta crest directory")
+        run("node", ROOT / "tools/beta_crests.cjs", inputs, work / "crests")
+        run(AAPT, "compile", "--dir", work / "crests", "-o", work / "crests.zip")
+        resources.append(work / "crests.zip")
     unsigned = work / "unsigned.apk"
     run(AAPT, "link", "-I", ANDROID, "--manifest", work / "AndroidManifest.xml", "--min-sdk-version",
         config["minSdk"], "--target-sdk-version", config["targetSdk"], "--version-code", version_code,
-        "--version-name", version, "-A", APP / "assets", "-o", unsigned, work / "res.zip")
+        "--version-name", version, "-A", APP / "assets", "-o", unsigned, *resources)
     classes = work / "classes"
     classes.mkdir()
-    run("javac", "-source", 8, "-target", 8, "-encoding", "UTF-8", "-bootclasspath",
+    # Preserve filenames but omit line tables in the size-constrained Beta APK only.
+    debug = ["-g:source"] if config["applicationId"].endswith(".beta") else []
+    run("javac", *debug, "-source", 8, "-target", 8, "-encoding", "UTF-8", "-bootclasspath",
         os.pathsep.join([str(ANDROID), str(STUBS)]), "-d", classes, *java_files(CORE), *java_files(APP / "java"))
     run("jar", "cf", work / "classes.jar", "-C", classes, ".")
     dex = work / "dex"
@@ -132,13 +149,32 @@ def build(work, live_test=None):
     identity = f"package: name='{appid}' versionCode='{version_code}' versionName='{version}'"
     if identity not in info or "leanback-launchable-activity" not in info:
         raise SystemExit("Invalid television manifest")
+    if appid.endswith(".beta") and ("REQUEST_INSTALL_PACKAGES" in info or "SportDeck Beta" not in info):
+        raise SystemExit("Beta must use its own launcher and cannot request package installs")
+    if appid == "tv.sportdeck.live" and ("REQUEST_INSTALL_PACKAGES" not in info or "SportDeck Beta" in info):
+        raise SystemExit("Release package must support user-confirmed updates and use the public launcher")
     with zipfile.ZipFile(target) as apk:
+        if not appid.endswith(".beta") and any("/crest_" in n for n in apk.namelist()):
+            raise SystemExit("Private badge in a public APK")
         if apk.testzip() or "classes.dex" not in apk.namelist():
             raise SystemExit("Broken APK")
         assets = [n for n in apk.namelist() if n.startswith("assets/")]
         expected = ["assets/names.tsv", *("assets/fonts/" + name for name in FONT_ASSETS)]
-        if sorted(assets) != sorted(expected) or target.stat().st_size > 1024*1024:
-            raise SystemExit("Unexpected packaged data or APK size regression")
+        budget = 1280 * 1024  # Public builds keep line numbers and the expanded season catalog.
+        if appid.endswith(".beta"):
+            # A larger Chinese team index and the optional private drawables have separate budgets.
+            budget = 1088 * 1024
+            if local_crests:
+                badges = [n for n in apk.namelist() if n.startswith("res/drawable") and "/crest_" in n]
+                crests = (ROOT / "tools/beta_crests.tsv").read_text().splitlines()
+                night = (ROOT / "tools/beta_night.tsv").read_text().splitlines()
+                names = {"crest_" + row.split("\t")[0] for row in crests}
+                names.update("crest_" + row.split("\t")[0] + "_night" for row in night)
+                if len(badges) != len(names) or {Path(n).stem for n in badges} != names:
+                    raise SystemExit("Incomplete local crest pack")
+                budget += 24 * 1024 * 1024
+        if sorted(assets) != sorted(expected) or target.stat().st_size > budget:
+            raise SystemExit(f"Unexpected packaged data or APK size regression ({target.stat().st_size} bytes)")
     output.mkdir(parents=True, exist_ok=True)
     release = output / f"SportDeck-{version}{suffix}.apk"
     shutil.copyfile(target, release)
@@ -148,7 +184,7 @@ def build(work, live_test=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["test", "live", "browse", "archive", "center", "brackets", "preview", "gallery", "bench", "updates", "apk", "check"])
+    parser.add_argument("mode", choices=["test", "live", "browse", "seasons", "classics", "archive", "center", "brackets", "nba-brackets", "nba-totals", "preview", "gallery", "bench", "updates", "apk", "check"])
     parser.add_argument("--suite", metavar="NAME", help="Run one offline group (test only)")
     parser.add_argument("--rounds", type=int, default=1, choices=range(1,11))
     parser.add_argument("--live-test", type=int, metavar="BUILD",

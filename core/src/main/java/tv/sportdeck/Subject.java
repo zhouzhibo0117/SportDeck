@@ -2,10 +2,13 @@ package tv.sportdeck;
 
 import java.text.Normalizer;
 import java.util.*;
+import java.util.regex.Pattern;
 import org.json.*;
 
 /** A provider ID is namespaced by sport and entity type. Transfers don't change the player key. */
 final class Subject {
+  private static final Pattern ID = Pattern.compile("[0-9]{1,16}");
+  private static final Pattern SEPARATORS = Pattern.compile("[\\p{M}\\s.\\-'’]");
   final League league;
   final Match.Team team;
   final Match.Player player;
@@ -21,8 +24,8 @@ final class Subject {
 
   boolean valid() {
     return player != null
-        ? player.id.matches("[0-9]{1,16}")
-        : team == null || team.id.matches("[0-9]{1,16}");
+        ? ID.matcher(player.id).matches()
+        : team == null || ID.matcher(team.id).matches();
   }
 
   String name(boolean en) {
@@ -40,8 +43,9 @@ final class Subject {
   }
 
   static String fold(String value) {
-    return Normalizer.normalize(value.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
-        .replaceAll("[\\p{M}\\s.\\-'’]", "")
+    return SEPARATORS
+        .matcher(Normalizer.normalize(value.toLowerCase(Locale.ROOT), Normalizer.Form.NFD))
+        .replaceAll("")
         .replace('ø', 'o')
         .replace('ł', 'l');
   }
@@ -95,6 +99,8 @@ final class Subject {
                     : names.get(l.sport() + "." + a.optString(1), 1, a.optString(3)),
                 a.optString(4),
                 names == null ? a.optString(5) : names.badge(l, a.optString(1), a.optString(5)));
+    if (l.basketball()) t = HistoricalTeams.restore(t);
+    else if (!l.nationalTeams()) t = FootballCrests.restore(t, a.optString(5).isEmpty());
     Match.Player p =
         a.optString(6).isEmpty()
             ? null

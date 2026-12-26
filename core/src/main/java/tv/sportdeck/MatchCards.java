@@ -154,15 +154,35 @@ final class MatchCards extends Painter {
     League league = d.page == SCHEDULE && d.filter > 0 ? League.ALL.get(d.filter - 1) : null;
     boolean waiting = league == null ? updatePending() : d.boards.pending(league);
     boolean failed = league == null ? updateFailed() : d.boards.failed(league);
+    if (d.page == SCHEDULE && d.timeline.period != null) {
+      waiting = d.timeline.pending > 0 || d.timeline.received == 0 && d.timeline.failed == 0;
+      failed = d.timeline.failed > 0;
+    }
+    if (d.page == SCHEDULE && d.timeline.archiveYear() > 0) {
+      String year = BracketSeason.label(league, d.timeline.archiveYear());
+      String open = t("查看 " + year + " 各轮赛果", "View " + year + " results by round");
+      empty(
+          t("当前日期暂无开球记录", "No timed games for these dates"),
+          d.timeline.bar >= 0
+              ? t("向下选择赛事，再按确认", "Down to competition, then OK")
+              : t("确定 · ", "OK · ") + open,
+          x,
+          y,
+          1080);
+      return;
+    }
+    Match adjacent = d.page == SCHEDULE ? d.timeline.nearby() : null;
     empty(
         waiting
             ? t("正在读取赛程", "Loading games")
             : failed ? t("更新失败", "Update failed") : t("暂无比赛", "No games available"),
         waiting
             ? ""
-            : !failed && d.page == SCHEDULE
-                ? t("切换赛事", "Choose another competition")
-                : t("确定 · 重试", "OK · Retry"),
+            : adjacent != null
+                ? t("确定 · 跳至 ", "OK · Go to ") + Dates.full(adjacent.start, en)
+                : !failed && d.page == SCHEDULE
+                    ? t("切换日期或赛事", "Try another date or competition")
+                    : t("确定 · 重试", "OK · Retry"),
         x,
         y,
         990);
@@ -327,47 +347,34 @@ final class MatchCards extends Painter {
         muted);
   }
 
-  void schedule(String area) {
+  void schedule() {
     List<Match> list = d.list();
     int sel = d.selected(list), start = sel / 6 * 6;
-    heading(Icon.CALENDAR, t("赛事日程", "Schedule"), 88, 208, 360, 39, ink);
-    if (!area.isEmpty()) heading(Icon.LOCATION, area, 504, 208, 890, 28, muted);
+    CompetitionRail rail = new CompetitionRail(s, d, now);
+    rail.timeBar();
+    rail.draw(d.filterFocus && d.timeline.bar < 0);
+
     if (!list.isEmpty())
       right((start / 6 + 1) + "   /   " + ((list.size() + 5) / 6), 1828, 208, 260, 27, muted);
-    int begin = leagueWindow(d.filter, League.ALL.size() + 1, 9, 268, 9 * 77);
-    for (int i = begin; i < begin + 9; i++) {
-      League l = i == 0 ? null : League.ALL.get(i - 1);
-      float y = 268 + (i - begin) * 77;
-      if (i > begin && (i == 1 || l.startsGroup()))
-        s.line(102, y - 5, 435, y - 5, 1.5f, alpha(muted, 48));
-      if (d.filter == i) s.box(88, y, 369, 67, 19, soft);
-      if (d.filter == i && d.filterFocus && !d.navigation) ring(88, y, 369, 67, 19);
-      Match sample = l == null || d.boards.games(l).isEmpty() ? null : d.boards.games(l).get(0);
-      if (sample != null) league(sample, 123, y + 33, 39);
-      else
-        (i == 0 ? Icon.GRID : l.basketball() ? Icon.BASKETBALL : Icon.BALL)
-            .draw(s, 123, y + 33, 35, muted);
-      left(
-          i == 0 ? t("全部赛事  ·  ", "All competitions  ·  ") + League.ALL.size() : l.label(en),
-          160,
-          y + 33,
-          275,
-          27,
-          l != null && d.boards.failed(l) ? red : ink);
-    }
     if (list.isEmpty()) noGames(1160, 520);
     for (int i = start; i < Math.min(list.size(), start + 6); i++) {
       Match m = list.get(i);
       float y = 269 + (i - start) * 116;
       mapRow(495, y, 1337, 103, 23, false);
-      if (i == sel && !d.filterFocus && !d.navigation) {
+      if (i == sel && !d.filterFocus && !d.navigation && d.timeline.bar < 0) {
         ring(495, y, 1337, 103, 23);
         new BoardEffects(s, d, now).restore(m, 528, y + 94, 1270);
       }
       boolean all = d.filter == 0;
       float teamWidth = 325;
       if (all) left(m.league.compact(en), 521, y + 34, 175, 23, muted);
-      if (i == start
+      if (d.timeline.period != null
+          && d.timeline.period.unit == GamePeriod.Unit.DAY
+          && m.state != Match.State.PRE) {
+        String time = Dates.format(m.start, "HH:mm");
+        if (all) left(time, 521, y + 69, 175, 23, blue);
+        else heading(Icon.CLOCK, time, 521, y + 52, 175, 27, blue);
+      } else if (i == start
           || !Dates.format(m.start, "yyyyMMdd")
               .equals(Dates.format(list.get(i - 1).start, "yyyyMMdd"))) {
         String date = Dates.relative(m.start, now, en);
@@ -403,15 +410,15 @@ final class MatchCards extends Painter {
       favoriteMark(m, 1785, y + 52, 16);
       if (!d.favorite(m)) arrow(1785, y + 52, 1, .83f, muted);
     }
-    if (d.filterFocus)
+    if (d.timeline.bar >= 0) rail.hints();
+    else if (d.filterFocus)
       footer(
           Icon.CLOCK,
           t("当地时间", "Local time"),
           hint(Icon.UPDOWN, "选赛事", "League"),
           hint(Icon.LEFT, "分类", "Groups"),
-          list.isEmpty()
-              ? BoardCursor.scheduleFailed(d) ? hint(Icon.OK, "重试", "Retry") : null
-              : hint(Icon.RIGHT, "选比赛", "Games"),
+          BoardCursor.scheduleFailed(d) ? hint(Icon.OK, "重试", "Retry") : null,
+          !list.isEmpty() ? hint(Icon.RIGHT, "选比赛", "Games") : null,
           hint(Icon.RETURN, "页签", "Tabs"));
     else
       footer(

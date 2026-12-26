@@ -12,13 +12,49 @@ public final class Rankings {
     REB("篮板", "Rebounds", "general.avgRebounds"),
     AST("助攻", "Assists", "offensive.avgAssists"),
     STL("抢断", "Steals", "defensive.avgSteals"),
-    BLK("盖帽", "Blocks", "defensive.avgBlocks");
+    BLK("盖帽", "Blocks", "defensive.avgBlocks"),
+    PTS_TOTAL("总得分", "Total points", "offensive.points", PTS),
+    REB_TOTAL("总篮板", "Total rebounds", "general.rebounds", REB),
+    AST_TOTAL("总助攻", "Total assists", "offensive.assists", AST),
+    STL_TOTAL("总抢断", "Total steals", "defensive.steals", STL),
+    BLK_TOTAL("总盖帽", "Total blocks", "defensive.blocks", BLK);
     final String zh, en, field;
+    private final Metric average;
 
     Metric(String zh, String en, String field) {
+      this(zh, en, field, null);
+    }
+
+    Metric(String zh, String en, String field, Metric average) {
       this.zh = zh;
       this.en = en;
       this.field = field;
+      this.average = average;
+    }
+
+    boolean isTotal() {
+      return average != null;
+    }
+
+    Metric average() {
+      return isTotal() ? average : this;
+    }
+
+    Metric total() {
+      switch (this) {
+        case PTS:
+          return PTS_TOTAL;
+        case REB:
+          return REB_TOTAL;
+        case AST:
+          return AST_TOTAL;
+        case STL:
+          return STL_TOTAL;
+        case BLK:
+          return BLK_TOTAL;
+        default:
+          return this;
+      }
     }
 
     String title(boolean english, League league) {
@@ -43,11 +79,18 @@ public final class Rankings {
 
   static final class Row {
     String zone = "";
+    String[] scoring;
     final int rank;
     final Match.Team team;
     final String player;
     final Match.Player athlete;
     final String[] cells;
+
+    String value(int column, boolean teamTotals) {
+      if (teamTotals && (column == 4 || column == 5))
+        return scoring == null ? "–" : scoring[column - 4];
+      return column < cells.length ? cells[column] : "–";
+    }
 
     Row(int rank, Match.Team team, String player, String[] cells) {
       this(rank, team, player, cells, null);
@@ -86,13 +129,19 @@ public final class Rankings {
   final League league;
   final Metric metric;
   final String season;
+  final int edition;
   final List<Page> pages;
 
   Rankings(League league, Metric metric, String season, List<Page> pages) {
+    this(league, metric, season, pages, 0);
+  }
+
+  Rankings(League league, Metric metric, String season, List<Page> pages, int edition) {
     this.league = league;
     this.metric = metric;
     this.season = season;
     this.pages = Collections.unmodifiableList(new ArrayList<>(pages));
+    this.edition = edition;
   }
 
   static void paginate(List<Page> pages, String group, List<Row> rows) {
@@ -110,6 +159,6 @@ public final class Rankings {
       for (int j = 0; j < lines.size(); j += limit)
         result.add(new Page(group, lines.subList(j, Math.min(j + limit, lines.size()))));
     }
-    return new Rankings(league, metric, season, result);
+    return new Rankings(league, metric, season, result, edition);
   }
 }

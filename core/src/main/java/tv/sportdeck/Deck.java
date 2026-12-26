@@ -7,7 +7,7 @@ public final class Deck {
   public enum Page {
     HOME,
     SCHEDULE,
-    HISTORY,
+    DISCOVER,
     RANKINGS,
     FOLLOWING,
     STUDIO,
@@ -26,6 +26,7 @@ public final class Deck {
     BACK,
     MENU,
     STAR,
+    SEARCH,
     PAUSE,
     NEXT,
     PREV
@@ -34,11 +35,10 @@ public final class Deck {
   static final List<Page> SECTIONS =
       Collections.unmodifiableList(
           Arrays.asList(
-              Page.HOME, Page.SCHEDULE, Page.HISTORY, Page.RANKINGS, Page.FOLLOWING, Page.STUDIO));
+              Page.HOME, Page.SCHEDULE, Page.DISCOVER, Page.RANKINGS, Page.FOLLOWING, Page.STUDIO));
   static final int DETAIL_TABS = 5;
   boolean profiles, shooting;
-  int leadPeriod;
-  int playerSide;
+  int leadPeriod, playerSide;
   final Directory directory = new Directory();
   final HomeCompetitions home = new HomeCompetitions();
   final Library library = new Library();
@@ -155,6 +155,9 @@ public final class Deck {
   }
 
   final Browse browse = new Browse();
+  final GameTimeline timeline = new GameTimeline(this);
+  final DataHub data = new DataHub(this);
+  final Discover discover = new Discover(this);
   Catalog catalog;
 
   public static final int[] SPEEDS = {8, 15, 30};
@@ -211,10 +214,9 @@ public final class Deck {
 
   public List<Match> list() {
     if (page == Page.HOME) return cursor.homeList();
-    if (page == Page.HISTORY) return browse.results;
-    if (page == Page.RANKINGS) return Collections.emptyList();
-    if (page != Page.FOLLOWING && (page != Page.SCHEDULE || filter == 0)) return boards.games();
-    if (page == Page.SCHEDULE) return boards.games(League.ALL.get(filter - 1));
+    if (page == Page.RANKINGS || page == Page.DISCOVER) return Collections.emptyList();
+    if (page == Page.SCHEDULE) return timeline.list();
+    if (page != Page.FOLLOWING) return boards.games();
     List<Match> out = new ArrayList<>();
     for (Match m : boards.games()) {
       if (favorite(m) || library.match(m)) out.add(m);
@@ -239,8 +241,7 @@ public final class Deck {
   }
 
   public Match current() {
-    if (page == Page.HISTORY) return browse.current();
-    if (page == Page.RANKINGS) return null;
+    if (page == Page.RANKINGS || page == Page.DISCOVER) return null;
     if (page == Page.DETAIL) return held;
     return cursor.current();
   }
@@ -266,9 +267,11 @@ public final class Deck {
   }
 
   public void reconcile(long now) {
-    cursor.reconcile();
+    cursor.reconcile(now);
+    if (page == Page.DISCOVER && directory.current == null && studio.screen == null)
+      discover.refresh(now);
     detailControls.restorePlayer();
-    if (held != null && origin != Page.HISTORY && boards.match(held.key) != null)
+    if (held != null && !archived() && boards.match(held.key) != null)
       held = boards.match(held.key);
     if (rotatedAt == 0) rotatedAt = now;
     if (studio.screen != null) studio.rebuild();
@@ -376,16 +379,7 @@ public final class Deck {
       studio.screen.fromTab = true;
       return;
     }
-    if ((destination == Page.HISTORY || destination == Page.RANKINGS) && destination != page) {
-      League from =
-          page == Page.HISTORY || page == Page.RANKINGS
-              ? browse.league
-              : page == Page.SCHEDULE && filter > 0
-                  ? League.ALL.get(filter - 1)
-                  : current() != null ? current().league : League.ALL.get(0);
-      browse.enter(from, now, destination == Page.HISTORY);
-      if (destination == Page.HISTORY) browse.suggestWeek(boards.games(), now);
-    }
+    tabs.prepare(destination, now);
     if (destination != Page.HOME && previousMode >= 0) {
       mode = previousMode;
       previousMode = -1;
@@ -398,7 +392,8 @@ public final class Deck {
     cursor.leaveRail();
     filterFocus = true;
     if (page == Page.HOME) resetTime(now);
-    if (n == 1) filter = 0;
+    if (page == Page.SCHEDULE) filter = 0;
+    if (page == Page.DISCOVER) discover.enter(now);
     cursor.clearRow();
     reconcile(now);
   }
@@ -425,8 +420,9 @@ public final class Deck {
 
   boolean archived() {
     return page == Page.DETAIL
-        && (origin == Page.HISTORY
-            || held != null && boards.match(held.key) == null && held.state == Match.State.FINAL);
+        && held != null
+        && held.state == Match.State.FINAL
+        && (boards.match(held.key) == null || boards.match(held.key).state != Match.State.FINAL);
   }
 
   int infoCount(Match m) {
@@ -466,7 +462,7 @@ public final class Deck {
       tools = false;
       held = null;
       resetTime(now);
-    } else if ((page == Page.HISTORY || page == Page.RANKINGS)
+    } else if (page == Page.RANKINGS
         && !navigation
         && browse.focus != Browse.Focus.LEAGUE) {
       browse.focus =
@@ -493,6 +489,7 @@ public final class Deck {
     if (about.isOpen()) return about.input(key);
     if (video.guard(key, now)) return true;
     video.onInput();
+    if (key == Key.SEARCH && tabs.search(now)) return true;
     interacted = true;
     if (navigation && (studio.screen == null || studio.atRoot()) && directory.current == null) {
       tabs.input(key, now);
@@ -509,7 +506,7 @@ public final class Deck {
     if (directory.current != null) {
       return new ArchiveTools(this, directory.current).input(key, now);
     }
-    if (shortcuts.input(key, now)) return true;
+    if (tabs.contentInput(key, now) || shortcuts.input(key, now)) return true;
     if (pick >= 0) {
       detailControls.selectRow(key, now);
       detailControls.savePlayer();
@@ -544,7 +541,7 @@ public final class Deck {
       boolean handled = detailControls.input(dx, dy, pg, ok, now);
       detailControls.savePlayer();
       return handled;
-    } else if (page == Page.HISTORY || page == Page.RANKINGS) {
+    } else if (page == Page.RANKINGS) {
       shortcuts.move(dx, dy, pg, ok, now);
     } else {
       int before = action;
@@ -574,10 +571,7 @@ public final class Deck {
   void focusGame(Match m) {
     navigation = false;
     filterFocus = false;
-    if (page == Page.HISTORY) {
-      browse.focus = Browse.Focus.RESULTS;
-      browse.selected = m.key;
-    } else if (page == Page.HOME) cursor.selectHero(m.key);
+    if (page == Page.HOME) cursor.selectHero(m.key);
     else cursor.row(m.key);
   }
 }

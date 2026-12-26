@@ -20,7 +20,7 @@ final class Studio {
     LEAGUES,
     SEARCH,
     TEAM,
-    MONTH,
+    APPEARANCE,
     RECENT,
     TARGET,
     WALL,
@@ -42,6 +42,7 @@ final class Studio {
   static final class Screen {
     final View view;
     Screen parent;
+    Row anchor;
     Match game, source;
     boolean fromTab;
     Subject subject;
@@ -152,9 +153,7 @@ final class Studio {
     s.league =
         s.game != null
             ? s.game.league
-            : d.page == Deck.Page.RANKINGS || d.page == Deck.Page.HISTORY
-                ? d.browse.league
-                : League.PREMIER;
+            : d.page == Deck.Page.RANKINGS ? d.browse.league : League.PREMIER;
     if (screen != null) s.subject = screen.subject;
     screen = s;
     rebuild();
@@ -317,13 +316,17 @@ final class Studio {
       toggle(r.subject);
       return;
     }
-    if (key == OK && r != null && r.select != null) r.select.run();
+    if (key == OK && r != null && r.select != null) {
+      if (screen.view == View.SEARCH) screen.anchor = r;
+      r.select.run();
+    }
   }
 
   void rebuild() {
     Screen s = screen;
     if (s == null) return;
-    Row prior = renderedScreen == screen ? selected() : null;
+    Row prior = renderedScreen == screen ? selected() : s.anchor;
+    s.anchor = null;
     renderedScreen = screen;
     rows.clear();
     s.matches = -1;
@@ -352,17 +355,8 @@ final class Studio {
         break;
       case LEAGUES:
         title = t("选择赛事", "Competitions");
-        caption =
-            s.text.isEmpty() ? t("全部赛事", "All competitions") : Dates.pretty(s.text, d.english);
-        for (League l : League.ALL) {
-          if (s.text.isEmpty()) entity(new Subject(l, null, null));
-          else
-            action(
-                Icon.CALENDAR,
-                l.label(d.english),
-                Dates.pretty(s.text, d.english),
-                () -> month(l, s.text));
-        }
+        caption = t("全部赛事", "All competitions");
+        for (League l : League.ALL) entity(new Subject(l, null, null));
         break;
       case FOLLOW:
         personal.follows(s);
@@ -370,7 +364,7 @@ final class Studio {
       case PERSON:
         if (s.subject != null) directory.subject(s);
         break;
-      case MONTH:
+      case APPEARANCE:
       case TEAM:
         directory.calendar(s);
         break;
@@ -414,18 +408,7 @@ final class Studio {
     else if (s.query != null && s.data == null) info(Icon.SYNC, t("正在读取", "Loading"), "ESPN", "");
     if (rows.isEmpty() && !replaying())
       info(Icon.INFO, t("暂无记录", "No records"), t("返回选择其他内容", "Go back to choose another view"), "");
-    if (prior != null && s.view == View.SEARCH) {
-      s.cursor = 0;
-      for (int i = 0; i < rows.size(); i++) {
-        Row r = rows.get(i);
-        if (prior.game != null && r.game != null && prior.game.key.equals(r.game.key)
-            || prior.subject != null && r.subject != null && prior.subject.key.equals(r.subject.key)
-            || prior.subject == null && prior.game == null && prior.name.equals(r.name)) {
-          s.cursor = i;
-          break;
-        }
-      }
-    }
+    if (prior != null && s.view == View.SEARCH) directory.restore(prior);
     if (prior != null && s.view == View.UPDATES && prior.game != null) {
       for (int i = 0; i < rows.size(); i++) {
         Row r = rows.get(i);
@@ -465,17 +448,9 @@ final class Studio {
     rebuild();
   }
 
-  void month(League l, String date) {
-    read(
-        View.MONTH,
-        f -> date.length() == 8 ? Explorer.day(f, l, date) : f.explorer().month(l, date));
-    screen.text = date;
-    screen.league = l;
-    rebuild();
-  }
-
   void team(Subject item, int year) {
     read(View.TEAM, f -> f.explorer().team(item, year));
+    screen.league = item.league;
     screen.subject = item;
     screen.year = year;
     rebuild();

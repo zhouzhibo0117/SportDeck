@@ -91,9 +91,14 @@ def main():
             "Unexpected installed version on Overview")
     keys(*(["DPAD_DOWN"] * 5))
     updates = text("updates")
-    require(version in updates and ("检查应用更新" in updates or "Check for updates" in updates),
-            "Cannot reach Updates & feedback")
-    if args.check_update:
+    isolated = package.endswith(".beta")
+    check_button = "检查应用更新" in updates or "Check for updates" in updates
+    require(version in updates and (("SportDeck Beta" in updates and not check_button)
+                                   if isolated else check_button), "Unexpected update channel")
+    if isolated:
+        keys("DPAD_CENTER")
+        require("SportDeck Beta" in text("isolated"), "Beta must stay off stable updates")
+    elif args.check_update:
         keys("DPAD_CENTER")
         deadline = time.monotonic() + 30
         while True:

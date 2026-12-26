@@ -7,24 +7,39 @@ final class DatePicker {
   final Calendar date = Calendar.getInstance(TimeZone.getDefault(), Locale.US);
   final Deck d;
   final QuickMenu q;
-  final long now;
-  final boolean history;
+  private final League league;
+  private final long now;
 
-  DatePicker(Deck d, boolean history, long now) {
+  DatePicker(Deck d, League league, long now) {
     this.d = d;
-    this.history = history;
     this.now = now;
+    this.league = league;
     date.setTimeInMillis(now);
     date.set(Calendar.DATE, 1);
     q = d.menu;
+  }
+
+  private void open(String key) {
+    d.timeline.jump(league, key, now);
   }
 
   void year() {
     q.start(Icon.CALENDAR, d.tr("年份", "Year"));
     q.columns = 4;
     int thisYear = date.get(Calendar.YEAR);
-    for (int i = history ? 0 : 1; i >= -40; i--) {
-      int y = thisYear + i;
+    int selected = thisYear;
+    if (d.page == Deck.Page.SCHEDULE
+        && d.timeline.period != null
+        && !d.timeline.period.contains(now)) {
+      date.setTimeInMillis(d.timeline.period.start);
+      date.set(Calendar.DATE, 1);
+      selected = date.get(Calendar.YEAR);
+    } else if (d.page == Deck.Page.RANKINGS && d.browse.season > 0) {
+      selected = d.browse.season;
+      date.set(Calendar.MONTH, Calendar.JANUARY);
+    }
+    for (int i = thisYear + 1; i >= 1900; i--) {
+      int y = i;
       q.add(
           y + d.tr("年", ""),
           () -> {
@@ -32,7 +47,7 @@ final class DatePicker {
             month();
           });
     }
-    q.cursor = history ? 0 : 1;
+    q.cursor = Deck.clamp(thisYear + 1 - selected, q.items.size());
   }
 
   void month() {
@@ -54,30 +69,14 @@ final class DatePicker {
   void days() {
     q.start(Icon.CALENDAR, Dates.pretty(Dates.format(date.getTimeInMillis(), "yyyyMM"), d.english));
     q.columns = 7;
-    if (!history)
-      q.add(
-          d.tr("整月", "Full month"),
-          () -> d.studio.results(Dates.format(date.getTimeInMillis(), "yyyyMM")));
+    q.add(d.tr("整月", "Full month"), () -> open(Dates.format(date.getTimeInMillis(), "yyyyMM")));
     for (int i = 1; i <= date.getActualMaximum(Calendar.DAY_OF_MONTH); i++) {
       int day = i;
       q.add(
           "" + day,
           () -> {
             date.set(Calendar.DATE, day);
-            long stamp = date.getTimeInMillis();
-            if (!history) {
-              d.studio.results(Dates.format(stamp, "yyyyMMdd"));
-              return;
-            }
-            if (stamp > now) {
-              d.message(d.tr("日期不能晚于今天", "Select today or earlier"), System.currentTimeMillis());
-              return;
-            }
-            int index = (int) ((now - stamp) / (7L * 86400000));
-            HistoryWeek w = new HistoryWeek(now, index);
-            if (stamp < w.start) index++;
-            else if (stamp >= w.end) index--;
-            d.browse.chooseDay(index, stamp, now);
+            open(Dates.format(date.getTimeInMillis(), "yyyyMMdd"));
           });
     }
   }

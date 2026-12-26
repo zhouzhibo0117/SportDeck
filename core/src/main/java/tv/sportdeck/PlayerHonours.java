@@ -9,8 +9,10 @@ final class PlayerHonours {
   static List<Archive.Award> read(Catalog names, League league, String id) {
     if (names == null) return Collections.emptyList();
     String entries = names.get("medals." + league.sport() + "." + id, 1, "");
-    if (entries.isEmpty()) return Collections.emptyList();
     List<Archive.Award> list = new ArrayList<>();
+    if (!league.basketball())
+      for (FootballAward award : names.footballAwards(id)) list.add(award.honour(names));
+    if (entries.isEmpty()) return list;
     for (String entry : entries.split("[|]")) {
       String[] fields = entry.split(":", -1);
       if (fields.length != 3 || !fields[0].matches("[0-9]{4}")) continue;

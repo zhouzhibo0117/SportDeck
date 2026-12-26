@@ -10,6 +10,8 @@ Run `./gradlew --configure-on-demand :core:check` for core tests or `./gradlew :
 
 ### SDK harness
 
+This branch builds **SportDeck** (`tv.sportdeck.live`). Set `SPORTDECK_KEYSTORE` and `SPORTDECK_PASSWORD_FILE` to external signing files for repeat installations. Leave both unset for a disposable local key. The public APK budget is 1,280 KiB including the multilingual season index, line numbers and fonts. Private crest assets are excluded.
+
 The harness runs without a Gradle download. Install Python 3.9 or newer. The desktop suite uses JSON-java 20250107, which the commands below fetch and verify. Run them from the repository root on Linux or WSL.
 
 ```sh
@@ -20,9 +22,24 @@ export JSON_JAR="$PWD/.gradle/json-20250107.jar"
 python3 tools/harness.py check
 ```
 
-To test live video alongside the release, run `python3 tools/harness.py check --live-test 7`. This builds **SportDeck Live Test** under `dist/experimental/` with its own application ID, `tv.sportdeck.live.watchtest`. Increment the build number for each update. Set `SPORTDECK_TEST_KEYSTORE` and `SPORTDECK_TEST_PASSWORD_FILE` to external test-only files to keep the same signing identity across installs. With both unset, the harness creates a disposable identity.
+To test live video alongside the release, run `python3 tools/harness.py check --live-test 7`. This builds **SportDeck Live Test** under `dist/experimental/` with its own application ID, `tv.sportdeck.live.beta.watchtest`. Increment the build number for each update. Set `SPORTDECK_TEST_KEYSTORE` and `SPORTDECK_TEST_PASSWORD_FILE` to external test-only files to keep the same signing identity across installs. With both unset, the harness creates a disposable identity.
 
 The checked local APK appears under `dist/` with a `-local.apk` suffix. Use `python3 tools/harness.py test` for offline tests without the Android SDK.
+
+### Local crest library
+
+The following procedure applies only to a private build configured with the separate Beta ID. Stable builds ignore the external pack. Use only artwork you have permission to use.
+
+1. Use Node.js 20 or newer and install `@resvg/resvg-js@2.6.2` and `pngjs@7.0.0` in a separate tools directory.
+2. Each line in [the index](../tools/beta_crests.tsv) records a key, optional last NBA season, SHA-256 and source URL. Name each input after the key with the URL's original extension. The build verifies every file locally and never fetches artwork.
+3. The [dark variant index](../tools/beta_night.tsv) uses the same first year as the base design. For an HTTPS entry, provide `<key>_night.svg` matching the recorded digest. A palette entry uses the SHA-256 of the normalized SVG and zero-based inclusive path ranges with RGB fills. A raster entry uses the base file digest and an `ink:from=to@radius` rule with a minimum radius in percent of the image dimension. These entries need no extra files. Review each variant against its light original after a source or parser change.
+4. Run the SDK check with the following environment. Leave the Beta signing variables unset for a disposable build.
+
+```sh
+NODE_PATH=/external/tools/node_modules SPORTDECK_BETA_CRESTS=/external/crests python3 tools/harness.py check
+```
+
+The converter keeps simple paths as Android vectors and uses a transparent rendering for SVG gradients, masks and other unsupported operations. The harness checks the complete set of drawable names. A separate allowance applies to the optional private package only. The source archive includes the recipe and checksum index. It excludes all external team artwork. A source-only build can use the same dated network references, subject to availability.
 
 ## Live TV maintenance
 
@@ -50,7 +67,11 @@ The offline groups are `scores`, `home`, `visuals`, `motion`, `logos`, `video`, 
 | `python3 tools/harness.py preview` | Shared layouts rendered at 1920 × 1080 in `dist/preview` |
 | `python3 tools/harness.py live --rounds 2` | Current schedules, detail, image responses and a second refresh |
 | `python3 tools/harness.py browse` | Ranking categories, two weeks of historical results and game statistics |
+| `python3 tools/harness.py seasons` | Verify historical tables and scoring leaders against the requested editions |
+| `python3 tools/harness.py classics` | Compare the local catalog with event IDs, teams, scores, dates, selected players and their statistics |
 | `python3 tools/harness.py archive` | Profiles, roster identities, historical records, awards and portrait decoding |
+| `python3 tools/harness.py nba-totals` | Check current and past NBA player totals, eligibility, ordering and identity |
+| `python3 tools/harness.py nba-brackets` | Check the complete 1984–2026 NBA playoff archive, including scoring, links and champions. This reads more than 120 monthly scoreboards. |
 | `python3 tools/harness.py brackets` | Ten completed tournament editions, playoff counts, winners, progression and season separation |
 | `python3 tools/harness.py center` | Three NBA games, five football games, two player searches and four trophies |
 | `python3 tools/portrait_index.py DIRECTORY` | Verify local squad snapshots against the [media index](MEDIA.md) |
@@ -70,6 +91,8 @@ On Android trace the sections named SportDeck.input and SportDeck.paint. On API 
 The [font assets](SOURCES.md#typefaces) are static TrueType files for API 23 and later. Barlow Condensed Bold and ExtraBold match the upstream files. Inter uses four Latin subsets from the Google Fonts variable file (SHA-256 `29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031`). The instances use optical size 14 and weights 400, 500, 600 and 700. Retain Latin Extended, combining marks, punctuation, numeric symbols and the `tnum` feature when refreshing the subsets. Keep the notices with the fonts and update the asset list in `tools/harness.py`.
 
 ### Android TV emulator
+
+The [TV regression checklist](EMULATOR_QA.md) covers rendering and Activity navigation. [emulator_suite.py](../tools/emulator_suite.py) builds a disposable test APK from `app/emulator` and shared desktop scenarios. It requires the matching external signing pair, package, version, emulator serial and Leanback support. Keep it private and never publish the test APK. The public matrix checks that every private resource is absent. Only the optional Beta pack runs drawable decode checks. The main APK includes neither instrumentation nor fixtures.
 
 Use a dedicated Android TV AVD for routine APK tests. Boot it with a D-pad, a 1920 × 1080 display and an empty profile on the first run. Reuse the profile for upgrade tests. Set `ANDROID_SERIAL` to its emulator serial from `adb devices`.
 
@@ -93,7 +116,7 @@ Keep direct and proxied results separate. An adb replacement checks signing cont
 
 Run `python3 tools/harness.py gallery` from the project root. The renderer uses the app version in Gradle and the same navigation paths in both languages. Use the font and media settings above. Optional `SD_GALLERY_FEEDS` points to a directory of scoreboard responses named by competition key, such as `eng.1.json`. These supply current competition artwork. The featured games retain their fixture IDs, scores and dates.
 
-Use the same match and metric for the two languages. Check the NBA scoring leaders for long names and the advanced stats for percentage alignment. Render Schedule and Results in the same time zone in both languages. Check the first day on each page and the week selector. Export both languages to WebP. Use a width of 1600 px for Spotlight and 1200 px for the other stills. For each NBA animation, combine `lead`, `shot-dark`, `nba` and `lead-light` in that order at 960 × 540 with a two-second delay. Keep the animation inside the expandable section.
+Use the same match and metric for the two languages. Check the NBA scoring leaders for long names and the advanced stats for percentage alignment. Render current and historical Games in the same time zone in both languages. Check the time bar, first day on each page, mixed results and fixtures, preceding week and selected day. Check team and player lists at both text sizes. Export both languages to WebP. Use a width of 1600 px for Spotlight and 1200 px for the other stills. For each NBA animation, combine `lead`, `shot-dark`, `nba` and `lead-light` in that order at 960 × 540 with a two-second delay. Keep the animation inside the expandable section.
 
 Capture the two bracket views in each language on the Android TV emulator at 1920 × 1080. Use the same season and selected tie for each pair. For 2024/25, select Bucks–Pacers in the NBA and Liverpool–Paris Saint-Germain in the Champions League. Wait for the crests to load, then export as `playoffs` and `champions` at 1200 × 675.
 
@@ -138,6 +161,8 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 | `AppRelease`, `UpdateChannel`, `UpdateFeed`, `UpdateState` | Signed app descriptors, bounded downloads and remote actions |
 | `AppUpdates`, `TvInstaller` | Android lifecycle, archive checks and installer sessions |
 | `Boards`, `LiveEngine`, `Refresh` | Competition snapshots, polling, freshness and detail cache |
+| `GameTimeline`, `GamePeriod`, `MatchCards` | Local day, week and month navigation and a chronological list keyed by competition and event |
+| `DataIndex`, `DataRows`, `HistoricalTeams` | Group-aware tables, metric columns and NBA identity by season |
 | `BrowseEngine`, `DirectoryEngine`, `ProfileEngine` | On-demand history, rankings, profiles, roster and awards |
 | `Deck`, `BoardCursor`, `DetailControls`, `VideoFocus` | Page transitions, match selection, row focus and return from playback |
 | `Studio`, `CenterTools`, `DirectoryReports` | Game Center navigation, multiview, search and player history |
@@ -165,3 +190,14 @@ The source check limits new Java files to 500 lines. Two existing classes have h
 The Android chart cache stores geometry for one lead plot and two shot charts. Publish a new detail snapshot when game data changes. Mutating a published shot list would leave the cached drawing stale. Keep text and remote media out of the chart callbacks. For a hardware check, capture the first 24 rapid tab changes and a repeat of 48 changes at 68 ms intervals, then change theme and game and check both courts.
 
 All network callbacks publish to the UI executor. Stopping a session cancels pending work and invalidates old callbacks. Test stale responses whenever a selection may change before a request completes.
+
+## Version tags
+
+Only tag a verified commit when building a GitHub Release. Read the version from `app/build.gradle.kts` and verify the release commit. Skip tags for local builds, emulator tests and private TV Betas. Never move a released tag to a later fix.
+
+```sh
+version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts)
+test -n "$version" && git tag -a "v$version" -m "SportDeck $version"
+git show --no-patch "v$version"
+test "$(git rev-parse HEAD)" = "$(git rev-parse "v$version^{commit}")"
+```

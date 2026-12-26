@@ -3,6 +3,8 @@ package tv.sportdeck;
 import android.graphics.*;
 
 final class AndroidSurface implements Surface {
+  private static final ColorFilter WHITE_INK =
+      new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
   private final Paint p =
       new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
   private final Paint.FontMetrics metrics = new Paint.FontMetrics();
@@ -115,7 +117,7 @@ final class AndroidSurface implements Surface {
   @Override
   public boolean beginStadium(Match m, boolean dark) {
     if (scene == null) return true;
-    Bitmap image = images.get(m.background, 1920);
+    Bitmap image = images.get(m.background, 1920, false);
     Canvas recording = scene.beginStadium(canvas, m, dark, image, animated);
     if (recording == null) {
       if (image != null) backdrop = images.backdrop(image);
@@ -435,7 +437,7 @@ final class AndroidSurface implements Surface {
   @Override
   public boolean image(String url, float x, float y, float w, float h, ImageFit fit) {
     boolean round = fit == ImageFit.PORTRAIT, cover = round || fit == ImageFit.BACKDROP;
-    Bitmap b = images.get(url, fit == ImageFit.CREST ? h : w);
+    Bitmap b = images.get(url, fit.crest() ? h : w, fit == ImageFit.DARK_CREST);
     if (b == null) return false;
     float sx = w / b.getWidth(),
         sy = h / b.getHeight(),
@@ -443,7 +445,7 @@ final class AndroidSurface implements Surface {
     Artwork sample = images.art.get(b);
     if (sample != null) {
       if (fit == ImageFit.BACKDROP) light = sample.light;
-      if (fit == ImageFit.CREST) {
+      if (fit.crest()) {
         scale = sample.scale(w, h);
         x += sample.offsetX * scale;
         y += sample.offsetY * scale;
@@ -464,7 +466,9 @@ final class AndroidSurface implements Surface {
       backdrop = images.backdrop(b);
       backdropRect.set(rect);
     }
+    if (fit == ImageFit.WHITE_CREST) p.setColorFilter(WHITE_INK);
     canvas.drawBitmap(b, null, rect, p);
+    if (fit == ImageFit.WHITE_CREST) p.setColorFilter(null);
     if (cover) canvas.restore();
     return true;
   }

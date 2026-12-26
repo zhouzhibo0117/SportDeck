@@ -40,17 +40,93 @@ final class Directory {
     final Match.Team team;
     final Match.Player athlete;
     final String key;
+    final HistoricalTeams.Era era;
+    final int badgeYear;
     final Set<String> loaded = new HashSet<>(), pending = new HashSet<>(), errors = new HashSet<>();
     final List<Archive.Season> history = new ArrayList<>();
+    final List<Archive.Season> cumulative = new ArrayList<>();
+    boolean totals;
+    PlayerLine leader;
+
+    boolean hasTotals() {
+      if (!league.basketball()) return false;
+      if (person()) return !cumulative.isEmpty();
+      for (Archive.Season row : history) if (row.cumulative != null && inRange(row)) return true;
+      return false;
+    }
+
+    private boolean inRange(Archive.Season row) {
+      return rangeStart <= 0 || row.year >= rangeStart && row.year <= rangeEnd;
+    }
+
+    String[] careerStats() {
+      if (!person() || !league.basketball() || history.isEmpty()) return null;
+      Archive.Season first = history.get(0);
+      return totals && hasTotals() ? first.careerTotals : first.career;
+    }
+
     final List<Archive.Award> awards = new ArrayList<>();
     Archive.Roster roster;
+    int squadEdition;
+
+    void forEdition(int edition) {
+      if (edition <= 0 || era != null && !era.includes(edition)) return;
+      if (person()) {
+        careerYear = edition;
+        return;
+      }
+      squadEdition = edition;
+      addYears(Collections.singletonList(RankingSeason.provider(league, edition)));
+    }
+
+    String squadLabel(Deck d) {
+      if (squadEdition == 0) return d.tr("当前阵容", "Current squad");
+      return RankingSeason.label(league, squadEdition) + d.tr(" 阵容", " squad");
+    }
+
     Archive.Club club;
     Archive.Bio bio;
     int tab, position, trend = -1, point;
     Archive.Side scope;
     final CareerTeams career = new CareerTeams(this);
     final Set<Integer> requestedYears = new LinkedHashSet<>();
-    int rangeStart, rangeEnd;
+    int rangeStart, rangeEnd, careerYear;
+
+    boolean highlighted(Archive.Season row) {
+      return careerYear > 0
+          && row.year == RankingSeason.provider(league, careerYear)
+          && league.key.equals(row.competition);
+    }
+
+    void loadCareer(List<Archive.Season> rows) {
+      history.addAll(rows);
+      if (person() && league.basketball()) {
+        boolean available = false;
+        for (Archive.Season row : rows) {
+          available |= row.cumulative != null;
+          if (row.cumulative == null) {
+            String[] missing = {
+              row.values.length > 0 ? row.values[0] : "–", "–", "–", "–", "–", "–", "–", "–"
+            };
+            cumulative.add(
+                new Archive.Season(
+                    row.year, row.label, row.team, row.zh, row.competition, missing));
+          } else cumulative.add(row.cumulative);
+        }
+        if (!available) {
+          cumulative.clear();
+          totals = false;
+        }
+      }
+      if (careerYear <= 0) return;
+      List<Archive.Season> visible = records();
+      for (int i = 0; i < visible.size(); i++)
+        if (highlighted(visible.get(i))) {
+          cursor[1] = i;
+          point = i;
+          break;
+        }
+    }
 
     void addYears(List<Integer> years) {
       if (years.isEmpty()) return;
@@ -91,12 +167,15 @@ final class Directory {
     }
 
     List<Archive.Season> records() {
-      if (!person() && rangeStart > 0) {
+      if (!person()) {
+        boolean points = totals && hasTotals();
+        if (!points && rangeStart <= 0) return history;
         List<Archive.Season> matches = new ArrayList<>();
         for (Archive.Season row : history)
-          if (row.year >= rangeStart && row.year <= rangeEnd) matches.add(row);
+          if (inRange(row)) matches.add(points ? TeamScoring.view(row) : row);
         return matches;
       }
+      if (totals && hasTotals()) return cumulative;
       if (!splitCareer()) return history;
       List<Archive.Season> out = new ArrayList<>();
       Archive.Side selected = selectedSide();
@@ -120,6 +199,21 @@ final class Directory {
       team = t;
       athlete = a;
       key = l.sport() + "." + (a == null ? t.id : a.id);
+      era = a == null && t.former ? HistoricalTeams.period(t) : null;
+      badgeYear = era == null ? 0 : HistoricalTeams.badgeYear(t);
+      forEdition(badgeYear);
+    }
+
+    int tabs() {
+      return person() || era != null && squadEdition == 0 ? 3 : 4;
+    }
+
+    List<Integer> teamYears() {
+      List<Integer> years = SeasonIndex.years(league, Calendar.getInstance());
+      if (era != null)
+        for (Iterator<Integer> i = years.iterator(); i.hasNext(); )
+          if (!era.includes(i.next())) i.remove();
+      return years;
     }
 
     boolean person() {
@@ -166,7 +260,7 @@ final class Directory {
         case 2:
           return d.tr("荣誉", "Honours");
         default:
-          return d.tr("球员名单", "Squad");
+          return squadLabel(d);
       }
     }
 
@@ -180,6 +274,8 @@ final class Directory {
                 + career.selected().team.name(d.english)
                 + "  "
                 + career.selected().label(d);
+      if (tab == 1 && hasTotals())
+        label += totals ? d.tr("  赛季累计", "  Season totals") : d.tr("  场均", "  Per game");
       if (tab == 1 && splitCareer() && !history.isEmpty()) label += "  " + selectedSide().label(d);
       if (tab == 3 && count() > 0) label += "  " + squad().get(cursor[3]).en;
       return label;
@@ -218,6 +314,7 @@ final class Directory {
     boolean relevant(String tag) {
       switch (tab) {
         case 0:
+          if (era != null) return tag.equals("season" + badgeYear);
           return tag.equals("club")
               || tag.equals("bio")
               || tag.equals("profile")
@@ -252,7 +349,7 @@ final class Directory {
       parent = null;
       return;
     }
-    int n = e.person() ? 3 : 4;
+    int n = e.tabs();
     if (key == LEFT || key == RIGHT) {
       e.tab = (e.tab + (key == LEFT ? -1 : 1) + n) % n;
       return;
@@ -260,6 +357,7 @@ final class Directory {
     if (key == OK) {
       if (e.tab == 3 && e.count() > 0) {
         open(e.league, e.team, e.squad().get(e.cursor[3]));
+        current.careerYear = e.squadEdition;
         return;
       }
       if (e.failed()) {

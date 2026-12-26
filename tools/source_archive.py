@@ -41,17 +41,17 @@ FILES = (
     "AGENTS.md", "CLAUDE.md", "GEMINI.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md",
     "README.zh-CN.md", "CHANGELOG.md", "docs/REMOTE.md",
     "docs/images/mark.svg", *screenshots("en"), *screenshots("zh"),
-    "docs/STATE.md", "docs/DEVELOPMENT.md", "docs/SOURCES.md", "docs/VERIFICATION.md", "docs/LIVE_RULES.md", "docs/APP_UPDATES.md",
+    "docs/BETA.md", "docs/EMULATOR_QA.md", "docs/STATE.md", "docs/DEVELOPMENT.md", "docs/SOURCES.md", "docs/VERIFICATION.md", "docs/LIVE_RULES.md", "docs/APP_UPDATES.md",
     "docs/MEDIA.md", "docs/CHAMPIONS.md", "docs/ACCESSIBILITY.md",
     "README.md", "build.gradle.kts", "settings.gradle.kts", "app/build.gradle.kts",
     "core/build.gradle.kts", "gradlew", "gradlew.bat", "gradle/wrapper/LICENSE",
     "gradle/wrapper/gradle-wrapper.properties", "gradle/wrapper/gradle-wrapper.jar",
     *("app/src/main/assets/fonts/" + name for name in FONT_ASSETS),
     "app/src/main/AndroidManifest.xml", "app/src/main/assets/names.tsv",
-    "app/src/main/res/drawable/icon.xml", "app/src/main/res/drawable-xhdpi/banner.png",
-    "app/src/main/res/values/styles.xml", "tools/harness.py", "tools/emulator_smoke.py", "tools/live_rules.py", "tools/app_updates.py", "tools/atlas.py", "tools/portrait_index.py", "tools/source_archive.py",
+    "app/src/main/res/drawable/beta_banner.xml", "app/src/main/res/drawable/icon.xml", "app/src/main/res/drawable-xhdpi/banner.png",
+    "app/src/main/res/values/styles.xml", "tools/harness.py", "tools/beta_crests.cjs", "tools/beta_crests.tsv", "tools/beta_night.tsv", "tools/emulator_smoke.py", "tools/emulator_suite.py", "tools/live_rules.py", "tools/app_updates.py", "tools/atlas.py", "tools/portrait_index.py", "tools/source_archive.py",
 )
-PATTERNS = ("app/src/main/java/**/*.java", "core/src/**/*.java", "tests/fixtures/*.json")
+PATTERNS = ("app/emulator/java/**/*.java", "app/src/main/java/**/*.java", "core/src/**/*.java", "tests/fixtures/*.json")
 
 
 PRIVATE = re.compile(
@@ -201,7 +201,7 @@ def main():
     code = re.search(r"^\s*versionCode\s*=\s*(\d+)\s*$", config, re.M).group(1)
     if f"SportDeck {version} · version code {code} ·" not in state:
         raise SystemExit("Update the current version in docs/STATE.md")
-    first = re.search(r"^## +\[?(\d+\.\d+\.\d+)", changes, re.M)
+    first = re.search(r"^## +\[?(\d+\.\d+\.\d+(?:-beta\.\d+)?)", changes, re.M)
     if not first or first[1] != version:
         raise SystemExit("The first release in CHANGELOG.md must match the app")
     if args.lint:

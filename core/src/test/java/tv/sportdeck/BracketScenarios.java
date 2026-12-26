@@ -215,16 +215,19 @@ final class BracketScenarios {
   }
 
   private void render() {
+    surface.labels.clear();
     new DeckPainter(surface, d, now += 230).draw();
-    surface.textBounds.check(150, 960);
+    surface.textBounds.check(35, 960);
+    check(surface.balanced(), "chart clip restored");
     count++;
   }
 
   private void remote() {
-    d.page = Deck.Page.HISTORY;
-    d.browse.enter(NBA, now, true);
-    tap(RIGHT, RIGHT);
-    check(d.browse.shortcut == Browse.DRAW, "tree next to dates");
+    d.page = Deck.Page.RANKINGS;
+    d.browse.enter(NBA);
+    d.data.enter();
+    tap(RIGHT, RIGHT, RIGHT, RIGHT, RIGHT);
+    check(d.data.cursor == DataHub.DRAW, "tree next to standings");
     render();
     tap(OK);
     Studio.Screen screen = ui.screen;
@@ -270,6 +273,8 @@ final class BracketScenarios {
         check(
             ui.rows.size() == 4 && ui.screen.bracket.mode == BracketView.GAMES, "one row per game");
         render();
+        check(surface.labels.contains(first.result(english, ui.selected().game)),
+            "series result has its own line above the individual score");
         tap(UP, OK);
         check(d.page == Deck.Page.DETAIL && d.current().id.equals("3"), "open selected game");
         tap(BACK);
@@ -279,21 +284,27 @@ final class BracketScenarios {
       }
     tap(UP, RIGHT, OK);
     check(ui.screen.bracket.mode == BracketView.ROUNDS, "header opens rounds");
+    tap(DOWN, DOWN);
+    render();
+    check(surface.labels.contains(ui.selected().note) && ui.selected().icon == Icon.CUP,
+        "round preview includes its fixture dates");
     tap(BACK);
     check(ui.screen == screen && view.header == 1, "return to header control");
     tap(LEFT, OK);
     check(d.menu.active() && d.menu.items.get(d.menu.cursor).current, "current year in picker");
     tap(BACK, DOWN, BACK);
-    check(ui.screen == null && d.browse.shortcut == Browse.DRAW, "restore Results entry");
-    tap(RIGHT, RIGHT, OK);
-    check(ui.screen.bracket.mode == BracketView.ROUNDS, "round shortcut");
-    tap(BACK, LEFT, OK);
-    check(ui.screen.bracket.mode == BracketView.SEASON, "season shortcut");
-    tap(BACK, LEFT, OK);
+    check(ui.screen == null && d.data.cursor == DataHub.DRAW, "restore rankings entry");
+    tap(LEFT, LEFT, DOWN, RIGHT);
+    check(d.browse.metricIndex == 1 && d.data.view == DataHub.TABLE, "first player metric after tree");
+    d.browse.chooseSeason(2024);
+    tap(UP, RIGHT, RIGHT, OK);
+    check(ui.screen.year == 2024, "bracket shortcut follows the rankings season");
     ui.screen.error = true;
     ui.screen.due = Long.MAX_VALUE;
     ui.rebuild();
     render();
+    check(surface.focusCount == 1 && surface.labels.contains(ui.screen.bracket.emptyAction()),
+        "failed draw has one visible retry target");
     tap(OK);
     check(!ui.screen.error && ui.screen.due == 0, "retry offline without leaving");
     ui.screen.data = new Explorer.Data();
@@ -323,6 +334,47 @@ final class BracketScenarios {
       if (i == 0 || i == 36 || i == 63) render();
       tap(RIGHT, LEFT, DOWN);
     }
+    tap(BACK);
+  }
+
+  private void denseDraw() {
+    BracketView.open(ui, CHAMPIONS, 2025, BracketView.TREE, "");
+    ui.screen.data = new Explorer.Data();
+    for (int i = 0; i < 8; i++)
+      ui.screen.data.games.add(
+          fixture(CHAMPIONS, i, "round-of-16", "A" + i, "B" + i, 10, 2));
+    for (int i = 0; i < 4; i++)
+      ui.screen.data.games.add(
+          fixture(CHAMPIONS, 10 + i, "quarterfinals", "A" + (2 * i), "A" + (2 * i + 1), 1, 2));
+    ui.rebuild();
+    BracketView view = ui.screen.bracket;
+    for (int i = 0; i < 8; i++) {
+      d.english = i % 2 == 0;
+      d.appearance = d.english ? 1 : 2;
+      d.reduceMotion = i < 4;
+      ui.rebuild();
+      render();
+      if (d.motion.running) render(); // Compare accessibility bounds after the slide.
+      BracketLayout layout = view.layout();
+      check(layout.height(0) / 2 >= 44 && layout.step(0) - layout.height(0) >= 16,
+          "comfortable line spacing and focus ring clearance");
+      check(view.selected.row == i && layout.visible(view.selected.next),
+          "scrolling keeps the route to the quarter-finals");
+      int start = layout.offsets[0] + 1;
+      check(surface.labels.contains(start + "–" + (start + layout.capacity - 1) + "/8"),
+          "visible position in a long round");
+      int targets = 0;
+      for (SpokenControls.Item item : new SpokenControls(d, now).items)
+        if (item.selected && item.identity.endsWith(view.selected.key)) {
+          targets++;
+          check(surface.focusBounds.contains(item.x, item.y, item.w, item.h),
+              "visible focus encloses its accessible bounds");
+        }
+      check(targets == 1 && surface.focusCount == 1, "one focused fixture while scrolling");
+      tap(DOWN);
+    }
+    tap(OK, BACK);
+    check(view.selected.row == 7, "preserve last visible row on return");
     tap(BACK);
   }
 
@@ -431,10 +483,12 @@ final class BracketScenarios {
   }
 
   int run() throws Exception {
+    count += new NbaPlayoffScenarios().run();
     fetch();
     graph();
     remote();
     longDraw();
+    denseDraw();
     stale();
     return count;
   }

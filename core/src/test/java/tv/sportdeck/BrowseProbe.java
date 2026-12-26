@@ -58,19 +58,20 @@ public final class BrowseProbe {
   }
 
   private static void history(Feed feed, League l, String id) throws Exception {
-    // Exercise the same week boundaries, fan-out, merging and row navigation as the app.
+    // Select the same week, league and chronological list as the TV.
     long now = Dates.parse("2026-12-18T20:12Z");
     Deck deck = new Deck(new Boards());
     deck.input(Deck.Key.UP, now);
     deck.input(Deck.Key.RIGHT, now);
-    deck.input(Deck.Key.RIGHT, now);
     deck.input(Deck.Key.OK, now);
-    for (int i = 0; i < l.position(); i++) deck.input(Deck.Key.DOWN, now);
+    for (int i = 0; i <= l.position(); i++) deck.input(Deck.Key.DOWN, now);
+    if (deck.page != Deck.Page.SCHEDULE || deck.timeline.league() != l || !deck.filterFocus)
+      throw new IOException("Wrong league in Games");
     BlockingQueue<Runnable> ui = new LinkedBlockingQueue<>();
     BrowseEngine browser = new BrowseEngine(feed, deck, ui::add, () -> {});
     try {
       browser.check(now);
-      while (deck.browse.pending > 0) {
+      while (deck.timeline.pending > 0) {
         Runnable event = ui.poll(24, TimeUnit.SECONDS);
         if (event == null) throw new IOException("History timeout");
         event.run();
@@ -78,16 +79,17 @@ public final class BrowseProbe {
       System.out.println(
           l
               + " "
-              + deck.browse.week.label(deck.english)
+              + deck.timeline.period.label(deck.english)
               + " results="
               + deck.list().size()
-              + " failed dates="
-              + deck.browse.failed);
-      if (deck.browse.failed > 0) throw new IOException("Incomplete weekly results");
+              + " failed queries="
+              + deck.timeline.failed);
+      if (deck.timeline.failed > 0) throw new IOException("Incomplete weekly results");
     } finally {
       browser.stop();
     }
     deck.input(Deck.Key.OK, now);
+    while (deck.selected(deck.list()) > 0) deck.input(Deck.Key.UP, now);
     for (Match m : deck.list()) {
       if (!m.id.equals(id)) {
         deck.input(Deck.Key.DOWN, now);

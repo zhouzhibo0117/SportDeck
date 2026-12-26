@@ -40,7 +40,9 @@ final class RecordPainter extends Painter {
       Archive.Season row = rows.get(i);
       float y = 523 + 66 * (i - e.offset());
       s.line(125, y - 33, 1795, y - 33, 1.4f, soft);
-      left(row.label.split(" ", 2)[0], 128, y, 192, 27, ink);
+      boolean selectedSeason = e.highlighted(row);
+      if (selectedSeason) s.box(115, y - 31, 1687, 62, 14, alpha(blue, dark ? 50 : 26));
+      left(row.label.split(" ", 2)[0], 128, y, 192, 27, selectedSeason ? blue : ink);
       if (player) {
         teamLabel(en ? row.team : row.zh, 329, y, 288, 26, ink);
         left(scope(row), 636, y, 196, 24, muted);
@@ -55,10 +57,28 @@ final class RecordPainter extends Painter {
             j == (player && nba ? 2 : 1) ? blue : ink);
     }
     if (!player && rows.size() <= 2) compare(start, step, nba, rows);
+    String[] career = e.careerStats();
+    if (career != null) {
+      s.box(115, 870, 1687, 68, 16, blend(card, blue, .10f));
+      heading(
+          Icon.INSIGHTS,
+          e.totals && e.hasTotals() ? t("生涯累计", "Career totals") : t("生涯场均", "Career averages"),
+          129,
+          904,
+          456,
+          27,
+          blue);
+      left(t("常规赛", "Regular season"), 581, 904, 244, 24, muted);
+      for (int j = 0; j < career.length; j++)
+        mid(career[j], start + (j + .5f) * step, 904, step - 9, 27, j == 2 ? blue : ink);
+      return;
+    }
     String hint =
         player
             ? nba
-                ? t("常规赛 · 场均数据与投篮命中率", "Regular season · Per game and FG%")
+                ? e.totals && e.hasTotals()
+                    ? t("常规赛 · 累计与投篮命中率", "Regular season · Totals and FG%")
+                    : t("常规赛 · 场均数据与投篮命中率", "Regular season · Per game and FG%")
                 : t("确定 · 效力经历与走势", "OK · Teams and trends")
             : e.league.groups()
                     || e.league.knockoutOnly()
@@ -208,11 +228,15 @@ final class RecordPainter extends Painter {
     boolean nba = e.league.basketball(), player = e.person();
     return (player
             ? nba
-                ? d.tr("出场|分钟|得分|篮板|助攻|抢断|盖帽|命中率 %", "GP|MIN|PTS|REB|AST|STL|BLK|FG %")
+                ? e.totals && e.hasTotals()
+                    ? d.tr("出场|首发|得分|篮板|助攻|抢断|盖帽|命中率 %", "GP|GS|PTS|REB|AST|STL|BLK|FG %")
+                    : d.tr("出场|分钟|得分|篮板|助攻|抢断|盖帽|命中率 %", "GP|MPG|PPG|RPG|APG|SPG|BPG|FG %")
                 : d.tr(
                     "首发|进球|助攻|射门|射正|犯规|黄牌|红牌", "Starts|Goals|Assists|Shots|On target|Fouls|YC|RC")
             : nba
-                ? d.tr("场次|胜|负|场均得分|场均失分|分区种子", "GP|W|L|PPG|Opp. PPG|Seed")
+                ? e.totals && e.hasTotals()
+                    ? d.tr("场次|胜|负|总得分|总失分|分区种子", "GP|W|L|PF|PA|Seed")
+                    : d.tr("场次|胜|负|场均得分|场均失分|分区种子", "GP|W|L|PPG|Opp. PPG|Seed")
                 : d.tr("场次|胜|平|负|进球|失球|积分", "GP|W|D|L|GF|GA|Pts"))
         .split("[|]");
   }

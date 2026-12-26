@@ -17,7 +17,7 @@ final class Bracket {
     String winner = "";
     int column, row, index;
     final int[] score = {-1, -1};
-    boolean series, aggregate;
+    boolean series, aggregate, incomplete;
 
     Tie(String key, Match first) {
       this.key = key;
@@ -34,7 +34,7 @@ final class Bracket {
       return game.teamAt(0).id.equals(team.id) ? 0 : 1;
     }
 
-    void finish() {
+    void finish(boolean partial) {
       int completed = 0;
       for (Match m : games) {
         if (m.state == Match.State.FINAL) completed++;
@@ -47,6 +47,10 @@ final class Bracket {
               || game.league == League.MLS
                   && stage.endsWith("round-one")
                   && (games.size() > 1 || game.context.year >= 2023);
+      if (partial && series && game.nba() && !game.context.series()) {
+        incomplete = true;
+        return;
+      }
       if (!series
           && game.context.leg == 2
           && !game.context.series()
@@ -84,8 +88,10 @@ final class Bracket {
           && game.league == League.MLS
           && Math.max(score[0], score[1]) >= 2
           && score[0] != score[1]) winner = game.teamAt(score[0] > score[1] ? 0 : 1).id;
-      if (series && game.nba() && Math.max(score[0], score[1]) == 4 && score[0] != score[1])
-        winner = game.teamAt(score[0] > score[1] ? 0 : 1).id;
+      if (series
+          && game.nba()
+          && Math.max(score[0], score[1]) == NbaPlayoffs.toWin(edition, stage)
+          && score[0] != score[1]) winner = game.teamAt(score[0] > score[1] ? 0 : 1).id;
       if (!winner.isEmpty() || series) return;
       int delta = score[0] - score[1];
       if (game.context.leg > 1 && !aggregate) return;
@@ -103,6 +109,7 @@ final class Bracket {
 
     String result(boolean en, Match shown) {
       int top = side(shown.teamAt(0));
+      if (incomplete) return en ? "Incomplete series" : "系列赛不完整";
       if (score[0] < 0 || score[1] < 0) return game.status(en);
       String line = score[top] + "–" + score[1 - top];
       if (series) line = (en ? "Series " : "系列赛 ") + line;
@@ -150,8 +157,12 @@ final class Bracket {
   int center = -1;
 
   Bracket(League league, List<Match> slate) {
+    this(league, slate, false);
+  }
+
+  Bracket(League league, List<Match> slate, boolean partial) {
     boolean nba = league.basketball();
-    mirrored = nba || league == League.MLS;
+    mirrored = nba || league == League.MLS && namedConferences(slate);
     Map<String, Tie> pairs = new LinkedHashMap<>();
     List<Match> ordered = new ArrayList<>(slate);
     Collections.sort(ordered, (a, b) -> Long.compare(a.start, b.start));
@@ -188,7 +199,7 @@ final class Bracket {
     }
     Set<String> preliminary = new HashSet<>();
     for (Tie t : pairs.values()) {
-      t.finish();
+      t.finish(partial);
       if (BracketSeason.european(league) && t.stage.equals("preliminary-round")) {
         if (preliminary.contains(t.game.home.id) || preliminary.contains(t.game.away.id))
           t.stage = "preliminary-final";
@@ -201,7 +212,8 @@ final class Bracket {
       }
       r.ties.add(t);
     }
-    if (mirrored) conferences(phases, nba);
+    if (mirrored)
+      conferences(phases, nba, pairs.isEmpty() ? 0 : pairs.values().iterator().next().edition);
     else {
       completeRounds(phases);
       Round last = phases.get("final");
@@ -227,18 +239,27 @@ final class Bracket {
       }
   }
 
+  // Some MLS archives do not identify the conference. Keep their rounds together.
+  private static boolean namedConferences(List<Match> games) {
+    for (Match m : games)
+      if (m.league == League.MLS && m.context.stage.startsWith("conference-playoffs---"))
+        return false;
+    return true;
+  }
+
   private static void completeRounds(Map<String, Round> phases) {
     String[] order = {"round-of-32", "round-of-16", "quarterfinals", "semifinals", "final"};
     boolean begun = phases.containsKey("knockout-round-playoffs");
     for (String name : order) {
       if (name.equals("round-of-32") && !phases.containsKey(name)) continue;
-      if (phases.containsKey(name) || name.equals("final") && phases.containsKey("finals"))
-        begun = true;
+      if (phases.containsKey(name)
+          || name.equals("final")
+              && (phases.containsKey("finals") || phases.containsKey("mls-cup"))) begun = true;
       else if (begun) phases.put(name, new Round(name));
     }
   }
 
-  private void conferences(Map<String, Round> phases, boolean nba) {
+  private void conferences(Map<String, Round> phases, boolean nba, int year) {
     String[] names =
         nba
             ? new String[] {
@@ -272,6 +293,7 @@ final class Bracket {
       if (name.equals("nba-finals") || name.equals("mls-cup")) {
         center = columns.size();
       }
+      if (r == null && !nba && year <= 2010 && name.endsWith("round-one")) continue;
       if (r == null && standard && !name.contains("play-in") && !name.contains("wild-card"))
         r = new Round(name);
       if (r != null) columns.add(r);

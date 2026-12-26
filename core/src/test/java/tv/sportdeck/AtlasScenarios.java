@@ -27,14 +27,12 @@ final class AtlasScenarios {
             && League.PREMIER.position() == 1
             && League.LIGUE_1.position() == 5,
         "Basketball then five football leagues");
-    for (Deck.Page page : new Deck.Page[] {Deck.Page.HISTORY, Deck.Page.RANKINGS}) {
-      Browse browser = new Browse();
-      for (League l : League.ALL) {
-        check(browser.league == l, "League cursor " + l);
-        browser.move(page == Deck.Page.HISTORY, 0, 1, 0, false, data.now);
-      }
-      check(browser.league == League.EURO_QUAL, "End of catalog");
+    Browse browser = new Browse();
+    for (League l : League.ALL) {
+      check(browser.league == l, "League cursor " + l);
+      browser.move(0, 1, 0, false);
     }
+    check(browser.league == League.EURO_QUAL, "End of catalog");
     for (String row : Files.readAllLines(Paths.get("app/src/main/assets/names.tsv"))) {
       if (!row.startsWith("venue.")) continue;
       String[] parts = row.split("\\t");
@@ -88,24 +86,28 @@ final class AtlasScenarios {
     d.english = true;
     for (League l : League.ALL) {
       d.input(DOWN, data.now);
+      check(d.filter == l.position() + 1, "Games follows the same league order " + l);
       AtlasPainter map = new AtlasPainter(canvas, d, data.now);
       check(map.regionLabel().equals(Geography.of(l).en), "Filter region " + l);
       canvas.requested.clear();
       map.draw();
       check(canvas.requested.isEmpty(), "No map network requests");
     }
-    d.page = Deck.Page.HISTORY;
-    d.browse.enter(League.CHAMPIONS, data.now, true);
-    d.browse.publish(Collections.singletonList(football), data.now);
-    d.browse.focus = Browse.Focus.RESULTS;
+    d.input(DOWN, data.now);
+    check(d.filter == League.ALL.size(), "End of Games catalog");
+    d.timeline.jump(football.league, Dates.format(football.start, "yyyyMMdd"), data.now);
+    d.timeline.publish(football.league, Collections.singletonList(football), data.now);
+    d.timeline.bar = -1;
+    d.focusGame(football);
     check(
         new AtlasPainter(canvas, d, data.now).city.en.equals("Munich"),
-        "Results use venue, not competition");
+        "Date-filtered game uses its venue");
     d.page = Deck.Page.RANKINGS;
+    d.browse.enter(League.CHAMPIONS);
     check(
         new AtlasPainter(canvas, d, data.now).regionLabel().equals("Europe"),
         "Rankings never inherit a venue");
-    d.browse.enter(League.NBA, data.now, false);
+    d.browse.enter(League.NBA);
     check(
         new AtlasPainter(canvas, d, data.now).regionLabel().equals("North America"),
         "NBA includes Canada");
@@ -131,7 +133,7 @@ final class AtlasScenarios {
         data.names.base(League.WORLD, game.home) == null
             && data.names.base(League.NBA, game.home) == null,
         "No country or cross-sport guesses");
-    d.browse.enter(League.PREMIER, data.now, false);
+    d.browse.enter(League.PREMIER);
     d.browse.ranking =
         new RankingParser(data.names)
             .parse(League.PREMIER, Rankings.Metric.TABLE, TestData.bytes("standings-eng"));
@@ -162,7 +164,7 @@ final class AtlasScenarios {
     d.input(BACK, data.now);
     check(
         AtlasPainter.forScreen(canvas, d, data.now).city == null, "Back returns to league extent");
-    d.browse.enter(League.NBA, data.now, false);
+    d.browse.enter(League.NBA);
     d.browse.ranking =
         new RankingParser(data.names)
             .parse(League.NBA, Rankings.Metric.PTS, TestData.bytes("leaders-nba"));

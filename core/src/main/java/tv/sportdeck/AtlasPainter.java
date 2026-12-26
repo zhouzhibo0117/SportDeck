@@ -38,9 +38,7 @@ final class AtlasPainter extends Painter {
     }
     if (d.page == RANKINGS && d.pick >= 0 && d.pick < d.rankingRows().size())
       return new AtlasPainter(s, d, now, d.browse.league, d.rankingRows().get(d.pick).team);
-    return d.page == SCHEDULE || d.page == HISTORY || d.page == RANKINGS
-        ? new AtlasPainter(s, d, now)
-        : null;
+    return d.page == SCHEDULE || d.page == RANKINGS ? new AtlasPainter(s, d, now) : null;
   }
 
   private AtlasPainter(Surface s, Deck d, long now, League league, Match.Team team) {
@@ -56,12 +54,7 @@ final class AtlasPainter extends Painter {
     boolean schedule = d.page == SCHEDULE;
     League league =
         schedule ? (d.filter == 0 ? null : League.ALL.get(d.filter - 1)) : d.browse.league;
-    Match row =
-        schedule
-            ? (d.filterFocus ? null : d.current())
-            : d.page == HISTORY && d.browse.focus == Browse.Focus.RESULTS
-                ? d.browse.current()
-                : null;
+    Match row = schedule && !d.filterFocus && d.timeline.bar < 0 ? d.current() : null;
     city = row == null ? null : row.context.city;
     area = city != null ? city.region : Geography.of(row == null ? league : row.league);
     club = false;

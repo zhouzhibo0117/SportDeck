@@ -19,11 +19,12 @@ final class SearchDialog {
     BoardFonts fonts = BoardFonts.get(owner.getAssets());
     fonts.apply(field, TypeStyle.BODY);
     field.setSingleLine(true);
-    if (deck.studio.screen.view == Studio.View.SEARCH) {
+    if (deck.studio.screen != null && deck.studio.screen.view == Studio.View.SEARCH) {
       field.setText(deck.studio.screen.text);
       field.setSelection(field.length());
     }
-    field.setHint(deck.tr("英文姓名、球队或日期 20261218", "Player name, team or date (20261218)"));
+    field.setHint(
+        deck.tr("球队、球员、NBA 2016 或日期 YYYYMMDD", "Team, player, NBA 2016, YYYYMM or YYYYMMDD"));
     field.setFilters(
         new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(64)});
     field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
@@ -37,7 +38,7 @@ final class SearchDialog {
             .setPositiveButton(
                 deck.tr("搜索", "Search"),
                 (a, b) -> {
-                  if (owner.isFinishing() || deck.studio.screen == null) return;
+                  if (owner.isFinishing()) return;
                   deck.search(field.getText().toString());
                   search.run();
                 })
@@ -56,9 +57,11 @@ final class SearchDialog {
           focus.run();
         });
     dialog.getWindow().setTitle(title);
-    dialog.getWindow().setSoftInputMode(
-        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
-            | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+    dialog
+        .getWindow()
+        .setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+                | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     dialog.show();
     fonts.apply(dialog.getButton(DialogInterface.BUTTON_POSITIVE), TypeStyle.LABEL);
     fonts.apply(dialog.getButton(DialogInterface.BUTTON_NEGATIVE), TypeStyle.LABEL);

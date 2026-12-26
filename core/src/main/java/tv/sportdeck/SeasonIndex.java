@@ -25,7 +25,7 @@ final class SeasonIndex {
             2011, 2010, 2009, 2008, 2007, 2006, 2005, 2000);
       case AMERICAS:
         return editions(
-            year, 2024, 2021, 2019, 2016, 2015, 2011, 2007, 2004, 2001, 1999, 1997, 1995, 1993,
+            year, 2024, 2020, 2019, 2016, 2015, 2011, 2007, 2004, 2001, 1999, 1997, 1995, 1993,
             1991, 1989, 1987, 1983, 1979, 1975, 1967, 1963, 1959, 1957, 1956, 1955, 1953, 1949,
             1947, 1946, 1945, 1942, 1941, 1939, 1937, 1935, 1929, 1927, 1926, 1925, 1924, 1923,
             1922, 1921, 1920, 1919, 1917, 1916);
@@ -44,6 +44,13 @@ final class SeasonIndex {
         return range(opening + 1, 1947, 1);
       case MLS:
         return range(year, 1996, 1);
+      case CHAMPIONSHIP:
+        return range(opening, 2004, 1);
+      case SEGUNDA:
+      case SERIE_B:
+      case BUNDESLIGA_2:
+      case LIGUE_2:
+        return range(opening, 2006, 1);
       case PREMIER:
         return range(opening, 1992, 1);
       case BUNDESLIGA:

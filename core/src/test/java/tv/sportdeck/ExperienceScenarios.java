@@ -330,7 +330,7 @@ final class ExperienceScenarios {
     long n = t.now;
     d.page = Deck.Page.RANKINGS;
     Browse b = d.browse;
-    b.enter(League.NBA, n, false);
+    b.enter(League.NBA);
     b.focus = Browse.Focus.RESULTS;
     b.received = n;
     b.ranking =
@@ -433,7 +433,7 @@ final class ExperienceScenarios {
     TestData t = new TestData();
     Deck d = t.deck;
     long n = t.now;
-    DatePicker picker = new DatePicker(d, false, n);
+    DatePicker picker = new DatePicker(d, null, n);
     picker.year();
     check(d.menu.columns == 4 && d.menu.cursor == 1, "Year grid");
     d.input(DOWN, n);

@@ -123,12 +123,11 @@ final class BoardEffects extends Painter {
     return true;
   }
 
-  void calendar(boolean history) {
+  void calendar() {
     float p = d.motion.dayPart();
     if (p >= 1) return;
     float t = smooth(p);
-    float x = mix(d.motion.dayX, history ? 780 : 257, t),
-        y = mix(d.motion.dayY, history ? 207 : 278, t);
+    float x = mix(d.motion.dayX, 1090, t), y = mix(d.motion.dayY, 207, t);
     float w = mix(129, 58, t);
     s.box(x - w / 2, y - 36, w, 72, 18, blue);
     mid(d.motion.day, x, y, w - 4, 30, bg);
