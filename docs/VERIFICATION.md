@@ -1,8 +1,10 @@
 # Release verification
 
-## 1.1.2 candidate
+## 1.1.2 checks
 
-Local build 50. Public links remain on 1.1.1. The [updater guide](APP_UPDATES.md) covers distribution and the [emulator checklist](EMULATOR_QA.md) separates public network checks from local fixtures.
+2026-12-28 · SportDeck 1.1.2 · version code 50 · `tv.sportdeck.live`
+
+The [updater guide](APP_UPDATES.md) covers distribution and the [emulator checklist](EMULATOR_QA.md) separates public network checks from local fixtures.
 
 - The physical TV's transfer service reported 1.1.0 (48) before a LAN install and 1.1.1 (49) ten seconds after the request. The transfer server closed. Only the published APK went to that device.
 - Desktop checks covered 79,245 assertions and actions, including both languages, themes, reduced motion, stale callbacks, signed fallback, wrong ranges, offline partials, pauses, corrupt bytes and code rejection. The catalog audit covered 8,161 keys.
@@ -12,7 +14,7 @@ Local build 50. Public links remain on 1.1.1. The [updater guide](APP_UPDATES.md
 - The final 1.1.2 APK contains 54,607,369 bytes, SHA-256 `710eae83ad2f5a2525b40c50829144f5992419fa9d203bbde57b17c7bc7d4d01`. The emulator returned this digest after a local install. The signing tool and standalone generator independently produced the same 1,219,699-byte delta from the official 1.1.1. On Android, reconstruction resumed at byte 98,304 and reproduced the signed target. A deliberately corrupted partial triggered replacement. The installed source was unchanged. The production verifier rejected the test descriptor.
 - A separate, disposable app used a test signing key, an isolated HTTPS server and two test builds labelled 1.1.2 and 1.1.3. Two delta routes returned errors. With the only remaining route throttled, the remote paused at 19% and resumed from byte 245,760. The 1,218,182-byte delta was the only payload requested. Android confirmed installation. The new base APK matched the expected SHA-256 and the app relaunched. The fixture server and test package were removed. This test label does not identify a public release.
 - A separate LAN trial used emulator port redirection. A QA bootstrap paired with the computer and accepted a candidate after interruption at 5 MiB. A second pairing resumed from that offset. Both cancellation and installation were verified after fixing the system handoff. The temporary permission and port were restored. Intermediate UI tests covered English dark and Chinese light with reduced motion.
-- No new public release or hardware update beyond 1.1.1. A public patch round trip awaits publication of a compatible version pair. Installed 1.1.1 clients need one full upgrade.
+- Users upgrading from 1.1.1 need a full APK. Verifying a public delta through the TV UI requires a later release with a matching delta for 1.1.2. The tests above used a local reconstruction and an isolated test channel.
 
 ## 1.1.1 checks
 
@@ -291,22 +293,22 @@ For Beta 1, a short launch, keyboard, search, game detail and playoff trace had 
 
 ## Release files
 
-Release links target `1.1.1`.
+Release links target `1.1.2`.
 
-[1.1.1 release](../../../releases/tag/v1.1.1) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[1.1.2 release](../../../releases/tag/v1.1.2) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-1.1.1.apk](../../../releases/download/v1.1.1/SportDeck-1.1.1.apk) · 54,595,081 bytes | [SHA-256](../../../releases/download/v1.1.1/SportDeck-1.1.1.apk.sha256) |
-| [SportDeck-1.1.1-source.zip](../../../releases/download/v1.1.1/SportDeck-1.1.1-source.zip) | [SHA-256](../../../releases/download/v1.1.1/SportDeck-1.1.1-source.zip.sha256) · generated from the tag |
+| [SportDeck-1.1.2.apk](../../../releases/download/v1.1.2/SportDeck-1.1.2.apk) · 54,607,369 bytes | [SHA-256](../../../releases/download/v1.1.2/SportDeck-1.1.2.apk.sha256) |
+| [SportDeck-1.1.2-source.zip](../../../releases/download/v1.1.2/SportDeck-1.1.2-source.zip) | [SHA-256](../../../releases/download/v1.1.2/SportDeck-1.1.2-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-1.1.1.apk.sha256
-sha256sum -c SportDeck-1.1.1-source.zip.sha256
-apksigner verify --print-certs SportDeck-1.1.1.apk
+sha256sum -c SportDeck-1.1.2.apk.sha256
+sha256sum -c SportDeck-1.1.2-source.zip.sha256
+apksigner verify --print-certs SportDeck-1.1.2.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-1.1.1.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-1.1.2.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
 

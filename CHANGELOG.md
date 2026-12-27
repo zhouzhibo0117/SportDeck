@@ -2,12 +2,14 @@
 
 ## 1.1.2
 
-Local candidate · version code 50 · [Update guide](docs/APP_UPDATES.md)
+2026-12-28 · Android TV 6.0+ · version code 50 · [Release](../../releases/tag/v1.1.2) · [Update guide](docs/APP_UPDATES.md) · [Verification](docs/VERIFICATION.md#112-checks)
 
-- 更新页可并行检查签名清单，自动选择可用线路。下载支持暂停、断点续传、速度和预计时间。提供差分时可复用本机的离线队徽。
-- 在「更新与反馈」按右，可从同一局域网的电脑接收正式版。传完后仍需用户确认安装。原有 Beta 独立安装方式不变。
-- The updater checks signed copies in parallel, resumes interrupted downloads and reuses unchanged APK bytes when a matching delta is available.
-- Press Right in Updates & feedback to receive an update over the LAN. Android still asks for confirmation.
+- 从旧版升级到 1.1.2 需要一次完整下载。此后有匹配的增量包时，电视会复用已安装的队徽等资源。增量不可用时自动改用完整包。
+- 下载支持暂停、续传、测速和剩余时间估算。线路中断时会尝试其他可用地址。在「更新与反馈」按右键，还可从同一局域网的电脑接收更新。
+- 修复系统仍在检查安装包时返回应用可能导致升级中断的问题。独立 Beta 的更新方式不变。
+- Install the full APK once to upgrade to 1.1.2. Later releases can reuse unchanged files with a matching delta. The updater falls back to the full APK when needed.
+- Pause and resume downloads, see transfer speed and time remaining, and switch routes automatically. Press Right in Updates & feedback to receive a signed APK over the LAN.
+- Fixed a premature cancellation when returning to SportDeck during Android package verification. The separate Beta keeps its manual install flow.
 
 ## 1.1.1
 

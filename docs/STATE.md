@@ -1,8 +1,10 @@
 # Project state
 
-## SportDeck 1.1.2 · version code 50 · local candidate
+## SportDeck 1.1.2 · version code 50 · `tv.sportdeck.live`
 
-The physical TV reports the published 1.1.1 (49). The candidate stays local. See the [update guide](APP_UPDATES.md) and [emulator evidence](VERIFICATION.md#112-candidate). Signed snapshots can offer higher versions independently of the Releases API. Public throughput remains dependent on local routing. To activate smaller updates, publishers must include matching recipes and viewers need an updater from 1.1.2 or later.
+2026-12-28 · [Release](../../../releases/tag/v1.1.2) · [Verification](VERIFICATION.md#112-checks) · [Update guide](APP_UPDATES.md)
+
+The 54,607,369-byte APK introduces resumable downloads, delta updates and optional LAN transfer. Upgrading from 1.1.1 takes one full download. Future releases can offer smaller downloads by publishing matching deltas. The TV verifies the complete APK before installation. Public download speeds depend on the network. A signed snapshot alone cannot confirm that an installed version is current.
 
 ## SportDeck 1.1.1 · version code 49 · `tv.sportdeck.live`
 

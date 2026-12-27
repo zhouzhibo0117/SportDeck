@@ -62,7 +62,7 @@ final class CutoffScenarios {
             new Analysis.Record(0, previous.start, "", "4–1", "eng.1:4211")),
         "same event number in a different sport remains visible");
     Match pre = fixture.game(League.NBA, "4213", Match.State.PRE, at, -1, -1, "");
-    Match advanced = fixture.match(pre.id, 8, 6);
+    Match advanced = fixture.game(pre.league, pre.id, Match.State.LIVE, pre.start, 8, 6, "1:59");
     Deck fresh = fixture.board(pre);
     fresh.go(1, at);
     fresh.library.playback.delay = 20;
@@ -117,7 +117,7 @@ final class CutoffScenarios {
     }
     Match archived =
         fixture.game(League.NBA, "4007", Match.State.FINAL, at - 604800000L, 99, 102, "");
-    Match timeline = fixture.match("4009", 147, 145);
+    Match timeline = fixture.game(League.NBA, "4009", Match.State.LIVE, at, 147, 145, "1:59");
     Deck d = fixture.board(archived);
     d.library.playback.delay = 20;
     d.reconcile(at);
@@ -132,7 +132,9 @@ final class CutoffScenarios {
         !hidden(d, timeline) && d.boards.match(timeline.key) == null,
         "schedule has its own dated observation");
     Match scheduled = fixture.game(League.NBA, "4010", Match.State.PRE, at, -1, -1, "");
-    Match arrived = fixture.match("4010", 110, 118);
+    // Use the same kickoff in both feeds. Backdating one view by 15 minutes can cross Monday.
+    Match arrived =
+        fixture.game(scheduled.league, scheduled.id, Match.State.LIVE, scheduled.start, 110, 118, "1:59");
     Deck behind = fixture.board(scheduled);
     behind.library.playback.delay = 20;
     behind.go(1, at);

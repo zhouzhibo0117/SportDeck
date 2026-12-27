@@ -10,7 +10,7 @@ On 0.12.1 or earlier, install the [1.0.0 release](../../../releases/tag/v1.0.0) 
 2. Review the version, size and release notes. Select **Download & install**.
 3. If prompted, select **SportDeck** in the list of installation sources, allow it and return to the app. Check the selected name before pressing OK. Confirm the update in Android.
 
-On the 1.1.2 candidate, **Back** or **OK** pauses a download. Press **OK** to resume. Leaving stops the active request. Check again to reuse the same partial download if Android has kept the private cache. A new signed target gets a separate file. **Back** cancels a check or disarms the LAN receiver. App updates never run on a timer. An in-place install keeps settings and follows. Versions through 1.1.1 need a one-time upgrade before the new controls work.
+Starting with 1.1.2, **Back** or **OK** pauses a download. Press **OK** to resume. Leaving stops the active request. Check again to reuse the same partial download if Android has kept the private cache. A new signed target gets a separate file. **Back** cancels a check or disarms the LAN receiver. App updates never run on a timer. An in-place install keeps settings and follows. Versions through 1.1.1 need a one-time upgrade before the new controls work.
 
 | Status | What to do |
 | --- | --- |
