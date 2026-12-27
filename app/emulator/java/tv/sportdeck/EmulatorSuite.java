@@ -68,8 +68,10 @@ public final class EmulatorSuite extends Instrumentation {
         AssetManager assets = getContext().getAssets();
         for (String file : assets.list("fixtures"))
           copy(assets, "fixtures/" + file, "tests/fixtures/" + file);
-        for (String file : new String[] {"beta_crests.tsv", "beta_night.tsv", "beta_prizes.tsv"})
-          copy(assets, file, "tools/" + file);
+        for (String file :
+            new String[] {
+              "beta_crests.tsv", "beta_night.tsv", "beta_prizes.tsv", "crest_sources.tsv"
+            }) copy(assets, file, "tools/" + file);
         copy(getTargetContext().getAssets(), "names.tsv", "app/src/main/assets/names.tsv");
         DesktopSurface.fonts = BoardFonts.get(getTargetContext().getAssets());
         if (selected("fixtures")) fixtures();
@@ -93,7 +95,7 @@ public final class EmulatorSuite extends Instrumentation {
         if (suite.equals("history")) record("archived queries", new HistoryReplay(this)::run);
         if (selected("matrix")) {
           CoverageMatrix matrix = new CoverageMatrix(this);
-          record(beta ? "drawable decodes" : "private drawables excluded", matrix::artwork);
+          record("packaged crest decodes", matrix::artwork);
           record("season and metric queries", matrix::seasons);
           record("directional inputs", matrix::walk);
           ControlSweep controls = new ControlSweep(this, matrix);
@@ -103,10 +105,20 @@ public final class EmulatorSuite extends Instrumentation {
         }
         if (!folder.isEmpty() && !folder.matches("qa-[a-f0-9]{16}"))
           throw new IllegalArgumentException("screens");
-        if (beta && suite.equals("editions"))
-          record("match headers", new EditionReplay(this, folder)::run);
-        if (beta && suite.equals("crests"))
-          record("crest slots", new CrestGallery(this, folder)::run);
+        if (suite.equals("offline-crests")) {
+          record("offline crest loads", new OfflineCrests(this, folder)::run);
+          try (EmulatorPreferences saved = new EmulatorPreferences(getTargetContext())) {
+            viewer = saved;
+            OfflineRoute walk = new OfflineRoute(this, folder);
+            try {
+              record("offline classic sides", walk::classics);
+            } finally {
+              walk.close();
+            }
+          }
+        }
+        if (suite.equals("editions")) record("match headers", new EditionReplay(this, folder)::run);
+        if (suite.equals("crests")) record("crest slots", new CrestGallery(this, folder)::run);
         if (selected("tables") || selected("remote") || suite.equals("outage"))
           try (EmulatorPreferences saved = new EmulatorPreferences(getTargetContext())) {
             viewer = saved;

@@ -92,18 +92,24 @@ def build(work, live_test=None):
     (work / "AndroidManifest.xml").write_text(manifest, encoding="utf-8")
     run(AAPT, "compile", "--dir", APP / "res", "-o", work / "res.zip")
     resources = [work / "res.zip"]
-    # Only a private Beta can opt in. No network or raw team artwork in a source build.
-    local_crests = os.getenv("SPORTDECK_BETA_CRESTS")
-    local_prizes = os.getenv("SPORTDECK_BETA_PRIZES")
-    if local_prizes and appid.endswith(".beta"):
+    # A signed stable upgrade must never silently ship the network-only source build.
+    beta = appid.endswith(".beta")
+    stable = appid == "tv.sportdeck.live"
+    full_pack = os.getenv("SPORTDECK_CRESTS") if stable or beta else None
+    if stable and os.getenv("SPORTDECK_KEYSTORE") and not full_pack:
+        raise SystemExit("A signed SportDeck release requires SPORTDECK_CRESTS")
+    local_crests = full_pack or (os.getenv("SPORTDECK_BETA_CRESTS") if beta else None)
+    local_prizes = os.getenv("SPORTDECK_BETA_PRIZES") if beta else None
+    if local_prizes:
         prizes = Path(local_prizes).resolve()
         if not local_crests or not prizes.is_dir() or prizes == ROOT or ROOT in prizes.parents:
             raise SystemExit("Expected an external, verified Beta prize directory and crest pack")
-    if local_crests and appid.endswith(".beta"):
+    if local_crests:
         inputs = Path(local_crests).resolve()
         if not inputs.is_dir() or inputs == ROOT or ROOT in inputs.parents:
-            raise SystemExit("Expected an external, verified Beta crest directory")
-        run("node", ROOT / "tools/beta_crests.cjs", inputs, work / "crests")
+            raise SystemExit("Expected an external, verified crest directory")
+        flags = (["--full"] if full_pack else []) + (["--prizes"] if local_prizes else [])
+        run("node", ROOT / "tools/beta_crests.cjs", inputs, work / "crests", *flags)
         run(AAPT, "compile", "--dir", work / "crests", "-o", work / "crests.zip")
         resources.append(work / "crests.zip")
     unsigned = work / "unsigned.apk"
@@ -163,30 +169,35 @@ def build(work, live_test=None):
     if appid == "tv.sportdeck.live" and ("REQUEST_INSTALL_PACKAGES" not in info or "SportDeck Beta" in info):
         raise SystemExit("Release package must support user-confirmed updates and use the public launcher")
     with zipfile.ZipFile(target) as apk:
-        if not appid.endswith(".beta") and any("/crest_" in n or "/prize_" in n for n in apk.namelist()):
-            raise SystemExit("Private badge in a public APK")
         if apk.testzip() or "classes.dex" not in apk.namelist():
             raise SystemExit("Broken APK")
         assets = [n for n in apk.namelist() if n.startswith("assets/")]
         expected = ["assets/names.tsv", *("assets/fonts/" + name for name in FONT_ASSETS)]
-        budget = 1664 * 1024  # Public builds keep line numbers, the expanded viewer and season catalog.
-        if appid.endswith(".beta"):
-            # Only the viewer Beta can package private drawables.
-            if local_crests:
-                badges = [n for n in apk.namelist() if n.startswith("res/drawable") and "/crest_" in n]
-                crests = (ROOT / "tools/beta_crests.tsv").read_text().splitlines()
-                night = (ROOT / "tools/beta_night.tsv").read_text().splitlines()
-                names = {"crest_" + row.split("\t")[0] for row in crests}
-                names.update("crest_" + row.split("\t")[0] + "_night" for row in night)
-                if len(badges) != len(names) or {Path(n).stem for n in badges} != names:
-                    raise SystemExit("Incomplete local crest pack")
-                budget += 24 * 1024 * 1024
-                if local_prizes:
-                    packed = [Path(n).stem for n in apk.namelist() if "/prize_" in n]
-                    prizes = (ROOT / "tools/beta_prizes.tsv").read_text().splitlines()
-                    if sorted(packed) != sorted(row.split("\t")[0] for row in prizes):
-                        raise SystemExit("Incomplete local trophy pack")
-                    budget += 3 * 1024 * 1024
+        budget = 1664 * 1024
+        # Compare the actual signed payload, including pack-free source builds and watch tests.
+        names = set()
+        if local_crests:
+            for table, variant in (("beta_crests", ""), ("beta_night", "_night")):
+                for row in (ROOT / f"tools/{table}.tsv").read_text().splitlines():
+                    names.add("crest_" + row.split("\t")[0] + variant)
+            budget += 24 * 1024 * 1024
+        if full_pack:
+            for row in (ROOT / "tools/crest_sources.tsv").read_text().splitlines():
+                key, digest, url, ink = row.split("\t")
+                names.add("provider_" + digest)
+                if ink != "-":
+                    names.add("provider_" + key + "_night")
+            budget += 36 * 1024 * 1024
+        if local_prizes:
+            for row in (ROOT / "tools/beta_prizes.tsv").read_text().splitlines():
+                names.add(row.split("\t")[0])
+            budget += 3 * 1024 * 1024
+        packed = [Path(n).stem for n in apk.namelist() if n.startswith("res/drawable")
+                  and Path(n).stem.startswith(("crest_", "provider_", "prize_"))]
+        if sorted(packed) != sorted(names):
+            raise SystemExit("Unexpected or missing packaged artwork")
+        if stable and target.stat().st_size > 64 * 1024 * 1024:
+            raise SystemExit("APK exceeds the stable update limit")
         if sorted(assets) != sorted(expected) or target.stat().st_size > budget:
             raise SystemExit(f"Unexpected packaged data or APK size regression ({target.stat().st_size} bytes)")
     output.mkdir(parents=True, exist_ok=True)

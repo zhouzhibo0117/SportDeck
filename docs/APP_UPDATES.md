@@ -6,7 +6,7 @@ On 0.12.1 or earlier, install the [1.0.0 release](../../../releases/tag/v1.0.0) 
 
 ## On the TV
 
-1. On 1.1.0, choose the update action in **Settings**. On earlier builds, select **Settings → About SportDeck → Updates & feedback** and press **OK**.
+1. On 1.1.0 and later, choose the update action in **Settings**. On earlier builds, select **Settings → About SportDeck → Updates & feedback** and press **OK**.
 2. Review the version, size and release notes. Select **Download & install**.
 3. If prompted, select **SportDeck** in the list of installation sources, allow it and return to the app. Check the selected name before pressing OK. Confirm the update in Android.
 

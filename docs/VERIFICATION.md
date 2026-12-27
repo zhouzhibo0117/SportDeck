@@ -1,5 +1,18 @@
 # Release verification
 
+## 1.1.1 checks
+
+2026-12-27 · SportDeck 1.1.1 · version code 49 · `tv.sportdeck.live`
+
+The signed upgrade is 54,595,081 bytes. Its SHA-256 is `1454b9a92d9548e63753df94af5b12b60537ac44686394e30e558e9fe3247415`. The installed 1.1.0 and its replacement on the API 36 TV emulator matched their respective APK hashes. These checks used the emulator only.
+
+- The desktop build passed 79,124 checks. A missing full pack stopped the signed build. A deliberately modified copy of the 2016 Clippers input failed the source digest check.
+- The replay covered 152,296 references. Among 12,272 team, season and design rows, 1,717 NBA rows and 9,953 football rows mapped to compiled assets. These include 6,799 rows using exact provider snapshots. The 36 NBA and 566 football rows without image references remain separate. The replay measures coverage of the recorded choices. Some images are general provider designs or reproductions.
+- Android denied networking to the app UID and a connection check failed before and after the isolated loader run. The [offline test](EMULATOR_QA.md#offline-crests) cleared both image stores, exercised the real picture loader on 3,203 distinct URLs in both themes at list and header sizes, and counted 12,812 successful loads with zero network attempts. Captures of Leonard and 2015/16 Manchester City use test data and the installed renderer. They check cold badge pixels, language, appearance, motion settings and Back independently of remote profile availability.
+- The crest gallery verified 3,374 season and theme mappings, 1,812 rendered slots and Hornets transparency. Two April 2016 games passed dark to light to dark checks. The target retained the same signing identity. The separate test app was removed and the emulator networking policy restored.
+- With the app still offline during the second run, 33 remote inputs traversed all 30 built-in Discover matches. Both sides of every match showed a crest. The fixture suite recorded 1,315 frames. The control matrix covered 29 competitions, 640 season choices including Latest and 2,420 season and metric queries.
+- A clean source archive build using the same 1,565 verified external files reproduced the content of all 1,669 APK entries. This compares decompressed files, excluding ZIP timestamps and the APK signing block.
+
 ## 1.1.0 checks
 
 2026-12-27 · SportDeck 1.1.0 · version code 48 · `tv.sportdeck.live`
@@ -264,22 +277,22 @@ For Beta 1, a short launch, keyboard, search, game detail and playoff trace had 
 
 ## Release files
 
-Release links target `1.1.0`.
+Release links target `1.1.1`.
 
-[1.1.0 release](../../../releases/tag/v1.1.0) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[1.1.1 release](../../../releases/tag/v1.1.1) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-1.1.0.apk](../../../releases/download/v1.1.0/SportDeck-1.1.0.apk) · 1,451,281 bytes | [SHA-256](../../../releases/download/v1.1.0/SportDeck-1.1.0.apk.sha256) |
-| [SportDeck-1.1.0-source.zip](../../../releases/download/v1.1.0/SportDeck-1.1.0-source.zip) | [SHA-256](../../../releases/download/v1.1.0/SportDeck-1.1.0-source.zip.sha256) · generated from the tag |
+| [SportDeck-1.1.1.apk](../../../releases/download/v1.1.1/SportDeck-1.1.1.apk) · 54,595,081 bytes | [SHA-256](../../../releases/download/v1.1.1/SportDeck-1.1.1.apk.sha256) |
+| [SportDeck-1.1.1-source.zip](../../../releases/download/v1.1.1/SportDeck-1.1.1-source.zip) | [SHA-256](../../../releases/download/v1.1.1/SportDeck-1.1.1-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-1.1.0.apk.sha256
-sha256sum -c SportDeck-1.1.0-source.zip.sha256
-apksigner verify --print-certs SportDeck-1.1.0.apk
+sha256sum -c SportDeck-1.1.1.apk.sha256
+sha256sum -c SportDeck-1.1.1-source.zip.sha256
+apksigner verify --print-certs SportDeck-1.1.1.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-1.1.0.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-1.1.1.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
 

@@ -204,7 +204,7 @@ final class Pictures {
   }
 
   private Bitmap lookup(String url, float width, int resource, boolean darkCrest) {
-    boolean emblem = LogoCache.accepts(url);
+    boolean emblem = resource != 0 || LogoCache.accepts(url);
     LruCache<String, Bitmap> store = emblem ? badges : memory;
     int target =
         emblem
@@ -226,7 +226,7 @@ final class Pictures {
       if (until == null || until > now) return cached;
       store.remove(key);
     }
-    Long failed = retry.get(url);
+    Long failed = resource == 0 ? retry.get(url) : null;
     if (cacheOnly || pool == null || requests.containsKey(key) || failed != null && now < failed)
       return null;
     if (resource == 0 && !Web.allowed(url, true)) {

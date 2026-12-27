@@ -1,5 +1,12 @@
 # SportDeck 电视端回归清单
 
+## Offline crests
+
+1. 用完整资源构建签名 APK，确认专用 Android TV 模拟器的包名、版本和安装文件 SHA-256。用相同快照运行 [identity_audit.py](../tools/identity_audit.py)，构建测试包时为 [emulator_suite.py](../tools/emulator_suite.py) 提供 `--media` 指向该次生成的 media.csv，另传 `--archive` 和 `--draws`。测试包与图片输入均留在源码之外。
+2. 在支持 Android 联网调试命令的专用 AVD 上记录 `cmd connectivity get-chain3-enabled` 和 `cmd connectivity get-package-networking-enabled <包名>` 的原值。若原先为 disabled 和 allow，用 `cmd connectivity set-package-networking-enabled false <包名>`、`cmd connectivity set-chain3-enabled true` 断开应用联网并回读 deny。飞行模式可能保留虚拟以太网。无论成功或失败，结束时按原值恢复两个开关并复查。
+3. 断网运行 `--suite offline-crests`。验证进程连接失败，清空图片和标志缓存。按伦纳德照片样例回放包含两段快船经历的档案，另测 2015/16 欧冠曼城，切换中英文、明暗主题、减少动态效果及返回。对照加载前后的队徽区域像素。图稿回放期间检测意外联网。另用真实 Activity 检查「发现」里的内置比赛。
+4. 逐个解析赛季键，核对夜间地址，按两档大小检查实际解码、透明度及占位。再跑 `crests` 和 `editions`，检查黄蜂字内透明区、2016 年详情大图和小图、深浅深切换。离线资料样例仅验证选图和绘制。真实传输断开时不能推断已下载完整档案或头像。
+
 ## 1.1.0 正式包
 
 1. 使用正式包名和签名验证升级，核对实际安装 APK 的 SHA-256。重新跑中英双语、深浅主题、弱动效、大字、返回和断网恢复。

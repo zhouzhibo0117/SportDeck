@@ -22,18 +22,13 @@ final class CoverageMatrix {
     Context context = suite.getTargetContext();
     CrestResources crests = new CrestResources(context);
     Set<Integer> tested = new HashSet<>();
-    int excluded = 0;
+
     int[] pixels = new int[96 * 96];
     for (boolean dark : new boolean[] {false, true}) {
       String list = dark ? "beta_night.tsv" : "beta_crests.tsv";
       for (String line : Files.readAllLines(TestData.root.resolve("tools").resolve(list))) {
         String name = "crest_" + line.split("\t")[0] + (dark ? "_night" : "");
         int id = context.getResources().getIdentifier(name, "drawable", context.getPackageName());
-        if (context.getPackageName().equals("tv.sportdeck.live")) {
-          if (id != 0) throw new AssertionError(name + " present in public APK");
-          excluded++;
-          continue;
-        }
         if (id == 0 || !tested.add(id)) throw new AssertionError(name + " missing or duplicate");
         Bitmap b = crests.render(id, 96);
         int w = b.getWidth(), h = b.getHeight(), ink = 0;
@@ -43,7 +38,7 @@ final class CoverageMatrix {
         if (ink < w * h / 50) throw new AssertionError(name + " blank");
       }
     }
-    return excluded + tested.size();
+    return tested.size();
   }
 
   void frame(Deck d, long now, boolean focus) {

@@ -92,10 +92,14 @@ class RemoteWalk {
     throw new AssertionError("Timeout " + name + " " + state());
   }
 
-  void awaitProfileBadge(boolean dark) throws Exception {
+  Pictures pictures() throws Exception {
     Field field = MainActivity.class.getDeclaredField("pictures");
     field.setAccessible(true);
-    Pictures pictures = (Pictures) field.get(activity);
+    return (Pictures) field.get(activity);
+  }
+
+  void awaitProfileBadge(boolean dark) throws Exception {
+    Pictures pictures = pictures();
     await(
         "visible profile badge",
         d -> {
@@ -105,9 +109,7 @@ class RemoteWalk {
   }
 
   void settleTeamBadges() throws Exception {
-    Field field = MainActivity.class.getDeclaredField("pictures");
-    field.setAccessible(true);
-    Pictures pictures = (Pictures) field.get(activity);
+    Pictures pictures = pictures();
     long end = SystemClock.uptimeMillis() + 6500;
     do {
       if (read(

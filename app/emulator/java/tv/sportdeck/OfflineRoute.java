@@ -11,6 +11,43 @@ final class OfflineRoute extends RemoteWalk {
     super(suite, folder);
   }
 
+  /** Only the 30 built-in matches, launched with Android networking disabled for this UID. */
+  int classics() throws Exception {
+    launch();
+    Pictures pictures = pictures();
+    tab(2);
+    expect("local collection", d -> d.discover.feature != null);
+    int count = read(d -> new Classics(d.catalog).entries.size());
+    Set<String> seen = new HashSet<>(), sports = new HashSet<>();
+    for (int i = 0; i < count; i++) {
+      if (i != 0) key(NEXT);
+      Match game = read(d -> d.discover.feature.game);
+      if (!seen.add(game.key)) throw new AssertionError("Repeated classic " + game.key);
+      await(
+          "local badges " + game.key,
+          d -> {
+            for (Match.Team team : new Match.Team[] {game.home, game.away}) {
+              String url = d.dark() ? ClubMarks.forDark(team.id, team.logo) : team.logo;
+              if (pictures.failed(url) || !pictures.hasBadge(url)) return false;
+            }
+            return true;
+          });
+      String sport = game.nba() ? "nba" : "football";
+      if (sports.add(sport)) shot("offline-discover-" + sport);
+    }
+    if (sports.size() != 2) throw new AssertionError("Missing sport");
+    key(BACK);
+    expect("Back to tabs", d -> d.navigation);
+    suite
+        .report
+        .append("Offline Discover matches ")
+        .append(seen.size())
+        .append(", keys ")
+        .append(presses)
+        .append("\n");
+    return seen.size() * 2;
+  }
+
   int run() throws Exception {
     ProxySelector saved = ProxySelector.getDefault();
     AtomicInteger blocked = new AtomicInteger();

@@ -1,5 +1,11 @@
 # Project state
 
+## SportDeck 1.1.1 · version code 49 · `tv.sportdeck.live`
+
+2026-12-27 · [Release](../../../releases/tag/v1.1.1) · [Update channel](APP_UPDATES.md)
+
+The 54,595,081-byte signed APK upgrades 1.1.0 in place. [Offline crest tests](VERIFICATION.md#111-checks) cover 11,670 team and season rows with artwork, including both Clippers spells on Kawhi Leonard’s profile. The 602 rows without a reference retain their existing fallback. Signed stable builds require [external inputs](DEVELOPMENT.md#local-crest-library). Source archives contain recipes and hashes.
+
 ## SportDeck 1.1.0 · version code 48 · `tv.sportdeck.live`
 
 2026-12-27 · [Release](../../../releases/tag/v1.1.0) · [Verification](VERIFICATION.md#110-checks) · [Remote](REMOTE.md#top-bar) · [Update channel](APP_UPDATES.md)

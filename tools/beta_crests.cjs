@@ -1,4 +1,4 @@
-// Optional private Beta build. Read only local, digest-pinned files. Never fetch or publish artwork.
+// Read only local, digest-pinned files. Never fetch or publish artwork.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -288,9 +288,9 @@ for (const [key,last,hash,url] of rows('beta_crests.tsv')) {
 for (const key of trim.keys()) if (!keys.has(key)) throw Error('Unknown trim '+key);
 if (night.size) throw Error('Unknown night crest '+[...night.keys()]);
 fs.writeFileSync(path.join(out,'values','crests.xml'),'<resources>\n'+aliases.join('\n')+'\n</resources>');
-console.log('Beta crests:',vectors,'native vectors,',rendered,'SVG renders,',bitmaps,'PNGs,',aliases.length,'aliases');
+console.log('Crests:',vectors,'native vectors,',rendered,'SVG renders,',bitmaps,'PNGs,',aliases.length,'aliases');
 
-const prizes = process.env.SPORTDECK_BETA_PRIZES;
+const prizes = process.argv.includes('--prizes') && process.env.SPORTDECK_BETA_PRIZES;
 if (prizes) {
   const {PNG} = require('pngjs');
   const names = new Set();
@@ -306,3 +306,57 @@ if (prizes) {
   }
   console.log('Beta award images:',names.size);
 }
+
+// Coded URLs are additional exact matches. Dated resources always take precedence.
+// Deduplicate only by pinned input digest; preserve separate names for each provider and theme.
+async function snapshotPack() {
+  const sharp = require('sharp');
+  const links = [], entries = new Map();
+  function link(name, blob, hash, ink) {
+    unique('snapshot_' + name);
+    links.push('<item type="drawable" name="snapshot_'+name+'">@drawable/'+blob+'</item>');
+    if (!entries.has(blob)) entries.set(blob, {hash, ink});
+  }
+  for (const [name,hash,url,recipe] of rows('crest_sources.tsv')) {
+    if (!/^(?:nba|soccer|countries|fotmob)_[a-z0-9_]+$/.test(name) || !/^[0-9a-f]{64}$/.test(hash))
+      throw Error('Invalid crest input '+name);
+    link(name,'provider_'+hash,hash,null);
+    if (recipe !== '-') link(name+'_night','provider_'+name+'_night',hash,recipe);
+  }
+  fs.writeFileSync(path.join(out,'values','sources.xml'),'<resources>\n'+links.join('\n')+'\n</resources>');
+  const queue = [...entries];
+  async function build() {
+    while (queue.length) {
+      const [name,{hash,ink}] = queue.pop();
+      const file = path.join(input,'provider',hash);
+      if (!fs.lstatSync(file).isFile()) throw Error('Not a regular file '+name);
+      let bytes = fs.readFileSync(file);
+      if (digest(bytes) !== hash) throw Error('Changed crest '+name);
+      if (ink) bytes = rasterInk(bytes,ink);
+      // Read the actual format, including historic GIF responses at .png URLs.
+      const image = sharp(bytes, {limitInputPixels: 4096*4096});
+      const meta = await image.metadata();
+      if (!['gif','jpeg','png'].includes(meta.format) || (meta.pages || 1) !== 1 ||
+          Math.min(meta.width,meta.height)<16) throw Error('Invalid crest '+name);
+      await image.resize({width:512,height:512,fit:'inside',withoutEnlargement:true})
+        .webp({lossless:true,effort:4}).toFile(path.join(dir,name+'.webp'));
+    }
+  }
+  // Lossless compression of large master rasters keeps the complete pack below the OTA limit.
+  // Retain a PNG when it is smaller. Android draws the native vectors without rasterization.
+  const png = fs.readdirSync(dir).filter(n => n.startsWith('crest_') && n.endsWith('.png'));
+  async function compress() {
+    while (png.length) {
+      const file = path.join(dir,png.pop());
+      const source = fs.readFileSync(file);
+      const webp = await sharp(source).webp({lossless:true, effort:4}).toBuffer();
+      if (webp.length < source.length) {
+        fs.writeFileSync(file.slice(0,-4)+'.webp',webp);
+        fs.unlinkSync(file);
+      }
+    }
+  }
+  await Promise.all(Array.from({length:4},build).concat([compress(),compress()]));
+  console.log('Additional crest variants:',links.length,'references,',entries.size,'files');
+}
+if (process.argv.includes('--full')) snapshotPack().catch(e => {console.error(e);process.exitCode=1;});

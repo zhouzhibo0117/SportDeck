@@ -1,5 +1,14 @@
 # Release history
 
+## 1.1.1
+
+2026-12-27 · Android TV 6.0+ · version code 49 · [Release](../../releases/tag/v1.1.1) · [Offline checks](docs/VERIFICATION.md#111-checks)
+
+- 正式版内置已核验的篮球和足球队徽，修复断网或图片服务不可用时，伦纳德效力经历里的两代快船队徽显示为队码的问题。2015/16 赛季曼城等历史队徽也可离线显示。
+- 队徽按球队、年代和主题从本地读取。未收录的队徽保留占位，未缓存的线上资料和头像仍需联网。安装包约 52.1 MiB。
+- The signed app now includes reviewed NBA and football crests. Both Clippers designs in Kawhi Leonard’s team history and the 2015/16 Manchester City crest load offline, even with an empty image cache.
+- The app selects artwork by team, period and theme. Missing designs retain placeholders. Uncached profiles and portraits still need a connection. The APK is about 52.1 MiB.
+
 ## 1.1.0
 
 2026-12-27 · Android TV 6.0+ · version code 48 · [Release](../../releases/tag/v1.1.0) · [Checks](docs/VERIFICATION.md#110-checks)

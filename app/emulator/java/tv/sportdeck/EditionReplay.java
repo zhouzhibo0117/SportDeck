@@ -29,13 +29,7 @@ final class EditionReplay {
     byte[] data = RankingAudit.unpack(suite.getContext().getAssets().open("draws/" + source));
     List<Match> matches = sample.feed.parse(League.NBA, data);
     int count = 0;
-    onMain(
-        () -> {
-          images = new Pictures(suite.getTargetContext(), () -> {});
-          images.resume();
-          surface = new AndroidSurface(images, DesktopSurface.fonts);
-          return null;
-        });
+    start();
     try {
       for (Match m : matches) {
         if (!m.id.equals("400874357") && !m.id.equals("400874342")) continue;
@@ -75,12 +69,27 @@ final class EditionReplay {
       spacing();
       return count;
     } finally {
-      onMain(
-          () -> {
-            images.destroy();
-            return null;
-          });
+      close();
     }
+  }
+
+  Pictures start() throws Exception {
+    onMain(
+        () -> {
+          images = new Pictures(suite.getTargetContext(), () -> {});
+          images.resume();
+          surface = new AndroidSurface(images, DesktopSurface.fonts);
+          return null;
+        });
+    return images;
+  }
+
+  void close() throws Exception {
+    onMain(
+        () -> {
+          images.destroy();
+          return null;
+        });
   }
 
   /** Same local time and ranking as the two user reports. Exercise both palettes and languages. */
@@ -167,11 +176,14 @@ final class EditionReplay {
     return frame(d, now, true);
   }
 
-  private Bitmap frame(Deck d, long now, boolean cached) {
+  Bitmap frame(Deck d, long now, boolean cached) {
     Bitmap out = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888);
     images.cacheOnly = cached;
     images.begin();
     surface.start(new Canvas(out), null, false);
+    // The Activity draws its atlas on a second layer. Include it in software captures too.
+    AtlasPainter map = AtlasPainter.forScreen(surface, d, now);
+    if (map != null && surface.separateAtlas()) surface.map(map);
     new DeckPainter(surface, d, now, true).draw();
     long uptime = SystemClock.uptimeMillis();
     surface.cursor.sample(uptime);

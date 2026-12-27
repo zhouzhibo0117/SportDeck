@@ -138,6 +138,52 @@ final class CrestIndexScenarios {
             && index.id("file:///tmp/crest", true) == 0
             && requests.isEmpty(),
         "Do not derive drawable names from untrusted text");
+    // Replay every provider mapping including dark aliases, alternate hosts and national flags.
+    Set<String> sources = new HashSet<>(), urls = new HashSet<>();
+    for (String row : Files.readAllLines(TestData.root.resolve("tools/crest_sources.tsv"))) {
+      String[] fields = row.split("\t");
+      String name = fields[0], url = fields[2];
+      check(
+          sources.add(name) && urls.add(url) && name.equals(CrestIndex.provider(url)),
+          "Provider identity " + name);
+      check(fields[1].matches("[a-f0-9]{64}"), "Missing source digest " + name);
+      CrestInk ink = CrestInk.find(url);
+      boolean separate = !fields[3].equals("-");
+      check(
+          separate == (ink != null) && (!separate || ink.hash.equals(fields[1])),
+          "Provider night edition " + name);
+      CrestIndex exact =
+          new CrestIndex(
+              key ->
+                  key.equals("snapshot_" + name)
+                      ? 1
+                      : separate && key.equals("snapshot_" + name + "_night") ? 2 : 0);
+      check(
+          exact.id(url, false) == 1
+              && exact.id(url, true) == (separate ? 2 : 1)
+              && exact.id(url + "?year=1996", false) == 0,
+          "Offline lookup " + name);
+    }
+    String provider = "https://a.espncdn.com/i/teamlogos/";
+    for (String bad :
+        new String[] {
+          "nba/500/tor.dark.png",
+          "soccer/500/../12.png",
+          "nba/500/tor_dark.png",
+          "countries/500/fifa.armenia.png#other",
+          "soccer/100/12.png"
+        }) check(CrestIndex.provider(provider + bad) == null, "Non-canonical badge " + bad);
+    check(
+        !CrestIndex.provider(provider + "soccer/500/12.png")
+            .equals(CrestIndex.provider(LogoCache.TEAM_BASE + "12.png")),
+        "Keep providers distinct");
+    for (String key : new String[] {"nba_lac_2021", "nba_lac_2026"}) {
+      Match.Team team =
+          HistoricalTeams.stint(
+              Subject.team("12", "LA Clippers", "快船", "LAC", ""),
+              key.endsWith("2021") ? "2019-2021" : "2022-2026");
+      check(key.equals(SeasonMarks.resource(team.logo)), "Kawhi Leonard " + key);
+    }
     return checks;
   }
 }

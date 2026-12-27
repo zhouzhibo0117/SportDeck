@@ -1,6 +1,8 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
-**SportDeck 1.1.0** · [Release notes](CHANGELOG.md) · [Remote guide](docs/REMOTE.md#top-bar) · [Artwork by season](docs/PRIZES.md)
+**SportDeck 1.1.1** · [Release notes](CHANGELOG.md) · [Remote guide](docs/REMOTE.md#top-bar) · [Artwork by season](docs/PRIZES.md)
+
+The signed APK includes [NBA and football crests](docs/MEDIA.md#offline-team-crests). Both Clippers badges in Kawhi Leonard’s team history and Manchester City’s 2015/16 crest display even on a first visit without an image cache. Live scores, uncached profiles and portraits still need a connection.
 
 The four tabs are **Games**, **Discover**, **Data** and **Following**. On Games, press **Down** for the schedule or **OK** for the featured game. Press **Up** from a tab to find a player by team and shirt number. **Game Center** sits beside Following.
 
@@ -10,14 +12,14 @@ Try a viewing night across midnight, hide scores, compare two NBA players or bro
 Track six games at once, follow playoff brackets and watch live video.</p>
 
 <p align="center">
-  <a href="../../releases/tag/v1.1.0"><kbd>v1.1.0</kbd></a>
+  <a href="../../releases/tag/v1.1.1"><kbd>v1.1.1</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v1.1.0/SportDeck-1.1.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v1.1.1/SportDeck-1.1.1.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ## Explore teams, players and seasons
@@ -38,14 +40,14 @@ In team and player **Honours**, press **OK** on the tab to switch between **Time
 
 If you also use the private Beta, open **SportDeck** to check for stable updates. Each app keeps its own preferences.
 
-**Version 1.1.0 (48)** · Android TV 6.0+ · 1,451,281 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#110-checks)
+**Version 1.1.1 (49)** · Android TV 6.0+ · 54,595,081 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#111-checks)
 
 **Compatible devices** · Android TV and Google TV sets, boxes and streaming sticks that allow APK installation. Use the directional pad, OK and Back. Live video also requires a working system WebView and support for the stream’s audio and video codecs.
 
-**Running 0.13.0 or later?** Open **Settings → About SportDeck → Updates & feedback** and press **OK** to [check for updates](#check-for-updates).
+**Running 0.13.0 or later?** [Check for updates](#check-for-updates) in **Settings**.
 
-1. Download the [signed APK](../../releases/download/v1.1.0/SportDeck-1.1.0.apk) and [SHA-256 file](../../releases/download/v1.1.0/SportDeck-1.1.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Transfer `SportDeck-1.1.0.apk` to the device over the network or by USB. Open the file and confirm installation.
+1. Download the [signed APK](../../releases/download/v1.1.1/SportDeck-1.1.1.apk) and [SHA-256 file](../../releases/download/v1.1.1/SportDeck-1.1.1.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Transfer `SportDeck-1.1.1.apk` to the device over the network or by USB. Open the file and confirm installation.
 3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 **Upgrading from 0.12.1 or earlier?** Install the APK over your existing release to keep your follows, layouts and settings. In-app updates start with 0.13.0.
@@ -53,7 +55,7 @@ If you also use the private Beta, open **SportDeck** to check for stable updates
 <details>
 <summary>Alternative download and ADB installation</summary>
 
-The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-1.1.0.apk`.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-1.1.1.apk`.
 
 Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 
@@ -61,7 +63,7 @@ Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#re
 
 ## Check for updates
 
-On 1.1.0, open **Settings** and choose the update action. On earlier versions, open **Settings → About SportDeck → Updates & feedback** and press **OK**. When an update is available, review its size and release notes. Press **OK** again to download, or **Back** during the transfer to cancel.
+On 1.1.0 and later, open **Settings** and choose the update action. On earlier versions, open **Settings → About SportDeck → Updates & feedback** and press **OK**. When an update is available, review its size and release notes. Press **OK** again to download, or **Back** during the transfer to cancel.
 
 If **Update syncing** appears, the signed update and the latest release differ. Check again in a few minutes.
 
@@ -193,7 +195,9 @@ Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, ima
 
 [Android TV emulator tests](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[1.1.0 source ZIP](../../releases/download/v1.1.0/SportDeck-1.1.0-source.zip) · [SHA-256 checksum](../../releases/download/v1.1.0/SportDeck-1.1.0-source.zip.sha256)
+[1.1.1 source ZIP](../../releases/download/v1.1.1/SportDeck-1.1.1-source.zip) · [SHA-256 checksum](../../releases/download/v1.1.1/SportDeck-1.1.1-source.zip.sha256)
+
+The source ZIP includes the [build instructions and file checksums](docs/DEVELOPMENT.md#local-crest-library). Supply the verified artwork separately to reproduce the offline pack.
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 

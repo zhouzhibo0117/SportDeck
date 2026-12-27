@@ -1,6 +1,8 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
-**SportDeck 1.1.0** · [版本记录](CHANGELOG.md) · [遥控器速查](#遥控器速查) · [按届次查看奖杯配图和缺图](docs/PRIZES.md)
+**SportDeck 1.1.1** · [版本记录](CHANGELOG.md) · [遥控器速查](#遥控器速查) · [按届次查看奖杯配图和缺图](docs/PRIZES.md)
+
+正式版内置[篮球和足球队徽](docs/MEDIA.md#offline-team-crests)。即使清空图片缓存再断网，伦纳德效力经历里的两代快船队徽、2015/16 赛季的曼城旧徽也能显示。实时比分、未缓存的档案和头像仍需联网。
 
 顶栏设有「比赛、发现、数据、关注」四栏。「比赛」按下看赛程，按确认回到主场次。从顶栏按上进入查找，可以按球队和球衣号码找人。「观赛中心」在关注右侧。
 
@@ -10,14 +12,14 @@
 六场比分同屏，追踪淘汰赛晋级路线，切换多路直播。</p>
 
 <p align="center">
-  <a href="../../releases/tag/v1.1.0"><kbd>v1.1.0</kbd></a>
+  <a href="../../releases/tag/v1.1.1"><kbd>v1.1.1</kbd></a>
   <a href="#安装"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="../../releases/download/v1.1.0/SportDeck-1.1.0.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
+  <a href="README.md">English</a> · <a href="../../releases/download/v1.1.1/SportDeck-1.1.1.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
 </p>
 
 ## 探索球队、球员和赛季
@@ -38,14 +40,14 @@
 
 已安装独立测试版时，请打开 **SportDeck** 正式版检查更新。两版各自保留设置。
 
-**正式版 1.1.0（48）** · Android TV 6.0 及以上 · 1,451,281 字节 · [版本记录](CHANGELOG.md) · [测试记录](docs/VERIFICATION.md#110-checks)
+**正式版 1.1.1（49）** · Android TV 6.0 及以上 · 54,595,081 字节 · [版本记录](CHANGELOG.md) · [测试记录](docs/VERIFICATION.md#111-checks)
 
 **适用设备** · 支持安装 APK 的 Android TV 和 Google TV 电视、电视盒子及电视棒。日常操作只需方向键、确认键和返回键。直播还需要可用的系统 WebView 和相应的音视频解码能力。
 
-**已安装 0.13.0 或更高版本？** 打开「设置 → 关于 SportDeck → 更新与反馈」，按**确认**[检查更新](#检查更新)。
+**已安装 0.13.0 或更高版本？** 打开「设置」[检查更新](#检查更新)。
 
-1. 下载[正式版 APK](../../releases/download/v1.1.0/SportDeck-1.1.0.apk) 和 [SHA-256 校验文件](../../releases/download/v1.1.0/SportDeck-1.1.0.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
-2. 通过局域网或 U 盘将 `SportDeck-1.1.0.apk` 传到设备，打开文件并确认安装。
+1. 下载[正式版 APK](../../releases/download/v1.1.1/SportDeck-1.1.1.apk) 和 [SHA-256 校验文件](../../releases/download/v1.1.1/SportDeck-1.1.1.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
+2. 通过局域网或 U 盘将 `SportDeck-1.1.1.apk` 传到设备，打开文件并确认安装。
 3. 联网后打开 **SportDeck**。从右上角齿轮进入设置，可调整语言、主题、[动态效果与对比度](docs/ACCESSIBILITY.md#adjust-the-display)。
 
 从 0.12.1 或更早版本升级时，直接覆盖安装即可保留关注、布局和设置。
@@ -53,7 +55,7 @@
 <details>
 <summary>备用下载与 ADB 安装</summary>
 
-[更新分支](../../tree/app-updates)提供相同的正式版 APK。发布后会[自动检查](docs/APP_UPDATES.md#channel-checks)各条清单地址，并用签名清单中的 SHA-256 核对两份 APK。电视已授权 ADB 时，可运行 `adb install -r SportDeck-1.1.0.apk`。
+[更新分支](../../tree/app-updates)提供相同的正式版 APK。发布后会[自动检查](docs/APP_UPDATES.md#channel-checks)各条清单地址，并用签名清单中的 SHA-256 核对两份 APK。电视已授权 ADB 时，可运行 `adb install -r SportDeck-1.1.1.apk`。
 
 自 0.5.0 起，正式版使用同一份[签名证书](docs/VERIFICATION.md#release-files)。调试版使用独立签名。卸载会清除本机数据。
 
@@ -61,7 +63,7 @@
 
 ## 检查更新
 
-1.1.0 可在「设置」直接检查更新。旧版本进入「设置 → 关于 SportDeck → 更新与反馈」，按**确认**检查更新。有新版本时，先查看安装包大小和更新说明，再按**确认**下载。下载中按**返回**可取消。
+从 1.1.0 起，可在「设置」直接检查更新。旧版本进入「设置 → 关于 SportDeck → 更新与反馈」，按**确认**检查更新。有新版本时，先查看安装包大小和更新说明，再按**确认**下载。下载中按**返回**可取消。
 
 若显示「更新同步中」，说明签名清单与最新发布的安装包尚未同步。稍后再检查一次。
 
@@ -217,7 +219,9 @@
 
 [Android TV 模拟器回归测试](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[1.1.0 源码 ZIP](../../releases/download/v1.1.0/SportDeck-1.1.0-source.zip) · [SHA-256 校验文件](../../releases/download/v1.1.0/SportDeck-1.1.0-source.zip.sha256)
+[1.1.1 源码 ZIP](../../releases/download/v1.1.1/SportDeck-1.1.1-source.zip) · [SHA-256 校验文件](../../releases/download/v1.1.1/SportDeck-1.1.1-source.zip.sha256)
+
+源码包提供[构建说明和文件校验清单](docs/DEVELOPMENT.md#local-crest-library)。复现正式版的离线队徽功能时，需另行提供已核验的图稿。
 
 安装 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0，设置 `ANDROID_HOME`，在仓库根目录运行 Gradle Wrapper。
 

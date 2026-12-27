@@ -168,6 +168,10 @@ def crosscheck(out, failures, aliases):
     pairs, changes, logos = {}, defaultdict(set), Counter()
     packaged = {row.split("\t")[0] for row in (h.ROOT / "tools/beta_crests.tsv").read_text().splitlines()}
     packaged.update("nba_" + a.lower().replace("-", "_") for a in aliases)
+    provider = {}
+    for row in (h.ROOT / "tools/crest_sources.tsv").read_text().splitlines():
+        key, digest, url, style = row.split("\t")
+        provider[url] = "snapshot_" + key
     invalid = re.compile(r'["\ufffd]|&#|â€')
     for a in rows(out / "records.tsv"):
         for k in ("en", "zh", "compact", "cn", "player", "nick"):
@@ -201,7 +205,10 @@ def crosscheck(out, failures, aliases):
         if a["source"] == "catalog":
             continue
         url = a["logo"]
-        logos[sport, team, year, a["en"], url, a["resource"]] += 1
+        resource = a["resource"] or provider.get(url, "")
+        if url and not resource:
+            failures.append(("unbundled crest", sport, team, year, url))
+        logos[sport, team, year, a["en"], url, resource] += 1
         if "tlogo/bbr/" in url and url.split("/")[-1][:-4] not in aliases:
             failures.append(("unpacked NBA reference", url))
         if not url or not a["abbr"]:
@@ -245,14 +252,19 @@ def evidence(out, failures, probes, team_index):
     result = {}
     if probes:
         with probes.open(encoding="utf-8-sig", newline="") as src:
-            valid = {r["URL"] for r in csv.DictReader(src)
+            valid = {r["URL"]: r["digest"] for r in csv.DictReader(src)
                      if r["status"] in {"ok", "image"} and re.fullmatch(r"[a-f0-9]{64}", r["digest"])}
         with (out / "media.csv").open(encoding="utf-8-sig", newline="") as src:
             media = list(csv.DictReader(src))
         used = {a["reference"] for a in media if a["reference"] and not a["resource"]}
-        for url in sorted(used - valid):
+        for row in (h.ROOT / "tools/crest_sources.tsv").read_text().splitlines():
+            key, digest, url, style = row.split("\t")
+            if valid.get(url) != digest:
+                failures.append(("unverified offline snapshot", key))
+        result["snapshot_art_entries"] = sum(a["resource"].startswith("snapshot_") for a in media)
+        for url in sorted(used - valid.keys()):
             failures.append(("unverified image URL", url))
-        result["checked_remote_references"] = len(used & valid)
+        result["checked_remote_references"] = len(used & valid.keys())
         result["missing_art_entries"] = sum(not a["reference"] for a in media)
         result["bundled_art_entries"] = sum(bool(a["resource"]) for a in media)
         result["probe_snapshot_sha256"] = hashlib.sha256(probes.read_bytes()).hexdigest()

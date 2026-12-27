@@ -5,9 +5,7 @@ import android.content.res.Resources;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
 
-/**
- * Optional artwork packaged with the private Beta. Resource IDs are queried once per visible crest.
- */
+/** Packaged artwork is resolved lazily, once per visible reference and theme. */
 final class CrestResources {
   private final Resources res;
   final CrestIndex index;

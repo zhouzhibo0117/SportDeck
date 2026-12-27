@@ -71,7 +71,7 @@ final class CrestGallery {
       }
     }
     verifyHornets();
-    return names.size() * 4 + trophies();
+    return names.size() * 4 + (context.getPackageName().endsWith(".beta") ? trophies() : 0);
   }
 
   // Coordinates in the reviewed 300-unit view box. Test actual Android alpha,

@@ -10,7 +10,7 @@ Run `./gradlew --configure-on-demand :core:check` for core tests or `./gradlew :
 
 ### SDK harness
 
-This branch builds **SportDeck** (`tv.sportdeck.live`). The APK budget is 1,664 KiB. Release builds load artwork on demand and exclude private media packs. See [signing and release](#release-checklist) for the release workflow.
+This branch builds **SportDeck** (`tv.sportdeck.live`). The application budget is 1,664 KiB plus the offline crest allowance. Signed stable builds require the complete pack and stay within the 64 MiB update limit. See [signing and release](#release-checklist) for the release workflow.
 
 The harness runs without a Gradle download. Install Python 3.9 or newer. The desktop suite uses JSON-java 20250107, which the commands below fetch and verify. Run them from the repository root on Linux or WSL.
 
@@ -28,21 +28,22 @@ The APK appears under `dist/`. Disposable builds have a `-local.apk` suffix. Use
 
 ### Local crest library
 
-The following procedure applies only to a private build configured with the separate Beta ID. Stable builds ignore the external pack. Use only artwork you have permission to use.
+The SDK harness reads `SPORTDECK_CRESTS` for the stable app and the viewer Beta. It requires the full directory for a signed stable upgrade. Without it, an unsigned-source checkout can still build a disposable development APK with on-demand media. The separate `SPORTDECK_BETA_CRESTS` variable selects the older, partial viewer pack only when the full pack is unset. Use only artwork you have permission to use.
 
-1. Use Node.js 20 or newer and install `@resvg/resvg-js@2.6.2` and `pngjs@7.0.0` in a separate tools directory.
+1. Use Node.js 26 with `@resvg/resvg-js@2.6.2`, `pngjs@7.0.0` and `sharp@0.35.6` in a separate tools directory for the complete pack.
 2. Each line in [the index](../tools/beta_crests.tsv) records a key, optional last NBA season, SHA-256 and source URL. Name each input after the key with the URL's original extension. The build verifies every file locally and never fetches artwork.
 3. The [dark variant index](../tools/beta_night.tsv) uses the same first year as the base design. For an HTTPS entry, provide `<key>_night.svg` matching the recorded digest. A palette entry uses the SHA-256 of the normalized SVG and zero-based inclusive path ranges with RGB fills. A raster entry uses the base file digest and an `ink:from=to@radius` rule with a minimum radius in percent of the image dimension. These entries need no extra files. Review each variant against its light original after a source or parser change.
 4. Review [the trim list](../tools/beta_trim.tsv) for marks outside the design. Each entry pins the normalized SVG digest and specific paths. Inspect both sizes on both themes. A white area inside a crest can be part of the design.
-5. Run the SDK check with the following environment. Leave the Beta signing variables unset for a disposable build.
+5. Store each original from the [supplemental index](../tools/crest_sources.tsv) under `provider/<sha256>` inside the external directory. Each row gives the provider key, SHA-256, exact URL and optional ink recipe. Identical content shares a file. Preserve the actual format, even for a GIF or JPEG served at a PNG URL. Revalidate identities and media whenever an address, digest or variant changes.
+6. Set the matching signing variables for an upgrade. Run the following command with the paths to the external dependencies and the complete pack.
 
 ```sh
-NODE_PATH=/external/tools/node_modules SPORTDECK_BETA_CRESTS=/external/crests python3 tools/harness.py check
+NODE_PATH=/external/tools/node_modules SPORTDECK_CRESTS=/external/crests python3 tools/harness.py check
 ```
 
-For [award images](PRIZES.md), optionally set `SPORTDECK_BETA_PRIZES` alongside `SPORTDECK_BETA_CRESTS`. The separate external directory contains one `<key>.png` per row in [the digest index](../tools/beta_prizes.tsv). The converter checks its hash, dimensions and corners. Neither external pack goes into source archives. For a new image, check the actual award, design period and recipient engraving before adding the source and digest. Refresh the coverage table from `PrizeScenarios` and test the preceding and following editions.
+For [award images](PRIZES.md) on the viewer Beta only, optionally set `SPORTDECK_BETA_PRIZES` alongside the crest variable. The separate external directory contains one `<key>.png` per row in [the digest index](../tools/beta_prizes.tsv). The converter checks its hash, dimensions and corners. Neither external pack goes into source archives. For a new image, check the actual award, design period and recipient engraving before adding the source and digest. Refresh the coverage table from `PrizeScenarios` and test the preceding and following editions.
 
-The converter keeps simple paths as Android vectors and uses a transparent rendering for SVG gradients, masks and other unsupported operations. The harness checks the complete set of drawable names. A separate allowance applies to the optional private package only. The source archive includes the recipe and checksum index. It excludes all external team artwork. A source-only build can use the same dated network references, subject to availability.
+The converter keeps simple paths as Android vectors and uses a transparent rendering for SVG gradients, masks and other unsupported operations. The harness checks the complete set of drawable names. The complete pack uses the existing 24 MiB allowance plus 36 MiB for provider artwork. Raster files use lossless WebP where helpful, up to the largest requested 512 px edge. The stable updater limit stays at 64 MiB. The source archive includes the recipe and checksum index. It excludes all external team artwork. A source-only build can use the same dated network references, subject to availability.
 
 ## Live TV maintenance
 
@@ -95,7 +96,7 @@ The [font assets](SOURCES.md#typefaces) are static TrueType files for API 23 and
 
 ### Android TV emulator
 
-The [TV regression checklist](EMULATOR_QA.md) covers rendering and Activity navigation. [emulator_suite.py](../tools/emulator_suite.py) builds a disposable test APK from `app/emulator` and shared desktop scenarios. It requires the matching external signing pair, package, version, emulator serial and Leanback support. Keep it private and never publish the test APK. The public matrix checks that every private resource is absent. Only the optional Beta pack runs drawable decode checks. The main APK includes neither instrumentation nor fixtures.
+The [TV regression checklist](EMULATOR_QA.md) covers rendering and Activity navigation. [emulator_suite.py](../tools/emulator_suite.py) builds a disposable test APK from `app/emulator` and shared desktop scenarios. It requires the matching external signing pair, package, version, emulator serial and Leanback support. Keep it private and never publish the test APK. Test the installed full APK with the [offline procedure](EMULATOR_QA.md#offline-crests). The matrix checks the compiled resources. The main APK includes neither instrumentation nor fixtures.
 
 Use a dedicated Android TV AVD for routine APK tests. Boot it with a D-pad, a 1920 × 1080 display and an empty profile on the first run. Reuse the profile for upgrade tests. Set `ANDROID_SERIAL` to its emulator serial from `adb devices`.
 
@@ -104,10 +105,11 @@ adb -s "$ANDROID_SERIAL" install -r "$APK"
 python3 tools/emulator_smoke.py --serial "$ANDROID_SERIAL" --screens dist/emulator
 ```
 
-For private Beta regression, build the matching instrumentation with `--archive` and `--draws` pointing to the local snapshots. Use the same installed APK for these runs and give each emulator a separate output directory.
+For regression, build the matching instrumentation with `--archive` and `--draws` pointing to the local snapshots. Use the same installed APK for these runs and give each emulator a separate output directory.
 
 | Arguments to the emulator suite | What to inspect |
 | --- | --- |
+| `--suite offline-crests` | Build instrumentation with `--media` pointing to the replay’s media.csv. Disconnect SportDeck on the AVD first. Run cold profile, resource and Discover checks. |
 | `--suite editions` | Include April 2016 in the draws and 2026/27 NBA steals in the rankings. Inspect six scoreboard headers plus eight bilingual, light and dark kickoff and season views. The April detail body is outside the fixture. |
 | `--suite remote --route Pedri,PedriZh,Hornets,HornetsZh` | Use the current Barcelona roster and historical 2006/07 NBA directory. Check the last national row, labels, season, transparency, both themes and return state. |
 | `--suite remote --route Jordan,JordanZh` | From the 1984/85 rookie award, inspect the single ten-year First Team entry in English dark and Chinese light. Visit 1987, select 1997 and return to the rookie row. |
@@ -160,7 +162,7 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 ### Release checklist
 
 1. Set `versionName` and increment `versionCode` in [the app module](../app/build.gradle.kts). Keep the Android version unchanged for documentation-only commits.
-2. Run the SDK checks with the release signing configuration. Verify the package name, version, signing fingerprint and APK checksum. Record the results in [verification](VERIFICATION.md).
+2. Run the SDK checks with the release signing configuration and the complete offline pack. Verify the package name, version, signing fingerprint and APK checksum. Record the results in [verification](VERIFICATION.md).
 3. Refresh the [README gallery](#readme-gallery), both guides, the changelog and project state. For a public release, set the release target in `docs/VERIFICATION.md` and point both guides at the new assets **before tagging**. Local builds may still link to the last public version.
 4. Stage the reviewed files. Run `git diff --cached --check` and `python3 tools/source_archive.py --check-git --tag v<versionName> --output-dir dist/check` with the actual tag name. Build the extracted ZIP in a clean directory and compare its APK payload with the signed build.
 5. Commit, create an annotated tag and regenerate the ZIP from a clean checkout of that tag. Push the branch and tag, check CI and upload the signed APK, the named source ZIP and their two SHA-256 files to a draft release.

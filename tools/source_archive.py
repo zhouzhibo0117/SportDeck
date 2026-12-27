@@ -49,7 +49,7 @@ FILES = (
     *("app/src/main/assets/fonts/" + name for name in FONT_ASSETS),
     "app/src/main/AndroidManifest.xml", "app/src/main/assets/names.tsv",
     "app/src/main/res/drawable/beta_banner.xml", "app/src/main/res/drawable/icon.xml", "app/src/main/res/drawable-xhdpi/banner.png",
-    "app/src/main/res/values/styles.xml", "tools/harness.py", "tools/beta_crests.cjs", "tools/beta_crests.tsv", "tools/beta_night.tsv", "tools/beta_trim.tsv", "tools/beta_prizes.tsv", "docs/PRIZES.md", "tools/identity_audit.py", "docs/IDENTITY_QA.md", "tools/emulator_smoke.py", "tools/emulator_suite.py", "tools/live_rules.py", "tools/app_updates.py", "tools/atlas.py", "tools/portrait_index.py", "tools/source_archive.py",
+    "app/src/main/res/values/styles.xml", "tools/harness.py", "tools/beta_crests.cjs", "tools/beta_crests.tsv", "tools/crest_sources.tsv", "tools/beta_night.tsv", "tools/beta_trim.tsv", "tools/beta_prizes.tsv", "docs/PRIZES.md", "tools/identity_audit.py", "docs/IDENTITY_QA.md", "tools/emulator_smoke.py", "tools/emulator_suite.py", "tools/live_rules.py", "tools/app_updates.py", "tools/atlas.py", "tools/portrait_index.py", "tools/source_archive.py",
 )
 PATTERNS = ("app/emulator/java/**/*.java", "app/src/main/java/**/*.java", "core/src/**/*.java", "tests/fixtures/*.json")
 
