@@ -82,7 +82,8 @@ final class DataHub {
   }
 
   boolean draw() {
-    return BracketSeason.supports(b.league);
+    return BracketSeason.supports(b.league)
+        && (b.league != League.NBA || b.season == 0 || b.season >= NbaPlayoffs.FIRST);
   }
 
   boolean titles() {
@@ -129,29 +130,6 @@ final class DataHub {
     if (item == CLUBS || item == PEOPLE) return t("全屏", "Expand") + "  " + label(item);
     if (item == CONTEXT && b.nbaPlayers()) return label(item) + t("  确认切换", "  OK to switch");
     return label(item);
-  }
-
-  Icon icon(int item) {
-    switch (item) {
-      case SEARCH:
-        return Icon.SEARCH;
-      case SEASON:
-        return Icon.HISTORY;
-      case CALENDAR:
-        return Icon.CALENDAR;
-      case TEAM_BOOK:
-      case CLUBS:
-        return Icon.SHIELD;
-      case PLAYER_BOOK:
-      case PEOPLE:
-        return Icon.JERSEY;
-      case DRAW:
-        return roundsFirst() ? Icon.TABLE : Icon.BRACKET;
-      case CONTEXT:
-        return Icon.FILTER;
-      default:
-        return Icon.CUP;
-    }
   }
 
   String focus() {
@@ -309,7 +287,8 @@ final class DataHub {
       }
       if (k == STAR) {
         Rankings.Row row = d.rankingRows().get(d.pick);
-        d.studio.toggle(new Subject(b.league, row.team, d.pickTeam ? null : row.athlete));
+        Subject who = new Subject(b.league, row.team, d.pickTeam ? null : row.athlete);
+        if (!LeaderHistory.open(d, who, row, true, now)) d.studio.toggle(who);
         return true;
       }
       return false;
@@ -355,7 +334,7 @@ final class DataHub {
   boolean input(Deck.Key k, long now) {
     if (k == MENU) return false;
     if (view == AWARDS) return awards.input(k);
-    if (view == BOOK) return book.input(k);
+    if (view == BOOK) return book.input(k, now);
     if (view == TABLE) return tableInput(k, now);
     if (view != HUB) return directory(k, now);
     if (cursor < 0) {
@@ -474,12 +453,16 @@ final class DataHub {
       if (key == RIGHT) d.studio.wantsKeyboard = true;
       return true;
     }
-    if (key == OK) {
+    if (key == OK || key == STAR) {
       DataIndex.Entry item = list.get(index.at);
+      if (LeaderHistory.open(d, item.subject, item.record, key == STAR, now)) return true;
+      if (key == STAR) {
+        d.studio.toggle(item.subject);
+        return true;
+      }
       d.visit(item.subject);
       carrySeason(item.year.isEmpty() ? b.season : Integer.parseInt(item.year));
-    } else if (key == STAR) d.studio.toggle(list.get(index.at).subject);
-    else {
+    } else {
       if (key == UP || key == DOWN)
         index.at = Deck.clamp(index.at + (key == UP ? -1 : 1), list.size());
       else if (key == NEXT || key == RIGHT) index.flip(1);

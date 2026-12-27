@@ -94,6 +94,12 @@ final class DetailControls {
       Rankings.Row selected = rows.get(d.pick);
       if (key == Key.RIGHT || key == Key.LEFT) d.pickTeam = key == Key.RIGHT;
       if (key == Key.OK) {
+        if (LeaderHistory.open(
+            d,
+            new Subject(b.league, selected.team, d.pickTeam ? null : selected.athlete),
+            selected,
+            false,
+            now)) return;
         d.openDirectory(d.browse.league, selected.team, d.pickTeam ? null : selected.athlete);
         d.data.carrySeason(b.season);
       }

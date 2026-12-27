@@ -60,14 +60,15 @@ public final class SummaryParser {
         if (m.state == State.PRE) {
           preview(root, m, s, id);
           JSONObject entries = find(root, "rosters", id);
+          if (!m.nba()) s.formation = entries.optString("formation");
           for (JSONObject row : list(entries, "roster"))
             if (row.optBoolean("starter"))
               s.starters.add(player(m, row, values(stats(row, "stats"), m.nba() ? NBA : FOOT)));
         } else if (m.nba()) basketballPlayers(find(box, "players", id), m, s);
         else {
           lineup(find(root, "rosters", id), m, s);
-          if (s.starters.size() == 11) s.lineup = new Formation.Layout(s);
         }
+        if (!m.nba() && s.starters.size() == 11) s.lineup = new Formation.Layout(s);
       }
       if (m.nba()) plays(root, m, result);
       else {

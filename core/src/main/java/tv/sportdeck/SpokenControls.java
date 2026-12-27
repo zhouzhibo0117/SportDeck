@@ -300,6 +300,10 @@ final class SpokenControls {
             () -> d.focusHero(2));
         identify(m.key + "/rotation");
       }
+    } else if (d.directory.current != null
+        && d.directory.current.tab == 2
+        && d.directory.current.count() > 0) {
+      d.directory.current.honours.controls(d, this);
     } else button(FocusLabels.focusLabel(d), 90, 190, 1740, 730, true, () -> {});
     if (u.screen != null || d.directory.current != null || d.tabs.selected() < 0)
       button(d.tr("返回", "Back"), 78, 34, 131, 81, false, BACK);

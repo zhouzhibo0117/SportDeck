@@ -161,9 +161,9 @@ final class CenterPainter extends Painter {
     for (int i = 0; i < count; i++) {
       float x = cx + (2 * radius - 1) * (i - (count - 1) * .5f);
       Subject who = items.next();
-      disc(x, cy, radius + 2, blend(card, color, .43f));
-      disc(x, cy, radius, card);
       if (who.player != null) {
+        disc(x, cy, radius + 2, blend(card, color, .43f));
+        disc(x, cy, radius, card);
         if (portrait(who.league, who.player, x, cy, radius * 1.6f) != Portrait.READY)
           Icon.JERSEY.draw(s, x, cy, radius * 1.1f, color);
       } else if (who.team != null) badge(who.team, x, cy, radius * 1.6f);

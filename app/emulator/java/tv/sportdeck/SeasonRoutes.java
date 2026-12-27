@@ -6,6 +6,214 @@ import static tv.sportdeck.RemoteWalk.*;
 final class SeasonRoutes {
   private SeasonRoutes() {}
 
+  static int early(RemoteWalk r) throws Exception {
+    r.competition(League.NBA);
+    r.season(1962);
+    r.ready();
+    r.expect("early standings", d -> d.browse.ranking.edition == 1962 && !d.data.draw());
+    r.key(D, R);
+    r.ready();
+    r.await(
+        "50.4 per game",
+        d ->
+            d.browse.hasRows()
+                && d.rankingRows().get(0).player.equals("Wilt Chamberlain")
+                && d.rankingRows().get(0).cells[1].equals("50.4"));
+    r.shot("early-average");
+    r.key(OK);
+    r.await(
+        "4029 points",
+        d ->
+            d.browse.hasRows()
+                && d.browse.totals
+                && d.rankingRows().get(0).cells[1].equals("4029"));
+    r.shot("early-total");
+    r.key(R, R, R);
+    r.await(
+        "unrecorded steals",
+        d ->
+            d.browse.ranking != null
+                && d.browse.ranking.metric.average() == Rankings.Metric.STL
+                && !d.browse.hasRows());
+    r.shot("early-steals");
+    return r.presses;
+  }
+
+  static int goals(RemoteWalk r) throws Exception {
+    r.competition(League.CHAMPIONS);
+    r.season(2012);
+    r.key(D, R);
+    r.await(
+        "European goal leaderboard",
+        d ->
+            d.browse.hasRows()
+                && d.browse.ranking.metric == Rankings.Metric.GOALS
+                && d.rankingRows().get(0).cells[1].equals("14"));
+    r.shot("messi-goals");
+    r.key(D, OK);
+    r.expect(
+        "linked scorer",
+        d -> d.directory.current != null && d.directory.current.athlete.en.equals("Lionel Messi"));
+    r.key(BACK);
+    r.expect("same scorer", d -> d.pick == 0 && d.browse.season == 2012);
+    return r.presses;
+  }
+
+  private static void honours(RemoteWalk r, String name) throws Exception {
+    r.await(
+        "honours ready",
+        d ->
+            d.directory.current != null
+                && d.directory.current.tab == 2
+                && d.directory.current.awards.size() > 2
+                && !d.directory.current.busy());
+    r.shot(name + "-timeline");
+    r.key(OK);
+    r.expect(
+        "grouped titles",
+        d ->
+            d.directory.current.honours.grouped
+                && d.directory.current.count() < d.directory.current.awards.size());
+    r.shot(name + "-grouped");
+    r.key(D);
+    for (int i = 0;
+        i < 30
+            && r.read(
+                d -> {
+                  Directory.Entry e = d.directory.current;
+                  return e.honours.rows().get(e.cursor[2]).size() == 1;
+                });
+        i++) r.key(D);
+    r.key(OK);
+    r.expect("multiple seasons", d -> d.menu.active() && d.menu.items.size() > 1);
+    r.shot(name + "-seasons");
+    r.key(D, OK);
+    r.expect(
+        "go to season",
+        d ->
+            !d.menu.active()
+                && !d.directory.current.honours.grouped
+                && d.directory.current.honours.active);
+    r.key(BACK, BACK);
+    r.expect("exit profile", d -> d.directory.current == null);
+  }
+
+  static int clubTitles(RemoteWalk r) throws Exception {
+    r.competition(League.NBA);
+    r.season(2012);
+    r.ready();
+    r.key(D, D, OK, R, R);
+    honours(r, "bulls");
+    r.expect("return to original row", d -> d.pick == 0 && d.browse.season == 2012);
+    return r.presses;
+  }
+
+  static int playerTitles(RemoteWalk r) throws Exception {
+    r.competition(League.NBA);
+    r.season(2013);
+    r.key(R, R, R, OK, D, OK, L);
+    honours(r, "james");
+    r.expect("return to MVP", d -> d.data.view == DataHub.AWARDS && d.data.awards.at == 1);
+    return r.presses;
+  }
+
+  static int matchPreview(RemoteWalk r) throws Exception {
+    r.tab(5);
+    r.key(PREV, OK);
+    r.expect("center search", d -> d.studio.screen.view == Studio.View.FIND);
+    for (int i = 0;
+        i < 4
+            && !r.read(d -> d.studio.selected() != null && d.studio.selected().icon == Icon.CLOCK);
+        i++) r.key(D);
+    r.key(OK);
+    r.expect(
+        "evening match preview",
+        d -> d.studio.screen != null && d.studio.screen.view == Studio.View.TONIGHT);
+    r.await("list of matches", d -> d.studio.selected() != null);
+    // An empty local evening has an explicit schedule action instead of a matchup.
+    if (r.read(d -> d.studio.selected().game == null)) {
+      r.expect("full schedule fallback", d -> d.studio.selected().icon == Icon.CALENDAR);
+      r.shot("evening-empty");
+    } else {
+      android.os.SystemClock.sleep(1800);
+      r.shot("search-match");
+    }
+    r.key(BACK);
+    r.expect(
+        "return to search",
+        d -> d.studio.screen != null && d.studio.screen.view == Studio.View.FIND);
+    return r.presses;
+  }
+
+  static int shared(RemoteWalk r) throws Exception {
+    r.competition(League.WORLD);
+    r.season(1998);
+    r.key(D, R, R);
+    r.await(
+        "six joint leaders",
+        d ->
+            d.browse.hasRows()
+                && d.browse.ranking.metric == Rankings.Metric.ASSISTS
+                && d.rankingRows().size() == 6);
+    r.expect("tie at first", d -> d.rankingRows().get(5).rank == 1);
+    r.shot("assists-1998");
+    r.key(D, OK);
+    r.expect("local historical record", d -> d.menu.active());
+    r.key(BACK);
+    r.expect(
+        "same World Cup edition", d -> !d.menu.active() && d.pick == 0 && d.browse.season == 1998);
+    return r.presses;
+  }
+
+  static int vintage(RemoteWalk r) throws Exception {
+    r.competition(League.NBA);
+    r.season(1995);
+    r.ready();
+    r.key(D, D);
+    for (int i = 0; i < 16 && !r.read(d -> "14".equals(d.rankingRows().get(d.pick).team.id)); i++)
+      r.key(D);
+    r.expect("Heat in Eastern standings", d -> "14".equals(d.rankingRows().get(d.pick).team.id));
+    r.key(OK);
+    r.expect(
+        "original Heat artwork",
+        d ->
+            d.directory.current != null
+                && SeasonMarks.design(SeasonMarks.preferred(d.directory.current.team.logo))
+                    .equals("MIA1989"));
+    android.os.SystemClock.sleep(2800);
+    r.shot("heat-1995");
+    r.key(BACK);
+    r.expect("return to standings", d -> d.browse.season == 1995 && d.pick >= 0);
+    return r.presses;
+  }
+
+  static int night(RemoteWalk r) throws Exception {
+    r.competition(League.NBA);
+    r.season(2012);
+    r.await("2012 standings", d -> d.browse.hasRows() && d.browse.ranking.edition == 2012);
+    r.key(D, D);
+    android.os.SystemClock.sleep(3500);
+    r.shot("east");
+    for (String id : new String[] {"4", "14"}) {
+      for (int i = 0; i < 30 && !r.read(d -> id.equals(d.rankingRows().get(d.pick).team.id)); i++)
+        r.key(D);
+      r.expect("2012 team " + id, d -> id.equals(d.rankingRows().get(d.pick).team.id));
+      r.key(OK);
+      r.expect(
+          "season identity",
+          d ->
+              d.directory.current != null
+                  && id.equals(d.directory.current.team.id)
+                  && d.directory.current.squadEdition == 2012
+                  && HistoricalTeams.allowed(d.directory.current.team.logo));
+      android.os.SystemClock.sleep(2000);
+      r.shot(id.equals("4") ? "bulls" : "heat");
+      r.key(BACK);
+      r.expect("return to standings", d -> d.browse.season == 2012 && d.pick >= 0);
+    }
+    return r.presses;
+  }
+
   static int bobcats(RemoteWalk r) throws Exception {
     r.competition(League.NBA);
     r.season(2012);

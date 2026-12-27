@@ -1,6 +1,29 @@
 # Release verification
 
-2026-12-27 · SportDeck 1.0.0 · version code 46 · `tv.sportdeck.live`
+2026-12-27 · SportDeck 1.0.1 · version code 47 · `tv.sportdeck.live`
+
+## 1.0.1 checks
+
+The signed release candidate is 1,303,825 bytes with SHA-256 `841c606b7f20079875f7d80e704c70d977dfc5123ae36413c4c932a3c045b791`. Its Android certificate matches the 1.0.0 release. Version code 47 retains the stable package, update keys and Android TV launcher. The SDK harness passed 34,064 checks before packaging. No physical TV run is implied.
+
+### Development regression before signing
+
+2026-12-27 · Development builds used a dedicated Android TV API 36 emulator, local signing and the source tree described in [State](STATE.md). The following results describe that pre-release run.
+
+| Check | Result |
+| --- | --- |
+| Desktop | The final source passed 34,064 scenarios, assertions and remote transitions. It built below the 1,280 KiB limit. All 8,397 early player seasons were compared with the row representation after column packing. |
+| Android TV fixtures | The final build checked 802 frames and 36,676 labels with both languages, themes, larger text, long names, reduced motion, placeholder and Back cases. Fixed tests include delayed award data and retaining the earlier selected edition across grouping. |
+| Android TV controls | The matrix covered 29 competitions, 640 season choices including Latest, 2,420 season and metric requests, 12,493 directional inputs, 1,065 virtual clicks, 112 further clicks across 25 secondary views and 1,484 champion profile round trips. It checked 28,564 frames and 1,081,775 labels. These are automated control observations. |
+| Online rankings | Across 29 competitions the emulator sent 891 remote key events, visited 89 current queries and opened 621 pages with 4,264 rows. The Asian Cup 2027 and EURO Qualifiers 2028 goal and assist lists returned no players. These four current lists are tracked separately from the historical coverage totals. |
+| Draws | Replay verified the NBA 1984–2026, Champions League 2003–2026 and Copa América 2021 test editions, including 4,678 Champions League matches. Years are edition identifiers. |
+| Historical replay | The final data catalog replayed 2,331 queries and checked 84,276 frames and 7,930,414 labels across language, theme and size combinations. 2,095 queries supplied 119,289 records in 16,451 pages. Of 230 empty results, 140 have no applicable stat or group stage. The remaining 90 and six rejected requests are [listed by edition](EMULATOR_QA.md#历史查询复核). |
+| On-screen navigation | A complete 28-route run produced 91 screenshots and 1,039 remote events. A subsequent host connection ended before the automation session could disconnect. That incomplete run is excluded. Rechecks in smaller groups covered standings, date and name search, the evening matchup preview, period marks, Bobcats, award views and returning from profiles. |
+| Final interaction checks | On the installed local build, both Bulls views showed six titles. With all sources settled, both James views showed 47 records in this sample. Online data can change. Tested an empty evening, restored connectivity after a network outage, entered “Clippers” via the TV input dialog, previewed a live game and a final, opened Indiana against LA and returned to the same result. Both team crests rendered without the extra circular background. |
+| Football lineups | A sample of 105 matches included 204 complete starting elevens across 14 formations. Six sides lacked a starting eleven. A reduced [real fixture](../tests/fixtures/formation-401878732.json) checks both teams in multiple match states. With the actual remote controls, opened Newcastle United v Manchester City, switched the pitch and names, selected Nico González, opened his profile and returned to his selected marker. |
+| Crest review | Inspected a desktop comparison of 171 historical designs. Compared 2011/12 Chicago and Miami with the released version on the emulator, then checked 1994/95 Miami independently. Keep period artwork, app-specific adjustments and official dark SVGs distinct. No official dark variant is assumed for every season. |
+
+A query with records can still cover only the published leaders. Missing player IDs, incomplete award series and unreliable remote media remain possible. A successful replay checks the software against its inputs. It cannot establish the accuracy of every source, live decoder performance, TV speaker sync or network conditions in the living room.
 
 ## 1.0.0 checks
 
@@ -153,22 +176,22 @@ For Beta 1, a short launch, keyboard, search, game detail and playoff trace had 
 
 ## Release files
 
-Release links target `1.0.0`.
+Release links target `1.0.1`.
 
-[1.0.0 release](../../../releases/tag/v1.0.0) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[1.0.1 release](../../../releases/tag/v1.0.1) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-0.15.0.apk](../../../releases/download/v0.15.0/SportDeck-0.15.0.apk) · 951,495 bytes | [SHA-256](../../../releases/download/v0.15.0/SportDeck-0.15.0.apk.sha256) |
-| [SportDeck-0.15.0-source.zip](../../../releases/download/v0.15.0/SportDeck-0.15.0-source.zip) | [SHA-256](../../../releases/download/v0.15.0/SportDeck-0.15.0-source.zip.sha256) · generated from the tag |
+| [SportDeck-1.0.1.apk](../../../releases/download/v1.0.1/SportDeck-1.0.1.apk) · 1,303,825 bytes | [SHA-256](../../../releases/download/v1.0.1/SportDeck-1.0.1.apk.sha256) |
+| [SportDeck-1.0.1-source.zip](../../../releases/download/v1.0.1/SportDeck-1.0.1-source.zip) | [SHA-256](../../../releases/download/v1.0.1/SportDeck-1.0.1-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-0.15.0.apk.sha256
-sha256sum -c SportDeck-0.15.0-source.zip.sha256
-apksigner verify --print-certs SportDeck-0.15.0.apk
+sha256sum -c SportDeck-1.0.1.apk.sha256
+sha256sum -c SportDeck-1.0.1-source.zip.sha256
+apksigner verify --print-certs SportDeck-1.0.1.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-0.15.0.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-1.0.1.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
 

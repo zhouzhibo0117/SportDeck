@@ -139,7 +139,9 @@ final class ArchiveSearch {
   // A tournament draw can exist years before its first complete player or standings table.
   private void drawRow(League league, int year) {
     long now = System.currentTimeMillis();
-    if (!BracketSeason.supports(league) || year > BracketSeason.latest(league, now)) return;
+    if (!BracketSeason.supports(league)
+        || year > BracketSeason.latest(league, now)
+        || league == League.NBA && year < NbaPlayoffs.FIRST) return;
     boolean old =
         league == League.NBA && year >= NbaPlayoffs.FIRST
             || FootballEuro.covers(league, year)

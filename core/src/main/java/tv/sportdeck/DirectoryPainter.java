@@ -30,7 +30,7 @@ final class DirectoryPainter extends Painter {
           TABS[i],
           e.title(d, i),
           i == e.tab,
-          i == e.tab && !squad && !e.career.active());
+          i == e.tab && !squad && !e.career.active() && !(e.tab == 2 && e.honours.active));
     if (e.person() && e.league.basketball() && e.tab == 1)
       heading(
           Icon.INSIGHTS,
@@ -58,6 +58,23 @@ final class DirectoryPainter extends Painter {
       else if (e.tab == 1) new RecordPainter(s, d, now, e).seasons();
       else if (e.tab == 2) new RecordPainter(s, d, now, e).honours();
       else new RosterPainter(s, d, now).draw(e);
+    }
+    if (e.tab == 2 && e.count() > 0) {
+      boolean rows = e.honours.active;
+      footer(
+          Icon.CUP,
+          e.honours.mode(d),
+          hint(Icon.LEFTRIGHT, "切换栏目", "Tabs"),
+          rows
+              ? hint(Icon.UPDOWN, "选择记录", "Select record")
+              : hint(Icon.DOWN, "浏览荣誉", "Select honour"),
+          rows
+              ? hint(Icon.OK, "展开详情", "View details")
+              : e.honours.grouped
+                  ? hint(Icon.OK, "按时间显示", "Show timeline")
+                  : hint(Icon.OK, "合并同一荣誉", "Group by honour"),
+          rows ? hint(Icon.RETURN, "返回栏目", "Tabs") : new Hint(Icon.RETURN, backLabel()));
+      return;
     }
     if (e.career.active()) {
       boolean linked = e.career.destination(d) != null;
@@ -318,7 +335,7 @@ final class DirectoryPainter extends Painter {
           5,
           Icon.CUP,
           t("已收录冠军", "Indexed titles"),
-          e.awards.isEmpty() ? "" : String.valueOf(e.awards.size()));
+          e.awards.isEmpty() ? "" : String.valueOf(HonourList.count(e.awards)));
       heading(Icon.JERSEY, t("阵容构成", "Squad by position"), 853, 459, 833, 31, ink);
       if (r == null || r.players.isEmpty()) {
         mid(

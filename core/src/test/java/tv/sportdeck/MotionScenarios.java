@@ -313,8 +313,8 @@ final class MotionScenarios {
     e.awards.add(new Archive.Award("MVP", "2025", "", ""));
     e.awards.add(new Archive.Award("Team title", "2025", "Denver", "nba"));
     draw(deck, now + 1300);
-    new ArchiveTools(deck, e).honours();
-    deck.menu.choose(0);
+    e.honours.input(deck, Deck.Key.DOWN);
+    e.honours.input(deck, Deck.Key.OK);
     check(
         deck.menu.yearAwards
             && deck.menu.items.size() == 2

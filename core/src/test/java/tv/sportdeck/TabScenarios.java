@@ -213,6 +213,24 @@ final class TabScenarios {
   }
 
   void honours() throws Exception {
+    List<Archive.Award> nba = PlayerHonours.read(data.names, League.NBA, "1966");
+    check(
+        nba.stream()
+            .anyMatch(
+                a ->
+                    a.title.equals("Finals MVP")
+                        && a.years.equals("2012")
+                        && a.team.endsWith("Heat")),
+        "verified NBA individual title with season club");
+    check(
+        PlayerHonours.nbaType("MVP") == AwardType.MVP
+            && PlayerHonours.nbaType("All-NBA 1st Team") == AwardType.ALL1,
+        "feed and catalog have common award keys");
+    check(
+        RecordPainter.awardName(
+                new Archive.Award("NBA Cup All-Tournament Team", "2023", "", ""), false, true)
+            .equals("NBA 杯最佳阵容"),
+        "localized NBA awards");
     List<Archive.Award> list = PlayerHonours.read(data.names, League.LIGA, "231828");
     check(
         list.size() == 25 && list.stream().filter(a -> a.competition.isEmpty()).count() == 7,
@@ -235,16 +253,41 @@ final class TabScenarios {
     check(e.awards.size() == 25, "merge by competition and season end");
     keys(LEFT);
     check(e.tab == 2, "honours reachable from the overview");
+    e.pending.add("bio");
+    d.english = true;
+    draw();
+    check(
+        surface.labels.stream().anyMatch(s -> s.contains("Loading more")),
+        "in-flight award sources are visible");
+    e.pending.remove("bio");
+    int count = HonourList.count(e.awards);
     for (boolean en : new boolean[] {true, false}) {
       d.english = en;
       for (int i = 0; i < e.pages(); i++) {
         draw();
         if (i == 0)
           check(surface.labels.contains(en ? "Ballon d'Or" : "金球奖"), "localized individual award");
-        keys(DOWN);
+        keys(NEXT);
       }
     }
-    keys(OK, DOWN, OK);
+    keys(OK);
+    check(e.honours.grouped && e.count() < e.awards.size(), "player trophy groups");
+    check(
+        e.honours.rows().stream().mapToInt(HonourList::count).sum() == count,
+        "same awards in either view");
+    keys(DOWN);
+    while (!e.honours.rows().get(e.cursor[2]).get(0).competition.equals("eng.1")
+        && e.cursor[2] + 1 < e.count()) keys(DOWN);
+    keys(OK);
+    check(
+        d.menu.items.size() == 4 && d.menu.items.get(0).label.equals("2024"), "four league titles");
+    keys(OK);
+    check(
+        !e.honours.grouped
+            && e.honours.active
+            && e.honours.rows().get(e.cursor[2]).get(0).years.equals("2024"),
+        "restore edition in timeline");
+    keys(OK);
     check(d.menu.items.size() == 5, "2024 timeline");
     surface.requested.clear();
     draw();
@@ -256,6 +299,17 @@ final class TabScenarios {
     check(d.menu.items.get(4).award.competition.equals("eng.shield"), "last row links to a shield");
 
     keys(OK, BACK);
+    int older = -1;
+    for (int i = 0; i < e.count(); i++) {
+      Archive.Award a = e.honours.rows().get(i).get(0);
+      if (a.competition.equals("eng.1") && a.years.equals("2021")) older = i;
+    }
+    check(older >= 0, "earlier trophy");
+    e.cursor[2] = older;
+    keys(OK, OK);
+    check(e.cursor[2] == older && !e.honours.grouped, "group toggle preserves older edition");
+    check(HonourList.year("1999–00").equals("2000"), "century boundary and long dash");
+    keys(BACK);
     check(d.directory.current == null, "leave honours");
   }
 

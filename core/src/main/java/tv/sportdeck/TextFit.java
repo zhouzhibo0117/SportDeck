@@ -18,6 +18,7 @@ final class TextFit {
       int align,
       int ink) {
     if (value == null || value.isEmpty() || room <= 0 || size <= 0) return;
+    value = clean(value);
     float width = s.measure(value, size, strong);
     if (width > room) {
       float floor = Math.min(20, size);
@@ -34,6 +35,28 @@ final class TextFit {
       }
     }
     s.label(value, x, y, size, strong, align, ink);
+  }
+
+  static void fixed(
+      Surface s, String text, float x, float y, float room, float size, int align, int color) {
+    text = clean(text);
+    if (s.measure(text, size, true) > room) {
+      if (s.measure("…", size, true) > room) return;
+      text = shorten(s, text, room, size, true);
+    }
+    s.label(text, x, y, size, true, align, color);
+  }
+
+  // Provider line breaks, soft breaks and tabs must not become boxes or new rows on Canvas.
+  static String clean(String text) {
+    for (int i = 0; i < text.length(); i++) {
+      char c = text.charAt(i);
+      if (c < ' ' || c == '\u2028' || c == '\u2029' || c == '\u200b' || c == '\ufeff')
+        return text.replaceAll("[\\u200b\\ufeff]", "")
+            .replaceAll("[\\x00-\\x1f\\u2028\\u2029 ]+", " ")
+            .trim();
+    }
+    return text;
   }
 
   private static String shorten(Surface s, String text, float room, float size, boolean strong) {
@@ -61,6 +84,7 @@ final class TextFit {
       int ink,
       float single) {
     if (text == null || text.isEmpty() || room <= 0) return;
+    text = clean(text);
     if (s.measure(text, single, true) <= room) {
       line(s, text, x, y, room, size, true, align, ink);
       return;
@@ -75,9 +99,11 @@ final class TextFit {
     String first = text.substring(0, split).trim(), last = text.substring(split).trim();
     float widest = Math.max(s.measure(first, font, true), s.measure(last, font, true));
     if (widest > room) font = Math.max(floor, font * room / widest * .99f);
-    float delta = Math.round(font * .60f);
-    line(s, first, x, y - delta, room, font, true, align, ink);
-    line(s, last, x, y + delta, room, font, true, align, ink);
+    // A narrow two-line cell must not silently shrink just one line.
+    if (s.measure(first, font, true) > room || s.measure(last, font, true) > room) font = floor;
+    float delta = Math.round(font * .63f);
+    fixed(s, first, x, y - delta, room, font, align, ink);
+    fixed(s, last, x, y + delta, room, font, align, ink);
   }
 
   private static int split(Surface s, String text, float room, float size) {

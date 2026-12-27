@@ -471,7 +471,7 @@ The individual record `medals.soccer.231828` and the season index jointly cover 
 
 ## Season awards
 
-The [catalog](../app/src/main/assets/names.tsv) contains 3,318 non-title recipient records in 348 editions of 13 competitions. The numbers count people. A shared award or an XI produces several rows. An unlisted award can be missing from this catalog even if it was presented.
+The [catalog](../app/src/main/assets/names.tsv) contains 4,143 non-title recipient records in 706 editions of 21 competitions in 1.0.1. The numbers count people. A shared award or an XI produces several rows. An unlisted award can be missing from this catalog even if it was presented.
 
 ## 逐项收录范围
 
@@ -479,29 +479,37 @@ The [catalog](../app/src/main/assets/names.tsv) contains 3,318 non-title recipie
 
 | 赛事 / Competition | 奖项和年份 / Award and edition |
 | --- | --- |
-| 德甲 · Bundesliga | 最佳球员 / Player of the Season 2020–2026 |
+| 德甲 · Bundesliga | 最佳球员 / Player of the Season 2020–2026<br>最佳射手 / Top scorer 1964–2026 |
 | NBA | 常规赛 MVP / Most Valuable Player 1956–2026<br>总决赛 MVP / Finals MVP 1969–2026<br>最佳防守球员 / Defensive Player 1983–2026<br>最佳新秀 / Rookie of the Year 1953–2026<br>最佳第六人 / Sixth Man 1983–2026<br>进步最快球员 / Most Improved Player 1986–2026<br>关键球员 / Clutch Player 2023–2026<br>最佳教练 / Coach of the Year 1963–2026<br>最佳管理者 / Executive of the Year 1973–2026<br>东部决赛 MVP / East Finals MVP 2022–2026<br>西部决赛 MVP / West Finals MVP 2022–2026<br>全明星赛 MVP / All-Star Game MVP 1951–1998, 2000–2026<br>NBA 杯 MVP / NBA Cup MVP 2024–2026<br>最佳阵容 · 一阵 / All-NBA First Team 1947–2026<br>最佳阵容 · 二阵 / All-NBA Second Team 1947–2026<br>最佳阵容 · 三阵 / All-NBA Third Team 1989–2026<br>最佳防守 · 一阵 / All-Defensive First Team 1969–2026<br>最佳防守 · 二阵 / All-Defensive Second Team 1969–2026<br>最佳新秀 · 一阵 / All-Rookie First Team 1963–2026<br>最佳新秀 · 二阵 / All-Rookie Second Team 1989–2026<br>NBA 杯最佳阵容 / NBA Cup All-Tournament 2024–2026<br>最佳拼搏奖 / Hustle Award 2017–2026<br>最佳队友 / Teammate of the Year 2013–2026<br>体育道德奖 / Sportsmanship 1996–2026<br>肯尼迪公民奖 / J. Walter Kennedy Citizenship 1975–2020, 2023–2024<br>社会正义奖 / Social Justice Champion 2021–2026 |
 | 英超 · Premier League | 最佳球员 / Player of the Season 1995–2026<br>最佳教练 / Coach of the Year 1994–2026<br>金靴奖 / Golden Boot 1993–2026<br>金手套奖 / Golden Glove 2005–2026<br>助攻王 / Playmaker 2018–2026<br>最佳年轻球员 / Young Player 2020–2026 |
-| 意甲 · Serie A | 最佳球员 / Player of the Season 2019–2026 |
+| 意甲 · Serie A | 最佳球员 / Player of the Season 2019–2026<br>最佳防守球员 / Defensive Player 2019–2026<br>最佳射手 / Top scorer 1947–2026<br>最佳门将 / Goalkeeper of the Year 2019–2026<br>最佳中场 / Best Midfielder 2019–2026<br>最佳前锋 / Best Forward 2019–2026<br>最佳年轻球员 / Young Player 2019–2026 |
 | 西甲 · LaLiga | 最佳球员 / Player of the Season 2009–2016, 2024–2026<br>皮奇奇奖 / Pichichi Trophy 1929–1936, 1940–2026 |
-| 法甲 · Ligue 1 | 最佳球员 / Player of the Season 1994–2019, 2021–2026 |
+| 法甲 · Ligue 1 | 最佳球员 / Player of the Season 1994–2019, 2021–2026<br>最佳射手 / Top scorer 1946–2026<br>最佳门将 / Goalkeeper of the Year 2002–2019, 2021–2026<br>最佳年轻球员 / Young Player 1994–2019, 2021–2026 |
 | 欧冠 · Champions League | 最佳球员 / Player of the Season 2022–2026<br>最佳年轻球员 / Young Player 2022–2025<br>最佳突破球员 / Revelation of the Season 2026<br>最佳阵容 / Team of the Season 2024–2026 |
 | 世界杯 · World Cup | 金球奖 / Golden Ball 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>金靴奖 / Golden Boot 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>金手套奖 / Golden Glove 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>最佳年轻球员 / Young Player 2006, 2010, 2014, 2018, 2022, 2026 |
-| 欧洲杯 · EURO | 最佳球员 / Player of the Season 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024<br>最佳年轻球员 / Young Player 2016, 2020, 2024 |
-| 欧联杯 · Europa League | 最佳球员 / Player of the Season 2017–2026 |
+| 欧洲杯 · EURO | 最佳球员 / Player of the Season 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024<br>金靴奖 / Golden Boot 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024<br>最佳年轻球员 / Young Player 2016, 2020, 2024 |
+| 欧联杯 · Europa League | 最佳球员 / Player of the Season 2017–2026<br>最佳年轻球员 / Young Player 2022–2025<br>最佳突破球员 / Revelation of the Season 2026 |
 | 欧协联 · Conference League | 最佳球员 / Player of the Season 2022–2026<br>最佳年轻球员 / Young Player 2022–2026<br>最佳阵容 / Team of the Season 2022–2026 |
-| 美职联 · MLS | 最佳球员 / Player of the Season 1996–2026 |
+| 欧国联 · Nations League | 决赛阶段最佳球员 / Player of the Finals 2019, 2021, 2023, 2025<br>最佳年轻球员 / Young Player 2019 |
+| 英格兰联赛杯 · EFL Cup | 艾伦·哈达克奖 · 决赛最佳球员 / Alan Hardaker Trophy 1990–2026 |
+| 德国杯 · DFB-Pokal | 最佳射手 / Top scorer 1990–2026 |
+| 亚洲杯 · Asian Cup | 最佳球员 / Player of the Season 1972, 1976, 1984, 1988, 1992, 1996, 2000, 2004, 2007, 2011, 2015, 2019, 2023<br>最佳射手 / Top scorer 1972, 1976, 1980, 1984, 1988, 1992, 1996, 2000, 2004, 2007, 2011, 2015, 2019, 2023<br>最佳门将 / Goalkeeper of the Year 1984, 1988, 1996, 2000, 2007, 2015, 2019, 2023 |
+| 世俱杯 · Club World Cup | 金球奖 / Golden Ball 2000, 2005–2023, 2025<br>银球奖 / Silver Ball 2000, 2005–2023, 2025<br>铜球奖 / Bronze Ball 2000, 2005–2023, 2025 |
+| 美洲杯 · Copa América | 最佳球员 / Player of the Season 1987, 1989, 1991, 1993, 1995, 1997, 1999, 2001, 2004, 2007, 2011, 2016, 2019, 2021, 2024<br>最佳射手 / Top scorer 1987, 1989, 1991, 1993, 1995, 1997, 1999, 2001, 2004, 2007, 2011, 2015–2016, 2019, 2021, 2024<br>最佳门将 / Goalkeeper of the Year 2011, 2015–2016, 2019, 2021, 2024<br>最佳年轻球员 / Young Player 2007, 2011, 2015 |
+| 美职联 · MLS | 最佳球员 / Player of the Season 1996–2026<br>最佳防守球员 / Defensive Player 1996–2026<br>最佳新秀 / Rookie of the Year 1996–2019<br>金靴奖 / Golden Boot 2005–2026<br>最佳门将 / Goalkeeper of the Year 1996–2025<br>最佳新援 / Newcomer of the Year 2007–2026<br>最佳年轻球员 / Young Player 2020–2026 |
 | 英冠 · Championship | 最佳球员 / Player of the Season 2006–2026<br>最佳教练 / Coach of the Year 2021–2026<br>最佳年轻球员 / Young Player 2022–2026 |
+| 德乙 · 2. Bundesliga | 最佳射手 / Top scorer 2007–2026 |
+| 法乙 · Ligue 2 | 最佳球员 / Player of the Season 1994–2005, 2007–2019, 2021–2026<br>最佳门将 / Goalkeeper of the Year 2002–2019, 2021–2026 |
 
-**只收录球队冠军的 14 项赛事** 包括西乙、意乙、德乙、法乙、欧国联、英格兰足总杯、英格兰联赛杯、西班牙国王杯、德国杯、意大利杯、法国杯、亚洲杯、世俱杯和美洲杯。欧洲杯预选赛、世预赛欧洲区是资格赛，没有单列冠军或个人奖项。部分球员个人档案有独立核验过的荣誉，例如罗德里的世俱杯金球奖。这不代表该赛事已收齐历届得主。
+**只有球队冠军的六项赛事** 为西乙、意乙、英格兰足总杯、西班牙国王杯、意大利杯和法国杯。两项欧洲区预选赛没有单独的冠军或个人奖项。部分已收录赛事也只有一种个人记录，例如德乙最佳射手、英格兰联赛杯决赛最佳球员。最佳射手只在有独立历届名单时收录，和正式金靴奖分开。
 
-**打开档案** 在「数据 → 赛季奖项」按确认。足球 501 条球员记录里，403 条直达 240 位球员的在线档案，98 条打开 65 位历史球员的本地资料，可查看获奖赛季并进入当时的球队。39 条教练记录可查历届得主。NBA 有 2,262 条直达球员的记录，另 516 条包含教练、管理者及未核准球员身份的记录，保留同奖历届名单。返回时保留赛季和焦点。
+**打开档案** 在「数据 → 赛季奖项」按确认。足球 1,326 条球员记录里，834 条关联 482 个在线球员 ID，492 条关联 382 个本地档案标识，可查看获奖赛季并进入当时的球队。39 条教练记录可查历届得主。NBA 有 2,262 条直达球员的记录，另 516 条包含教练、管理者及未核准球员身份的记录，保留同奖历届名单。返回时保留赛季和焦点。
 
 ## Award sources and identities
 
-The table gives the actual closing years in this release. The four second divisions outside England, six domestic cups, Nations League, Asian Cup, Club World Cup and Copa América have team titles only in this view. Neither European qualifier has a champion. Some player profiles have independently sourced honours that do not constitute an edition list.
+The table lists the closing years present in this checkout. Segunda División, Serie B, FA Cup, Copa del Rey, Coppa Italia and Coupe de France have team titles only. Neither European qualifier has a champion. Some player profiles have independently sourced honours that do not constitute an edition list.
 
-Football uses `name~athleteId~teamId` for 403 linked rows and `name~@localKey~teamId` with optional appearances and goals for 98 archival rows. Never send a local key to a remote athlete or portrait service. The 39 manager records use award history. For the NBA, 2,262 profile links have verified season and team identity. The other 516 records include coaches, executives and unverified identities. Team honours remain separate from personal awards.
+Football uses `name~athleteId~teamId` for 834 linked rows and `name~@localKey~teamId` with optional appearances and goals for 492 archival rows. Never send a local key to a remote athlete or portrait service. The 39 manager records use award history. For the NBA, 2,262 profile links have verified season and team identity. The other 516 records include coaches, executives and unverified identities. Team honours remain separate from personal awards.
 
 Historical spellings and clubs were checked against [Spanish top scorers](https://www.rsssf.org/tabless/spantops.html). The [2025/26 Conference League selection](https://www.uefa.com/uefaconferenceleague/news/02a5-20bbaea391dc-99c028b3e7fb-1000--202526-uefa-conference-league-team-of-the-season/) includes [Shakhtar defender Pedrinho](https://shakhtar.com/en/news/2023/july/19_news/19_pedrinho-is-shakhtar-player/). Keep his profile distinct from the midfielder with the same display name.
 
@@ -515,3 +523,11 @@ Historical spellings and clubs were checked against [Spanish top scorers](https:
 | Champions League | Award series from 2022, [young player](https://www.uefa.com/uefachampionsleague/news/029a-1de593e81763-a1312db28c5a-1000--desire-doue-named-2024-25-uefa-champions-league-young-playe/) and UEFA XIs for [2024](https://www.uefa.com/uefachampionsleague/news/028e-1b0b073031ef-cb7193efc2dc-1000--2023-24-team-of-the-season/), [2025](https://www.uefa.com/uefachampionsleague/news/029a-1de594e11846-742ee836b971-1000--2024-25-champions-league-team-of-the-season/) and [2026](https://www.uefa.com/uefachampionsleague/news/02a5-20c1d7d33d69-be4f6ab11b0a-1000/). |
 | Other UEFA | [Europa League from 2017](https://www.uefa.com/uefaeuropaleague/news/02a5-20ada4582a19-a671041d6e0e-1000--morgan-rogers-named-2025-26-uefa-europa-league-player-of-/), [Conference League from 2022](https://www.uefa.com/uefaconferenceleague/news/0298-1d6e887134f4-450771540b4a-1000--uefa-conference-league-winners-best-players-goals-and-team/) and [EURO from 1996](https://www.uefa.com/uefaeuro/history/news/028f-1b5e5d20015d-63e00bbe0723-1000/). |
 | MLS and World Cup | [MLS MVP history](https://www.mlssoccer.com/news/inter-miami-cf-forward-lionel-messi-voted-2026-landon-donovan-mls-mvp) and [World Cup awards](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/award-winners). Golden Ball and top scorer from 1982, goalkeeper from 1994, young player from 2006. |
+
+### Additional series in 1.0.1
+
+Treat each listed winner as a recipient in one edition. Shared honours, teams of the season and top scorers have separate records. Independent published season lists support the top scorer category. A ranking alone does not confer a trophy. Local profile keys include the club where needed to separate unverified identities. Their count is not a distinct person count.
+
+- [EFL final awards](https://www.efl.com/competitions/carabao-cup/previous-finals/) and the [Alan Hardaker Trophy index](https://en.wikipedia.org/wiki/Alan_Hardaker_Trophy) identify the player of the final. Compare the [official 2023/24 Bundesliga 2 goals](https://www.bundesliga.com/en/2bundesliga/stats/players/goals/2023-2024) with the [season list](https://de.wikipedia.org/wiki/Liste_der_Torsch%C3%BCtzenk%C3%B6nige_der_2._Fu%C3%9Fball-Bundesliga). Preserve all tied winners.
+- Scoring histories for [Germany](https://de.wikipedia.org/wiki/Liste_der_Torsch%C3%BCtzenk%C3%B6nige_der_Fu%C3%9Fball-Bundesliga), [the German cup](https://en.wikipedia.org/wiki/DFB-Pokal_top_scorers), [Italy](https://en.wikipedia.org/wiki/List_of_Serie_A_top_scorers) and [France](https://en.wikipedia.org/wiki/List_of_Ligue_1_top_scorers) complement the [Serie A awards](https://en.wikipedia.org/wiki/Serie_A_Awards) and [UNFP winners](https://fr.wikipedia.org/wiki/Troph%C3%A9es_UNFP_du_football).
+- [MLS newcomer](https://en.wikipedia.org/wiki/MLS_Newcomer_of_the_Year_Award) and [young player](https://en.wikipedia.org/wiki/MLS_Young_Player_of_the_Year_Award) lists retain the original rookie category. International series include [the Club World Cup](https://en.wikipedia.org/wiki/FIFA_Club_World_Cup_awards), [Asian Cup](https://en.wikipedia.org/wiki/AFC_Asian_Cup_awards), [Copa América](https://en.wikipedia.org/wiki/Copa_Am%C3%A9rica_awards) and [Nations League](https://en.wikipedia.org/wiki/UEFA_Nations_League). [The 2021 joint award](https://www.foxsports.com/articles/soccer/messi-and-neymar-picked-as-best-players-at-copa-america) includes Messi and Neymar.

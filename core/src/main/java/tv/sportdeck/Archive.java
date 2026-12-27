@@ -86,6 +86,7 @@ final class Archive {
 
   static final class Award {
     final String title, years, team, competition, titleZh, teamZh;
+    final int count;
 
     Award(String title, String years, String team, String competition) {
       this(title, years, team, competition, "", "");
@@ -106,6 +107,18 @@ final class Archive {
         String competition,
         String titleZh,
         String teamZh) {
+      this(title, years, team, competition, titleZh, teamZh, 1);
+    }
+
+    Award(
+        String title,
+        String years,
+        String team,
+        String competition,
+        String titleZh,
+        String teamZh,
+        int count) {
+      this.count = count;
       this.titleZh = titleZh;
       this.teamZh = teamZh;
       this.title = title;
@@ -248,14 +261,25 @@ final class Archive {
       String name = field(row, "name");
       if (name.isEmpty()) continue;
       JSONArray seasons = row.optJSONArray("seasons");
-      StringBuilder years = new StringBuilder();
+      Set<String> editions = new LinkedHashSet<>();
       for (int i = 0; seasons != null && i < seasons.length(); i++) {
-        if (i > 0) years.append("  ·  ");
-        years.append(seasons.optString(i));
+        String season = seasons.optString(i, "").trim();
+        if (!season.isEmpty()) editions.add(season);
       }
-      bio.awards.add(
-          new Award(
-              name, years.length() > 0 ? years.toString() : field(row, "displayCount"), "", ""));
+      if (editions.isEmpty()) editions.add("");
+      String teamTitle = league.basketball() && name.equalsIgnoreCase("NBA Champion") ? "nba" : "";
+      AwardType type = league.basketball() ? PlayerHonours.nbaType(name) : null;
+      for (String season : editions) {
+        String title = type == null ? name : type.text(true);
+        String zh = type == null ? "" : type.text(false);
+        // Some profiles report only "3x". A count is never a season.
+        String times = field(row, "displayCount");
+        int count =
+            season.isEmpty() && times.matches("[1-9][0-9]?[x×]")
+                ? Integer.parseInt(times.substring(0, times.length() - 1))
+                : 1;
+        bio.awards.add(new Award(title, season, "", teamTitle, zh, "", count));
+      }
     }
     return bio;
   }

@@ -243,14 +243,8 @@ final class BracketPainter extends Painter {
       for (Bracket.Tie tie : layout.graph.columns.get(i).ties) if (layout.visible(tie)) label(tie);
   }
 
-  // A current franchise nickname can be wrong for these older uniforms. Keep the
-  // full historical city and team in the strip while shortening only the tree label.
-  private static final String[] FORMER_NAMES = {"小牛", "篮网", "山猫", "超音速", "子弹", "灰熊", "黄蜂", "国王"};
-
   static String nbaName(Match.Team team) {
-    String name = Catalog.basketballLabel(team);
-    for (String shortName : FORMER_NAMES) if (name.endsWith(shortName)) return shortName;
-    return name;
+    return CardNames.nba(team, false);
   }
 
   private void label(Bracket.Tie tie) {

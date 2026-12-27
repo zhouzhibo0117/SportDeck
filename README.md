@@ -4,14 +4,14 @@
 Track six games at once, follow playoff brackets and watch live video.</p>
 
 <p align="center">
-  <a href="../../releases/tag/v1.0.0"><kbd>v1.0.0</kbd></a>
+  <a href="../../releases/tag/v1.0.1"><kbd>v1.0.1</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v1.0.0/SportDeck-1.0.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v1.0.1/SportDeck-1.0.1.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ## Explore teams, players and seasons
@@ -24,18 +24,22 @@ Track six games at once, follow playoff brackets and watch live video.</p>
 
 ![Spotlight on Bayern Munich vs Werder Bremen, with four more games along the bottom](docs/images/spotlight-en.webp)
 
+### Honours and historical seasons
+
+In team and player **Honours**, press **OK** on the tab to switch between **Timeline** and **By honour**. Press **Down** to browse and **OK** to expand a year or an award. Select a year to jump to that win. Regular-season NBA rankings and rosters start in 1946/47. Playoff brackets start in 1983/84. See [coverage and missing statistics](docs/SOURCES.md#previous-seasons).
+
 ## Install
 
 If you also use the private Beta, open **SportDeck** to check for stable updates. Each app keeps its own preferences.
 
-**Version 1.0.0 (46)** · Android TV 6.0+ · 1,135,889 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#100-checks)
+**Version 1.0.1 (47)** · Android TV 6.0+ · 1,303,825 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#101-checks)
 
 **Compatible devices** · Android TV and Google TV sets, boxes and streaming sticks that allow APK installation. Use the directional pad, OK and Back. Live video also requires a working system WebView and support for the stream’s audio and video codecs.
 
 **Running 0.13.0 or later?** Open **Settings → About SportDeck → Updates & feedback** and press **OK** to [check for updates](#check-for-updates).
 
-1. Download the [signed APK](../../releases/download/v1.0.0/SportDeck-1.0.0.apk) and [SHA-256 file](../../releases/download/v1.0.0/SportDeck-1.0.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Transfer `SportDeck-1.0.0.apk` to the device over the network or by USB. Open the file and confirm installation.
+1. Download the [signed APK](../../releases/download/v1.0.1/SportDeck-1.0.1.apk) and [SHA-256 file](../../releases/download/v1.0.1/SportDeck-1.0.1.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Transfer `SportDeck-1.0.1.apk` to the device over the network or by USB. Open the file and confirm installation.
 3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 **Upgrading from 0.12.1 or earlier?** Install the APK over your existing release to keep your follows, layouts and settings. In-app updates start with 0.13.0.
@@ -43,7 +47,7 @@ If you also use the private Beta, open **SportDeck** to check for stable updates
 <details>
 <summary>Alternative download and ADB installation</summary>
 
-The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-1.0.0.apk`.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-1.0.1.apk`.
 
 Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 
@@ -183,7 +187,7 @@ Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, ima
 
 [Android TV emulator tests](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[1.0.0 source ZIP](../../releases/download/v1.0.0/SportDeck-1.0.0-source.zip) · [SHA-256 checksum](../../releases/download/v1.0.0/SportDeck-1.0.0-source.zip.sha256)
+[1.0.1 source ZIP](../../releases/download/v1.0.1/SportDeck-1.0.1-source.zip) · [SHA-256 checksum](../../releases/download/v1.0.1/SportDeck-1.0.1-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 

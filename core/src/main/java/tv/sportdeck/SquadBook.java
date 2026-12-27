@@ -258,7 +258,7 @@ final class SquadBook {
     }
   }
 
-  boolean input(Deck.Key key) {
+  boolean input(Deck.Key key, long now) {
     if (header >= 0) {
       if (key == LEFT || key == RIGHT)
         header = Deck.clamp(header + (key == LEFT ? -1 : 1), more() ? 3 : 2);
@@ -295,6 +295,7 @@ final class SquadBook {
         return true;
       }
       Subject s = players ? rows.get(at) : new Subject(league, team(club), null);
+      if (EarlyBasketball.card(d, s.player, edition, key == STAR, now)) return true;
       if (key == STAR) d.studio.toggle(s);
       else {
         anchored = players;

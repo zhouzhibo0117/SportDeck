@@ -91,6 +91,13 @@ final class CrestInk {
     this.radius = radius / 100f;
   }
 
+  static boolean adjust(String url) {
+    return find(url) != null
+        || HistoricalTeams.allowed(url)
+        || SeasonMarks.allowed(url) && !SeasonMarks.vector(url)
+        || ClubMarks.digest(url) != null;
+  }
+
   static CrestInk find(String url) {
     return INKS.get(url);
   }

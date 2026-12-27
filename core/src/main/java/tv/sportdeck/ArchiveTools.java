@@ -41,6 +41,7 @@ final class ArchiveTools {
   }
 
   boolean handle(Key k) {
+    if (e.honours.input(d, k)) return true;
     if (e.era != null && e.tab == 0 && k == Key.OK) {
       e.tab = 1;
       return true;
@@ -103,10 +104,6 @@ final class ArchiveTools {
       if (e.failed()) d.menu.add(Icon.SYNC, t("重试", "Retry"), () -> d.directory.input(Key.OK));
       return true;
     }
-    if (e.tab == 2 && e.count() > 0) {
-      honours();
-      return true;
-    }
     return false;
   }
 
@@ -156,64 +153,6 @@ final class ArchiveTools {
     }
   }
 
-  void honours() {
-    d.menu.start(Icon.CUP, e.person() ? t("荣誉时间线", "Honours by year") : t("奖杯柜", "Trophy cabinet"));
-    Map<String, List<Archive.Award>> groups = new TreeMap<>(Collections.reverseOrder());
-    for (Archive.Award a : e.awards) {
-      String id = e.person() ? a.years : a.competition;
-      if (id.isEmpty()) id = t("未标年份", "Undated");
-      if (!groups.containsKey(id)) groups.put(id, new ArrayList<>());
-      groups.get(id).add(a);
-    }
-    for (Map.Entry<String, List<Archive.Award>> part : groups.entrySet()) {
-      String id = part.getKey();
-      List<Archive.Award> awards = part.getValue();
-      Collections.sort(awards, (a, b) -> b.years.compareTo(a.years));
-      Trophy cup = Trophy.find(id);
-      String title = cup == null ? id : cup.historyTitle(d.english);
-      Archive.Award latest = awards.get(0);
-      QuickMenu.Choice item =
-          d.menu.add(e.person() ? Icon.MEDAL : Icon.CUP, title, () -> honourYears(title, awards));
-      item.value("× " + awards.size());
-      if (!e.person()) item.award(latest).detail(t("最近夺冠  ", "Latest title  ") + latest.years);
-      else item.detail(latest.name(d.english));
-    }
-    if (e.failed()) d.menu.add(Icon.SYNC, t("重试", "Retry"), () -> d.directory.input(Key.OK));
-  }
-
-  private void honourYears(String title, List<Archive.Award> awards) {
-    d.menu.start(
-        Icon.CUP,
-        title
-            + "   ·   "
-            + (e.person() ? t("球员记录", "Player records") : t("已收录年份", "Recorded years")));
-    if (e.person()) {
-      d.menu.yearAwards = true;
-      Collections.sort(
-          awards, (a, b) -> Boolean.compare(!a.competition.isEmpty(), !b.competition.isEmpty()));
-    }
-    for (Archive.Award award : awards) {
-      boolean personal = award.competition.isEmpty();
-      QuickMenu.Choice item =
-          d.menu
-              .add(
-                  personal ? Icon.MEDAL : Icon.CUP,
-                  e.person() ? award.name(d.english) : award.years,
-                  () -> {
-                    int i = e.awards.indexOf(award);
-                    if (i >= 0) e.cursor[2] = i;
-                  })
-              .award(award);
-      if (e.person()) {
-        item.value(personal ? t("个人奖项", "Individual") : t("球队冠军", "Team title"));
-        if (!personal) item.detail(award.side(d.english));
-      } else {
-        Trophy trophy = Trophy.find(award.competition);
-        if (trophy != null) item.detail(trophy.title(d.english, award.years));
-      }
-    }
-  }
-
   boolean input(Key key, long now) {
     if (e.trend >= 0) {
       if (key == Key.BACK || key == Key.OK) e.trend = -1;
@@ -228,6 +167,11 @@ final class ArchiveTools {
       return true;
     }
     if (e.career.input(d, key, now) || handle(key)) return true;
+    if (key == Key.OK
+        && e.tab == 3
+        && e.count() > 0
+        && EarlyBasketball.card(d, e.squad().get(e.cursor[3]), e.squadEdition, false, now))
+      return true;
     if (key == Key.STAR) {
       Subject subject = new Subject(e.league, e.team, e.athlete);
       d.studio.toggle(subject);

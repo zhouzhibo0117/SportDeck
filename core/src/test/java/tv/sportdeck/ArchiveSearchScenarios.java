@@ -49,7 +49,7 @@ final class ArchiveSearchScenarios {
     keys(SEARCH);
     check(d.page == RANKINGS && ui.wantsKeyboard && ui.screen == null, "remote search");
     d.search("NBA 1984");
-    keys(DOWN, OK);
+    keys(DOWN, DOWN, OK);
     check(
         ui.screen.bracket != null && ui.screen.year == 1984 && ui.screen.league == NBA,
         "oldest verified draw independent of leaderboard coverage");
@@ -57,8 +57,8 @@ final class ArchiveSearchScenarios {
     check(ui.screen.text.equals("NBA 1984"), "draw returns to original query");
     d.search("NBA 1983");
     check(
-        ui.rows.stream().noneMatch(r -> r.subject != null && r.subject.league == NBA),
-        "unverified early draw not offered");
+        ui.rows.stream().filter(r -> r.subject != null && r.subject.league == NBA).count() == 1,
+        "early season rankings only, no unverified draw");
     d.search("EURO 1968");
     keys(DOWN, OK);
     check(

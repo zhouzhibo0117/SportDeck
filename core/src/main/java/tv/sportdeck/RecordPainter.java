@@ -143,52 +143,80 @@ final class RecordPainter extends Painter {
   }
 
   void honours() {
+    HonourList list = e.honours;
+    boolean grouped = list.grouped;
     heading(
         Icon.CUP,
-        e.person() ? t("球员荣誉", "Player honours") : t("夺冠记录", "Championships"),
+        e.person() ? t("球员荣誉", "Player honours") : t("球队荣誉", "Team honours"),
         128,
         451,
-        802,
+        430,
         30,
         ink);
-    right(
-        e.person()
-            ? t("个人奖项与团队冠军", "Individual awards and team titles")
-            : t("赛季结束年或届次", "Season end or edition"),
-        1786,
-        451,
-        757,
-        24,
-        muted);
+    int entries = HonourList.count(e.awards);
+    String count = t("共 " + entries + " 项", entries + (entries == 1 ? " record" : " records"));
+    if (e.busy()) count += t("   ·   正在补充", "   ·   Loading more");
+    else if (e.failed()) count += t("   ·   部分来源暂不可用", "   ·   Some sources unavailable");
+    left(count, 562, 451, 680, 25, muted);
+    s.box(1298, 421, 494, 59, 30, soft);
+    for (int k = 0; k < 2; k++) {
+      float x = 1423 + k * 244;
+      boolean on = grouped == (k == 1);
+      if (on) s.box(x - 119, 425, 238, 51, 26, blue);
+      mid(k == 0 ? t("按时间", "Timeline") : t("按荣誉", "By honour"), x, 451, 222, 25, on ? bg : ink);
+    }
     for (int i = e.offset(); i < Math.min(e.count(), e.offset() + e.size()); i++) {
-      Archive.Award item = e.awards.get(i);
+      java.util.List<Archive.Award> row = list.rows().get(i);
+      Archive.Award item = row.get(0);
       float y = 526 + (i - e.offset()) * 75;
-      s.line(125, y - 37, 1792, y - 37, 1.4f, soft);
-      Trophy trophy = Trophy.find(item.competition);
-      HonourArt.draw(s, item, 161, y, 62, dark);
-      String name = awardName(item, trophy);
-      float width = Math.min(713, s.measure(name, 29, true) + 4);
-      left(name, 221, y, width, 29, ink);
-      float start = 221 + width + 48;
-      left(
-          item.years,
-          start,
-          y,
-          (!e.person() && item.team.isEmpty() ? 1786 : 1370) - start,
-          27,
-          blue);
-      right(
-          e.person() && item.team.isEmpty() ? t("个人奖项", "Individual") : item.side(en),
-          1786,
-          y,
-          378,
-          25,
-          muted);
+      boolean focus = list.active && i == e.cursor[2];
+      if (focus) {
+        s.box(109, y - 34, 1694, 68, 16, blend(card, blue, .14f));
+        ring(109, y - 34, 1694, 68, 16);
+      } else s.line(125, y - 37, 1792, y - 37, 1.4f, soft);
+      HonourArt.draw(s, item, 161, y, 59, dark);
+      if (grouped) {
+        left(awardName(item, en, true), 216, y, 692, 28, ink);
+        mid("× " + HonourList.count(row), 989, y, 126, 29, blue);
+        left(editionList(row, 665), 1082, y, 665, 25, muted);
+      } else {
+        left(edition(item), 216, y, 233, 27, blue);
+        left(awardName(item, en, false), 465, y, e.person() ? 749 : 1244, 28, ink);
+        if (e.person())
+          right(
+              item.team.isEmpty()
+                  ? (item.competition.isEmpty() ? t("个人奖项", "Individual") : t("球队冠军", "Team title"))
+                  : item.side(en),
+              1745,
+              y,
+              497,
+              25,
+              muted);
+      }
+      Icon.RIGHT.draw(s, 1774, y, 25, focus ? blue : muted);
     }
   }
 
-  private String awardName(Archive.Award award, Trophy trophy) {
-    if (!e.person() && trophy != null) return trophy.title(en, award.years);
+  private String edition(Archive.Award a) {
+    return HonourList.date(a, en);
+  }
+
+  private String editionList(java.util.List<Archive.Award> rows, float width) {
+    String result = "";
+    for (int i = 0; i < rows.size(); i++) {
+      String next = result + (i == 0 ? "" : "   ·   ") + edition(rows.get(i));
+      int left = rows.size() - i - 1;
+      if (s.measure(next + (left == 0 ? "" : "   +" + left), 25, true) > width)
+        return i == 0 ? edition(rows.get(0)) : result + "   +" + (left + 1);
+      result = next;
+    }
+    return result;
+  }
+
+  static String awardName(Archive.Award award, boolean en, boolean grouped) {
+    Trophy trophy = Trophy.find(award.competition);
+    if (trophy != null && (award.title.isEmpty() || grouped))
+      return grouped ? trophy.historyTitle(en) : trophy.title(en, award.years);
     if (en || !award.titleZh.isEmpty()) return award.name(en);
     switch (award.title) {
       case "FIFA World Cup":
@@ -205,22 +233,27 @@ final class RecordPainter extends Painter {
         return "英超";
       case "German Bundesliga":
         return "德甲";
-      case "All-NBA 1st Team":
-        return "NBA 最佳阵容一阵";
-      case "All-NBA 2nd Team":
-        return "NBA 最佳阵容二阵";
-      case "All-NBA 3rd Team":
-        return "NBA 最佳阵容三阵";
-      case "All-Rookie 1st Team":
-        return "NBA 最佳新秀阵容一阵";
-      case "All-Rookie 2nd Team":
-        return "NBA 最佳新秀阵容二阵";
-      case "Most Valuable Player":
-        return "最有价值球员";
+      case "AP Player of the Year":
+        return "美联社年度最佳球员";
+      case "NABC Player of the Year":
+        return "全美篮球教练协会年度最佳球员";
+      case "Wooden Award":
+        return "伍登奖";
+      case "Naismith Award":
+        return "奈史密斯奖";
+      case "1st Team AP All-American":
+        return "美联社全美最佳阵容一阵";
+      case "2nd Team AP All-American":
+        return "美联社全美最佳阵容二阵";
+      case "3rd Team AP All-American":
+        return "美联社全美最佳阵容三阵";
+      case "Final Four Most Outstanding Player":
+        return "四强赛最杰出球员";
       case "NBA Champion":
         return "NBA 总冠军";
       default:
-        return award.title;
+        AwardType type = PlayerHonours.nbaType(award.title);
+        return type == null ? award.title : type.text(false);
     }
   }
 

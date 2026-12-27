@@ -116,7 +116,7 @@ def build(work, live_test=None):
         "--lib", ANDROID, "--output", dex, work / "classes.jar")
     with zipfile.ZipFile(unsigned, "a") as apk:
         for src in sorted(dex.glob("*.dex")):
-            apk.write(src, src.name, compress_type=zipfile.ZIP_DEFLATED)
+            apk.write(src, src.name, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     aligned = work / "aligned.apk"
     run(ALIGN, "-f", "4", unsigned, aligned)
     signing = os.getenv(signing_prefix + "KEYSTORE")

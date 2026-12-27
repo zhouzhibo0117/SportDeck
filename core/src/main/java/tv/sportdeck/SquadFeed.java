@@ -112,6 +112,7 @@ final class SquadFeed {
   Stints historical(int year, Clubs clubs) throws IOException {
     Stints result = new Stints();
     for (Match.Team t : clubs.teams) result.byTeam.put(t.id, new ArrayList<>());
+    if (EarlyBasketball.stints(names, year, result)) return result;
     for (int page = 1; page <= 8; page++) {
       JSONObject root =
           read(

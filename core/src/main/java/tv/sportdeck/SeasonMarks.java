@@ -13,15 +13,82 @@ final class SeasonMarks {
 
   private static final class Catalog {
     static final Map<String, String> sources = new HashMap<>(), hashes = new HashMap<>();
+    static final Map<String, String> night = new HashMap<>(), designs = new HashMap<>();
+
+    static void dark(String code, int start, int end, String url, String hash) {
+      hashes.put(url, hash);
+      for (int year = start; year <= end; year++) night.put(code + "-" + year, url);
+    }
 
     static {
+      dark(
+          "CHI",
+          1967,
+          2026,
+          "https://cdn.nba.com/logos/nba/1610612741/global/D/logo.svg",
+          "af76ea3655616419cef22e7712447b92415941f7a13535bf23ba882aeef8d8bd");
+      dark(
+          "GSW",
+          2020,
+          2026,
+          "https://cdn.nba.com/logos/nba/1610612744/global/D/logo.svg",
+          "ff531861aaf7887c536b4955a6258ea782e412c84988cb1261b0f4bde27d593f");
+      dark(
+          "MEM",
+          2018,
+          2026,
+          "https://cdn.nba.com/logos/nba/1610612763/global/D/logo.svg",
+          "c8f6ece64ffcb93fe86a244504913fb22eec77cc3a123cc0ee30a6c9918180f6");
+      dark(
+          "MIA",
+          2000,
+          2026,
+          "https://cdn.nba.com/logos/nba/1610612748/global/D/logo.svg",
+          "2de9cfbd3b7fa83acc49e4db00e4aa3b1ca1f5293c9107f319933a39e1283a0e");
+      dark(
+          "NOP",
+          2024,
+          2026,
+          "https://cdn.nba.com/logos/nba/1610612740/global/D/logo.svg",
+          "47f23ead782f2b09c7a8c620532b4f273d2d2383607e44727d75d41545d10c71");
+      dark(
+          "OKC",
+          2009,
+          2026,
+          "https://cdn.nba.com/logos/nba/1610612760/global/D/logo.svg",
+          "a428b6da0aa24724983430634cd23c273212b863e10af1e6f6812340092de5f1");
+      dark(
+          "POR",
+          2018,
+          2026,
+          "https://cdn.nba.com/logos/nba/1610612757/global/D/logo.svg",
+          "17c2e2db282b4b5a01fa96e9b098042738ba40dcd541bad4266a07d3ed536eca");
+      dark(
+          "SAS",
+          2018,
+          2026,
+          "https://cdn.nba.com/logos/nba/1610612759/global/D/logo.svg",
+          "55cd2f4bc10e40ff5b5d84e6ef3affd083cc1c2b160fdabf83edea0c603d7fe5");
+      dark(
+          "UTA",
+          2026,
+          2026,
+          "https://cdn.nba.com/logos/nba/1610612762/global/D/logo.svg",
+          "739f7390391806ce20a615992cef163f397764759a9012b8bf5ae28f8b4dfaaf");
       for (String line : ART) {
         String[] f = line.split(",");
         hashes.put(f[3], f[4]);
+        designs.put(f[3], f[0] + f[1]);
         for (int y = Integer.parseInt(f[1]); y <= Integer.parseInt(f[2]); y++)
           sources.put(f[0] + "-" + y, f[3]);
       }
     }
+  }
+
+  // These URL identities are pinned to the reviewed PNG in Web and LogoCache.
+  static String design(String url) {
+    String key = Catalog.designs.get(url);
+    return key == null ? "" : key;
   }
 
   static String preferred(String original) {
@@ -40,10 +107,22 @@ final class SeasonMarks {
             .toLowerCase(Locale.US);
   }
 
+  static String night(String original) {
+    if (!HistoricalTeams.allowed(original)) return null;
+    return Catalog.night.get(original.substring(original.length() - 12, original.length() - 4));
+  }
+
+  static boolean vector(String url) {
+    return url != null
+        && url.startsWith("https://cdn.nba.com/logos/nba/")
+        && Catalog.hashes.containsKey(url);
+  }
+
   static boolean allowed(String url) {
     return url != null
         && (url.startsWith("https://i.ibb.co/")
             || url.startsWith("https://i.imgur.com/")
+            || vector(url)
             || url.startsWith("https://a.espncdn.com/i/teamlogos/nba/500/")
                 && url.endsWith("?v=20261226"))
         && Catalog.hashes.containsKey(url);

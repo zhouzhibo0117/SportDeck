@@ -47,10 +47,10 @@ final class HistoryReplay {
     else populated++;
     rows += total;
     pages += result.pages.size();
-    for (int variant = 0; variant < 2; variant++) {
-      d.english = variant == 1;
-      d.appearance = variant == 1 ? 1 : 2;
-      d.largeRankings(variant == 1);
+    for (int variant = 0; variant < 4; variant++) {
+      d.english = (variant & 1) != 0;
+      d.appearance = variant == 1 || variant == 2 ? 1 : 2;
+      d.largeRankings(variant >= 2);
       b.replaceRanking(d, result, RankingAudit.AT);
       b.page = 0;
       frame(d);

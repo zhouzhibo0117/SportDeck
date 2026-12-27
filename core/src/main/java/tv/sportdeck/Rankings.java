@@ -115,7 +115,9 @@ public final class Rankings {
     }
 
     String title(boolean en) {
+      if (group.startsWith("archive.")) return LeaderHistory.title(group, en);
       if (en) return group;
+      if (group.equals("Central Division")) return "中部";
       if (group.equals("Eastern Conference") || group.equals("Eastern Conference Table"))
         return "东部";
       if (group.equals("Western Conference") || group.equals("Western Conference Table"))

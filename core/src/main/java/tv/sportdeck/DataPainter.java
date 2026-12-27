@@ -34,6 +34,29 @@ final class DataPainter extends Painter {
     if (focus) ring(x, y - height / 2, width, height, height / 2);
   }
 
+  private Icon icon(int item) {
+    switch (item) {
+      case SEARCH:
+        return Icon.SEARCH;
+      case SEASON:
+        return Icon.HISTORY;
+      case CALENDAR:
+        return Icon.CALENDAR;
+      case TEAM_BOOK:
+      case CLUBS:
+        return Icon.SHIELD;
+      case PLAYER_BOOK:
+      case PEOPLE:
+        return Icon.JERSEY;
+      case DRAW:
+        return hub.roundsFirst() ? Icon.TABLE : Icon.BRACKET;
+      case CONTEXT:
+        return Icon.FILTER;
+      default:
+        return Icon.CUP;
+    }
+  }
+
   void draw() {
     directory();
   }
@@ -58,7 +81,7 @@ final class DataPainter extends Painter {
       if (active) ring(x, DataBar.TOP, w, DataBar.HEIGHT, 38);
       String label = search ? t("搜索球队、球员或日期", "Search by name or date") : hub.label(item);
       caption(
-          hub.icon(item),
+          icon(item),
           label,
           search ? x + 25 : x + w / 2f,
           207,
@@ -136,7 +159,7 @@ final class DataPainter extends Painter {
     int first = hub.index.first();
     int i = titles ? TITLES : players ? PEOPLE : CLUBS;
     heading(
-        hub.icon(i),
+        icon(i),
         titles ? t("历届冠军", "Champions") : hub.label(i),
         88,
         205,

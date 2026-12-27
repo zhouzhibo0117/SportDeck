@@ -38,6 +38,14 @@ final class FootballAward {
     String key = "soccer." + id, name = c.get(key, 2, "");
     if (name.isEmpty()) return null;
     if (l == League.MLS) {
+      if (id.equals("185") && year < 2005)
+        return Subject.team(id, "Dallas Burn", "达拉斯燃烧", "DAL", "");
+      if (id.equals("191") && year < 2000)
+        return Subject.team(id, "San Jose Clash", "圣何塞冲击", "SJ", "");
+      if (id.equals("186") && year < 2011)
+        return Subject.team(id, "Kansas City Wizards", "堪萨斯城巫师", "KC", "");
+      if (id.equals("9720") && year < 2021)
+        return Subject.team(id, "Montreal Impact", "蒙特利尔冲击", "MTL", "");
       if (id.equals("190") && year < 2006)
         return Subject.team(id, "MetroStars", "纽约大都会明星", "MET", "");
       if (id.equals("192") && year <= 2001)
@@ -66,6 +74,9 @@ final class FootballAward {
     if (type == AwardType.BEST && league == League.EURO) title = "EURO Player of the Tournament";
     if (type == AwardType.BEST && league == League.CHAMPIONS)
       title = "Champions League Player of the Season";
+    if (type == AwardType.FINALS && league == League.NATIONS)
+      title = "Nations League Player of the Finals";
+    if (type == AwardType.BALL && league == League.CLUB_WORLD) title = "Club World Cup Golden Ball";
     return new Archive.Award(
         title,
         Integer.toString(year),

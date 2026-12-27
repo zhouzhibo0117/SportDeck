@@ -38,7 +38,21 @@ final class Formation {
   }
 
   private static String formation(String name) {
-    switch (name) {
+    switch (name.trim().replace('–', '-').replace('−', '-').replace(" ", "")) {
+      case "4-1-4-1":
+        return "G|LB CD-L CD-R RB|DM|LM CM-L CM-R RM|F";
+      case "4-1-3-2":
+        return "G|LB CD-L CD-R RB|SW|LM CM RM|CF-L CF-R";
+      case "4-3-2-1":
+        return "G|LB CD-L CD-R RB|CM-L CM CM-R|CF-L CF-R|F";
+      case "4-4-1-1":
+        return "G|LB CD-L CD-R RB|LM CM-L CM-R RM|RCF|F";
+      case "5-4-1":
+        return "G|LB CD-L CD CD-R RB|LM CM-L CM-R RM|F";
+      case "4-5-1":
+        return "G|LB CD-L CD-R RB|LM CM-L AM CM-R RM|F";
+      case "3-4-3":
+        return "G|CD-L CD CD-R|LM CM-L CM-R RM|CF-L F CF-R";
       case "4-2-3-1":
         return "G|LB CD-L CD-R RB|LM RM|AM-L AM AM-R|F";
       case "4-3-3":
@@ -86,9 +100,15 @@ final class Formation {
   private static int[][] resolve(Match.Side side) {
     String spec = formation(side.formation);
     if (spec == null || side.starters.size() != 11) return null;
+    // Resolve by the match's unique tactical roles, never by feed order or shirt number.
+    Set<String> players = new HashSet<>();
     Map<String, Integer> byRole = new HashMap<>();
     for (int i = 0; i < side.starters.size(); i++) {
-      if (byRole.put(side.starters.get(i).position, i) != null) return null;
+      Match.Player player = side.starters.get(i);
+      if (!player.id.isEmpty() && !players.add(player.id)) return null;
+      String role = player.position.trim().toUpperCase(Locale.US);
+      if ("GK".equals(role)) role = "G";
+      if (byRole.put(role, i) != null) return null;
     }
     String[] lines = spec.split("[|]");
     int[][] result = new int[lines.length][];
@@ -130,6 +150,41 @@ final class Formation {
           break;
         case "F":
           name = "前锋";
+          break;
+        case "DM":
+          name = "后腰";
+          break;
+        case "CM-L":
+          name = "左中前卫";
+          break;
+        case "CM-R":
+          name = "右中前卫";
+          break;
+        case "CD-L":
+          name = "左中卫";
+          break;
+        case "CD-R":
+          name = "右中卫";
+          break;
+        case "CF-L":
+        case "LF":
+          name = "左前锋";
+          break;
+        case "CF-R":
+        case "RF":
+          name = "右前锋";
+          break;
+        case "AM-L":
+          name = "左前腰";
+          break;
+        case "AM-R":
+          name = "右前腰";
+          break;
+        case "RCF":
+          name = "影锋";
+          break;
+        case "SW":
+          name = "清道夫";
           break;
         case "CM":
           name = "中前卫";

@@ -376,10 +376,18 @@ final class DirectoryScenarios {
     club.awards.addAll(data.feed.archive().titles(club.league, club.team.id));
     club.tab = 2;
     club.errors.add("roster");
+    ArchiveTools tools = new ArchiveTools(d, club);
     check(
-        new ArchiveTools(d, club).handle(OK) && d.menu.active(),
+        tools.handle(OK) && club.honours.grouped && club.count() < club.awards.size(),
+        "team trophy groups");
+    check(
+        tools.handle(DOWN) && tools.handle(OK) && d.menu.active() && d.menu.items.size() > 0,
         "squad failures cannot block trophies");
     d.menu.close();
+    tools.handle(BACK);
+    check(
+        tools.handle(OK) && !club.honours.grouped && club.count() == club.awards.size(),
+        "restore team timeline");
     club.errors.clear();
     club.tab = 0;
     club.history.add(Archive.record(json("season-bayern25"), club.league, club.team.id, 2025));

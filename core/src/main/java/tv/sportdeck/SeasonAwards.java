@@ -95,17 +95,20 @@ final class SeasonAwards {
   // Links are supplied only by an award record with verified athlete and team IDs.
   private Subject linked(String[] p) {
     Catalog c = d.catalog;
-    String key = league.sport() + "." + p[2], name = c.get(key, 2, "");
-    if (name.isEmpty()) return null;
     if (!p[1].matches("[1-9][0-9]{0,15}") || !p[2].matches("[1-9][0-9]{0,15}")) return null;
-    Match.Team t =
-        league.basketball()
-            ? HistoricalTeams.season(
-                Subject.team(p[2], name, c.get(key, 1, name), "", c.badge(league, p[2], "")), year)
-            : FootballAward.team(c, league, p[2], year);
+    Match.Team t = team(c, league, p[2], year);
     if (t == null) return null;
     Match.Player a = c.player(league, p[1], p[0], p[0], "", "", "", new String[0]);
     return new Subject(league, t, a);
+  }
+
+  static Match.Team team(Catalog c, League league, String id, int year) {
+    String key = league.sport() + "." + id, name = c.get(key, 2, "");
+    if (name.isEmpty()) return null;
+    return league.basketball()
+        ? HistoricalTeams.season(
+            Subject.team(id, name, c.get(key, 1, name), "", c.badge(league, id, "")), year)
+        : FootballAward.team(c, league, id, year);
   }
 
   String groupName(int which) {

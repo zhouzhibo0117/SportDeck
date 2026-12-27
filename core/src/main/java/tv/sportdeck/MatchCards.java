@@ -109,22 +109,32 @@ final class MatchCards extends Painter {
     else right(label, x + w - pad, top, phaseW, 23, muted);
     s.liveEmphasis(true);
     if (large && m.live()) stamp(m, x + w - pad, y + h - 26);
+    float size = large ? 68 : 49;
+    float firstY = y + (large ? 147 : 106);
+    float font = large ? 53 : 38;
+    LiveMoments.Change pulse = large ? d.moments.recent(m, now) : null;
+    float scoreW =
+        m.scored()
+            ? Math.min(
+                    w * .216f,
+                    Math.max(
+                        s.measure(String.valueOf(m.home.score), font, true),
+                        s.measure(String.valueOf(m.away.score), font, true)))
+                + 14
+            : 0;
+    float room =
+        w
+            - pad * 2
+            - size
+            - 18
+            - scoreW
+            - (pulse != null && (pulse.delta(0) != 0 || pulse.delta(1) != 0) ? 64 : 0);
+    CardNames.draw(s, m, en, large, x + pad + size + 17, firstY, room, ink);
     for (int k = 0; k < 2; k++) {
       Match.Team team = m.teamAt(k);
-      float size = large ? 68 : 49, cy = y + (large ? 147 : 106) + k * (large ? 91 : 68);
+      float cy = firstY + k * (large ? 91 : 68);
       badge(team, x + pad + size / 2, cy, size + 14, size);
       String score = m.scored() ? String.valueOf(team.score) : "";
-      float scoreW =
-          score.isEmpty() ? 0 : (Math.min(w * .216f, s.measure(score, large ? 53 : 38, true)) + 14);
-      LiveMoments.Change pulse = large ? d.moments.recent(m, now) : null;
-      float nameWidth =
-          w - pad * 2 - size - 18 - scoreW - (pulse != null && pulse.delta(k) != 0 ? 64 : 0);
-      String labelName = team.name(en);
-      if (en
-          && s.measure(labelName, 20, true) > 2 * nameWidth
-          && s.measure(team.shortEn, 20, true) < s.measure(labelName, 20, true))
-        labelName = team.shortEn;
-      teamLabel(labelName, x + pad + size + 17, cy, nameWidth, large ? 38 : 31, ink);
       right(
           score,
           x + w - pad,

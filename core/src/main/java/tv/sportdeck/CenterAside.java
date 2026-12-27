@@ -249,8 +249,10 @@ final class CenterAside extends Painter {
         muted);
     if (following)
       caption(Icon.STARRED, t("已关注", "Following"), 694, 402, 230, 25, orange, RIGHT, true, false);
-    disc(413, 572, 138, blend(card, accent, .13f));
-    s.border(263, 422, 300, 300, 150, 2, alpha(accent, 81));
+    if (who.player != null || who.team == null) {
+      disc(413, 572, 138, blend(card, accent, .13f));
+      s.border(263, 422, 300, 300, 150, 2, alpha(accent, 81));
+    }
     if (who.player != null) {
       if (portrait(who.league, who.player, 413, 572, 260) != Portrait.READY)
         Icon.JERSEY.draw(s, 413, 572, 136, muted);
@@ -314,7 +316,6 @@ final class CenterAside extends Painter {
     for (int side = 0; side < 2; side++) {
       float x = side == 0 ? 236 : 590;
       Match.Team team = game.teamAt(side);
-      disc(x, 550, 79, blend(card, team.color, .14f));
       badge(team, x, 550, 146, 129);
       playerLabel(team.name(en), x, 686, 246, 31, CENTER);
     }

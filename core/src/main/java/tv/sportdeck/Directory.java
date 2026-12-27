@@ -66,6 +66,7 @@ final class Directory {
     }
 
     final List<Archive.Award> awards = new ArrayList<>();
+    final HonourList honours = new HonourList(this);
     Archive.Roster roster;
     int squadEdition;
 
@@ -227,7 +228,7 @@ final class Directory {
         case 1:
           return records().size();
         case 2:
-          return awards.size();
+          return honours.rows().size();
         case 3:
           return squad().size();
         default:
@@ -277,6 +278,9 @@ final class Directory {
       if (tab == 1 && hasTotals())
         label += totals ? d.tr("  赛季累计", "  Season totals") : d.tr("  场均", "  Per game");
       if (tab == 1 && splitCareer() && !history.isEmpty()) label += "  " + selectedSide().label(d);
+      if (tab == 2 && count() > 0)
+        label +=
+            "  " + honours.mode(d) + (honours.active ? "  " + honours.label(d, cursor[2]) : "");
       if (tab == 3 && count() > 0) label += "  " + squad().get(cursor[3]).en;
       return label;
     }

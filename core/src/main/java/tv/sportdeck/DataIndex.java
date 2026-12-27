@@ -58,7 +58,12 @@ final class DataIndex {
             + name
             + (prior.isEmpty() ? "" : d.tr("  上次收录  ", "  Previous listed title  ") + prior);
       if (record == null) return name + d.tr("  近期比赛", "  Recent games");
-      if (fromScorer()) return name + d.tr("  射手榜  ", "  Top scorers  ") + record.player;
+      if (fromScorer())
+        return name
+            + "  "
+            + d.browse.metric().title(d.english, subject.league)
+            + "  "
+            + record.player;
       String where = group.isEmpty() ? "" : group + "  ";
       if (rank() > 0)
         where +=
@@ -155,7 +160,9 @@ final class DataIndex {
   }
 
   private void add(Subject who, Set<String> keys, String group, Rankings.Row r) {
-    if (who.team == null || !who.valid() || !keys.add(who.key)) return;
+    if (who.team == null
+        || (!who.valid() && (r == null || who.player == null || !who.player.id.startsWith("@")))
+        || !keys.add(who.key)) return;
     entries.add(new Entry(who, "", group, r));
   }
 

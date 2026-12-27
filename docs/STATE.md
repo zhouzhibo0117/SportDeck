@@ -1,8 +1,17 @@
 # Project state
 
-Updated 2026-12-27 · SportDeck 1.0.0 · version code 46 · `tv.sportdeck.live`
+Updated 2026-12-27 · SportDeck 1.0.1 · version code 47 · `tv.sportdeck.live`
 
-## Public release 1.0.0
+## SportDeck 1.0.1
+
+The [signed release](../../../releases/tag/v1.0.1) uses the existing update channel. See the [checks](VERIFICATION.md#101-checks) for coverage and limitations.
+
+- Home uses nicknames consistently across the small NBA cards. Full labels remain on the hero, detail and accessible selection. Search previews no longer put a disc behind a loaded crest. Nine matching NBA designs support reviewed dark SVGs. Other historical art retains its source quality limits.
+- Both profile types offer Timeline and By honour. A dated win stays selected through regrouping. Confirmed NBA athlete IDs connect the season catalog back to personal honours. [Award coverage](CHAMPIONS.md#逐项收录范围) now spans 21 competitions, 706 editions and 4,143 non-title recipient records.
+- [Previous seasons](SOURCES.md#previous-seasons) reach 1946/47 for NBA regular-season data and rosters. Playoff draws still start in 1983/84. Across 2,331 historical queries, 2,095 have rows, 140 have no applicable statistic or group stage and 96 football assist queries remain unverified. See the [breakdown by edition](EMULATOR_QA.md#历史查询复核).
+- Formation parsing handles more reported shapes. Uncertain positions keep the source list. The full-name list stays available when a pitch can be drawn.
+
+## Previous release 1.0.0
 
 The [1.0.0 release](../../../releases/tag/v1.0.0) carries the six-tab design into the stable app. Games combines results and fixtures. Discover links classic games, teams and players. Data includes search, teams, players, season selection, rankings, cumulative statistics where supported, draws and awards. The [remote guide](REMOTE.md) lists the controls.
 

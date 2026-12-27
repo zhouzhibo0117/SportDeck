@@ -1,5 +1,14 @@
 # Release history
 
+## 1.0.1
+
+Android TV · version code 47 · 2026-12-27 · [Verification](docs/VERIFICATION.md#101-checks)
+
+- Switch between a timeline and repeat wins on team and player Honours. Open the years behind a count. Match verified personal awards to the athlete by sport and ID.
+- Extend regular-season NBA standings, totals, averages and rosters back to 1946/47. Restore 189 football leaderboards, including tied leaders. Distinguish missing data from untracked stats and knockout formats. Expand [awards](docs/CHAMPIONS.md#逐项收录范围) to 21 competitions.
+- Use single-line nicknames on NBA scorecards. Keep the full matchup on the main stage. Show eligible historical crests with verified dark variants, remove the search card's extra backing and keep the original silhouette on fallback artwork.
+- Read more football formations, including Newcastle's 4-1-4-1, without losing the full-name list or player focus on return.
+
 ## 1.0.0
 
 Android TV · version code 46 · 2026-12-27 · [Verification](docs/VERIFICATION.md#100-checks)

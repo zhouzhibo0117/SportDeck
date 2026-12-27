@@ -18,6 +18,14 @@ final class ViewerRoutes extends RemoteWalk {
     route("discover", this::discover);
     route("directory", this::directory);
     route("hold", this::holdNavigation);
+    route("Early", () -> SeasonRoutes.early(this));
+    route("ArchiveGoals", () -> SeasonRoutes.goals(this));
+    route("ClubTitles", () -> SeasonRoutes.clubTitles(this));
+    route("PlayerTitles", () -> SeasonRoutes.playerTitles(this));
+    route("Night", () -> SeasonRoutes.night(this));
+    route("Vintage", () -> SeasonRoutes.vintage(this));
+    route("Joint", () -> SeasonRoutes.shared(this));
+    route("MatchPreview", () -> SeasonRoutes.matchPreview(this));
     route("Bobcats", () -> SeasonRoutes.bobcats(this));
     route("awards", () -> SeasonRoutes.awards(this));
     route("second", () -> SeasonRoutes.second(this));

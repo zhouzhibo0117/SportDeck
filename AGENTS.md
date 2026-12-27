@@ -4,6 +4,8 @@ Read the [remote guide](docs/REMOTE.md), [current state](docs/STATE.md) and [bui
 
 - Keep Android APIs in `app`. Put focus transitions, parsing and layouts in `core` so desktop tests exercise the same paths as the TV.
 - Treat a competition and event ID as the match identity. Join teams by ID. Cover away-first payloads, missing fields, different match states and late callbacks. Keep past results and replay state outside the live board.
+- Reproduce bugs through the reported entry point. Trace the shared cause, audit sibling paths and contrary examples, add a regression case and replay the original interaction. Keep the [emulator checklist](docs/EMULATOR_QA.md) current.
+- Run independent local checks concurrently where useful. Reuse verified inputs, isolate build outputs and serialize input on one emulator. Split long walks into named routes and retain results for each segment.
 - Use desktop fixtures and a dedicated Android TV emulator for routine regression. Reserve physical TV tests for the [hardware cases](docs/DEVELOPMENT.md#android-tv-emulator) or a requested device run.
 - Test both languages, both themes, reduced motion, long names, offline placeholders and Back. Keep player names in their original Latin spelling. Load media only for visible records.
 - Scope identities to a sport. Validate team and athlete matches before using alternate portraits. Keep individual awards separate from team titles. Update [title references](docs/CHAMPIONS.md) with the catalog.

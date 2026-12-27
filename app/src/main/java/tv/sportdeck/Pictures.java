@@ -204,18 +204,22 @@ final class Pictures {
             || badges.get(url + "#ink") != null
             || badges.get(url + "#night") != null
             || badges.get(url + "#night#small") != null
-            || SeasonMarks.preferred(url) != null && badges.get(SeasonMarks.preferred(url)) != null
+            || cachedDesign(SeasonMarks.preferred(url))
+            || cachedDesign(SeasonMarks.night(url))
             || memory.get(url + "#128") != null
             || memory.get(url + "#256") != null);
   }
 
+  private boolean cachedDesign(String url) {
+    return url != null && (badges.get(url) != null || badges.get(url + "#ink") != null);
+  }
+
   Bitmap get(String url, float width, boolean darkCrest) {
     if (url == null || url.isEmpty()) return null;
-    // Keep the original year-specific reference in profiles and favourites. Cache HD versions
-    // by design so multiple seasons share a download. A cached original can paint immediately.
     int resource = bundled.index.id(url, darkCrest);
     if (resource != 0) return lookup(url, width, resource, false);
-    String hd = SeasonMarks.preferred(url);
+    String night = darkCrest ? SeasonMarks.night(url) : null;
+    String hd = night != null && !failed(night) ? night : SeasonMarks.preferred(url);
     if (hd != null) {
       Bitmap best = lookup(hd, width, 0, darkCrest);
       if (best != null) return sized(best, width);
@@ -242,7 +246,7 @@ final class Pictures {
         resource != 0
             ? bundled.index.key(url, resource, target)
             : emblem ? url : url + "#" + target;
-    if (darkCrest && resource == 0 && CrestInk.find(url) != null) key += "#ink";
+    if (darkCrest && resource == 0 && CrestInk.adjust(url)) key += "#ink";
     visible.add(key);
     Bitmap cached = store.get(key);
     long now = SystemClock.elapsedRealtime();
@@ -302,7 +306,7 @@ final class Pictures {
     private Bitmap decode(byte[] bytes) {
       Bitmap result = PictureDecoder.decode(bytes, target, url);
       return result != null && key.endsWith("#ink")
-          ? BadgeBitmap.contrast(result, CrestInk.find(url), bytes)
+          ? BadgeBitmap.contrast(result, url, bytes)
           : result;
     }
 

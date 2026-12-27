@@ -15,6 +15,7 @@ final class RankingArchive {
   }
 
   private final Source source;
+  private final Catalog names;
   private final RankingParser parser;
   private static final Pattern TOTALS = Pattern.compile("G:\\s*(\\d+)[:,]\\s*A:\\s*(\\d+)");
   // Older NBA athlete lists only include franchise IDs. Names and logos come from the same season.
@@ -29,6 +30,7 @@ final class RankingArchive {
 
   RankingArchive(Catalog names, Source source) {
     this.source = source;
+    this.names = names;
     parser = new RankingParser(names);
   }
 
@@ -41,6 +43,9 @@ final class RankingArchive {
     if (!Metric.forLeague(l).contains(metric.average())
         || (edition != 0 && (edition < 1900 || edition > 9999)))
       throw new IOException("Invalid ranking request");
+    if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
+    Rankings verified = LeaderHistory.get(names, l, metric, edition);
+    if (verified != null) return verified;
     int year = RankingSeason.provider(l, edition);
     boolean table = metric == Metric.TABLE;
     String url;
@@ -85,6 +90,9 @@ final class RankingArchive {
         }
         if (teams == null) throw new IOException("No historical franchise list");
       }
+    } else if (allZero(root, metric)) {
+      return new Rankings(
+          l, metric, RankingSeason.label(l, edition), Collections.emptyList(), edition);
     } else if (obj(root, "season").optInt("year") != year && hasLeaders(root, metric)) {
       checkFootball(l, metric, root, year);
     }
@@ -94,6 +102,19 @@ final class RankingArchive {
       if (!l.basketball() || edition == 0) throw e;
       return parser.parse(l, metric, NbaPages.complete(root, url, this::read), edition, teams);
     }
+  }
+
+  // The archive sometimes supplies an entire list of tied zeroes for an untracked stat.
+  private static boolean allZero(JSONObject root, Metric metric) {
+    boolean found = false;
+    for (JSONObject group : list(root, "stats")) {
+      if (!metric.field.equals(group.optString("name"))) continue;
+      for (JSONObject line : list(group, "leaders")) {
+        if (line.optDouble("value", -1) != 0) return false;
+        found = true;
+      }
+    }
+    return found;
   }
 
   private static boolean legacyTeams(League l, int year) {

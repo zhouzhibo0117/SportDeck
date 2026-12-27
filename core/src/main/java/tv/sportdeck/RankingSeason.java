@@ -53,7 +53,7 @@ final class RankingSeason {
   private static int first(League l) {
     switch (l) {
       case NBA:
-        return 1990;
+        return 1947;
       case WORLD:
         return 1930;
       case MLS:

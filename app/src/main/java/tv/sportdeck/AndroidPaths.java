@@ -28,29 +28,32 @@ final class AndroidPaths {
 
   private static Path compile(VectorPath shape) {
     Path output = new Path();
-    shape.plot(
-        new VectorPath.Sink() {
-          public void move(float x, float y) {
-            output.moveTo(x, y);
-          }
-
-          public void line(float x, float y) {
-            output.lineTo(x, y);
-          }
-
-          public void quad(float a, float b, float x, float y) {
-            output.quadTo(a, b, x, y);
-          }
-
-          public void cubic(float a, float b, float c, float d, float x, float y) {
-            output.cubicTo(a, b, c, d, x, y);
-          }
-
-          public void close() {
-            output.close();
-          }
-        });
+    shape.plot(sink(output));
     return output;
+  }
+
+  static VectorPath.Sink sink(Path output) {
+    return new VectorPath.Sink() {
+      public void move(float x, float y) {
+        output.moveTo(x, y);
+      }
+
+      public void line(float x, float y) {
+        output.lineTo(x, y);
+      }
+
+      public void quad(float a, float b, float x, float y) {
+        output.quadTo(a, b, x, y);
+      }
+
+      public void cubic(float a, float b, float c, float d, float x, float y) {
+        output.cubicTo(a, b, c, d, x, y);
+      }
+
+      public void close() {
+        output.close();
+      }
+    };
   }
 
   Path get(VectorPath shape) {

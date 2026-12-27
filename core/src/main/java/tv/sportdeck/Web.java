@@ -131,7 +131,10 @@ public final class Web {
         c.setRequestProperty("User-Agent", USER_AGENT);
         c.setRequestProperty("Accept-Encoding", "gzip");
         c.setRequestProperty(
-            "Accept", media ? "image/png,image/jpeg,image/webp" : "application/json");
+            "Accept",
+            SeasonMarks.vector(address)
+                ? "image/svg+xml"
+                : media ? "image/png,image/jpeg,image/webp" : "application/json");
         if (!media) c.setRequestProperty("Cache-Control", "no-cache");
         if (prior != null) {
           if (!prior.response.tag.isEmpty())

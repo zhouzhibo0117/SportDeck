@@ -27,9 +27,7 @@ final class BrowsePainter extends Painter {
               : b.failed > 0
                   ? t("数据暂时不可用", "Data unavailable")
                   : (b.ranking == null ? "" : b.ranking.season + "   ")
-                      + (b.noGroups()
-                          ? t("暂无小组积分榜", "No group standings")
-                          : t("暂无排名数据", "No rankings available"));
+                      + LeaderHistory.missing(b, en);
       String sub =
           b.pending > 0
               ? b.league.label(en)
@@ -211,6 +209,7 @@ final class BrowsePainter extends Painter {
         234,
         24,
         muted);
+    if (page.group.startsWith("archive.")) right(page.title(en), 1085, 385, 340, 22, muted);
     if (!table) heading(Icon.JERSEY, t("球队", "Team"), nba ? 980 : 1118, 385, 178, 24, muted);
     if (sliding) fx.data(null, 385, h);
     else
@@ -255,8 +254,10 @@ final class BrowsePainter extends Painter {
         float teamX = nba ? 976 : 1116;
         playerPortrait(b.league, row.athlete, 619, y, b.large ? 64 : 50);
         playerLabel(row.player, 662, y, teamX - 692, b.large ? 33 : 27, LEFT);
-        badge(row.team, teamX + 20, y, 40);
-        teamLabel(row.team.name(en), teamX + 54, y, first - teamX - 67, b.large ? 29 : 24, muted);
+        boolean single = !row.team.id.contains("+") && !row.team.id.startsWith("@");
+        if (single) badge(row.team, teamX + 20, y, 40);
+        float start = teamX + (single ? 54 : 8);
+        teamLabel(row.team.name(en), start, y, first - start - 13, b.large ? 29 : 24, muted);
       }
       if (sliding) fx.data(row, y, h);
       else
