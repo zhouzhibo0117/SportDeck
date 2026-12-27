@@ -1,5 +1,19 @@
 # Release verification
 
+## 1.1.2 candidate
+
+Local build 50. Public links remain on 1.1.1. The [updater guide](APP_UPDATES.md) covers distribution and the [emulator checklist](EMULATOR_QA.md) separates public network checks from local fixtures.
+
+- The physical TV's transfer service reported 1.1.0 (48) before a LAN install and 1.1.1 (49) ten seconds after the request. The transfer server closed. Only the published APK went to that device.
+- Desktop checks covered 79,245 assertions and actions, including both languages, themes, reduced motion, stale callbacks, signed fallback, wrong ranges, offline partials, pauses, corrupt bytes and code rejection. The catalog audit covered 8,161 keys.
+- The Android TV emulator had no HTTP proxy, global proxy host or PAC. The public API initially responded with 403 and zero remaining requests. A signed descriptor still resolved in 7.4 seconds. Early full download attempts stalled. In a separate test with the first 54,529,545 bytes preloaded, the last 64 KiB arrived from Raw and the release route after switching at byte 54,552,971. The complete SHA-256 matched.
+- After public connectivity improved, a development build of the transfer engine downloaded the published 1.1.0 and 1.1.1 from zero and verified the official digests. The latter completed in 16.9 seconds for 54,595,081 bytes. These are observations on one network.
+- The first installation trial exposed a destructive timer. Android was still scanning the APK when the app abandoned the committed session. A foreground return now observes the outstanding session without cancelling it.
+- The final 1.1.2 APK contains 54,607,369 bytes, SHA-256 `710eae83ad2f5a2525b40c50829144f5992419fa9d203bbde57b17c7bc7d4d01`. The emulator returned this digest after a local install. The signing tool and standalone generator independently produced the same 1,219,699-byte delta from the official 1.1.1. On Android, reconstruction resumed at byte 98,304 and reproduced the signed target. A deliberately corrupted partial triggered replacement. The installed source was unchanged. The production verifier rejected the test descriptor.
+- A separate, disposable app used a test signing key, an isolated HTTPS server and two test builds labelled 1.1.2 and 1.1.3. Two delta routes returned errors. With the only remaining route throttled, the remote paused at 19% and resumed from byte 245,760. The 1,218,182-byte delta was the only payload requested. Android confirmed installation. The new base APK matched the expected SHA-256 and the app relaunched. The fixture server and test package were removed. This test label does not identify a public release.
+- A separate LAN trial used emulator port redirection. A QA bootstrap paired with the computer and accepted a candidate after interruption at 5 MiB. A second pairing resumed from that offset. Both cancellation and installation were verified after fixing the system handoff. The temporary permission and port were restored. Intermediate UI tests covered English dark and Chinese light with reduced motion.
+- No new public release or hardware update beyond 1.1.1. A public patch round trip awaits publication of a compatible version pair. Installed 1.1.1 clients need one full upgrade.
+
 ## 1.1.1 checks
 
 2026-12-27 · SportDeck 1.1.1 · version code 49 · `tv.sportdeck.live`

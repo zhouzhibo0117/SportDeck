@@ -9,6 +9,8 @@ import re
 import subprocess
 import unicodedata
 
+from update_delta import recent_deltas
+
 ROOT = Path(__file__).resolve().parents[1]
 CERT = "a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871"
 
@@ -61,6 +63,11 @@ def main():
     body = "\n".join(["SportDeck-APK-1", "tv.sportdeck.live", pkg[1], pkg[2], sdk[1], str(size),
                       digest, str(asset["id"]), note(args.zh, 44), note(args.en, 80), ""]).encode()
     sig = subprocess.check_output(["openssl", "dgst", "-sha256", "-sign", args.key], input=body)
+    packages = args.output.parent / "packages"
+    if packages.is_dir():
+        require(args.apk.name == name, "Use the public APK filename when preparing updates")
+        generated = recent_deltas(packages, args.apk, args.output.parent / "patches")
+        print("Verified delta recipes:", len(generated))
     args.output.write_bytes(sig.hex().encode() + b"\n" + body)
     print(name, digest)
 

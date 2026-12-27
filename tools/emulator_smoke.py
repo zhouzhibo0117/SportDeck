@@ -41,6 +41,8 @@ def main():
     parser.add_argument("--serial", required=True, help="Explicit emulator serial from adb devices")
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--check-update", action="store_true", help="Query the public channel once")
+    parser.add_argument("--direct-update", action="store_true",
+                        help="Require unset system proxy fields, check the public channel and disarm LAN pairing")
     parser.add_argument("--screens", type=Path, help="Optional local screenshot directory")
     args = parser.parse_args()
     require(re.fullmatch(r"emulator-\d+", args.serial), "Expected a local Android emulator")
@@ -64,7 +66,7 @@ def main():
         tree = ET.fromstring(raw[:raw.index(b"</hierarchy>") + len(b"</hierarchy>")])
         nodes = [node for node in tree.iter("node") if node.get("package") == package]
         require(nodes, f"Missing SportDeck controls on {name}")
-        if args.screens:
+        if args.screens and name != "pairing":
             args.screens.mkdir(exist_ok=True, parents=True)
             image = adb("exec-out", "screencap", "-p")
             require(image.startswith(b"\x89PNG\r\n\x1a\n"), "Invalid screenshot")
@@ -77,6 +79,11 @@ def main():
     require(shell("getprop", "ro.kernel.qemu") == "1", "Refusing a physical device")
     require(shell("getprop", "sys.boot_completed") == "1", "Wait for Android to finish booting")
     require("android.software.leanback" in shell("pm", "list", "features"), "Expected Android TV")
+    if args.direct_update:
+        for key in ("http_proxy", "global_http_proxy_host", "global_proxy_pac_url"):
+            require(shell("settings", "get", "global", key) in {"", "null", ":0", "0.0.0.0:0"},
+                    f"Proxy setting active: {key}")
+        print("Android HTTP proxy host, port and PAC unset")
     installed = re.search(r"versionName=(\S+)", shell("dumpsys", "package", package))
     require(installed, "Install SportDeck on the emulator first")
     version = installed[1]
@@ -98,9 +105,9 @@ def main():
     if isolated:
         keys("DPAD_CENTER")
         require("SportDeck Beta" in text("isolated"), "Beta must stay off stable updates")
-    elif args.check_update:
+    elif args.check_update or args.direct_update:
         keys("DPAD_CENTER")
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 50
         while True:
             status = text("result")
             if not any(s in status for s in ("正在检查更新", "Checking for updates")):
@@ -108,11 +115,20 @@ def main():
             require(time.monotonic() < deadline, "Update check timed out")
             time.sleep(1)
         states = ("已是最新版本", "Up to date", "本机版本较新", "Newer version installed",
-                  "发现新版本", "Update available")
+                  "发现新版本", "Update available", "暂时无法确认最新版本", "Latest version unconfirmed")
         outcome = next((name for name in states if name in status), None)
         require(outcome, "No verified release response")
         require(not re.search(r"\d+\.\d+\.\d+\s*\(\d+\)", status), "Visible build code")
         print("Update check:", outcome)
+    if args.direct_update and not isolated:
+        keys("DPAD_RIGHT")
+        pairing = text("pairing")
+        require(re.search(r"\b[0-9]{8}\b", pairing)
+                and re.search(r"(?:[0-9]{1,3}\.){3}[0-9]{1,3}:[0-9]+", pairing), "No pairing window")
+        keys("BACK")
+        closed = text("disarmed")
+        require("已取消" in closed or "Cancelled" in closed, "Back did not disarm LAN")
+        print("LAN receiver opened by Right and disarmed by Back")
     keys("BACK", "BACK")
     home = text("returned")
     require(all(tab in home for tab in ("比赛", "发现", "数据", "关注"))

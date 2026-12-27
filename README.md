@@ -2,6 +2,8 @@
 
 **SportDeck 1.1.1** · [Release notes](CHANGELOG.md) · [Remote guide](docs/REMOTE.md#top-bar) · [Artwork by season](docs/PRIZES.md)
 
+**Local candidate 1.1.2** adds [resumable downloads, delta updates and LAN transfer](docs/APP_UPDATES.md). Public links still point to 1.1.1. Older versions need a one-time upgrade to use the new updater.
+
 The signed APK includes [NBA and football crests](docs/MEDIA.md#offline-team-crests). Both Clippers badges in Kawhi Leonard’s team history and Manchester City’s 2015/16 crest display even on a first visit without an image cache. Live scores, uncached profiles and portraits still need a connection.
 
 The four tabs are **Games**, **Discover**, **Data** and **Following**. On Games, press **Down** for the schedule or **OK** for the featured game. Press **Up** from a tab to find a player by team and shirt number. **Game Center** sits beside Following.
@@ -63,7 +65,7 @@ Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#re
 
 ## Check for updates
 
-On 1.1.0 and later, open **Settings** and choose the update action. On earlier versions, open **Settings → About SportDeck → Updates & feedback** and press **OK**. When an update is available, review its size and release notes. Press **OK** again to download, or **Back** during the transfer to cancel.
+On 1.1.0 and later, open **Settings** and choose the update action. On earlier versions, open **Settings → About SportDeck → Updates & feedback** and press **OK**. When an update is available, review its size and release notes. Press **OK** again to download. Through 1.1.1, **Back** cancels. In 1.1.2, **Back** or **OK** pauses a download and **OK** resumes it. In Updates & feedback, press **Right** to [receive an update from a computer](docs/APP_UPDATES.md#transfer-from-a-computer).
 
 If **Update syncing** appears, the signed update and the latest release differ. Check again in a few minutes.
 

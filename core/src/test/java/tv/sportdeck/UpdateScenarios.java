@@ -93,6 +93,25 @@ final class UpdateScenarios {
             .equals(RuleFeed.PROJECT + "/contents/packages/SportDeck-0.14.0.apk?ref=app-updates"),
         "versioned package mirror");
     channels(sign(body), sign(body.replace("0.14.0", "0.13.0")), hash);
+    byte[] large = new byte[200000];
+    new Random(42).nextBytes(large);
+    String digest = RuleFile.hex(MessageDigest.getInstance("SHA-256").digest(large));
+    byte[] full = sign(body.replace("\n4\n", "\n200000\n").replace(hash, digest));
+    AppRelease bigger = AppRelease.verify(full, pair.getPublic());
+    String meta =
+        "{\"tag_name\":\"v0.14.0\",\"draft\":false,\"prerelease\":false,\"assets\":[{\"id\":23456,\"size\":4,\"digest\":\"sha256:"
+            + hash
+            + "\",\"name\":\"SportDeck-0.14.0.apk\",\"state\":\"uploaded\"}]}";
+    count +=
+        new TransferScenarios()
+            .run(
+                r,
+                bytes,
+                sign(body),
+                data2 -> AppRelease.verify(data2, pair.getPublic()),
+                meta.getBytes(StandardCharsets.UTF_8),
+                bigger,
+                large);
     probe();
     transfer(r);
     navigation(r);
@@ -316,6 +335,9 @@ final class UpdateScenarios {
           "version ordering");
     }
     state.press();
+    state.checked(state.generation(), r, pkg, 40, 34, false);
+    check(state.phase() == SNAPSHOT, "cached signed copy cannot declare current");
+    state.press();
     state.checked(state.generation(), r, pkg, 39, 22);
     check(state.phase() == INCOMPATIBLE, "min SDK");
     state.press();
@@ -348,6 +370,10 @@ final class UpdateScenarios {
         u.percent(request, 64);
         u.percent(request, 12);
         check(u.phase() == DOWNLOADING && u.progress() == 64, "monotonic progress");
+        u.transfer(request, 64, 32000, 125, true, 445831);
+        check(
+            u.detail(d).contains("436 KiB") && u.detail(d).contains(english ? "Delta" : "增量"),
+            "actual patch size, not installed bytes");
         DesktopSurface surface = new DesktopSurface();
         try {
           for (UpdateState.Phase phase : UpdateState.Phase.values()) {
@@ -370,15 +396,35 @@ final class UpdateScenarios {
         } finally {
           surface.g.dispose();
         }
+        for (UpdateState.Phase phase : new UpdateState.Phase[] {INSTALLING, APPLYING}) {
+          u.set(request, phase);
+          d.input(OK, 0);
+          d.input(RIGHT, 0);
+          check(
+              u.installing() && u.generation() == request && !u.busy() && u.command(d).isEmpty(),
+              "system owns committed install");
+        }
         u.set(request, DOWNLOADING);
         d.input(OK, 0);
+        check(u.detail(d).contains("436 KiB"), "paused delta keeps its own size");
         u.set(request, INSTALLING);
-        check(u.phase() == CANCELLED, "late install suppressed");
+        check(u.phase() == PAUSED && u.progress() == 64, "pause blocks late install");
         d.input(OK, 0);
         int old = u.generation();
         d.input(UP, 0);
         u.checked(old, r, pkg, 39, 34);
         check(u.phase() == IDLE, "leave cancels");
+        d.input(DOWN, 0);
+        d.input(RIGHT, 0);
+        check(u.phase() == LISTENING, "manual LAN only");
+        int token = u.generation();
+        d.input(BACK, 0);
+        u.receiving(token, r);
+        check(u.phase() == CANCELLED, "Back disarms LAN");
+        u.isolated = true;
+        d.input(RIGHT, 0);
+        d.input(OK, 0);
+        check(u.phase() == CANCELLED, "beta has no receiver");
       }
   }
 }

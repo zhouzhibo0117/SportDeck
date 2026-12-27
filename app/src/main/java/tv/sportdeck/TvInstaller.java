@@ -22,7 +22,7 @@ final class TvInstaller extends BroadcastReceiver {
   private final Activity activity;
   private final Result callback;
   private int pending = -1;
-  private boolean listening, prompted;
+  private boolean listening, prompted, committed;
   private PendingIntent token;
 
   TvInstaller(Activity activity, Result callback) {
@@ -122,6 +122,7 @@ final class TvInstaller extends BroadcastReceiver {
           PendingIntent.getBroadcast(
               activity, id, new Intent(action).setPackage(activity.getPackageName()), flags);
       session.commit(token.getIntentSender());
+      committed = true;
     } catch (IOException | RuntimeException error) {
       finish(BLOCKED);
     }
@@ -131,13 +132,25 @@ final class TvInstaller extends BroadcastReceiver {
     return prompted;
   }
 
+  boolean pendingInSystem() {
+    if (pending < 0) return false;
+    try {
+      return manager().getSessionInfo(pending) != null;
+    } catch (RuntimeException unknown) {
+      return true;
+    }
+  }
+
   void close() {
     if (listening) activity.unregisterReceiver(this);
     if (token != null) token.cancel();
     token = null;
     listening = false;
     prompted = false;
-    discard(pending);
+    // A committed session belongs to Android, even when its confirmation activity
+    // has closed. It may still be verifying the package after we regain focus.
+    if (!committed) discard(pending);
+    committed = false;
     pending = -1;
   }
 

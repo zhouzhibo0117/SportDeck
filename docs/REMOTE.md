@@ -97,8 +97,10 @@ Open the last row in **Settings**.
 | Up or Down | Select a topic and open its first page |
 | Left or Right | Cycle through pages in the topic |
 | OK | Advance within a multi-page topic |
-| OK in Updates & feedback | Check for a release, download an offered update or cancel a transfer |
-| Back during a check or download | Cancel and stay on the update page |
+| OK in Updates & feedback | Check for a release, accept an update, pause a download or resume |
+| Right on the idle update page | Start a two-minute pairing window to receive a signed APK from a computer |
+| Back during a check or LAN transfer | Stop the operation and close any listening socket |
+| Back while downloading | Pause and keep the downloaded bytes in private cache |
 | Back | Return to page one, the About row, then the previous screen |
 
 **Overview** lists the installed version, Android version and live rules. **Service status** shows eight competitions per page in local time. A cached timestamp marks the last successful update.

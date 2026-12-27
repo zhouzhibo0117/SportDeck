@@ -82,6 +82,10 @@ final class About {
   }
 
   boolean input(Deck.Key key) {
+    if (topic == Topic.HELP && key == LEFT && update.phase() == UpdateState.Phase.LISTENING) {
+      update.cancel();
+      return true;
+    }
     if (topic == Topic.HELP && key == BACK && update.busy()) {
       update.cancel();
       return true;
@@ -94,6 +98,7 @@ final class About {
       if (i >= 0 && i < TOPICS.length) select(TOPICS[i]);
     } else if (key == OK && activation != null) select(activation);
     else if (key == OK && topic == Topic.HELP) update.press();
+    else if (key == RIGHT && topic == Topic.HELP && update.canReceive()) update.listen();
     else if (key == RIGHT || key == NEXT || key == OK) page = (page + 1) % topic.count;
     else if (key == LEFT || key == PREV) page = (page + topic.count - 1) % topic.count;
     return true;

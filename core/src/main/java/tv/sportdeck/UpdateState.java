@@ -10,11 +10,18 @@ final class UpdateState {
     IDLE("应用更新", "App updates"),
     CHECKING("正在检查更新…", "Checking for updates…"),
     CURRENT("已是最新版本", "Up to date"),
+    SNAPSHOT("暂时无法确认最新版本", "Latest version unconfirmed"),
+    LISTENING("从电脑接收", "Receive from computer"),
+    LAN_RETRY("局域网接收已中断", "LAN transfer stopped"),
+    RECEIVING("正在接收", "Receiving"),
+    READY("安装包已就绪", "Ready to install"),
+    PAUSED("下载已暂停", "Download paused"),
     AHEAD("本机版本较新", "Newer version installed"),
     AVAILABLE("发现新版本", "Update available"),
     PERMISSION("允许安装应用", "Allow app installs"),
     DOWNLOADING("正在下载", "Downloading"),
     VERIFYING("正在校验安装包…", "Verifying package…"),
+    APPLYING("正在安装更新…", "Installing update…"),
     INSTALLING("请在系统中确认安装", "Confirm installation on TV"),
     CANCELLED("已取消", "Cancelled"),
     SYNCING("更新同步中", "Update syncing"),
@@ -37,7 +44,50 @@ final class UpdateState {
   private Phase phase = IDLE;
   private int generation;
   private AppRelease release;
-  private int progress;
+  private int progress, transferSize;
+  private long speed;
+  private int eta;
+  private boolean delta;
+  private String address = "", pin = "";
+
+  boolean canReceive() {
+    return !isolated
+        && !busy()
+        && phase != PERMISSION
+        && !installing()
+        && phase != DONE
+        && phase != READY;
+  }
+
+  void listen() {
+    if (!canReceive()) return;
+    leave();
+    phase = LISTENING;
+  }
+
+  void address(int id, String host, String key) {
+    if (active(id) && phase == LISTENING) {
+      address = host;
+      pin = key;
+    }
+  }
+
+  void receiving(int id, AppRelease next) {
+    if (active(id) && phase == LISTENING) {
+      release = next;
+      phase = RECEIVING;
+      address = pin = "";
+    }
+  }
+
+  void transfer(int id, int pct, long rate, int seconds, boolean compact, int total) {
+    if (!active(id) || (phase != DOWNLOADING && phase != RECEIVING)) return;
+    progress = Math.max(0, Math.min(100, pct));
+    speed = rate;
+    eta = seconds;
+    delta = compact;
+    transferSize = total;
+  }
 
   Phase phase() {
     return phase;
@@ -55,8 +105,16 @@ final class UpdateState {
     return progress;
   }
 
+  boolean installing() {
+    return phase == APPLYING || phase == INSTALLING;
+  }
+
   boolean busy() {
-    return phase == CHECKING || phase == DOWNLOADING || phase == VERIFYING;
+    return phase == LISTENING
+        || phase == RECEIVING
+        || phase == CHECKING
+        || phase == DOWNLOADING
+        || phase == VERIFYING;
   }
 
   boolean active(int id) {
@@ -67,11 +125,22 @@ final class UpdateState {
     generation++;
     phase = IDLE;
     release = null;
+    speed = 0;
+    eta = -1;
+    delta = false;
+    transferSize = 0;
+    address = pin = "";
     progress = 0;
   }
 
   void cancel() {
-    if (busy()) {
+    if (phase == DOWNLOADING) {
+      generation++;
+      phase = PAUSED;
+      speed = 0;
+      eta = -1;
+
+    } else if (busy()) {
       leave();
       phase = CANCELLED;
     }
@@ -83,10 +152,18 @@ final class UpdateState {
       cancel();
       return;
     }
-    if (phase == INSTALLING || phase == PERMISSION || phase == DONE) return;
-    if (phase == AVAILABLE) {
+    if (installing() || phase == PERMISSION || phase == DONE) return;
+    if (phase == LAN_RETRY) {
+      listen();
+      return;
+    }
+    if (phase == AVAILABLE
+        || phase == PAUSED
+        || phase == READY
+        || (phase == OFFLINE && release != null)) {
       generation++;
-      progress = 0;
+      speed = 0;
+      eta = -1;
       phase = DOWNLOADING;
     } else {
       leave();
@@ -95,13 +172,18 @@ final class UpdateState {
   }
 
   void checked(int id, AppRelease next, String pkg, long installed, int sdk) {
+    checked(id, next, pkg, installed, sdk, true);
+  }
+
+  void checked(int id, AppRelease next, String pkg, long installed, int sdk, boolean confirmed) {
     if (!active(id) || phase != CHECKING) return;
     if (next == null || !next.packageName.equals(pkg) || installed < 1) {
       phase = INVALID;
       return;
     }
     release = next;
-    if (next.code < installed) phase = AHEAD;
+    if (!confirmed && next.code <= installed) phase = SNAPSHOT;
+    else if (next.code < installed) phase = AHEAD;
     else if (next.code == installed) phase = CURRENT;
     else phase = next.sdk > sdk ? INCOMPATIBLE : AVAILABLE;
   }
@@ -116,14 +198,20 @@ final class UpdateState {
 
   String command(Deck d) {
     if (isolated) return "";
+    if (phase == DOWNLOADING) return d.tr("暂停下载", "Pause download");
+    if (phase == LAN_RETRY) return d.tr("重新接收", "Receive again");
+    if (phase == READY) return d.tr("确认安装", "Install update");
+    if (phase == PAUSED || (phase == OFFLINE && release != null))
+      return d.tr("继续下载", "Resume download");
     if (busy()) return d.tr("取消", "Cancel");
     if (phase == AVAILABLE) return d.tr("下载并安装", "Download & install");
-    if (phase == INSTALLING || phase == PERMISSION || phase == DONE) return "";
+    if (installing() || phase == PERMISSION || phase == DONE) return "";
     return d.tr("检查应用更新", "Check for updates");
   }
 
   boolean error() {
     switch (phase) {
+      case LAN_RETRY:
       case INVALID:
       case OFFLINE:
       case BLOCKED:
@@ -146,7 +234,8 @@ final class UpdateState {
   String title(Deck d) {
     if (isolated) return "SportDeck Beta  " + d.about.version();
     String title = d.tr(phase.zh, phase.en);
-    if (phase == DOWNLOADING) return title + "   " + progress + "%";
+    if (phase == RECEIVING || phase == PAUSED || phase == DOWNLOADING)
+      return title + "   " + progress + "%";
     if (phase == AVAILABLE) return title + "   " + release.name;
     return title;
   }
@@ -154,8 +243,29 @@ final class UpdateState {
   String detail(Deck d) {
     if (isolated) return d.tr("测试版独立安装，保留正式版及其数据。", "Beta and the stable app keep separate data.");
     switch (phase) {
+      case LAN_RETRY:
+        return release == null
+            ? d.tr("检查两台设备是否在同一局域网", "Connect both devices to the same LAN")
+            : d.tr("重新配对可继续传输", "Pair again to resume");
+      case SNAPSHOT:
+        return d.tr("公开版 ", "Public release ") + release.name;
+      case LISTENING:
+        return address.isEmpty() ? d.tr("正在连接局域网…", "Connecting to LAN…") : address;
+      case PAUSED:
+      case DOWNLOADING:
+        if (delta)
+          return "SportDeck "
+              + release.name
+              + d.tr("   ·   增量更新  ", "   ·   Delta  ")
+              + size(transferSize);
+        return "SportDeck " + release.name + "   ·   " + size();
+      case RECEIVING:
+      case READY:
+        return "SportDeck " + release.name + "   ·   " + size();
       case AVAILABLE:
-        return size() + "   ·   " + d.tr("系统确认后安装", "Confirm on TV to install");
+        return d.tr("完整包 ", "Full APK ")
+            + size()
+            + d.tr("   ·   优先增量更新", "   ·   Delta if available");
       case CURRENT:
       case AHEAD:
         return d.tr("公开版 ", "Public release ") + release.name;
@@ -175,8 +285,8 @@ final class UpdateState {
         return d.tr("请检查系统安装权限", "Check app install permissions");
       case PERMISSION:
         return d.tr("在系统设置中允许 SportDeck 安装应用", "Allow SportDeck in system settings");
-      case DOWNLOADING:
       case VERIFYING:
+      case APPLYING:
       case INSTALLING:
         return "SportDeck " + release.name + "   ·   " + size();
       case DONE:
@@ -189,13 +299,34 @@ final class UpdateState {
   String note(Deck d) {
     if (isolated) return d.tr("仅通过 Beta 安装包更新", "Update using a Beta APK");
     if (phase == AVAILABLE) return d.tr(release.zh, release.en);
-    if (phase == DOWNLOADING) return "";
+    if (phase == LISTENING)
+      return pin.isEmpty()
+          ? ""
+          : d.tr("配对码  ", "Code  ") + pin + d.tr("   ·   2 分钟有效", "   ·   2 min");
+    if (phase == LAN_RETRY) return d.tr("按返回键退出", "Press Back to exit");
+    if (phase == PAUSED) return d.tr("可继续下载", "Resume when ready");
+    if (phase == READY) return d.tr("请在电视上确认安装", "Confirm the installation on TV");
+    if (phase == DOWNLOADING || phase == RECEIVING) {
+      if (speed <= 0)
+        return progress == 100 ? d.tr("正在校验…", "Verifying…") : d.tr("正在连接…", "Connecting…");
+      String rate =
+          speed < 1048576
+              ? String.format(Locale.ROOT, "%.1f KiB/s", speed / 1024.0)
+              : String.format(Locale.ROOT, "%.1f MiB/s", speed / 1048576.0);
+      if (eta < 1) return rate;
+      String duration = eta < 60 ? eta + d.tr(" 秒", " s") : ((eta + 59) / 60) + d.tr(" 分钟", " min");
+      return rate + d.tr("   ·   约剩 ", "   ·   About ") + duration + d.tr("", " left");
+    }
     return d.tr("应用版本  ", "Installed  ") + d.about.version();
   }
 
   private String size() {
-    return release.bytes < 1048576
-        ? (release.bytes + 1023) / 1024 + " KiB"
-        : String.format(Locale.ROOT, "%.1f MiB", release.bytes / 1048576.0);
+    return size(release.bytes);
+  }
+
+  private static String size(int bytes) {
+    return bytes < 1048576
+        ? (bytes + 1023) / 1024 + " KiB"
+        : String.format(Locale.ROOT, "%.1f MiB", bytes / 1048576.0);
   }
 }

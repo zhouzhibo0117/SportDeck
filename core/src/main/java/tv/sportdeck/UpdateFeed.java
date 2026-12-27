@@ -3,6 +3,7 @@ package tv.sportdeck;
 import java.io.*;
 import java.net.URL;
 import java.security.*;
+import java.util.*;
 import javax.net.ssl.HttpsURLConnection;
 
 /** Foreground-only update transport. Every mirror must pass the same signature and size checks. */
@@ -17,18 +18,26 @@ final class UpdateFeed {
   }
 
   private volatile boolean cancelled;
-  private volatile HttpsURLConnection connection;
-  private long deadline = System.nanoTime() + 180000000000L;
+  private final Set<HttpsURLConnection> connections = Collections.synchronizedSet(new HashSet<>());
 
   void cancel() {
     cancelled = true;
-    HttpsURLConnection open = connection;
-    if (open != null) new Thread(open::disconnect, "UpdateCancel").start();
+    disconnect();
+  }
+
+  void disconnect() {
+    HttpsURLConnection[] open = connections.toArray(new HttpsURLConnection[0]);
+    if (open.length > 0)
+      new Thread(
+              () -> {
+                for (HttpsURLConnection c : open) c.disconnect();
+              },
+              "UpdateCancel")
+          .start();
   }
 
   void check() throws InterruptedIOException {
-    if (cancelled || Thread.currentThread().isInterrupted() || System.nanoTime() - deadline > 0)
-      throw new InterruptedIOException();
+    if (cancelled || Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
   }
 
   static boolean allowed(URL url) {
@@ -49,24 +58,24 @@ final class UpdateFeed {
     }
   }
 
-  void fetch(String address, String accept, OutputStream out, AppRelease release, Progress progress)
-      throws IOException {
-    URL url = new URL(address);
-    for (int step = 0; step < 4; step++) {
+  UpdateTransfer.Response open(UpdateRoutes route, int offset) throws IOException {
+    URL url = new URL(route.url);
+    for (int step = 0; step < 5; step++) {
       check();
       if (!allowed(url)) throw new Invalid();
       HttpsURLConnection c = (HttpsURLConnection) url.openConnection();
-      connection = c;
+      connections.add(c);
+      boolean handed = false;
       try {
         check();
         c.setInstanceFollowRedirects(false);
-        c.setConnectTimeout(5000);
-        c.setReadTimeout(release == null ? 5500 : 12000);
+        c.setConnectTimeout(11000);
+        c.setReadTimeout(15000);
         c.setUseCaches(false);
-        if (release == null && address.startsWith(RuleFeed.PROJECT + "/"))
-          c.setRequestProperty("Cache-Control", "no-cache");
-        c.setRequestProperty("Accept", accept);
+        c.setRequestProperty("Cache-Control", "no-cache");
+        c.setRequestProperty("Accept", route.accept);
         c.setRequestProperty("Accept-Encoding", "identity");
+        if (offset >= 0) c.setRequestProperty("Range", "bytes=" + offset + "-");
         c.setRequestProperty("User-Agent", "SportDeck-AndroidTV/1");
         int status = c.getResponseCode();
         if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
@@ -75,24 +84,46 @@ final class UpdateFeed {
           url = new URL(url, next);
           continue;
         }
-        if (status != 200) throw new IOException();
-        int length = c.getContentLength();
-        if (release != null && length >= 0 && length != release.bytes) throw new Invalid();
-        int limit =
-            release != null
-                ? release.bytes
-                : UpdateChannel.LATEST.equals(address) ? 65536 : AppRelease.LIMIT;
-        if (length > limit) throw new Invalid();
-        try (InputStream in = c.getInputStream()) {
-          copy(in, out, limit, release == null ? null : release.sha256, progress);
-        }
-        return;
+        if (status == 416 && offset > 0) throw new Invalid();
+        if (status != 200 && !(offset >= 0 && status == 206))
+          throw new IOException("HTTP " + status);
+        String enc = c.getContentEncoding();
+        if (enc != null && !"identity".equalsIgnoreCase(enc)) throw new Invalid();
+        check();
+        UpdateTransfer.Response answer =
+            new UpdateTransfer.Response(
+                status,
+                c.getContentLength(),
+                c.getHeaderField("Content-Range"),
+                c.getInputStream(),
+                () -> {
+                  connections.remove(c);
+                  c.disconnect();
+                });
+        handed = true;
+        return answer;
       } finally {
-        connection = null;
-        c.disconnect();
+        if (!handed) {
+          connections.remove(c);
+          c.disconnect();
+        }
       }
     }
     throw new Invalid();
+  }
+
+  void fetch(String address, String accept, OutputStream out, AppRelease release, Progress progress)
+      throws IOException {
+    try (UpdateTransfer.Response response = open(new UpdateRoutes(address, accept, false), -1)) {
+      int limit =
+          release != null
+              ? release.bytes
+              : UpdateChannel.LATEST.equals(address) ? 65536 : AppRelease.LIMIT;
+      if (response.length > limit
+          || (release != null && response.length >= 0 && response.length != limit))
+        throw new Invalid();
+      copy(response.in, out, limit, release == null ? null : release.sha256, progress);
+    }
   }
 
   void copy(InputStream in, OutputStream out, int limit, String expected, Progress progress)
@@ -133,10 +164,12 @@ final class UpdateFeed {
     return buffer.toByteArray();
   }
 
+  UpdateRoutes.Result lookup() throws IOException {
+    return UpdateRoutes.check(this, this::read, AppRelease::verify);
+  }
+
   AppRelease latest() throws IOException {
-    deadline = System.nanoTime() + 20000000000L;
-    UpdateChannel current = UpdateChannel.parse(read(UpdateChannel.LATEST, UpdateChannel.JSON));
-    return current.resolve(this::read, AppRelease::verify);
+    return lookup().release;
   }
 
   static String mirror(AppRelease release) {
@@ -147,18 +180,13 @@ final class UpdateFeed {
   }
 
   void download(AppRelease release, File target, Progress progress) throws IOException {
-    deadline = System.nanoTime() + 180000000000L;
-    // The contents API serves the small APK without redirecting to the release asset host.
-    try (OutputStream out = new FileOutputStream(target)) {
-      fetch(mirror(release), RAW, out, release, progress);
-      return;
-    } catch (Invalid bad) {
-      throw bad;
-    } catch (IOException unavailable) {
-      check();
-    }
-    try (OutputStream out = new FileOutputStream(target)) {
-      fetch(release.url(), "application/octet-stream", out, release, progress);
-    }
+    new UpdateTransfer(this, this::open)
+        .download(
+            release,
+            target,
+            null,
+            (percent, speed, eta, delta, total) -> {
+              if (progress != null) progress.report(percent);
+            });
   }
 }

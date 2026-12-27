@@ -1,5 +1,9 @@
 # Project state
 
+## SportDeck 1.1.2 · version code 50 · local candidate
+
+The physical TV reports the published 1.1.1 (49). The candidate stays local. See the [update guide](APP_UPDATES.md) and [emulator evidence](VERIFICATION.md#112-candidate). Signed snapshots can offer higher versions independently of the Releases API. Public throughput remains dependent on local routing. To activate smaller updates, publishers must include matching recipes and viewers need an updater from 1.1.2 or later.
+
 ## SportDeck 1.1.1 · version code 49 · `tv.sportdeck.live`
 
 2026-12-27 · [Release](../../../releases/tag/v1.1.1) · [Update channel](APP_UPDATES.md)

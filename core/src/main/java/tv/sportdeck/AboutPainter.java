@@ -52,13 +52,24 @@ final class AboutPainter extends Painter {
       else rows(content);
     }
     if (count == 1) {
-      footer(
-          Icon.INFO,
-          "",
-          hint(Icon.UPDOWN, "栏目", "Sections"),
-          about.update.busy()
-              ? hint(Icon.RETURN, "取消", "Cancel")
-              : hint(Icon.RETURN, "返回", "Back"));
+      if (about.topic() == About.Topic.HELP && about.update.canReceive()) {
+        footer(
+            Icon.INFO,
+            "",
+            hint(Icon.UPDOWN, "栏目", "Sections"),
+            hint(Icon.RIGHT, "从电脑接收", "Receive from PC"),
+            hint(Icon.RETURN, "返回", "Back"));
+      } else {
+        footer(
+            Icon.INFO,
+            "",
+            hint(Icon.UPDOWN, "栏目", "Sections"),
+            about.update.phase() == UpdateState.Phase.DOWNLOADING
+                ? hint(Icon.RETURN, "暂停", "Pause")
+                : about.update.busy()
+                    ? hint(Icon.RETURN, "取消", "Cancel")
+                    : hint(Icon.RETURN, "返回", "Back"));
+      }
       return;
     }
     footer(
@@ -121,9 +132,12 @@ final class AboutPainter extends Painter {
     AboutContent.Row status = content.rows.get(0), action = content.rows.get(1);
     heading(status.icon, status.name, INSET, 438, 686, 37, update.error() ? orange : ink);
     left(status.value, INSET, 505, 698, 28, muted);
-    if (update.phase() == UpdateState.Phase.DOWNLOADING) {
-      s.box(INSET, 586, 655, 12, 6, soft);
-      if (update.progress() > 0) s.box(INSET, 586, 655 * update.progress() / 100f, 12, 6, blue);
+    if (update.phase() == UpdateState.Phase.DOWNLOADING
+        || update.phase() == UpdateState.Phase.RECEIVING
+        || update.phase() == UpdateState.Phase.PAUSED) {
+      left(action.name, INSET, 631, 655, 27, ink);
+      s.box(INSET, 571, 655, 12, 6, soft);
+      if (update.progress() > 0) s.box(INSET, 571, 655 * update.progress() / 100f, 12, 6, blue);
     } else if (update.phase() == UpdateState.Phase.AVAILABLE) {
       TextFit.twoLines(s, action.name, INSET, 590, 695, 28, LEFT, ink, 26);
     } else left(action.name, INSET, 588, 690, 29, ink);

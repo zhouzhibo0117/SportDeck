@@ -1,5 +1,14 @@
 # Release history
 
+## 1.1.2
+
+Local candidate · version code 50 · [Update guide](docs/APP_UPDATES.md)
+
+- 更新页可并行检查签名清单，自动选择可用线路。下载支持暂停、断点续传、速度和预计时间。提供差分时可复用本机的离线队徽。
+- 在「更新与反馈」按右，可从同一局域网的电脑接收正式版。传完后仍需用户确认安装。原有 Beta 独立安装方式不变。
+- The updater checks signed copies in parallel, resumes interrupted downloads and reuses unchanged APK bytes when a matching delta is available.
+- Press Right in Updates & feedback to receive an update over the LAN. Android still asks for confirmation.
+
 ## 1.1.1
 
 2026-12-27 · Android TV 6.0+ · version code 49 · [Release](../../releases/tag/v1.1.1) · [Offline checks](docs/VERIFICATION.md#111-checks)
