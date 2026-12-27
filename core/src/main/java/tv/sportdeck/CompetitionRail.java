@@ -77,7 +77,9 @@ final class CompetitionRail extends Painter {
       int width = edges[i + 1] - edges[i] - 8;
       boolean selected =
           period != null
-              && (period.unit == GamePeriod.Unit.WEEK ? i == 0 && period.contains(now) : i == 3);
+              && (period.unit == GamePeriod.Unit.WEEK
+                  ? i == 0 && period.contains(now)
+                  : i == (period.unit == GamePeriod.Unit.NIGHT ? 5 : 3));
       pill(
           edges[i] + width / 2f,
           207,
@@ -85,10 +87,10 @@ final class CompetitionRail extends Painter {
           66,
           GameTimeline.ICONS[i],
           d.timeline.label(i),
-          selected,
+          selected || i == 6 && d.timeline.followingOnly,
           !d.navigation && d.timeline.bar == i);
     }
-    if (period != null) left(period.label(en), 1030, 207, 571, 29, ink);
+    if (period != null) left(period.label(en), 1210, 207, 480, 26, ink);
   }
 
   void hints() {

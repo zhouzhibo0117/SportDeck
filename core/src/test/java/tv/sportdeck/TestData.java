@@ -44,6 +44,83 @@ final class TestData {
     deck.reconcile(now);
   }
 
+  // Freeze local wall time so both desktop and TV render the same pre-kickoff layout.
+  static long evening() {
+    Calendar c = Calendar.getInstance();
+    c.clear();
+    c.set(2026, Calendar.DECEMBER, 27, 18, 55);
+    return c.getTimeInMillis();
+  }
+
+  private Match.Team club(League l, String id, String record) {
+    String name = names.get("soccer." + id, 2, "");
+    return new Match.Team(
+        id,
+        name,
+        names.get("soccer." + id, 1, ""),
+        name,
+        names.code(l, id, ""),
+        names.clubBadge(l, id),
+        record,
+        0,
+        -1,
+        -1,
+        Collections.emptyList(),
+        Collections.emptyMap());
+  }
+
+  private Match later(League l, String id, long time, String home, String away) {
+    return new Match(
+        l,
+        id,
+        time,
+        Match.State.PRE,
+        "",
+        "",
+        0,
+        club(l, home, ""),
+        club(l, away, ""),
+        "",
+        "",
+        CompetitionMarks.fallback(l, false));
+  }
+
+  Match kickoff(long at) {
+    League l = League.SERIE_B;
+    Match game =
+        new Match(
+            l,
+            "991001",
+            at + 35 * 60000L,
+            Match.State.PRE,
+            "",
+            "",
+            0,
+            club(l, "2573", "12-3-3"),
+            club(l, "2923", "12-5-1"),
+            "Alberto Braglia",
+            "",
+            CompetitionMarks.fallback(l, false));
+    long next = at + 185 * 60000L;
+    for (League league : League.ALL) boards.replace(league, Collections.emptyList(), at);
+    boards.replace(
+        League.PREMIER,
+        Collections.singletonList(later(League.PREMIER, "991002", next, "388", "363")),
+        at);
+    boards.replace(
+        l,
+        Arrays.asList(
+            game,
+            later(l, "991003", next, "11137", "4059"),
+            later(l, "991004", next, "2574", "3988"),
+            later(l, "991005", next, "3991", "3952")),
+        at);
+    deck.reconcile(at);
+    deck.focusGame(game);
+    deck.focusHero(0);
+    return game;
+  }
+
   void choose(String id) {
     for (int i = 0; i < boards.games().size() && !deck.hero().id.equals(id); i++)
       deck.input(Deck.Key.NEXT, now);

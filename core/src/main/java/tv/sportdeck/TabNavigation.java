@@ -4,29 +4,67 @@ import static tv.sportdeck.Deck.*;
 import static tv.sportdeck.Deck.Key.*;
 import static tv.sportdeck.Deck.Page.*;
 
-/** The six tabs select pages. The adjacent controls are actions and wait for OK. */
+/** Games owns the spotlight and schedule. Game Center and Settings open on activation. */
 final class TabNavigation {
+  static final int FIND = -5, RECAP = -6;
+
+  int followEntry() {
+    return d.library.extras.pending.isEmpty() ? MANAGE_FOLLOWS : RECAP;
+  }
+
+  static boolean followAction(int key) {
+    return key == ALERTS || key == MANAGE_FOLLOWS || key == RECAP;
+  }
+
   private final Deck d;
   private int filter;
   private String scheduleKey = "", followingKey = "";
   private final Browse rankings = new Browse();
-  private boolean seenRankings, returnToBar;
+  private boolean seenRankings, returnToBar, scheduleVisible;
   private League selectedLeague;
   private Match context;
 
-  // Allow the longer English labels the same clearance from the moving focus ring.
-  private static final int[] ENGLISH_EDGES = {432, 582, 752, 954, 1102, 1316, 1488};
-
-  static int edge(boolean english, int index) {
-    return english ? ENGLISH_EDGES[index] : 510 + 150 * index;
-  }
-
-  static int width(boolean english, int index) {
-    return edge(english, index + 1) - edge(english, index);
-  }
+  static final int CENTER = 5;
+  static final int CENTER_X = 1406, CENTER_W = 184;
+  static final int[] TABS = {0, 2, 3, 4};
 
   TabNavigation(Deck deck) {
     d = deck;
+  }
+
+  int x(int index) {
+    if (index == CENTER) return CENTER_X;
+    return 540 + Math.max(0, index - 1) * 210;
+  }
+
+  int w(int index) {
+    return index == CENTER ? CENTER_W : 210;
+  }
+
+  int active(int i) {
+    return i == 1 ? 0 : i;
+  }
+
+  // Keep the underlying return focus, but never move its outline across a foreground view.
+  boolean focused() {
+    return d.navigation
+        && !d.menu.active()
+        && !d.about.isOpen()
+        && selected() >= 0
+        && d.directory.current == null
+        && (d.studio.screen == null || d.studio.atRoot());
+  }
+
+  String name(int index) {
+    return (d.english ? FocusLabels.NAV_EN : FocusLabels.NAV_ZH)[index];
+  }
+
+  void games(long now) {
+    show(1, now);
+  }
+
+  void find() {
+    d.studio.open(Studio.View.FIND);
   }
 
   int selected() {
@@ -69,15 +107,14 @@ final class TabNavigation {
   void top(long now) {
     if (d.auto() && !d.paused) d.frozenElapsed = Math.max(0, now - d.rotatedAt);
     context = d.studio.atRoot() ? d.studio.screen.game : d.current();
-    d.nav = selected();
+    d.nav = active(selected());
     d.navigation = true;
   }
 
   Match centerMatch(Studio.Screen s) {
     if (s.source == null) return d.current();
     if (s.source.state == Match.State.FINAL) return s.source;
-    Match fresh = d.boards.match(s.source.key);
-    return fresh == null ? d.current() : fresh;
+    return GameTimeline.latest(d, s.source);
   }
 
   private void save() {
@@ -85,6 +122,7 @@ final class TabNavigation {
       d.studio.close();
       return;
     }
+    if (d.page == HOME || d.page == SCHEDULE) scheduleVisible = d.page == SCHEDULE;
     switch (d.page) {
       case SCHEDULE:
         d.timeline.leave();
@@ -134,7 +172,7 @@ final class TabNavigation {
   }
 
   private void focus(int target, long now) {
-    if (target >= 0 && target < SECTIONS.size()) show(target, now);
+    if (target >= 0 && target < CENTER) show(target, now);
     d.nav = target;
     d.navigation = true;
   }
@@ -149,34 +187,66 @@ final class TabNavigation {
   }
 
   void input(Key key, long now) {
+    if (d.nav == FIND) {
+      d.nav = active(selected());
+      if (key == OK) {
+        find();
+        return;
+      }
+    }
     if (key == MENU) {
       settings(now);
       return;
     }
-    if (d.nav == ALERTS || d.nav == MANAGE_FOLLOWS) {
-      if (key == LEFT || key == RIGHT) d.nav = key == RIGHT ? ALERTS : MANAGE_FOLLOWS;
+    if (followAction(d.nav)) {
+      if (key == LEFT) d.nav = d.nav == ALERTS ? MANAGE_FOLLOWS : RECAP;
+      if (key == RIGHT) d.nav = d.nav == RECAP ? MANAGE_FOLLOWS : ALERTS;
       if (key == UP || key == BACK) d.nav = selected();
       if (key == DOWN) d.navigation = false;
-      if (key == OK) d.studio.open(d.nav == ALERTS ? Studio.View.UPDATES : Studio.View.FOLLOW);
+      if (key == OK && d.nav == RECAP) MatchExtras.recap(d);
+      else if (key == OK) d.studio.open(d.nav == ALERTS ? Studio.View.UPDATES : Studio.View.FOLLOW);
+      return;
+    }
+    if (key == UP) {
+      find();
       return;
     }
     if (key == LEFT || key == RIGHT) {
       int next = Math.max(LAYOUT, Math.min(SECTIONS.size(), d.nav + (key == RIGHT ? 1 : -1)));
-      focus(next, now);
+      if (next == 1) next += key == RIGHT ? 1 : -1;
+      if (next == 0 && d.nav == 2 && scheduleVisible) {
+        show(1, now);
+        d.nav = 0;
+      } else focus(next, now);
     } else if (key == BACK) {
-      if (d.nav != selected()) d.nav = selected();
+      if (d.nav != active(selected())) d.nav = active(selected());
       else {
         if (selected() != 0) focus(0, now);
+        else d.cursor.startWall();
         d.navigation = false;
         d.resetTime(now);
       }
     } else if (key == OK || key == DOWN) {
+      if (d.nav == CENTER) {
+        show(CENTER, now);
+        d.navigation = false;
+        return;
+      }
       // Accessibility can directly focus a different tab before activating it.
-      if (d.nav >= 0 && d.nav < SECTIONS.size() && d.nav != selected()) focus(d.nav, now);
+      if (d.nav >= 0 && d.nav < SECTIONS.size() && d.nav != active(selected())) focus(d.nav, now);
+      if (d.nav == 0 && key == DOWN) {
+        d.desk.schedule(now);
+        return;
+      }
+      if (d.nav == 0 && (d.page == SCHEDULE || d.studio.atRoot()) && key == OK) {
+        focus(0, now);
+        d.navigation = false;
+        return;
+      }
       if (key == OK && d.nav == SECTIONS.size()) settings(now);
       else if (key == OK && d.nav == FILTER) d.options(HOME_FILTER);
       else if (key == OK && d.nav == LAYOUT) d.options(HOME_LAYOUT);
-      else if (key == DOWN && d.page == FOLLOWING && !d.studio.atRoot()) d.nav = MANAGE_FOLLOWS;
+      else if (key == DOWN && d.page == FOLLOWING && !d.studio.atRoot()) d.nav = followEntry();
       else {
         d.navigation = false;
         if (key == DOWN && d.page == SCHEDULE) d.timeline.bar = 0;

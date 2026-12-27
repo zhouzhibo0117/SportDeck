@@ -1,5 +1,7 @@
 package tv.sportdeck;
 
+import static tv.sportdeck.ViewerPlayback.*;
+
 import java.util.*;
 
 /** Foreground changes only. A cold load, stale snapshot or reconnection establishes a baseline. */
@@ -8,8 +10,10 @@ final class LiveMoments {
     final Match game;
     final long at;
     final String zh, en;
+    final int type;
 
-    Notice(Match game, long at, String zh, String en) {
+    Notice(Match game, long at, String zh, String en, int type) {
+      this.type = type;
       this.game = game;
       this.at = at;
       this.zh = zh;
@@ -50,9 +54,13 @@ final class LiveMoments {
     }
   }
 
+  private final Deque<Change> pendingChanges = new ArrayDeque<>();
+  private final Deque<Notice> pending = new ArrayDeque<>();
+  private final Map<String, Long> corrections = new LinkedHashMap<>();
   private final Map<String, Change> changes = new HashMap<>();
 
   Change recent(Match m, long now) {
+    if (ViewerPlayback.hidden(deck, m)) return null;
     Change c = changes.get(m.key);
     return c != null && c.to == m && now >= c.at && now - c.at < ScoreMotion.HOLD ? c : null;
   }
@@ -71,6 +79,9 @@ final class LiveMoments {
 
   void resume() {
     ready.clear();
+    pending.clear();
+    pendingChanges.clear();
+    corrections.clear();
     changes.clear();
     details.clear();
     warned.clear();
@@ -81,6 +92,10 @@ final class LiveMoments {
 
   void failed(League l) {
     ready.remove(l);
+    for (Iterator<Notice> it = pending.iterator(); it.hasNext(); )
+      if (it.next().game.league == l) it.remove();
+    for (Iterator<Change> it = pendingChanges.iterator(); it.hasNext(); )
+      if (it.next().to.league == l) it.remove();
     clear(l);
     Iterator<String> it = marks.keySet().iterator();
     while (it.hasNext()) if (it.next().startsWith(l.key + ":")) it.remove();
@@ -98,9 +113,10 @@ final class LiveMoments {
 
   void change(League league, List<Match> next, long now) {
     if (now < deck.boards.fetched(league)) return;
-    clear(league);
+    if (deck.library.playback.delay == 0) clear(league);
     if (!ready.add(league) && now - deck.boards.fetched(league) < 90000) {
       for (Match m : next) {
+        if (deck.library.playback.protectedScore(m)) continue;
         Match before = deck.boards.match(m.key);
         if (before == null || (!m.live() && !before.live())) continue;
         if (!before.home.id.equals(m.home.id) || !before.away.id.equals(m.away.id)) continue;
@@ -112,7 +128,18 @@ final class LiveMoments {
             && !m.home.id.isEmpty()
             && !m.away.id.isEmpty()
             && !m.home.id.equals(m.away.id)
-            && !deck.boards.stale(before, now)) changes.put(m.key, new Change(before, m, now));
+            && !deck.boards.stale(before, now)) {
+          Change c = new Change(before, m, now + deck.library.playback.offset());
+          if (c.at == now) changes.put(m.key, c);
+          else {
+            if (pendingChanges.size() >= 256) pendingChanges.removeFirst();
+            pendingChanges.addLast(c);
+          }
+        }
+        boolean close = !GameClock.close(before) && GameClock.close(m);
+        boolean finalScore = m.state == Match.State.FINAL;
+        boolean scoredGoal = false;
+        boolean repeated = false;
         if (goal) {
           boolean correction = m.home.score < before.home.score || m.away.score < before.away.score;
           int previous = before.home.score - before.away.score,
@@ -122,23 +149,37 @@ final class LiveMoments {
           if (leaders.size() > 128) leaders.clear();
           if (correction || m.state == Match.State.FINAL) leaders.remove(m.key);
           else leaders.put(m.key, margin != 0 ? margin : previous);
-          add(
-              m,
-              now,
-              correction ? "比分更正" : lead ? "反超" : m.nba() ? "比分变化" : "比分更新",
-              correction ? "Correction" : lead ? "Lead change" : "Score update",
-              !m.nba() || lead || GameClock.close(m));
+          scoredGoal =
+              !correction
+                  && !m.nba()
+                  && !m.phase.contains("PENALT")
+                  && m.home.score + m.away.score == before.home.score + before.away.score + 1;
+          Long prior = corrections.get(m.key);
+          if (correction) {
+            if (corrections.size() >= 128) corrections.clear();
+            corrections.put(m.key, now);
+          }
+          repeated = prior != null && now - prior < 45000;
+          if (!repeated && !finalScore && !close && m.live() && before.live())
+            add(
+                m,
+                now,
+                correction ? "比分更正" : lead ? "反超" : scoredGoal ? "进球" : "比分变化",
+                correction
+                    ? "Correction"
+                    : lead ? "Lead change" : scoredGoal ? "Goal" : "Score update",
+                scoredGoal ? GOAL : SCORE);
         }
         if (!m.context.cards.isEmpty() && !m.context.cards.equals(before.context.cards))
           red(m, now);
-        if (m.phase.contains("PENALT") && !before.phase.contains("PENALT"))
-          add(m, now, "点球大战", "Shootout", true);
-        else if (!GameClock.close(before) && GameClock.close(m))
-          add(m, now, "决胜时刻", "Close finish", true);
-        else if (m.state == Match.State.FINAL) add(m, now, "完场", "Final", true);
+        if (finalScore) add(m, now, "完场", "Final", FINAL | (scoredGoal && !repeated ? GOAL : 0));
+        else if (m.phase.contains("PENALT") && !before.phase.contains("PENALT"))
+          add(m, now, "点球大战", "Shootout", EVENT);
+        else if (close && !repeated)
+          add(m, now, "决胜时刻", "Close finish", CLOSE | (scoredGoal ? GOAL : 0));
         else if (before.halftime() && m.live() && !m.halftime())
-          add(m, now, "比赛恢复", "Play resumed", true);
-        else if (m.live() && !before.live()) add(m, now, "开赛", "Game started", true);
+          add(m, now, "比赛恢复", "Play resumed", EVENT);
+        else if (m.live() && !before.live()) add(m, now, "开赛", "Game started", START);
       }
     }
   }
@@ -148,11 +189,11 @@ final class LiveMoments {
     if (last != null && now - last < 45000) return;
     if (warned.size() > 128) warned.clear();
     warned.put(m.key, now);
-    add(m, now, "红牌更新", "Red card update", true);
+    add(m, now, "红牌更新", "Red card update", EVENT);
   }
 
   void detail(Match m, Match.Detail info, long now) {
-    if (!m.live() || !m.key.equals(info.key)) return;
+    if (deck.library.playback.protectedScore(m) || !m.live() || !m.key.equals(info.key)) return;
     long[] prior = details.get(m.key);
     Match.Detail latest = deck.boards.details(m);
     if ((latest != null && latest.fetched > info.fetched)
@@ -162,7 +203,7 @@ final class LiveMoments {
     details.put(m.key, new long[] {a.redCards, a.penalties, info.fetched});
     if (prior != null) {
       if (a.redCards > prior[0]) red(m, now);
-      if (a.penalties > prior[1]) add(m, now, "点球事件", "Penalty update", true);
+      if (a.penalties > prior[1]) add(m, now, "点球事件", "Penalty update", EVENT);
     }
     for (Match.Side side : info.sides)
       for (Match.Player p : side.players) {
@@ -179,21 +220,83 @@ final class LiveMoments {
             && reached
             && prior != null
             && info.fetched - prior[2] < 90000)
-          add(m, now, p.en + " 达成目标", p.en + " · Target reached", true);
+          add(m, now, p.en + " 达成目标", p.en + " · Target reached", EVENT);
       }
   }
 
   private final Map<String, Boolean> marks = new LinkedHashMap<>();
 
-  private void add(Match m, long now, String zh, String en, boolean important) {
-    if (!important) return;
-    if (!entries.isEmpty()
-        && entries.get(0).game.key.equals(m.key)
-        && entries.get(0).at == now
-        && entries.get(0).zh.equals("比分变化")) entries.remove(0);
-    entries.add(0, new Notice(m, now, zh, en));
+  void privacyChanged(boolean recalibrate) {
+    for (Iterator<Notice> it = pending.iterator(); it.hasNext(); )
+      if (deck.library.playback.protectedScore(it.next().game)) it.remove();
+    for (Iterator<Change> it = pendingChanges.iterator(); it.hasNext(); )
+      if (deck.library.playback.protectedScore(it.next().to) || recalibrate) it.remove();
+    for (Iterator<Change> it = changes.values().iterator(); it.hasNext(); )
+      if (deck.library.playback.protectedScore(it.next().to) || recalibrate) it.remove();
+    for (Iterator<Notice> it = entries.iterator(); it.hasNext(); ) {
+      Notice n = it.next();
+      if (deck.library.playback.protectedScore(n.game)
+          || recalibrate && n.at + deck.library.playback.offset() > System.currentTimeMillis())
+        it.remove();
+    }
+  }
+
+  private void add(Match m, long now, String zh, String en, int type) {
+    Notice n = new Notice(m, now, zh, en, type);
+    if (deck.library.playback.delay == 0) announce(n, now);
+    else {
+      if (pending.size() >= 256) pending.removeFirst();
+      pending.addLast(n);
+    }
+  }
+
+  boolean publish(long now) {
+    boolean changed = false;
+    while (!pendingChanges.isEmpty() && pendingChanges.peekFirst().at <= now) {
+      Change c = pendingChanges.removeFirst();
+      if (!deck.library.playback.protectedScore(c.to) && now - c.at <= 1500)
+        changes.put(c.to.key, new Change(c.from, c.to, now));
+      changed = true;
+    }
+    while (!pending.isEmpty() && pending.peekFirst().at + deck.library.playback.offset() <= now) {
+      Notice n = pending.removeFirst();
+      if (!deck.library.playback.protectedScore(n.game)) announce(n, now);
+      changed = true;
+    }
+    return changed;
+  }
+
+  private boolean watching(Match m) {
+    if (deck.studio.screen != null) {
+      Studio.Screen screen = deck.studio.screen;
+      switch (screen.view) {
+        case MATCH:
+        case NBA:
+        case FOOT:
+        case UNITS:
+        case PREVIEW:
+        case STARTERS:
+        case AVAILABILITY:
+          return screen.game != null && m.key.equals(screen.game.key);
+        default:
+          return false;
+      }
+    }
+    if (deck.directory.current != null) return false;
+    Match focused =
+        deck.page == Deck.Page.DETAIL
+            ? deck.current()
+            : deck.page == Deck.Page.HOME ? deck.hero() : null;
+    return focused != null && focused.key.equals(m.key);
+  }
+
+  private void announce(Notice n, long now) {
+    Match m = n.game;
+    entries.add(0, n);
     if (entries.size() > 50) entries.remove(entries.size() - 1);
     if (!deck.library.alerts
+        || (deck.library.playback.alerts & n.type) == 0
+        || deck.library.playback.quiet && watching(m)
         || deck.page == Deck.Page.HOME
             && deck.studio.screen == null
             && !deck.home.includes(m.league)
@@ -204,13 +307,13 @@ final class LiveMoments {
         || deck.studio.replaying()) return;
     lastToast = now;
     deck.message(
-        m.teamAt(0).abbr
+        m.teamAt(0).scoreLabel(deck.english)
             + "  "
             + m.displayScore()
             + "  "
-            + m.teamAt(1).abbr
+            + m.teamAt(1).scoreLabel(deck.english)
             + "  ·  "
-            + deck.tr(zh, en),
+            + n.title(deck.english),
         now);
   }
 

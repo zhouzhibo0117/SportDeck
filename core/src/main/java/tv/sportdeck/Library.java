@@ -5,11 +5,22 @@ import org.json.*;
 
 /** Small local preferences. Scores and image bytes stay in the existing caches. */
 final class Library {
+  final ExtraPreferences extras = new ExtraPreferences();
+  final ViewerPlayback playback = new ViewerPlayback();
   final Map<String, Subject> following = new LinkedHashMap<>();
   final Map<String, Subject> recent = new LinkedHashMap<>();
   final Map<String, String> goals = new LinkedHashMap<>();
   final Map<String, String> nextGames = new HashMap<>();
   final Set<String> muted = new LinkedHashSet<>();
+
+  boolean hasTarget(Boards boards, Match game) {
+    Match.Detail detail = boards.details(game);
+    if (detail == null || goals.isEmpty()) return false;
+    for (Match.Side side : detail.sides)
+      for (Match.Player p : side.players)
+        if (goals.containsKey(game.league.sport() + "/p/" + p.id)) return true;
+    return false;
+  }
 
   void mute(Match m) {
     if (muted.remove(m.key)) return;
@@ -44,7 +55,8 @@ final class Library {
 
   boolean match(Match game) {
     if (game == null) return false;
-    if (nextGames.containsValue(game.key)) return true;
+    if (nextGames.containsValue(game.key) || extras.matches(ViewerPlayback.original(game)))
+      return true;
     if (following.containsKey("l/" + game.league.key)
         || team(game.league, game.home.id)
         || team(game.league, game.away.id)) return true;
@@ -102,16 +114,19 @@ final class Library {
     for (String k : pins) slots.put(k);
     for (Map.Entry<String, String> e : goals.entrySet())
       targets.put(new JSONArray().put(e.getKey()).put(e.getValue()));
-    return new JSONArray()
-        .put(items)
-        .put(seen)
-        .put(slots)
-        .put(layout)
-        .put(smart)
-        .put(alerts)
-        .put(targets)
-        .put(new JSONArray(muted))
-        .toString();
+    JSONArray result =
+        new JSONArray()
+            .put(items)
+            .put(seen)
+            .put(slots)
+            .put(layout)
+            .put(smart)
+            .put(alerts)
+            .put(targets)
+            .put(new JSONArray(muted))
+            .put(playback.save())
+            .put(extras.save());
+    return result.toString();
   }
 
   void restore(String raw) {
@@ -122,6 +137,7 @@ final class Library {
     if (raw == null || raw.isEmpty() || raw.length() > 400000) return;
     try {
       JSONArray root = new JSONArray(raw);
+      extras.restore(root.optJSONArray(9));
       for (int i = 0; i < 2; i++) {
         JSONArray rows = root.optJSONArray(i);
         if (rows == null) continue;
@@ -139,6 +155,7 @@ final class Library {
       layout = Math.max(0, Math.min(2, root.optInt(3)));
       smart = root.optBoolean(4, true);
       alerts = root.optBoolean(5, true);
+      playback.restore(root.optJSONArray(8));
       JSONArray quiet = root.optJSONArray(7);
       if (quiet != null)
         for (int i = 0; i < Math.min(128, quiet.length()); i++) {

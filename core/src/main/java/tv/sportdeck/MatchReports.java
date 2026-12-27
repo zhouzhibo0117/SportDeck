@@ -30,13 +30,23 @@ final class MatchReports {
   void populate(Screen s) {
     Match m = s.game;
     if (m == null) return;
+    if (m.original != null) {
+      ui.title = t("比赛分析", "Match center");
+      ui.caption = ui.pair(m);
+      action(
+          Icon.SHIELD,
+          m.status(d.english),
+          t("观赛设置", "Viewing options"),
+          () -> ViewerPlayback.menu(d, m));
+      return;
+    }
     Match.Detail detail = d.boards.details(m);
-    if (detail == null && s.data != null) detail = s.data.detail;
+    if (detail == null && s.data != null) detail = d.library.playback.detail(m, s.data.detail);
     if (detail == null && s.view == AVAILABILITY && s.parent != null && s.parent.data != null)
-      detail = s.parent.data.detail;
+      detail = d.library.playback.detail(m, s.parent.data.detail);
     ui.caption = ui.pair(m);
     if (s.view == MATCH) {
-      ui.title = t("比赛中心", "Match center");
+      ui.title = t("比赛分析", "Match center");
       action(
           Icon.INSIGHTS,
           m.nba() ? t("关键回合与节次", "Scoring by period") : t("射门分布与时段", "Shots by interval"),
@@ -65,12 +75,22 @@ final class MatchReports {
                   }));
       if (s.opening == null) s.opening = m.state;
       if (s.opening == Match.State.PRE) ui.rows.add(0, ui.rows.remove(ui.rows.size() - 1));
+      String headline = MatchExtras.headline(d, m, detail);
+      action(
+          Icon.INSIGHTS,
+          t("本场解读", "Game insights"),
+          !headline.isEmpty()
+              ? headline
+              : m.nba()
+                  ? t("比赛转折点、投篮区域与系列赛", "Turning points, shot zones and series")
+                  : t("进球过程、场上名单与晋级形势", "Goals, lineups and qualification"),
+          () -> MatchExtras.menu(d, m));
       int format = ui.rows.size();
       if (BracketSeason.supports(m.league))
         action(
             Icon.BRACKET,
             t("淘汰赛对阵", "Knockout bracket"),
-            m.context.label(d.english) + "   " + m.context.seriesLabel(m, d.english),
+            (m.context.label(d.english) + "   " + m.context.seriesLabel(m, d.english)).trim(),
             () -> ui.competitions.bracket(m.league, m));
       if (!m.league.knockoutOnly())
         for (int i = 0; i < 2; i++) {
@@ -86,8 +106,8 @@ final class MatchReports {
         action(
             Icon.HISTORY,
             ui.replay.index(m.key) >= 0
-                ? t("移出平行比赛日", "Remove from parallel day")
-                : t("加入平行比赛日", "Add to parallel day"),
+                ? t("移出平行比赛日", "Remove from parallel matchday")
+                : t("加入平行比赛日", "Add to parallel matchday"),
             t("最多四场，按比赛分钟对齐", "Up to four games, aligned by minute"),
             () -> ui.addReplay(m));
       action(
@@ -116,6 +136,11 @@ final class MatchReports {
       ui.entity(new Subject(m.league, null, null));
       if (s.opening == Match.State.FINAL)
         action(Icon.PLAY, t("打开平行比赛日", "Parallel matchday"), "", () -> ui.open(REPLAY));
+      action(
+          Icon.SHIELD,
+          t("防剧透与播放", "Spoilers and playback"),
+          t("隐藏本场比分、调整延迟和线路偏好", "Hide this game, adjust delay and feeds"),
+          () -> ViewerPlayback.menu(d, m));
       for (int j = 0; j < ui.rows.size(); j++)
         ui.rows.get(j).section =
             j < format
@@ -146,7 +171,11 @@ final class MatchReports {
               });
         }
         for (Analysis.Record r : a.meetings)
-          info(Icon.HISTORY, r.title, Dates.full(r.date, d.english), r.detail);
+          info(
+              Icon.HISTORY,
+              r.title,
+              Dates.full(r.date, d.english),
+              d.library.playback.hideMeeting(r) ? t("已隐藏", "Hidden") : r.detail);
         if (a.meetings.isEmpty())
           info(Icon.INFO, t("暂无交锋记录", "No head-to-head record"), "ESPN", "");
         if (!a.availability.isEmpty()) {
@@ -155,11 +184,11 @@ final class MatchReports {
           action(
               Icon.WARNING,
               t("两队伤停报告", "Availability"),
-              m.teamAt(0).abbr
+              m.teamAt(0).scoreLabel(d.english)
                   + "   "
                   + count[m.sideAt(0)]
                   + "     ·     "
-                  + m.teamAt(1).abbr
+                  + m.teamAt(1).scoreLabel(d.english)
                   + "   "
                   + count[m.sideAt(1)],
               () -> ui.open(AVAILABILITY));
@@ -247,7 +276,7 @@ final class MatchReports {
           }
           ui.row(
                       Icon.PEOPLE,
-                      m.team(u.side).abbr + "   " + first,
+                      m.team(u.side).scoreLabel(d.english) + "   " + first,
                       last.toString(),
                       String.format(
                           Locale.US,
@@ -290,7 +319,9 @@ final class MatchReports {
                   Icon.TARGET,
                   shot.player.isEmpty() ? m.team(shot.side).name(d.english) : shot.player,
                   shot.minute + "′   " + EventNames.event(shot.kind, d.english),
-                  a.attempts.contains(shot) ? m.team(shot.side).abbr : t("无坐标", "Unmapped"),
+                  a.attempts.contains(shot)
+                      ? m.team(shot.side).scoreLabel(d.english)
+                      : t("无坐标", "Unmapped"),
                   null);
           entry.bucket = s.interval;
           entry.attempt = shot;
@@ -356,7 +387,7 @@ final class MatchReports {
   }
 
   private void basketball(Screen s, Match m, Analysis a) {
-    ui.title = t("关键回合", "Scoring plays");
+    ui.title = t("得分回合", "Scoring plays");
     ui.tip = t("左右切换节次和攻势", "Left / right · Period or run");
     if (s.option == Math.max(4, m.period) + 2) {
       ui.caption = t("单节内连续得分  ·  至少 6 分", "Unanswered runs of 6+ in one period");
@@ -394,7 +425,7 @@ final class MatchReports {
     for (int i = a.plays.size() - 1; i >= 0; i--) {
       Analysis.Play p = a.plays.get(i);
       if (s.option == 1 && !p.clutch || s.option >= 2 && s.option - 1 != p.period) continue;
-      String who = p.player.isEmpty() ? m.team(p.side).abbr : p.player;
+      String who = p.player.isEmpty() ? m.team(p.side).scoreLabel(d.english) : p.player;
       String clock = (p.period <= 4 ? "Q" + p.period : "OT" + (p.period - 4)) + "   " + p.clock;
       info(
           Icon.BASKETBALL,

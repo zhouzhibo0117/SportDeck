@@ -43,6 +43,20 @@ final class StudioSweep {
     switch (view) {
       case ROOT:
         break;
+      case EXTRA:
+        MatchExtras.menu(d, nba);
+        break;
+      case TITLE_PATH:
+        u.read(view, new Championship(new Subject(League.NBA, nba.home, null), 2016));
+        u.screen.data = new Explorer.Data();
+        break;
+      case COMPARE:
+        for (int side = 0; side < 2; side++) {
+          Match.Player athlete = t.boards.details(nba).sides[side].players.get(0);
+          d.data.comparison.add(
+              new Subject(League.NBA, nba.team(side), athlete), 0, Rankings.Metric.PTS);
+        }
+        break;
       case SEARCH:
         u.results("Arsenal");
         u.screen.data = people;

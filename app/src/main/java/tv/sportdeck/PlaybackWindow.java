@@ -7,14 +7,12 @@ import android.view.*;
 final class PlaybackWindow {
   // In-memory handoff on the main thread. Stream URLs expire.
   private static WatchDiscovery.Offer handoff;
-  private static Match startGame;
-  private static long startTime;
-  private static java.util.List<PlayerMotion.Score> others;
+  private static WatchSession session;
 
-  static java.util.List<PlayerMotion.Score> companions() {
-    java.util.List<PlayerMotion.Score> value = others;
-    others = null;
-    return value == null ? java.util.Collections.emptyList() : value;
+  static WatchSession takeSession() {
+    WatchSession value = session;
+    session = null;
+    return value;
   }
 
   static void open(
@@ -25,10 +23,8 @@ final class PlaybackWindow {
       String title,
       boolean english,
       Deck deck) {
-    others = PlayerMotion.companions(deck, m);
+    session = new WatchSession(deck, m, fetched);
     handoff = offer;
-    startGame = m;
-    startTime = fetched;
     from.startActivity(
         new Intent(from, WatchActivity.class)
             .putExtra("title", title)
@@ -41,16 +37,6 @@ final class PlaybackWindow {
     WatchDiscovery.Offer offer = handoff;
     handoff = null;
     return offer;
-  }
-
-  static Match snapshot() {
-    Match game = startGame;
-    startGame = null;
-    return game;
-  }
-
-  static long timestamp() {
-    return startTime;
   }
 
   static void configure(Activity owner) {

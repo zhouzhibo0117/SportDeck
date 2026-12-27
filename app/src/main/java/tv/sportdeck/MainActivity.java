@@ -41,6 +41,10 @@ public final class MainActivity extends Activity {
         if (foreground) stage.update();
       };
 
+  boolean changingTab() {
+    return pictures.cacheOnly;
+  }
+
   boolean inForeground() {
     return foreground;
   }
@@ -72,6 +76,10 @@ public final class MainActivity extends Activity {
         @Override
         public void run() {
           if (!foreground) return;
+          if (pictures.cacheOnly) {
+            main.postDelayed(this, 150);
+            return;
+          }
           long now = System.currentTimeMillis();
           if (now - lastPoll >= 1000 || now < lastPoll) {
             lastPoll = now;
@@ -139,9 +147,11 @@ public final class MainActivity extends Activity {
   @Override
   protected void onResume() {
     super.onResume();
+    MatchExtras.resume(deck);
     foreground = true;
     updates.resume();
     video.start();
+    if (deck.changed) settings.save();
     settings.appearance(this);
     if (deck.reduceMotion) deck.paused = true;
     immersive();
@@ -155,6 +165,8 @@ public final class MainActivity extends Activity {
 
   @Override
   protected void onPause() {
+    MatchExtras.depart(deck, System.currentTimeMillis());
+    settings.save();
     foreground = false;
     main.removeCallbacks(settled);
     pictures.cacheOnly = false;
@@ -257,7 +269,7 @@ public final class MainActivity extends Activity {
     horizontal = k == Key.LEFT || k == Key.PREV ? -1 : k == Key.RIGHT || k == Key.NEXT ? 1 : 0;
     vertical = k == Key.UP ? -1 : k == Key.DOWN ? 1 : 0;
     if (k == Key.OK && deck.animated()) stage.surface.cursor.press(SystemClock.uptimeMillis());
-    boolean wasCenter = deck.studio.atRoot();
+    boolean wasCenter = deck.studio.atRoot(), onBar = deck.tabs.focused();
     Deck.Page beforePage = deck.page;
     boolean overlay = deck.menu.active();
     if (!deck.input(k, now)) {
@@ -282,7 +294,7 @@ public final class MainActivity extends Activity {
       return;
     }
     // Tabs select content immediately. Use a horizontal transition for adjacent sections.
-    if (deck.navigation && (deck.page != beforePage || wasCenter != deck.studio.atRoot())) {
+    if (deck.tabs.focused() && (deck.page != beforePage || wasCenter != deck.studio.atRoot())) {
       vertical = 0;
     }
     if (deck.studio.wantsKeyboard)
@@ -306,27 +318,20 @@ public final class MainActivity extends Activity {
       deck.directory.retryPhoto = false;
       pictures.retryPortrait(deck);
     }
-    if (deck.clearImages) {
-      if (content != null) content.clearStadium();
-      deck.clearImages = false;
-      pictures.clear(
-          deck.cache.all,
-          success -> {
-            pictures.measure(deck, stage::invalidate);
-            deck.message(
-                success
-                    ? deck.tr("图片缓存已清理", "Image cache cleared")
-                    : deck.tr("部分文件未能清理", "Some images could not be cleared"),
-                System.currentTimeMillis());
-            stage.invalidate();
-          });
-    }
-    // Render every destination immediately. Coalesce only work for tabs crossed in a held key.
+    if (deck.clearImages) pictures.clearForViewer(deck, content, stage);
+    // A held D-pad moves the overlay on each step. Commit the panel on settle or OK.
     main.removeCallbacks(settled);
-    pictures.cacheOnly = deck.navigation && horizontal != 0 && stage.rapid;
-    if (pictures.cacheOnly) main.postDelayed(settled, 125);
+    pictures.cacheOnly = onBar && deck.tabs.focused() && horizontal != 0;
+    if (pictures.cacheOnly) main.postDelayed(settled, stage.rapid ? 155 : 115);
     else live.checkDetail(now);
-    stage.update();
+    if (pictures.cacheOnly
+        && stage.isLaidOut()
+        && deck.nav >= 0
+        && deck.nav < Deck.SECTIONS.size()) {
+      new DeckPainter(stage.surface, deck, now).moveNavigationFocus();
+      stage.updateDescription(deck.current());
+      motion.invalidate();
+    } else stage.update();
     horizontal = vertical = 0;
   }
 
@@ -379,7 +384,7 @@ public final class MainActivity extends Activity {
 
     void update() {
       deadlinesChanged = true;
-      if (foreground) {
+      if (foreground && !pictures.cacheOnly) {
         video.update();
         atlas.update(
             AtlasPainter.forScreen(surface, deck, System.currentTimeMillis()), deck.animated());
@@ -409,7 +414,7 @@ public final class MainActivity extends Activity {
             && deck.animated()
             && (deck.interacted || deck.auto())
             && !frame.isEmpty()) {
-          boolean tabChange = pageChange && deck.navigation && horizontal != 0;
+          boolean tabChange = pageChange && deck.tabs.focused() && horizontal != 0;
           int x = pageChange && !tabChange ? 0 : horizontal,
               y = pageChange && !tabChange ? 1 : vertical;
           if (x == 0 && y == 0) {

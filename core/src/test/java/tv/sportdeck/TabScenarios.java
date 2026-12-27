@@ -44,15 +44,15 @@ final class TabScenarios {
   }
 
   void tab(int index) {
-    check(d.navigation && d.nav == index, "expected tab " + index);
+    check(d.navigation && d.nav == d.tabs.active(index), "expected tab " + index);
     check(
         index == 5
-            ? d.studio.atRoot()
+            ? d.studio.atRoot() || d.page == FOLLOWING
             : d.page == Deck.SECTIONS.get(index) && d.studio.screen == null,
         "moving to tab " + index + " must display its own content");
     check(
         FocusLabels.focusLabel(d)
-            .equals((d.english ? FocusLabels.NAV_EN : FocusLabels.NAV_ZH)[index]),
+            .equals((d.english ? FocusLabels.NAV_EN : FocusLabels.NAV_ZH)[d.tabs.active(index)]),
         "spoken tab");
     draw();
   }
@@ -60,17 +60,17 @@ final class TabScenarios {
   void traverse() {
     keys(UP);
     tab(0);
-    for (int i = 1; i <= 5; i++) {
+    for (int i : new int[] {2, 3, 4, 5}) {
       keys(RIGHT);
       tab(i);
     }
     keys(RIGHT);
-    check(d.nav == 6 && d.studio.atRoot(), "gear waits for activation");
+    check(d.nav == 6 && !d.studio.atRoot(), "buttons wait for activation");
+    keys(LEFT, OK);
+    check(d.studio.atRoot() && !d.navigation, "center button opens tools");
     keys(BACK);
     tab(5);
-    keys(DOWN, BACK);
-    tab(5);
-    for (int i = 4; i >= 0; i--) {
+    for (int i : new int[] {4, 3, 2, 0}) {
       keys(LEFT);
       tab(i);
     }
@@ -83,7 +83,7 @@ final class TabScenarios {
   }
 
   void schedule() {
-    keys(UP, RIGHT, DOWN, OK);
+    keys(UP, DOWN, OK);
     check(d.page == SCHEDULE && !d.navigation && d.filterFocus, "down enters schedule");
     keys(DOWN, DOWN);
     check(d.filter == League.PREMIER.position() + 1, "Premier League selection");
@@ -114,7 +114,7 @@ final class TabScenarios {
     check(
         d.filter == League.PREMIER.position() + 1 && d.current().key.equals(key),
         "restore league and match");
-    keys(OK, RIGHT);
+    keys(DOWN, DOWN, RIGHT);
     check(
         !d.filterFocus && d.current().key.equals(key), "confirm must not reset the selected match");
     keys(LEFT, BACK);
@@ -143,7 +143,7 @@ final class TabScenarios {
     keys(RIGHT, RIGHT, OK);
     check(d.page == SETTINGS, "opens settings");
     keys(BACK, BACK);
-    tab(5);
+    tab(4);
     keys(BACK);
   }
 
@@ -404,7 +404,7 @@ final class TabScenarios {
     board.effects = mode;
     long at = data.now;
     board.reconcile(at);
-    for (Deck.Key key : new Deck.Key[] {UP, RIGHT, OK, RIGHT}) board.input(key, at += 250);
+    for (Deck.Key key : new Deck.Key[] {UP, DOWN, OK, RIGHT}) board.input(key, at += 250);
     check(board.page == SCHEDULE && !board.filterFocus && !board.navigation, "Enter from tab");
     int row = board.selected(board.list()) + 2;
     String expected = board.list().get(row).key;

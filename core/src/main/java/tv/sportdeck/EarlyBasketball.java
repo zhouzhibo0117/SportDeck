@@ -115,7 +115,7 @@ final class EarlyBasketball {
   // Columns per season: player key, clubs, provider ID, GP, PTS, REB, AST, STL, BLK, position.
   // Separating repeated IDs, positions and empty historical stats keeps the bundled archive small.
   // Reuse the same numeric totals for every sort, the team roster and the archive card.
-  private static List<String[]> records(Catalog c, int year) {
+  static List<String[]> records(Catalog c, int year) {
     List<String[]> rows = new ArrayList<>();
     String[] columns = c.get("early.nba." + year, 1, "").split(";", -1);
     if (columns.length != 10) return rows;
@@ -146,9 +146,9 @@ final class EarlyBasketball {
         if (players == null) continue;
         Match.Player p =
             a[2].startsWith("@")
-                ? new Match.Player(a[2], a[0], a[0], "", a[9], "", new String[0])
+                ? new Match.Player(a[2], a[0], PlayerNames.tail(a[0]), "", a[9], "", new String[0])
                 : c.player(League.NBA, a[2], a[0], a[0], "", a[9], "", new String[0]);
-        players.add(p);
+        players.add(PlayerNames.at(League.NBA, p, year, 0));
       }
     }
     out.total = out.ids.size();
@@ -176,7 +176,7 @@ final class EarlyBasketball {
           d.menu
               .add(Icon.INSIGHTS, labels[i], () -> {})
               .detail(d.tr("场均  ", "Per game  ") + rates[i])
-              .value(d.tr("累计  ", "Total  ") + totals[i]);
+              .value(d.tr("累计  ", "Totals  ") + totals[i]);
       break;
     }
     return true;
@@ -210,6 +210,11 @@ final class EarlyBasketball {
         String[] a = c.fields;
         rows.add(
             LeaderHistory.entry(names, League.NBA, year, rank, a[0], a[1], a[2], c.display(total)));
+        if (!total) {
+          Row row = rows.get(rows.size() - 1);
+          row.required = minimum(year);
+          if (year >= 1975) row.alternate = ALTERNATE[col];
+        }
         previous = c;
       }
       paginate(pages, "", rows);

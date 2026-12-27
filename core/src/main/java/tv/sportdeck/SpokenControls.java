@@ -35,6 +35,21 @@ final class SpokenControls {
     items.add(new Item(text, x, y, w, h, active, false, action));
   }
 
+  private void follow(Deck d, int id, String label, int x, int width) {
+    button(
+        label,
+        x,
+        176,
+        width,
+        66,
+        d.navigation && d.nav == id,
+        () -> {
+          d.navigation = true;
+          d.nav = id;
+        });
+    identify("following/" + id);
+  }
+
   void identify(String id) {
     items.get(items.size() - 1).identity = id;
   }
@@ -61,19 +76,37 @@ final class SpokenControls {
     if ((u.screen == null || u.atRoot()) && d.directory.current == null && d.tabs.selected() >= 0) {
       String[] nav = d.english ? FocusLabels.NAV_EN : FocusLabels.NAV_ZH;
       for (int i = 0; i < nav.length; i++) {
+        if (i == 1) continue;
         final int j = i;
         button(
-            nav[i],
-            i == 6 ? 1750 : TabNavigation.edge(d.english, i),
+            d.tabs.name(i),
+            i == 6 ? 1750 : d.tabs.x(i),
             48,
-            i == 6 ? 80 : TabNavigation.width(d.english, i),
+            i == 6 ? 80 : d.tabs.w(i),
             82,
-            d.tabs.selected() == i,
+            d.tabs.active(d.tabs.selected()) == i,
             () -> {
               d.pick = -1;
               d.navigation = true;
               d.nav = j;
             });
+      }
+      button(
+          d.tr("查找", "Search"),
+          343,
+          55,
+          76,
+          68,
+          false,
+          () -> {
+            d.navigation = true;
+            d.nav = TabNavigation.FIND;
+          });
+      identify("main/find");
+      if (d.page == FOLLOWING && !u.atRoot()) {
+        follow(d, TabNavigation.RECAP, d.tr("我错过了什么", "Catch up"), 706, 324);
+        follow(d, MANAGE_FOLLOWS, d.tr("管理关注", "Manage follows"), 1050, 306);
+        follow(d, ALERTS, d.tr("比赛提醒", "Game alerts"), 1376, 260);
       }
     }
     if (u.screen == null && d.directory.current == null) {
@@ -111,8 +144,10 @@ final class SpokenControls {
       for (int i = first; i < Math.min(first + 7, u.rows.size()); i++) {
         final int j = i;
         Studio.Row r = u.rows.get(i);
+        StringBuilder info = new StringBuilder(r.name).append(" ").append(r.note);
+        if (r.metrics != null) info.append(" ").append(ProfileLabels.spoken(r.metrics, d.english));
         button(
-            r.name + " " + r.note + " " + r.value,
+            info.append(" ").append(r.value).toString(),
             r.reports != null ? 88 : 784,
             r.reports != null
                 ? 306 + (i - first) * 93
@@ -162,23 +197,30 @@ final class SpokenControls {
             d.video.service.open
                 ? 444 + i * 159
                 : d.page == HOME_LAYOUT
-                    ? (i == 0 ? 256 : 516 + 142 * (i - 1))
+                    ? (i == 0 ? OptionsPainter.LAYOUT_Y : OptionsPainter.OPTIONS_Y + 142 * (i - 1))
                     : OptionsPainter.rowTop(i);
         for (int c = 0; c < option.size; c++) {
           final int col = c;
           items.add(
               new Item(
                   option.title(d) + " " + option.value(d, c),
-                  option.size == 1 ? 92 : 1516 - (option.size - 1 - c) * 282,
+                  option == ViewerOptions.MODE
+                      ? OptionsPainter.layoutX(c)
+                      : option.size == 1 ? 92 : 1516 - (option.size - 1 - c) * 282,
                   top,
-                  option.size == 1 ? 1732 : 264,
-                  d.page == SETTINGS && !d.video.service.open ? OptionsPainter.HEIGHT : 105,
+                  option == ViewerOptions.MODE ? 562 : option.size == 1 ? 1732 : 264,
+                  option == ViewerOptions.MODE
+                      ? OptionsPainter.LAYOUT_H
+                      : d.video.service.open
+                          ? 159
+                          : d.page == HOME_LAYOUT ? 142 : OptionsPainter.HEIGHT,
                   option.size > 1 && option.choice(d) == c,
                   option == ViewerOptions.SMART || option == ViewerOptions.AUTO,
                   () -> {
                     if (d.row != j) d.video.service.confirm = false;
                     d.row = j;
                     d.col = col;
+                    if (option == ViewerOptions.MODE) d.previewMode = col;
                   }));
         }
       }
@@ -314,6 +356,15 @@ final class SpokenControls {
     List<DataIndex.Entry> list = hub.index.list();
     if (hub.view != DataHub.CHAMPIONS) {
       boolean mode = hub.basisControl();
+      button(
+          hub.t("榜单工具", "Ranking tools"),
+          1662,
+          170,
+          168,
+          76,
+          !d.navigation && hub.header == 3,
+          () -> hub.select(3));
+      identify("ranking-tools");
       button(
           hub.label(DataHub.SEASON),
           mode ? 782 : 990,

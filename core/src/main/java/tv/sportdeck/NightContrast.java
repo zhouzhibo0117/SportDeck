@@ -10,6 +10,14 @@ final class NightContrast {
     return apply(pixels, w, h, "");
   }
 
+  static boolean small(int[] pixels, int w, int h) {
+    if (w > 128 || h > 128 || w * h != pixels.length || w < 3 || h < 3) return false;
+    // A rectangular opaque source is not a cutout. Never trace the canvas edges.
+    int clear = 0;
+    for (int c : pixels) if ((c >>> 24) < 20) clear++;
+    return clear > pixels.length / 14 && apply(pixels, w, h, "");
+  }
+
   static boolean apply(int[] pixels, int w, int h, String design) {
     if (w < 3 || h < 3) return false;
     boolean changed = lettering(design, pixels, w, h);

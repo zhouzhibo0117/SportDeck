@@ -4,13 +4,14 @@ package tv.sportdeck;
 final class HeroActions {
   static final int HEIGHT = 74, ICON = 68;
   private static final int GAP = 18;
-  final int centerY, detailsX, detailsWidth, watchX, watchWidth, starX, rotationX;
+  // Shared baseline keeps the focus ring between the records and the rail in both modes.
+  final int centerY = 644;
+  final int detailsX, detailsWidth, watchX, watchWidth, starX, rotationX;
   final boolean watch, rotation;
 
   HeroActions(Deck d, Match game, long now) {
     watch = d.video.watchable(game, now);
     rotation = d.auto();
-    centerY = rotation ? 644 : 610;
     detailsWidth = d.english ? 324 : 262;
     watchWidth = watch ? (d.english ? 242 : 200) : 0;
     int video = watch ? GAP + watchWidth : 0;

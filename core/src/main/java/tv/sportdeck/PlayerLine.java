@@ -40,11 +40,17 @@ final class PlayerLine {
     int n = e.count();
     if (n > 0) {
       p.heading(Icon.HISTORY, p.t("效力经历", "Team history"), 853, 459, 876, 31, p.ink);
-      new CareerPainter(p.s, p.d, p.now, e).basketball();
+      new CareerPainter(p.s, p.d, p.now, e).basketball(n > 2);
     }
     if (n > 2) {
-      p.heading(Icon.INSIGHTS, title, 853, 892, 528, 25, p.muted);
-      p.right(labels[primary] + "   " + row.cells[primary], 1786, 892, 385, 30, p.blue);
+      p.s.line(851, 788, 1792, 788, 1.5f, p.soft);
+      p.heading(Icon.INSIGHTS, title, 853, 817, 932, 24, p.ink);
+      for (int i = 0; i < 6; i++) {
+        float x = 925 + i * 158;
+        if (i > 0) p.s.line(x - 79, 851, x - 79, 922, 1.5f, p.soft);
+        p.mid(row.cells[i], x, 868, 144, 37, i == primary ? p.blue : p.ink);
+        p.mid(labels[i], x, 911, 144, 23, i == primary ? p.blue : p.muted);
+      }
       return;
     }
     int y = n > 0 ? 709 : 567;

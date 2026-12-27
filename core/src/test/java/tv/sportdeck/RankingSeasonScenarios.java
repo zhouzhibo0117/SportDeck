@@ -32,6 +32,7 @@ final class RankingSeasonScenarios {
     count += new NbaPortraitScenarios().run(names);
     count += new HistoricalTeamScenarios().run(names);
     count += new FootballCrestScenarios().run(names);
+    count += new IdentityScenarios().run(names);
     leaders();
     late();
     return count;
@@ -66,7 +67,8 @@ final class RankingSeasonScenarios {
     check(BracketSeason.next(AMERICAS, 2024, -1) == 2021, "Copa 2024 to 2021");
     for (League league : League.ALL)
       for (int edition : RankingSeason.years(league, now))
-        check(RankingSeason.edition(league, RankingSeason.provider(league, edition)) == edition,
+        check(
+            RankingSeason.edition(league, RankingSeason.provider(league, edition)) == edition,
             "provider year round trip " + league + " " + edition);
     check(RankingSeason.label(NBA, 2000).equals("1999/00"), "century rollover");
     check(RankingSeason.label(WORLD, 2022).equals("2022"), "World Cup edition");

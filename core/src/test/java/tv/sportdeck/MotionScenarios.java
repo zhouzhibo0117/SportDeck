@@ -306,7 +306,7 @@ final class MotionScenarios {
           new Archive.Season(year, "" + year, "Denver", "丹佛", "nba", new String[] {"12"}));
     frames(deck, now + 700);
     check(
-        s.labels.contains("未收录") && !CareerPlot.connected(e.history.get(2), e.history.get(1), 0),
+        s.labels.contains("暂无") && !CareerPlot.connected(e.history.get(2), e.history.get(1), 0),
         "Missing year stays open");
     e.tab = 2;
     e.trend = -1;
@@ -350,7 +350,56 @@ final class MotionScenarios {
     check(PlayerMotion.fraction(1100, 1000, 200) == .5f, "First frame handoff");
   }
 
+  private void kickoff() throws Exception {
+    TestData data = new TestData();
+    long at = TestData.evening();
+    Match game = data.kickoff(at);
+    Deck d = data.deck;
+    for (boolean en : new boolean[] {false, true}) {
+      d.english = en;
+      for (int mode : new int[] {0, 2}) {
+        d.mode = mode;
+        d.appearance = 1 + mode / 2;
+        d.reduceMotion = mode == 2;
+        for (boolean saved : new boolean[] {false, true}) {
+          if (saved != d.favorite(game)) {
+            d.focusHero(1);
+            d.input(OK, at);
+            d.focusHero(0);
+          }
+          draw(d, at + 1800);
+          check(d.hero().key.equals(game.key) && d.favorite(game) == saved, "kickoff fixture");
+          check(
+              s.labels.contains("19:30")
+                  && s.labels.contains(d.tr("比赛详情", "Game details"))
+                  && s.labels.stream().anyMatch(i -> i.contains("12-5-1")),
+              "time, records and action remain visible");
+          check(
+              !s.labels.contains(d.tr("一小时内开赛", "Starts within the hour"))
+                  && !s.labels.contains(d.tr("你关注了这场比赛", "You follow this game")),
+              "no second status line");
+          HeroActions row = new HeroActions(d, game, at);
+          check(
+              row.top() - 10 >= 563 + 18 + 12
+                  && row.top() + HeroActions.HEIGHT + 10 <= 736 - 22 - 12,
+              "focus ring clears records and next rail");
+          check(
+              new SpokenControls(d, at)
+                  .items.stream()
+                      .anyMatch(
+                          i ->
+                              i.identity.equals(game.key + "/open")
+                                  && i.y == row.top()
+                                  && i.x == row.detailsX
+                                  && i.h == HeroActions.HEIGHT),
+              "action accessibility and drawing share bounds");
+        }
+      }
+    }
+  }
+
   int run() throws Exception {
+    kickoff();
     timeline();
     checks += new LiveMotionScenarios().run(s);
     standings();

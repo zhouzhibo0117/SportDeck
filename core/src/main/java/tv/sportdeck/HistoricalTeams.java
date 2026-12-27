@@ -9,6 +9,23 @@ final class HistoricalTeams {
 
   private static final String BASE = "https://cdn.ssref.net/req/202412290/tlogo/bbr/";
   private static final int LAST = 2026;
+  // These are display codes. The feed's URL slugs (gs, ny, sa...) and
+  // Basketball Reference season keys (BRK, CHO, PHO...) stay independent.
+  private static final String[] CODES =
+      ("- ATL BOS NOP CHI CLE DAL DEN DET GSW HOU IND LAC LAL MIA MIL MIN BKN NYK ORL PHI PHX POR"
+              + " SAC SAS OKC UTA WAS TOR MEM CHA")
+          .split(" ");
+
+  static String code(String id, String fallback) {
+    if (id.isEmpty() || id.length() > 2 || id.charAt(0) == '0') return fallback;
+    int n = 0;
+    for (int i = 0; i < id.length(); i++) {
+      char c = id.charAt(i);
+      if (c < '0' || c > '9') return fallback;
+      n = n * 10 + (c - '0');
+    }
+    return n < CODES.length ? CODES[n] : fallback;
+  }
 
   static final class Era {
     final String id, code, en, zh;
@@ -98,6 +115,12 @@ final class HistoricalTeams {
     new Era(30, 2005, 2014, "CHA", "Charlotte Bobcats", "夏洛特山猫", 0xffaf481a),
     new Era(30, 2015, "CHO")
   };
+
+  static java.util.List<Era> eras(String id) {
+    java.util.List<Era> out = new java.util.ArrayList<>();
+    for (Era e : ERAS) if (e.id.equals(id)) out.add(e);
+    return out;
+  }
 
   private static Era former(Match.Team team) {
     for (Era e : ERAS)
@@ -205,12 +228,17 @@ final class HistoricalTeams {
 
   private static Match.Team copy(Match.Team t, Era e, String logo) {
     boolean old = e != null && !e.en.isEmpty();
+    String en = t.en;
+    if ("12".equals(t.id)
+        && (en.equals("LA Clippers") || en.equals("Los Angeles Clippers"))
+        && logo.startsWith(BASE + "LAC-"))
+      en = logo.compareTo(BASE + "LAC-2016") < 0 ? "Los Angeles Clippers" : "LA Clippers";
     return new Match.Team(
         t.id,
-        old ? e.en : t.en,
+        old ? e.en : en,
         e != null && !e.zh.isEmpty() ? e.zh : t.zh,
         old ? e.en.substring(e.en.lastIndexOf(' ') + 1) : t.shortEn,
-        old || e != null && t.abbr.isEmpty() ? e.code : t.abbr,
+        old ? e.code : code(t.id, t.abbr),
         logo,
         t.record,
         old ? e.color : t.color,

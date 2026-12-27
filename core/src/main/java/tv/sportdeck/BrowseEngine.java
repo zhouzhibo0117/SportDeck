@@ -301,6 +301,17 @@ final class BrowseEngine {
     }
   }
 
+  static Explorer.Data mergePeriod(League league, Explorer.Data prior, Explorer.Data response) {
+    if (prior == null || response == null || !response.partial) return response;
+    Map<String, Match> rows = new LinkedHashMap<>();
+    for (Match m : prior.games) if (m.league == league) rows.put(m.key, m);
+    for (Match m : response.games) if (m.league == league) rows.put(m.key, m);
+    Explorer.Data merged = new Explorer.Data();
+    merged.games.addAll(rows.values());
+    merged.partial = true;
+    return merged;
+  }
+
   private void schedule(long now) {
     GameTimeline t = deck.timeline;
     t.ensure(now);
@@ -316,15 +327,20 @@ final class BrowseEngine {
     active = selection;
     long ttl = period.contains(now) ? 120000L : period.start > now ? 600000L : 3600000L;
     due = now + ttl;
+    League one = t.retryOne;
+    t.retryOne = null;
     t.retry = false;
-    t.failed = 0;
+    if (one == null) t.failures.clear();
+    else t.failures.remove(one);
+    t.failed = t.failures.size();
+    if (t.failed > 0) due = Math.min(due, now + 30000L);
     for (League league : League.ALL) {
-      if (filter != 0 && league.position() + 1 != filter) continue;
+      if (filter != 0 && league.position() + 1 != filter || one != null && one != league) continue;
       String key = league.key + "/" + period.start + "/" + period.end;
       Entry<Explorer.Data> saved = periods.get(key);
       if (saved != null) {
         t.publish(league, saved.value.games, saved.at);
-        if (now >= saved.at && now - saved.at < ttl) {
+        if (!saved.value.partial && now >= saved.at && now - saved.at < ttl) {
           due = Math.min(due, saved.at + ttl);
           continue;
         }
@@ -337,11 +353,16 @@ final class BrowseEngine {
               return;
             t.pending--;
             if (response == null || response.partial) {
-              t.failed++;
+              t.failures.add(league);
+              t.failed = t.failures.size();
               due = Math.min(due, at + 30000L);
-            } else periods.put(key, new Entry<>(response, at));
-            if (response != null && (!response.partial || saved == null))
-              t.publish(league, response.games, at);
+            }
+            if (response != null) {
+              Explorer.Data result =
+                  mergePeriod(league, saved == null ? null : saved.value, response);
+              periods.put(key, new Entry<>(result, at));
+              t.publish(league, result.games, at);
+            }
             deck.reconcile(at);
             repaint.run();
           });

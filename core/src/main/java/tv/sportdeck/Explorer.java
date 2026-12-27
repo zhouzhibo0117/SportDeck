@@ -19,6 +19,7 @@ final class Explorer {
     long nextStart;
     String nextName = "", nextKey = "";
     Match.Detail detail;
+    final Map<String, Match.Detail> recap = new HashMap<>();
 
     final Map<String, Integer> rest = new HashMap<>();
     boolean partial;
@@ -26,7 +27,8 @@ final class Explorer {
 
   static final class Appearance {
     final long start;
-    final String id, team, en, zh, result, statistics, competition;
+    final String id, team, en, zh, result, competition;
+    final List<ProfileLabels.Metric> metrics;
     final League league;
 
     Appearance(
@@ -36,7 +38,7 @@ final class Explorer {
         String en,
         String zh,
         String result,
-        String statistics,
+        List<ProfileLabels.Metric> metrics,
         String competition,
         League league) {
       this.start = start;
@@ -45,7 +47,7 @@ final class Explorer {
       this.en = en;
       this.zh = zh;
       this.result = result;
-      this.statistics = statistics;
+      this.metrics = metrics;
       this.competition = competition;
       this.league = league;
     }
@@ -117,6 +119,7 @@ final class Explorer {
             Pattern.compile(player ? "~a:([0-9]{1,16})$" : "~t:([0-9]{1,16})$").matcher(uid);
         if (!match.find() || name.isEmpty()) continue;
         String id = match.group(1);
+        if (!player) name = Catalog.full(l, id, name);
         Match.Player p =
             player
                 ? names.player(
@@ -129,7 +132,7 @@ final class Explorer {
                     id,
                     name,
                     names.get(l.sport() + "." + id, 1, name),
-                    name,
+                    names.code(l, id, ""),
                     names.badge(l, id, obj(r, "image").optString("default")));
         data.people.add(new Subject(l, team, p));
       }
@@ -165,16 +168,16 @@ final class Explorer {
           l.basketball()
               ? new String[] {"points", "totalRebounds", "assists", "minutes"}
               : new String[] {"totalGoals", "goalAssists", "totalShots", "saves", "appearances"};
-      String[] labels =
-          l.basketball()
-              ? new String[] {"PTS", "REB", "AST", "MIN"}
-              : new String[] {"G", "A", "SH", "SV", "APP"};
-      StringBuilder line = new StringBuilder();
+      List<ProfileLabels.Metric> metrics = new ArrayList<>();
       if (values != null && fields != null)
-        for (int i = 0; i < selected.length; i++)
-          for (int k = 0; k < fields.length(); k++)
-            if (fields.optString(k).equals(selected[i]) && !values.isNull(k))
-              line.append(labels[i]).append(' ').append(values.optString(k)).append("   ");
+        for (String key : selected) {
+          for (int k = 0; k < fields.length(); k++) {
+            if (!fields.optString(k).equals(key) || values.isNull(k)) continue;
+            String value = values.optString(k).trim();
+            if (!value.isEmpty()) metrics.add(new ProfileLabels.Metric(key, value, ""));
+            break;
+          }
+        }
       data.logs.add(
           new Appearance(
               at,
@@ -183,7 +186,7 @@ final class Explorer {
               name,
               names.get(l.sport() + "." + o.optString("id"), 1, name),
               game.optString("gameResult") + "  " + game.optString("score"),
-              line.toString().trim(),
+              metrics,
               competition,
               league));
       if (data.logs.size() == 5) break;
@@ -298,7 +301,9 @@ final class Explorer {
     if (period.unit == GamePeriod.Unit.MONTH) queries.add(period.key);
     for (String day : providerDays(start, end - 1)) {
       if (period.unit == GamePeriod.Unit.WEEK) queries.add(day.substring(0, 6));
-      else if (period.unit == GamePeriod.Unit.DAY || !day.startsWith(period.key)) queries.add(day);
+      else if (period.unit == GamePeriod.Unit.DAY
+          || period.unit == GamePeriod.Unit.NIGHT
+          || !day.startsWith(period.key)) queries.add(day);
     }
     Data result = new Data();
     Set<String> keys = new HashSet<>();

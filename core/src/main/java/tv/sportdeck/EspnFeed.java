@@ -165,7 +165,7 @@ public final class EspnFeed implements Feed {
               status.optInt("period"),
               home,
               away,
-              venue,
+              Venue.at(l, venueId, start, venue),
               names.get(key, 2, photo),
               logo,
               darkLogo,
@@ -222,7 +222,8 @@ public final class EspnFeed implements Feed {
 
   Match.Team team(League league, JSONObject c, Match.State state) {
     JSONObject t = obj(c, "team");
-    String id = t.optString("id"), name = t.optString("displayName", t.optString("name"));
+    String id = t.optString("id"),
+        name = Catalog.full(league, id, t.optString("displayName", t.optString("name")));
     if (!id.matches("[0-9]{1,16}") || name.isEmpty() || "null".equals(name)) return null;
     List<String> quarters = new ArrayList<>();
     for (JSONObject q : list(c, "linescores"))
@@ -235,7 +236,7 @@ public final class EspnFeed implements Feed {
         name,
         names.get(league.sport() + "." + id, 1, name),
         t.optString("shortDisplayName", t.optString("name", name)),
-        t.optString("abbreviation", name),
+        names.code(league, id, t.optString("abbreviation")),
         logo,
         first(c, "records").optString("summary"),
         color(t.optString("color")),

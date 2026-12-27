@@ -46,12 +46,123 @@ public final class Catalog {
     return rows.containsKey("national.soccer." + id);
   }
 
+  // Youth sides often have no catalogue entry. Require the country name and flag
+  // to agree. Keep the squad's own feed ID, age group and original spelling.
+  String nationalLabel(String en, String zh, String flag) {
+    int split = en.lastIndexOf(" U");
+    if (split < 1 || !en.substring(split + 1).matches("U-?[12][0-9]")) return zh;
+    String country = en.substring(0, split);
+    for (Map.Entry<String, String[]> entry : rows.entrySet()) {
+      if (!entry.getKey().startsWith("national.soccer.")) continue;
+      String code = entry.getValue()[1].toLowerCase(Locale.ROOT);
+      if (!flag.equals("https://a.espncdn.com/i/teamlogos/countries/500/" + code + ".png"))
+        continue;
+      String senior = entry.getKey().substring("national.".length());
+      if (!get(senior, 2, "").equalsIgnoreCase(country)) continue;
+      String base = get(senior, 1, "");
+      if (!base.isEmpty()) return base + en.substring(split);
+    }
+    return zh;
+  }
+
+  String code(League league, String id, String supplied) {
+    if (league.basketball()) return HistoricalTeams.code(id, supplied);
+    String checked =
+        get((league.nationalTeams() ? "national.soccer." : "code.soccer.") + id, 1, "");
+    if (!checked.isEmpty()) return checked;
+    return supplied.matches("[A-Z0-9]{2,5}") ? supplied : "";
+  }
+
+  private final Set<String> published = new HashSet<>(), missing = new HashSet<>();
+
+  // A club ID alone does not imply an image exists at the standard CDN path.
+  String clubBadge(League league, String id) {
+    return badge(
+        league,
+        id,
+        published.contains(id)
+            ? "https://a.espncdn.com/i/teamlogos/soccer/500/" + id + ".png"
+            : "");
+  }
+
+  static String full(League league, String id, String name) {
+    if (!league.basketball() && !league.nationalTeams()) {
+      if ("20874".equals(id) && name.equals("Olympique d\"Alès")) return "Olympique d'Alès";
+      if ("7028".equals(id) && name.equals("Ahlen")) return "Rot Weiss Ahlen";
+      if ("8258".equals(id) && name.equals("Inter")) return "Inter Baku";
+    }
+    return name;
+  }
+
   String footballBadge(String id) {
     String alternate = get("badge.soccer." + id, 1, "");
     return alternate.isEmpty() ? "" : LogoCache.TEAM_BASE + alternate + ".png";
   }
 
   String badge(League league, String id, String supplied) {
+    if (league.nationalTeams()) {
+      // The display code and CDN key are independent. Some keys based on
+      // three-letter codes (notably tch and urs) return an HTTP 404.
+      String flag = "";
+      switch (id) {
+        case "446":
+          return FootballCrests.UNION;
+        case "6647":
+          return FootballCrests.flagAsset(supplied) != null
+              ? supplied
+              : "https://a.espncdn.com/i/teamlogos/countries/500/yug.png";
+        case "10529":
+          flag = "gum";
+          break;
+        case "2652":
+          flag = "gua";
+          break;
+        case "10596":
+          flag = "stm";
+          break;
+        case "2644":
+          flag = "bvr";
+          break;
+        case "2645":
+          flag = "vir";
+          break;
+        case "2728":
+          flag = "marq";
+          break;
+        case "6654":
+          return "";
+        case "6648":
+          flag = "czk";
+          break;
+        case "6680":
+          flag = "ussr";
+          break;
+        case "451":
+          flag = "kors";
+          break;
+        case "6655":
+          flag = "frg";
+          break;
+        case "18272":
+          flag = "kos";
+          break;
+        case "473":
+          flag = "rou";
+          break;
+        case "6757":
+          flag = "srb";
+          break;
+        case "6775":
+          flag = "mne";
+          break;
+        default:
+          if (supplied.isEmpty()
+              || supplied.startsWith("https://a.espncdn.com/i/teamlogos/countries/500/"))
+            flag = get("national.soccer." + id, 1, "").toLowerCase(Locale.US);
+      }
+      if (!flag.isEmpty())
+        return "https://a.espncdn.com/i/teamlogos/countries/500/" + flag + ".png";
+    }
     if (ClubMarks.mapped(supplied))
       return !league.basketball()
               && !league.nationalTeams()
@@ -59,6 +170,14 @@ public final class Catalog {
               && (!ClubMarks.championsOnly(supplied) || league == League.CHAMPIONS)
           ? supplied
           : "";
+    // Only registered, identity-checked replacements for broken provider URLs.
+    if (!league.basketball()
+        && !league.nationalTeams()
+        && supplied.equals("https://a.espncdn.com/i/teamlogos/soccer/500/" + id + ".png")) {
+      String alternate = footballBadge(id);
+      if (!alternate.isEmpty()) return alternate;
+      if (missing.contains(id)) return ClubMarks.current(id);
+    }
     if (Web.allowed(supplied, true) && !NbaPortraits.allowed(supplied))
       return league.basketball() || league.nationalTeams()
           ? supplied
@@ -108,6 +227,12 @@ public final class Catalog {
       String line;
       while ((line = r.readLine()) != null) {
         String[] fields = line.split("\\t", -1);
+        if (fields.length > 1
+            && (fields[0].equals("crests.soccer") || fields[0].equals("absent.soccer"))) {
+          Collections.addAll(
+              fields[0].equals("crests.soccer") ? published : missing, fields[1].split(" "));
+          continue;
+        }
         if (fields.length > 1) rows.put(fields[0], fields);
         if (fields[0].startsWith("honors.")) honours.add(fields);
         if (fields[0].startsWith("season.")) {
@@ -184,7 +309,37 @@ public final class Catalog {
         first = nba;
       } else second = nba;
     }
-    return new Match.Player(id, name, shortName, number, position, first, second, stats);
+    return normalizePlayer(
+        l, new Match.Player(id, name, shortName, number, position, first, second, stats));
+  }
+
+  Match.Player normalizePlayer(League l, Match.Player source) {
+    String id = source.id, name = source.en, shortName = source.shortEn;
+    String[] spellings = rows.get("spelling." + l.sport() + "." + id);
+    if (spellings != null)
+      for (int i = 2; i < spellings.length; i++) {
+        if (!name.equals(spellings[i])) continue;
+        shortName = PlayerNames.tail(spellings[1]);
+        name = spellings[1];
+        break;
+      }
+    String standard = PlayerNames.tail(name);
+    if (shortName.isEmpty()
+        || shortName.equals(name)
+        || standard.endsWith(" " + shortName)
+        || shortName.matches(".* (?:Jr[.]?|Sr[.]?|II|III|IV|V)")) shortName = standard;
+    String[] compact = rows.get("compact." + l.sport() + "." + id);
+    if (compact != null && compact[1].equals(name)) shortName = compact[2];
+    if (name.equals(source.en) && shortName.equals(source.shortEn)) return source;
+    return new Match.Player(
+        id,
+        name,
+        shortName,
+        source.number,
+        source.position,
+        source.photo,
+        source.alternate,
+        source.stats);
   }
 
   List<DataIndex.Entry> champions(League league) {
@@ -197,19 +352,19 @@ public final class Catalog {
       String name = get(key, 2, "");
       if (name.isEmpty()) continue;
       String logo = badge(league, id, "");
-      String nation = get("national.soccer." + id, 1, "").toLowerCase(Locale.US);
-      if (!league.basketball() && !league.nationalTeams())
-        logo = "https://a.espncdn.com/i/teamlogos/soccer/500/" + id + ".png";
-      else if (league.nationalTeams() && !nation.isEmpty())
-        logo = "https://a.espncdn.com/i/teamlogos/countries/500/" + nation + ".png";
-      Match.Team team = Subject.team(id, name, get(key, 1, name), "", logo);
+      if (!league.basketball() && !league.nationalTeams()) logo = clubBadge(league, id);
+      Match.Team team = Subject.team(id, name, get(key, 1, name), code(league, id, ""), logo);
       for (Archive.Award a : Archive.titles(row[1])) {
         if (!a.competition.equals(league.key)) continue;
         Match.Team winner = team;
         if (a.years.matches("[0-9]{4}")) {
           int year = Integer.parseInt(a.years);
           if (league.basketball()) winner = HistoricalTeams.season(team, year);
-          else if (!league.nationalTeams()) winner = FootballCrests.season(team, year);
+          else
+            winner =
+                league.nationalTeams()
+                    ? FootballCrests.national(team, year)
+                    : FootballCrests.season(team, year);
         }
         Subject subject = new Subject(league, winner, null);
         if (subject.valid()) out.add(new DataIndex.Entry(subject, a.years, "", null));

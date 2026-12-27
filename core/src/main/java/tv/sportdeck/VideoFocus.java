@@ -15,6 +15,24 @@ final class VideoFocus {
   private Page returnPage;
   private boolean lost;
 
+  final java.util.Map<String, Long> offers = new java.util.HashMap<>();
+  String checking = "";
+  long checkingUntil;
+
+  boolean checking(Match m, long now) {
+    return m.live() && m.key.equals(checking) && now < checkingUntil && !verified(m, now);
+  }
+
+  boolean verified(Match m, long now) {
+    Long expires = offers.get(m.key);
+    return m.live()
+        && expires != null
+        && now < expires
+        && now >= expires - LiveTuning.TTL
+        && !d.boards.stale(m, now)
+        && d.boards.match(m.key) != null;
+  }
+
   boolean lost() {
     return lost;
   }
@@ -66,6 +84,7 @@ final class VideoFocus {
     boolean play = !key.isEmpty() && key.equals(watchRequest);
     watchRequest = "";
     if (play) {
+      d.desk.remember(d.boards.match(key));
       returnWatch = key;
       returnPage = d.page;
     }

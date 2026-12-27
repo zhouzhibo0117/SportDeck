@@ -5,41 +5,47 @@ final class OptionsPainter extends Painter {
     super(s, d, now);
   }
 
+  static final int LAYOUT_Y = 278, LAYOUT_H = 304, OPTIONS_Y = 624;
+
+  static int layoutX(int index) {
+    return 88 + index * 591;
+  }
+
   private void layouts() {
     heading(Icon.LAYOUT, ViewerOptions.MODE.title(d), 88, 196, 900, 46, ink);
     for (int i = 0; i < 3; i++) {
-      float x = 88 + i * 591;
-      s.box(x, 256, 562, 223, 28, card);
-      if (d.row == 0 && d.col == i) ring(x, 256, 562, 223, 28);
-      s.box(x + 10, 266, 542, 142, 22, blend(bg, blue, .09f));
+      float x = layoutX(i);
+      s.box(x, LAYOUT_Y, 562, LAYOUT_H, 28, card);
+      if (d.row == 0 && d.col == i) ring(x, LAYOUT_Y, 562, LAYOUT_H, 28);
+      s.box(x + 10, LAYOUT_Y + 10, 542, 200, 22, blend(bg, blue, .09f));
       if (i == 1)
         for (int cell = 0; cell < 6; cell++) {
-          float l = x + 26 + cell % 3 * 173, top = 280 + cell / 3 * 61;
-          s.box(l, top, 161, 51, 11, soft);
-          disc(l + 24, top + 26, 12, blue);
-          disc(l + 136, top + 26, 12, orange);
-          mid("–", l + 80, top + 25, 52, 24, ink);
+          float l = x + 26 + cell % 3 * 173, top = LAYOUT_Y + 29 + cell / 3 * 86;
+          s.box(l, top, 161, 74, 11, soft);
+          disc(l + 24, top + 37, 12, blue);
+          disc(l + 136, top + 37, 12, orange);
+          mid("–", l + 80, top + 37, 52, 24, ink);
         }
       else if (i == 2)
-        s.directorPreview(x + 281, 336, dark, d.animated() && d.row == 0 && d.col == 2);
+        s.directorPreview(x + 281, LAYOUT_Y + 110, dark, d.animated() && d.row == 0 && d.col == 2);
       else {
         Match game = d.hero();
         if (game != null) {
-          badge(game.teamAt(0), x + 126, 332, 82);
-          badge(game.teamAt(1), x + 436, 332, 82);
+          badge(game.teamAt(0), x + 126, LAYOUT_Y + 110, 104);
+          badge(game.teamAt(1), x + 436, LAYOUT_Y + 110, 104);
         }
         mid(
             game == null
                 ? "vs"
                 : game.scored() ? game.displayScore() : Dates.format(game.start, "HH:mm"),
             x + 281,
-            332,
+            LAYOUT_Y + 110,
             216,
             55,
             ink);
       }
-      heading(MODES[i], mode(i), x + 29, 443, 430, 30, ink);
-      if (d.homeMode() == i) Icon.CHECK.draw(s, x + 508, 443, 31, ink);
+      heading(MODES[i], mode(i), x + 29, LAYOUT_Y + 257, 430, 30, ink);
+      if (d.homeMode() == i) Icon.CHECK.draw(s, x + 508, LAYOUT_Y + 257, 31, ink);
     }
   }
 
@@ -94,7 +100,7 @@ final class OptionsPainter extends Painter {
     } else heading(Icon.GEAR, t("设置", "Settings"), 88, 204, 1250, 49, ink);
     ViewerOptions[] rows = ViewerOptions.rows(d);
     int first = layout ? 1 : 0;
-    float top = layout ? 516 : service.open ? 444 : TOP;
+    float top = layout ? OPTIONS_Y : service.open ? 444 : TOP;
     float height = layout ? 142 : service.open ? 159 : HEIGHT;
     if (rows.length > first) panelBox(88, top, 1744, height * (rows.length - first), 34);
     for (int i = first; i < rows.length; i++) {
@@ -128,7 +134,7 @@ final class OptionsPainter extends Painter {
       if (sample && !s.separateAtlas() && d.row == i) preview(1);
       for (int j = 0; j < item.size; j++) {
         float cx = 1648 - (item.size - 1 - j) * 282;
-        boolean action = item.size == 1,
+        boolean action = item.size == 1 || item == ViewerOptions.ABOUT,
             hot = d.row == i && d.col == j,
             checked = !action && item.choice(d) == j;
         if (checked || action)

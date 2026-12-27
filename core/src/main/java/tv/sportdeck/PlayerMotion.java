@@ -34,7 +34,7 @@ final class PlayerMotion {
             || result.containsKey(m.key)
             || !m.live() && m.state != Match.State.PRE && m.state != Match.State.FINAL) continue;
         if (pass == 0 && !deck.library.pins.contains(m.key) || pass == 1 && !m.live()) continue;
-        result.put(m.key, new Score(m, deck.boards.fetched(m.league)));
+        result.put(m.key, new Score(m, deck.boards.observedAt(deck.boards.match(m.key))));
         if (result.size() == 2) return new ArrayList<>(result.values());
       }
     return new ArrayList<>(result.values());

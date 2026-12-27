@@ -40,7 +40,7 @@ public final class Refresh {
     if (deck.page == Deck.Page.HOME_FILTER && deck.home.canUndo(now))
       next = Math.min(next, deck.home.undoUntil);
     if (deck.toastUntil > now) next = Math.min(next, deck.toastUntil);
-    for (Match game : deck.boards.games()) {
+    for (Match game : ViewerPlayback.games(deck)) {
       LiveMoments.Change change = deck.moments.recent(game, now);
       if (change != null) next = Math.min(next, change.at + ScoreMotion.HOLD);
       long expiry = expires(game, deck.boards.fetched(game.league));

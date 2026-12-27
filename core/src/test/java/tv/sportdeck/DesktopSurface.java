@@ -13,6 +13,8 @@ final class DesktopSurface implements Surface {
   final BufferedImage frame = new BufferedImage(1920, 1080, BufferedImage.TYPE_INT_RGB);
   Graphics2D g = frame.createGraphics();
   final ListBounds textBounds = new ListBounds();
+  final java.util.List<Rectangle2D.Float> portraits = new ArrayList<>();
+  final java.util.List<Rectangle2D.Float> crests = new ArrayList<>();
   private final java.util.Deque<Graphics2D> clips = new java.util.ArrayDeque<>();
 
   @Override
@@ -58,6 +60,7 @@ final class DesktopSurface implements Surface {
     }
   }
 
+  boolean measureOnly;
   final Set<String> labels = new HashSet<>();
   final Set<String> unavailable = new HashSet<>();
 
@@ -75,6 +78,8 @@ final class DesktopSurface implements Surface {
   public void beginFrame(boolean menuOpen) {
     this.menuOpen = menuOpen;
     textBounds.clear();
+    portraits.clear();
+    crests.clear();
     focusCount = 0;
     pulses.begin();
     note = null;
@@ -313,7 +318,7 @@ final class DesktopSurface implements Surface {
       textBounds.boxes.add(new Rectangle2D.Float(pos, y - .38f * size, width, .76f * size));
       textBounds.text.add(text);
     }
-    layout.draw(g, pos, y + (layout.getAscent() - layout.getDescent()) / 2f);
+    if (!measureOnly) layout.draw(g, pos, y + (layout.getAscent() - layout.getDescent()) / 2f);
   }
 
   void supply(String url, BufferedImage image) {
@@ -335,6 +340,8 @@ final class DesktopSurface implements Surface {
   public boolean image(String url, float x, float y, float w, float h, ImageFit fit) {
     boolean round = fit == ImageFit.PORTRAIT, cover = round || fit == ImageFit.BACKDROP;
     if (url.isEmpty()) return false;
+    if (round) portraits.add(new Rectangle2D.Float(x, y, w, h));
+    if (fit.crest()) crests.add(new Rectangle2D.Float(x, y, w, h));
     if (fit == ImageFit.DARK_CREST) {
       String key = SeasonMarks.resource(url);
       String local = "crest_" + key + "_night";
@@ -342,11 +349,9 @@ final class DesktopSurface implements Surface {
           && (decoded.containsKey(local) || media.containsKey(local))
           && image(local, x, y, w, h, ImageFit.CREST)) return true;
     }
-    String hd = SeasonMarks.preferred(url);
-    if (hd != null
-        && (decoded.containsKey(hd) || media.containsKey(hd))
-        && !failed(hd)
-        && image(hd, x, y, w, h, fit)) return true;
+    String hd = SeasonMarks.source(url, fit == ImageFit.DARK_CREST, this::failed);
+    if (!url.equals(hd) && (decoded.containsKey(hd) || media.containsKey(hd)))
+      return image(hd, x, y, w, h, fit);
     requested.add(url);
     if (failed(url)) return false;
     BufferedImage image = decoded.get(url);

@@ -19,6 +19,9 @@ final class EmulatorPreferences implements AutoCloseable {
           "english",
           "homeCompetitions",
           "library",
+          "compactTabs",
+          "lastGame",
+          "lastStart",
           "stars");
 
   EmulatorPreferences(Context context) {
@@ -40,13 +43,20 @@ final class EmulatorPreferences implements AutoCloseable {
     for (String key : KEYS) {
       Object value = before.get(key);
       if (value == null) edit.remove(key);
+      else if (value instanceof Long) edit.putLong(key, (Long) value);
       else if (value instanceof Integer) edit.putInt(key, (Integer) value);
       else if (value instanceof Boolean) edit.putBoolean(key, (Boolean) value);
       else if (value instanceof String) edit.putString(key, (String) value);
       else if (value instanceof Set) edit.putStringSet(key, (Set<String>) value);
       else throw new AssertionError("Viewer preference " + key);
     }
-    if (!edit.commit() || !prefs.getAll().equals(before))
-      throw new AssertionError("Viewer preferences changed");
+    if (!edit.commit()) throw new AssertionError("Viewer preference commit failed");
+    Map<String, ?> after = prefs.getAll();
+    if (!after.equals(before)) {
+      Set<String> changed = new HashSet<>(after.keySet());
+      changed.addAll(before.keySet());
+      changed.removeIf(key -> Objects.equals(before.get(key), after.get(key)));
+      throw new AssertionError("Viewer preferences changed: " + changed);
+    }
   }
 }

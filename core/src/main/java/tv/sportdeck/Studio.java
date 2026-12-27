@@ -12,10 +12,13 @@ final class Studio {
   }
 
   enum View {
+    EXTRA,
     ROOT,
     FIND,
     TONIGHT,
     PERSON,
+    COMPARE,
+    TITLE_PATH,
     FOLLOW,
     LEAGUES,
     SEARCH,
@@ -42,6 +45,7 @@ final class Studio {
   static final class Screen {
     final View view;
     Screen parent;
+    MatchExtras.Page extra;
     Row anchor;
     Match game, source;
     boolean fromTab;
@@ -51,6 +55,7 @@ final class Studio {
     int matches = -1, interval = -1;
     Match.State opening;
     String text = "";
+    GamePeriod window;
     Explorer.Data data;
     BracketView bracket;
     Load query;
@@ -72,6 +77,7 @@ final class Studio {
     Rotation.Unit unit;
     Analysis.Attempt attempt;
     Analysis.Record[] reports;
+    List<ProfileLabels.Metric> metrics;
     String section = "";
     Analysis.Play play, first;
     int bucket = -1;
@@ -86,7 +92,7 @@ final class Studio {
   }
 
   final Deck d;
-  final ParallelDay replay = new ParallelDay();
+  ParallelDay replay = new ParallelDay(), savedDay;
   final List<Row> rows = new ArrayList<>();
   private final MatchReports reports;
   private final DirectoryReports directory;
@@ -178,16 +184,24 @@ final class Studio {
     open(View.ROOT);
   }
 
+  private void restoreDay() {
+    replay.playing = false;
+    if (savedDay != null) {
+      replay = savedDay;
+      savedDay = null;
+    }
+  }
+
   void close() {
     screen = renderedScreen = null;
     rows.clear();
-    replay.playing = false;
+    restoreDay();
     wantsKeyboard = false;
   }
 
   void back() {
     personal.readVisible();
-    if (replaying()) replay.playing = false;
+    if (replaying()) restoreDay();
     screen = screen.parent;
     if (screen == null) {
       close();
@@ -202,6 +216,7 @@ final class Studio {
       return;
     }
     d.library.toggle(s);
+    d.timeline.changedFollows();
     d.changed = true;
     rebuild();
   }
@@ -224,7 +239,8 @@ final class Studio {
     rebuild();
   }
 
-  void game(Match m) {
+  void game(Match source) {
+    Match m = ViewerPlayback.visible(d, source);
     Row r =
         row(
             m.nba() ? Icon.BASKETBALL : Icon.BALL,
@@ -234,7 +250,7 @@ final class Studio {
                 + m.league.label(d.english)
                 + "   ·   "
                 + m.status(d.english),
-            m.scored() ? m.displayScore() : t("赛前", "Upcoming"),
+            m.original != null ? "–" : m.scored() ? m.displayScore() : t("赛前", "Upcoming"),
             () -> d.visit(m));
     r.game = m;
   }
@@ -248,7 +264,11 @@ final class Studio {
                     ? Icon.SHIELD
                     : Trophy.find(s.league.key) == null ? Icon.BALL : Icon.CUP,
             s.name(d.english),
-            s.meta(d.english),
+            s.meta(d.english)
+                + (s.player == null || s.player.position.isEmpty()
+                    ? ""
+                    : "   ·   " + s.player.position)
+                + (s.player == null || s.player.number.isEmpty() ? "" : "   #" + s.player.number),
             () -> person(s));
     r.subject = s;
   }
@@ -285,7 +305,14 @@ final class Studio {
       return;
     }
     int dx = key == RIGHT ? 1 : key == LEFT ? -1 : 0;
+    if (dx != 0 && screen.view == View.TONIGHT) {
+      screen.window = screen.window.next(dx);
+      screen.cursor = 0;
+      rebuild();
+      return;
+    }
     if (dx != 0 && screen.view == View.FIND && screen.cursor == 0 && !personal.shelf.isEmpty()) {
+      if (personal.shelf.size() == 1) return;
       screen.option = Deck.wrap(screen.option + dx, personal.shelf.size());
       rebuild();
       return;
@@ -296,7 +323,17 @@ final class Studio {
       rebuild();
       return;
     }
+    if (dx != 0 && screen.view == View.SEARCH) {
+      screen.option = Deck.wrap(screen.option + dx, 5);
+      screen.cursor = 0;
+      rebuild();
+      return;
+    }
+    if (dx != 0 && screen.extra != null && screen.extra.move(this, screen, dx)) return;
     if (dx != 0 && reports.change(screen, dx)) return;
+    // Left/right pages only when a page exists in that direction. Keep focus on a
+    // single-page list and preserve the selected row at either boundary.
+    if (dx != 0 && (dx < 0 ? screen.cursor < 7 : screen.cursor / 7 * 7 + 7 >= rows.size())) return;
     int delta =
         key == DOWN
             ? 1
@@ -337,10 +374,13 @@ final class Studio {
       if (s.game != null) s.league = s.game.league;
       if (s.game == null && s.cursor == TOOLS) s.cursor = s.option;
     } else if (s.game != null) {
-      Match live = d.boards.match(s.game.key);
-      if (live != null && s.game.state != Match.State.FINAL) s.game = live;
+      if (s.game.state != Match.State.FINAL) s.game = GameTimeline.latest(d, s.game);
     }
+    s.game = ViewerPlayback.visible(d, s.game);
     switch (s.view) {
+      case EXTRA:
+        s.extra.build(this, s);
+        break;
       case ROOT:
         tools.home();
         break;
@@ -360,6 +400,12 @@ final class Studio {
         break;
       case FOLLOW:
         personal.follows(s);
+        break;
+      case TITLE_PATH:
+        Championship.build(this, s);
+        break;
+      case COMPARE:
+        d.data.comparison.build(s);
         break;
       case PERSON:
         if (s.subject != null) directory.subject(s);
@@ -422,17 +468,8 @@ final class Studio {
   }
 
   static long[] evening(long now) {
-    Calendar c = Calendar.getInstance();
-    c.setTimeInMillis(now);
-    if (c.get(Calendar.HOUR_OF_DAY) < 12) c.add(Calendar.DATE, -1);
-    c.set(Calendar.HOUR_OF_DAY, 18);
-    c.set(Calendar.MINUTE, 0);
-    c.set(Calendar.SECOND, 0);
-    c.set(Calendar.MILLISECOND, 0);
-    long start = c.getTimeInMillis();
-    c.add(Calendar.DATE, 1);
-    c.set(Calendar.HOUR_OF_DAY, 12);
-    return new long[] {start, c.getTimeInMillis()};
+    GamePeriod window = GamePeriod.night(now);
+    return new long[] {window.start, window.end};
   }
 
   void addReplay(Match m) {
@@ -457,16 +494,6 @@ final class Studio {
   }
 
   String coverage() {
-    int ready = 0;
-    for (League l : League.ALL) if (!d.boards.failed(l) && !d.boards.pending(l)) ready++;
-    return ready
-        + " / "
-        + League.ALL.size()
-        + "    "
-        + (d.boards.pending()
-            ? t("正在更新", "Updating")
-            : ready < League.ALL.size()
-                ? t("部分赛事不可用", "Partial coverage")
-                : t("该时段暂无比赛", "No games in this window"));
+    return PersonalTools.coverage(d);
   }
 }

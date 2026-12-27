@@ -35,9 +35,13 @@ final class ClubMarks {
       new HashSet<>(
           Arrays.asList(
               "111", "364", "367", "84", "119", "138", "318", "352", "372", "380", "2734", "2737",
-              "3952"));
+              "3952", "21812", "393", "7135"));
 
   static String forDark(String id, String url) {
+    if (("28".equals(id) && url.equals("https://a.espncdn.com/i/teamlogos/nba/500/tor.png"))
+        || ("26".equals(id) && url.equals("https://a.espncdn.com/i/teamlogos/nba/500/utah.png"))
+        || ("20".equals(id) && url.equals("https://a.espncdn.com/i/teamlogos/nba/500/phi.png")))
+      return url.replace("/500/", "/500-dark/");
     return DARK.contains(id) && url.equals(ESPN + "500/" + id + ".png")
         ? ESPN + "500-dark/" + id + ".png"
         : url;
@@ -75,6 +79,30 @@ final class ClubMarks {
 
   // ESPN id, first and last competition year, reviewed PNG and digest.
   private static final String[] ART = {
+    "182,1998,2019,https://assets.logocdn.com/images/sports/mls/1998/chicago-fire-soccer-club@3x.png,80337694b90d594ea88928233801fe1578a09107a5c4f9fb21d1546787efee94",
+    "182,2020,2021,https://assets.logocdn.com/images/sports/mls/2020/chicago-fire-football-club@3x.png,d1a00a89df48c709a6441e8393c73bb93790453ffcad1b9a46a95510f811da7b",
+    "183,1996,2014,https://assets.logocdn.com/images/sports/mls/1996/columbus-crew-soccer-club@3x.png,e74c8e8f17516d8c3f8e3b98cc09af57b6f68b64c891bc29aab43c3b022cdb15",
+    "183,2015,2020,https://assets.logocdn.com/images/sports/mls/2015/columbus-crew-soccer-club@3x.png,2a2082f4cc4b5921a11d719406464096ee749a301be2044862fd9ecb2bfe7a4d",
+    "184,1996,1999,https://assets.logocdn.com/images/sports/mls/1996/colorado-rapids@3x.png,7febaf28796b7df8331939bf22b28d86e3b4a01f13ae2d99cb1fd3c75288a76e",
+    "184,2000,2006,https://assets.logocdn.com/images/sports/mls/2000/colorado-rapids@3x.png,6fb37684f07137a438173251056ea153ad24aec6fef67b63df9b842c903c4d59",
+    "187,1996,2002,https://assets.logocdn.com/images/sports/mls/1996/la-galaxy@3x.png,cb9bfddc5cb321971d7bb6cc2b93e34cee321f2db72c9b78dbc0ac290eb99304",
+    "187,2003,2006,https://assets.logocdn.com/images/sports/mls/2003/la-galaxy@3x.png,0d713bd0f8ac06ebdc2e4599c364501ce9b15de3fe370257d2fd118d1c5eaf80",
+    "189,1996,2021,https://assets.logocdn.com/images/sports/mls/1996/new-england-revolution@3x.png,052f7f24944ce53aef4593d4930ad175caa3aaf4a8a765de18dde857f4172ffc",
+    "190,1996,1997,https://assets.logocdn.com/images/sports/mls/1996/new-york-new-jersey-metrostars@3x.png,22baee9d087cdf5e0213bee0aa9b6f949a461066f3957a6720e69a3f5d109b5f",
+    "190,1998,2005,https://assets.logocdn.com/images/sports/mls/1998/metrostars@3x.png,f10e23aaff596b2a5899cf6af667f9b13088c7f13ec8749d95fb1104c907aab7",
+    "190,2006,2007,https://assets.logocdn.com/images/sports/mls/2006/new-york-red-bulls@3x.png,e5ed4bbe31bfe3cd3271abdb1ca66394b41ac13e56cff596973c3b36e0b8e212",
+    "191,1996,1999,https://assets.logocdn.com/images/sports/mls/1996/san-jose-clash@3x.png,fc8d1ea2d693809ed1a7d8d13d3940939a86a087a4c459601db6461178a4ad33",
+    "191,2000,2007,https://assets.logocdn.com/images/sports/mls/2000/san-jose-earthquakes@3x.png,4ae5b6962acdf89ded1700acf004ec0ae13d0f40f9954f6d225ad81718ba6331",
+    "191,2008,2013,https://assets.logocdn.com/images/sports/mls/2008/san-jose-earthquakes@3x.png,41c1faabc1c039ca3bb0f3c29c77d33c33830d709006115bd62e80dc6b1875d8",
+    "193,1996,1997,https://assets.logocdn.com/images/sports/mls/1996/dc-united@3x.png,ed3853e15b2ef0887600f494636290308f8bf5b4ec936fc4386947208605ea1d",
+    "193,1998,2015,https://assets.logocdn.com/images/sports/mls/1998/dc-united@3x.png,867a7879d799aaecda1e2cb92c5404d112bfe339829880c9e20ace8c47bf7019",
+    "4771,2005,2009,https://assets.logocdn.com/images/sports/mls/2005/real-salt-lake@3x.png,b77116184f882630553a9eff179c371e093e21321d97ae42e0eba48a717f9738",
+    "6077,2006,2020,https://assets.logocdn.com/images/sports/mls/2006/houston-dynamo@3x.png,8f77279980af51f06e247f251ec5f62425761dc2b9325972352cb1afc2ceaf4c",
+    "9723,2011,2014,https://assets.logocdn.com/images/sports/mls/2011/portland-timbers@3x.png,bcc8df737d79f0a70b6d65751cc367beed1e23668ae1f2ea1bbf1dd0700b2269",
+    "9723,2015,2016,https://assets.logocdn.com/images/sports/mls/2015/portland-timbers@3x.png,053fbe44518576365e394c00e4db333c3404c2d264f758a924d2e750fde80321",
+    "9723,2017,2018,https://assets.logocdn.com/images/sports/mls/2017/portland-timbers@3x.png,053fbe44518576365e394c00e4db333c3404c2d264f758a924d2e750fde80321",
+    "9726,2009,2023,https://assets.logocdn.com/images/sports/mls/2009/seattle-sounders-fc@3x.png,8d030613ba97d20e9cf2f004a136510c30172e3993d5333a7fa4dd8c0d7337a4",
+    "10739,2010,2017,https://assets.logocdn.com/images/sports/mls/2010/philadelphia-union@3x.png,5a9e6ce1a25c424d931c3b0558edbde69608ef352b1584c07a48c343a69c15f6",
     "382,1982,1997,https://i.logos-download.com/5467/32029-s640-08595670d04cf88b29dc7810802b6aee.png/Manchester_City_FC_Logo_1981-s640.png,4417c5764bbadd675cb8a9bec61473a20ff2123375621892f299b7d76de9766d",
     "382,1998,2016,https://i.logos-download.com/5467/32028-s640-b620ea3c4b4888e5cae54f17df6ce6bd.png/Manchester_City_FC_Logo_1997-s640.png,b41713447f2a90c41e4519965922cee1123ae99ccdcf6b346022ec016b9075ef",
     "110,2000,2007,https://i.logos-download.com/6175/32115-s640-0fa92c014352803163f17aad58e75d19.png/Inter_Milan_Logo_1999-s640.png,a71b762401b056f819c6447b5e4c8db312e3620c8b13ad4db3a0daf3ad87f603",
@@ -104,6 +132,7 @@ final class ClubMarks {
 
   // Replacements for the exact ESPN images with white corners or severely limited resolution.
   private static final String[] REPLACEMENTS = {
+    "22439,https://a.espncdn.com/guid/181b12e8-1cad-3b77-82d2-2820f9e97375/logos/default.png,fa4932508b4d49d6de7310ca353bafc139474e98a6cc1f72d6d055a36a962acd",
     "2712,https://img.uefa.com/imgml/TP/teams/logos/700x700/50086.png,3e0cc7b42a0129dce48c3b3cd222115c75fe4d9ec05c11ab37d2e5971c893bc1",
     "5252,https://img.uefa.com/imgml/TP/teams/logos/700x700/52803.png,e006263be3bc36840c39dff4d50326185c05fde352607d91a26c6fd340df0494",
     "6733,https://img.uefa.com/imgml/TP/teams/logos/700x700/79973.png,a324ffb3d6ffa700eced31fdcfbc52f2da2baff911a90ce783f910ff6a798271",
@@ -214,10 +243,12 @@ final class ClubMarks {
   static {
     Collections.addAll(
         current,
-        "83 85 86 89 90 93 94 99 102 103 104 105 107 109 110 111 112 114 124 125 131 132 133 134 137 138 139 142 148 159 160 165 166 167 174 176 185 186 243 256 257 268 359 360 361 362 363 364 367 375 382 432 433 435 436 437 440 442 443 493 494 521 570 597 909 989 1068 1895 1929 1963 2250 2256 2290 2497 2528 2533 2722 2790 2980 3611 3746 5807 6997 9720 9812 10414 11420 22281"
+        "83 85 86 89 90 93 94 98 99 102 103 104 105 107 109 110 111 112 114 124 125 131 132 133 134 137 138 139 142 148 159 160 165 166 167 174 176 185 186 243 256 257 268 359 360 361 362 363 364 367 375 382 432 433 435 436 437 440 442 443 493 494 521 570 597 909 989 1068 1895 1929 1963 2250 2256 2290 2497 2528 2533 2722 2790 2980 3611 3746 5807 6997 9720 9812 10414 11420 22281"
             .split(" "));
     Collections.addAll(
         current, "84 119 177 318 334 352 358 372 380 391 394 2573 2734 2737 3243 3952".split(" "));
+    Collections.addAll(
+        current, "182 183 184 187 189 190 191 193 4771 6077 9723 9726 10739".split(" "));
     for (String line : ART) {
       String[] row = line.split(",");
       String url = row[3];

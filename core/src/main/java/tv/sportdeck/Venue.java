@@ -4,6 +4,19 @@ package tv.sportdeck;
 final class Venue {
   private Venue() {}
 
+  // The scoreboard returns the present arena name for older Los Angeles games.
+  // The naming agreement took effect at local midnight on December 25, 2021.
+  private static final long LA_RENAME = Dates.parse("2021-12-25T08:00Z");
+
+  static String at(League league, String id, long start, String label) {
+    if (league == League.NBA
+        && "1841".equals(id)
+        && start != 0
+        && ("Crypto.com Arena".equalsIgnoreCase(label) || "Staples Center".equalsIgnoreCase(label)))
+      return start < LA_RENAME ? "Staples Center" : "Crypto.com Arena";
+    return label;
+  }
+
   static String name(String full, String shortName) {
     String label = clean(full);
     return label.isEmpty() ? clean(shortName) : label;

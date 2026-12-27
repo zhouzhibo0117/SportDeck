@@ -68,7 +68,7 @@ public final class EmulatorSuite extends Instrumentation {
         AssetManager assets = getContext().getAssets();
         for (String file : assets.list("fixtures"))
           copy(assets, "fixtures/" + file, "tests/fixtures/" + file);
-        for (String file : new String[] {"beta_crests.tsv", "beta_night.tsv"})
+        for (String file : new String[] {"beta_crests.tsv", "beta_night.tsv", "beta_prizes.tsv"})
           copy(assets, file, "tools/" + file);
         copy(getTargetContext().getAssets(), "names.tsv", "app/src/main/assets/names.tsv");
         DesktopSurface.fonts = BoardFonts.get(getTargetContext().getAssets());
@@ -103,6 +103,10 @@ public final class EmulatorSuite extends Instrumentation {
         }
         if (!folder.isEmpty() && !folder.matches("qa-[a-f0-9]{16}"))
           throw new IllegalArgumentException("screens");
+        if (beta && suite.equals("editions"))
+          record("match headers", new EditionReplay(this, folder)::run);
+        if (beta && suite.equals("crests"))
+          record("crest slots", new CrestGallery(this, folder)::run);
         if (selected("tables") || selected("remote") || suite.equals("outage"))
           try (EmulatorPreferences saved = new EmulatorPreferences(getTargetContext())) {
             viewer = saved;
@@ -145,12 +149,16 @@ public final class EmulatorSuite extends Instrumentation {
 
   private void fixtures() {
     DesktopSurface canvas = new DesktopSurface();
+    record("Match insights", () -> new MatchExtrasScenarios().run(canvas));
+    record("viewer", () -> new ViewerScenarios().run());
     record("navigation", () -> new NavigationScenarios().run());
     record("home", () -> new HomeScenarios().run(canvas));
     record("season", () -> new SeasonScenarios().run(canvas));
     record("experience", () -> new ExperienceScenarios().run());
     record("motion", () -> new MotionScenarios(canvas).run());
     record("crests", () -> new CrestIndexScenarios().run());
+    record("trophies", () -> new PrizeScenarios().run(null));
+    record("player stats", () -> new ProfileMetricScenarios().run());
     record("directory", () -> new DirectoryRouteScenarios().run());
     record("video", () -> new VideoScenarios().run(canvas));
     record("browse", () -> new BrowseScenarios(canvas).run());

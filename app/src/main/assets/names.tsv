@@ -3728,7 +3728,15 @@ country.GAB	加蓬
 country.GAM	冈比亚
 country.GNB	几内亚比绍
 country.GRN	格林纳达
-country.GUA	关岛
+country.GUM	关岛
+country.GUA	危地马拉
+country.YUG	南斯拉夫
+country.TCH	捷克斯洛伐克
+country.INH	荷属东印度
+country.FRG	西德
+country.URS	苏联
+country.ZAI	扎伊尔
+country.GDR	东德
 country.GUI	几内亚
 country.GUY	圭亚那
 country.HKG	中国香港
@@ -3815,7 +3823,7 @@ country.ZIM	津巴布韦
 national.soccer.1038	JAM
 national.soccer.10525	BRU
 national.soccer.10528	CTA
-national.soccer.10529	GUA
+national.soccer.10529	GUM
 national.soccer.10596	SMN
 national.soccer.11678	CUW
 national.soccer.11766	PUR
@@ -4968,7 +4976,7 @@ soccer.8221	布鲁马波卡纳	IF Brommapojkarna
 soccer.8243	陶格瓦	FC Daugava
 soccer.8249	雷克雅未克维京人	Vikingur Reykjavik
 soccer.8250	布雷达布利克	Breidablik
-soccer.8258	巴库国际	Inter
+soccer.8258	巴库国际	Inter Baku
 soccer.8275	莫格伦	Mogren
 soccer.8278	波德戈里察青年	Mladost Pogorica
 soccer.8281	苏捷斯卡	FK Sutjeska
@@ -5224,7 +5232,7 @@ soccer.20823	伊维萨皮蒂乌萨斯	Ibiza Islas Pitiusas
 soccer.20824	利亚内拉	Llanera
 soccer.20825	奥伦塞	Ourense CF
 soccer.20871	吕米伊瓦利耶尔	Rumilly Vallières
-soccer.20874	阿莱斯奥林匹克	Olympique d"Alès
+soccer.20874	阿莱斯奥林匹克	Olympique d'Alès
 soccer.20876	隆普拉日	Loon Plage FC
 soccer.20988	格赖夫斯瓦尔德	Greifswalder SC
 soccer.21005	琴斯托霍瓦	Raków Czestochowa
@@ -5440,7 +5448,7 @@ soccer.4446	洛尔卡竞技	Lorca CF
 soccer.5476	贝辛达里奥	Vecindario
 soccer.6608	FSV法兰克福	FSV Frankfurt
 soccer.7264	奥伯豪森	RW Oberhausen
-soccer.7028	阿伦	Ahlen
+soccer.7028	红白阿伦	Rot Weiss Ahlen
 soccer.3811	奥芬巴赫踢球者	Kickers Offenbach
 soccer.3755	埃森	SC Rot-Weiß Essen
 soccer.136	翁特哈兴	SpVgg Unterhaching
@@ -6189,13 +6197,13 @@ leaders.afc.asian.cup.2015.GOALS	W	Ali Mabkhout~4397~5~141456;Hamza Al-Dardour~2
 leaders.ger.1.2019.ASSISTS	F	Jadon Sancho~124~14~259836;Joshua Kimmich~132~13~190161;J. Brandt~131~11~@3;Thorgan Hazard~268~10~158066;Filip Kostic~125~10~174496;Kerem Demirbay~7911~9~188053;Sébastien Haller~125~9~164171;Thomas Müller~132~9~123465;Kevin Volland~131~9~149558;Max Kruse~137~9~110846
 leaders.ger.1.2019.GOALS	W	Robert Lewandowski~132~22~125824;Paco Alcácer~124~18~@2;Kai Havertz~131~17~231182;Luka Jović~125~17~221332;Andrej Kramarić~7911~17~139520;Marco Reus~124~17~122356;Wout Weghorst~138~17~177042;Ishak Belfodil~7911~16~@8;Timo Werner~11420~16~191088;Sébastien Haller~125~15~164171;Yussuf Poulsen~11420~15~182245
 leaders.uefa.champions.2003.ASSISTS	U	Pablo Aimar~94~5~11829;Raúl González~86~5~@2;Rui Costa~103~5~@3;Mauro Camoranesi~111~4~12404;John Utaka~175~4~20981;Juan Riquelme~83~4~@6;Juan Verón~360~4~@7;Xavi Hernández~83~4~@8;Tomáš Rosický~124~4~10726;John Carew~94~4~11833;Éric Carrière~167~4~12920;Hakan Yakin~989~4~9538;Ole Gunnar Solskjær~360~4~@13
-leaders.uefa.champions.2003.GOALS	U	Ruud van Nistelrooy~360~12~8852;Filippo Inzaghi~103~10~11883;Hernán Crespo~8258~9~@3;Raúl González~86~9~@4;Roy Makaay~90~9~12715;Jan Koller~124~8~10727;Javier Pedro Saviola Fernandez~83~7~@7;Thierry Henry~359~7~8039;Ronaldo~86~6~20123;Alan Shearer~361~6~8977
+leaders.uefa.champions.2003.GOALS	U	Ruud van Nistelrooy~360~12~8852;Filippo Inzaghi~103~10~11883;Hernán Crespo~110~9~@3;Raúl González~86~9~@4;Roy Makaay~90~9~12715;Jan Koller~124~8~10727;Javier Pedro Saviola Fernandez~83~7~@7;Thierry Henry~359~7~8039;Ronaldo~86~6~20123;Alan Shearer~361~6~8977
 leaders.uefa.champions.2004.ASSISTS	U	Jérôme Rothen~174~6~10980;Deco~437~6~12693;Thierry Henry~359~5~8039;Florent Malouda~167~4~10624;Ludovic Giuly~174~4~10546;Cafu~103~4~@6;Eidur Gudjohnsen~363~4~8927;Ryan Giggs~360~4~8853;Lucas Bernardi~174~3~@9;Luís Figo~86~3~11074;Sánchez Víctor~90~3~12964;Vadim Evseev~442~3~@12
 leaders.uefa.champions.2004.GOALS	U	Fernando Morientes~174~9~@1;Dado Pršo~174~7~8999;Walter Pandiani~90~6~12969;Roy Makaay~132~6~12715;Didier Drogba~176~5~18727;Pernambucano Juninho~167~5~@6;Hakan Şükür~432~5~11073;Thierry Henry~359~5~8039;Kaká~103~4~21364;Albert Luque~90~4~11722;Benni McCarthy~437~4~9462;Ruud van Nistelrooy~360~4~8852;Wesley Sonck~139~4~9701;David Trezeguet~111~4~12719;Frank Lampard~363~4~8941;Ludovic Giuly~174~4~10546;Robert Pirès~359~4~8062;Ronaldo~86~4~20123;Andriy Shevchenko~103~4~11884
-leaders.uefa.champions.2005.ASSISTS	U	Kaká~103~5~21364;Sidney Govou~167~5~12921;Luís Figo~86~5~11074;Sylvain Wiltord~167~5~8036;Damien Duff~363~5~7779;Andrea Pirlo~103~4~11888;Jan Vennegoor of Hesselink~148~4~11153;Johan Micoud~137~4~7615;Ernesto Chevantón~174~3~@9;Diogo Rincón~440~3~24757;Adriano~8258~3~@11;Pernambucano Juninho~167~3~@12;Joe Cole~363~3~7976;Juan Verón~8258~3~@14;Frank Lampard~363~3~8941;Cafu~103~3~12338;Mark van Bommel~148~3~11146;Phillip Cocu~148~3~12692
-leaders.uefa.champions.2005.GOALS	U	Ruud van Nistelrooy~360~8~8852;Adriano~8258~7~@2;Roy Makaay~132~7~12715;Hernán Crespo~103~6~11018;Sylvain Wiltord~167~6~8036;Andriy Shevchenko~103~6~11884;Luis García~364~5~14529;Didier Drogba~363~5~18727;Obafemi Martins~8258~5~@9;Tuncay Şanlı~436~5~25597;Michael Essien~167~5~9799;Ivan Klasnić~137~5~9829;Thierry Henry~359~5~8039
-leaders.uefa.champions.2006.ASSISTS	U	Ronaldinho~83~4~20128;Steven Pienaar~139~4~19544;Samuel Eto'o~83~4~11718;Johan Micoud~137~4~7615;Stefano Mauri~118~3~@5;Nelson Valdez~137~3~@6;Lincoln~133~3~@7;Pernambucano Juninho~167~3~@8;José Antonio Reyes~359~3~12236;Serginho~103~3~@10;Øyvind Storflor~438~3~69265;Dejan Stanković~8258~3~@12;Andriy Shevchenko~103~3~11884;Pavel Nedvěd~111~3~11065;David Beckham~86~3~8880
-leaders.uefa.champions.2006.GOALS	U	Andriy Shevchenko~103~9~11884;Ronaldinho~83~7~20128;Samuel Eto'o~83~6~11718;David Trezeguet~111~6~12719;Kaká~103~5~21364;Adriano~8258~5~@6;Thierry Henry~359~5~8039;Johan Micoud~137~5~7615;Pernambucano Juninho~167~4~@9;Vincenzo Iaquinta~118~4~12008;Peter Løvenkrands~257~4~69180;Julio Cruz~8258~4~@12;John Carew~167~4~11833;Filippo Inzaghi~103~4~11883
+leaders.uefa.champions.2005.ASSISTS	U	Kaká~103~5~21364;Sidney Govou~167~5~12921;Luís Figo~86~5~11074;Sylvain Wiltord~167~5~8036;Damien Duff~363~5~7779;Andrea Pirlo~103~4~11888;Jan Vennegoor of Hesselink~148~4~11153;Johan Micoud~137~4~7615;Ernesto Chevantón~174~3~@9;Diogo Rincón~440~3~24757;Adriano~110~3~@11;Pernambucano Juninho~167~3~@12;Joe Cole~363~3~7976;Juan Verón~110~3~@14;Frank Lampard~363~3~8941;Cafu~103~3~12338;Mark van Bommel~148~3~11146;Phillip Cocu~148~3~12692
+leaders.uefa.champions.2005.GOALS	U	Ruud van Nistelrooy~360~8~8852;Adriano~110~7~@2;Roy Makaay~132~7~12715;Hernán Crespo~103~6~11018;Sylvain Wiltord~167~6~8036;Andriy Shevchenko~103~6~11884;Luis García~364~5~14529;Didier Drogba~363~5~18727;Obafemi Martins~110~5~@9;Tuncay Şanlı~436~5~25597;Michael Essien~167~5~9799;Ivan Klasnić~137~5~9829;Thierry Henry~359~5~8039
+leaders.uefa.champions.2006.ASSISTS	U	Ronaldinho~83~4~20128;Steven Pienaar~139~4~19544;Samuel Eto'o~83~4~11718;Johan Micoud~137~4~7615;Stefano Mauri~118~3~@5;Nelson Valdez~137~3~@6;Lincoln~133~3~@7;Pernambucano Juninho~167~3~@8;José Antonio Reyes~359~3~12236;Serginho~103~3~@10;Øyvind Storflor~438~3~69265;Dejan Stanković~110~3~@12;Andriy Shevchenko~103~3~11884;Pavel Nedvěd~111~3~11065;David Beckham~86~3~8880
+leaders.uefa.champions.2006.GOALS	U	Andriy Shevchenko~103~9~11884;Ronaldinho~83~7~20128;Samuel Eto'o~83~6~11718;David Trezeguet~111~6~12719;Kaká~103~5~21364;Adriano~110~5~@6;Thierry Henry~359~5~8039;Johan Micoud~137~5~7615;Pernambucano Juninho~167~4~@9;Vincenzo Iaquinta~118~4~12008;Peter Løvenkrands~257~4~69180;Julio Cruz~110~4~@12;John Carew~167~4~11833;Filippo Inzaghi~103~4~11883
 leaders.uefa.champions.2007.ASSISTS	U	Ryan Giggs~360~7~8853;Cristiano Ronaldo~360~5~22774;Pernambucano Juninho~167~5~@3;Steve Finnan~364~4~8891;Clarence Seedorf~103~4~@5;David Villa~94~3~28600;Kaká~103~3~21364;Samuel Eto'o~83~3~11718;Willy Sagnol~132~3~12711;Craig Bellamy~364~3~8952;Hasan Salihamidžić~132~3~12653;Francesco Totti~104~3~10293
 leaders.uefa.champions.2007.GOALS	U	Kaká~103~10~21364;Didier Drogba~363~6~18727;Peter Crouch~364~6~5388;Ruud van Nistelrooy~86~6~8852;Fernando Morientes~94~6~@5;Raúl González~86~5~@6;David Villa~94~4~28600;Wayne Rooney~360~4~21046;Nicolae Dică~484~4~@9;Claudio Pizarro~132~4~12682;Louis Saha~360~4~8892;Filippo Inzaghi~103~4~11883;Francesco Totti~104~4~10293
 leaders.uefa.champions.2012.ASSISTS	U	Lionel Messi~83~5~45843;Franck Ribéry~132~5~42968;Karim Benzema~86~5~46858;Kaká~86~5~21364;Nicolás Gaitán~1929~5~149621;Zlatan Ibrahimović~103~4~11001;Fernando Torres~363~4~184959;Isaac Cuenca~83~4~161883;Marcelo~86~4~77641;Dani Alves~83~3~30901;Vágner Love~1963~3~101504;Cesc Fàbregas~83~3~38886;Cristiano Ronaldo~86~3~22774;Costas Charalambides~2497~3~69418;Frank Lampard~363~3~8941;Aly Cissokho~167~3~92704;Ezequiel Lavezzi~114~3~104430;Juan Mata~363~3~103025;Mesut Özil~86~3~84775;Toni Kroos~132~3~103173
@@ -6592,3 +6600,1562 @@ leaders.fifa.world.1986.ASSISTS	I	Diego Maradona~202~5~@diegomaradona-202
 leaders.fifa.world.1990.ASSISTS	I	Andreas Brehme~6655~3~@andreasbrehme-6655;Jozef Chovanec~6648~3~@jozefchovanec-6648;Ľubomír Moravčík~6648~3~@lubomirmoravcik-6648
 leaders.fifa.world.1994.ASSISTS	I	Thomas Häßler~481~5~@thomashassler-481
 leaders.fifa.world.1998.ASSISTS	I	Dennis Bergkamp~449~3~@dennisbergkamp-449;Youri Djorkaeff~478~3~@youridjorkaeff-478;Tahar El Khalej~2869~3~@taharelkhalej-2869;Brian Laudrup~479~3~@brianlaudrup-479;Ronaldo~205~3~@ronaldo-205;Juan Sebastián Verón~202~3~@juansebastianveron-202
+soccer.10073	梅利利亚	Melilla
+soccer.10387	吕贝克	VfB Lübeck
+soccer.10628	洛尔基城	Ciudad de Lorqui
+soccer.1071	曼联	Manchester United
+soccer.11231	城南一和	Seongnam Ilhwa
+soccer.11233	阿布扎比统一	Al Wahda
+soccer.11551	洛桑体育	Lausanne Sports
+soccer.11844	突尼斯希望	Esperance ST
+soccer.11845	萨德	Al-Sadd
+soccer.11855	柏太阳神	Kashiwa Reysol
+soccer.12009	广州队	Guangzhou
+soccer.12959	蒙塔尼亚德	US Montagnarde
+soccer.131473	托伦特	Torrent
+soccer.146	海伦芬	Heerenveen
+soccer.15601	伊勒蒂森	FV Illertissen
+soccer.18321	奥斯曼体育	Osmanlispor
+soccer.18327	斯洛瓦茨科	Slovacko
+soccer.18330	阿克希萨尔	Akhisar Belediyespor
+soccer.18335	曼查雷亚尔竞技	Atlético Mancha Real
+soccer.18339	圣卢克尼奥竞技	Atlético Sanluqueño CF
+soccer.18392	韦斯特菲尔兹	Westfields
+soccer.18393	默斯瑟姆	Merstham
+soccer.18835	兹林	FC Zlín
+soccer.18909	卡内鲁西永	Canet Roussillon FC
+soccer.19237	勒丁豪森	SV Rödinghausen
+soccer.19242	弗伦斯堡魏歇	SC Weiche Flensburg 08
+soccer.19292	穆蒂尔韦拉	Mutilvera
+soccer.19293	翁蒂涅特	Ontinyent CF
+soccer.20039	拉恩	Larne
+soccer.20173	延根体育	Hienghène Sport
+soccer.20180	安德拉特斯	Andratx
+soccer.20223	利纳雷斯体育	Linares Deportivo
+soccer.20227	圣欧拉利亚	PD Santa Eulalia
+soccer.20277	贝尔福	ASM Belfort
+soccer.20297	谢尔伯恩	Shelbourne
+soccer.20712	诺亚	FC Noah
+soccer.20879	沙托布里扬	Voltigeurs
+soccer.21514	施特拉伦	SV Straelen
+soccer.21526	巴尔干尼	Ballkani
+soccer.21633	第聂伯罗一号	SC Dnipro-1
+soccer.21767	维耶尔宗	Vierzon FC
+soccer.21775	维勒吕普蒂勒	Villerupt Thil
+soccer.219	瓜达拉哈拉	Guadalajara
+soccer.226	亚特兰特	Atlante
+soccer.2718	埃斯比约	Esbjerg
+soccer.3215	威灵联	Welling United
+soccer.3698	科英布拉大学	Académica de Coimbra
+soccer.3757	普鲁士明斯特	SC Preußen Münster
+soccer.3829	乔利	Chorley
+soccer.3908	莱瑟黑德	Leatherhead
+soccer.3963	柏迪亚	Pro Patria
+soccer.4146	卢梅扎内	Lumezzane
+soccer.4248	汤顿镇	Taunton Town
+soccer.446	塞尔维亚和黑山	Serbia & Montenegro
+soccer.4472	巴斯城	Bath
+soccer.4473	比勒里基镇	Billericay
+soccer.4746	博韦	AS Beauvais Oise
+soccer.4841	索米尔	Saumur
+soccer.5002	萨普斯堡	Sarpsborg FK
+soccer.5043	厄斯特松德	Östersunds FK
+soccer.5113	于韦斯屈莱	JJK
+soccer.5128	索伦托	Sorrento
+soccer.5321	阿德莱德联	Adelaide United FC
+soccer.5428	塔拉韦拉	Talavera
+soccer.557	圣加仑	St. Gallen
+soccer.593	马哈奇卡拉安郅	Anzhi Makhachkala
+soccer.6045	福利尼奥	Foligno
+soccer.607	锡尔克堡	Silkeborg IF
+soccer.609	奥洛穆茨西格玛	Sigma Olomouc
+soccer.6215	特尔古日乌潘杜里	Pandurii Targu-Jiu
+soccer.6273	格雷米奥	Grêmio
+soccer.6409	柏林竞技	Berliner AK 07
+soccer.6628	巴贝尔斯贝格	Babelsberg
+soccer.6766	敖德萨黑海人	Chornomorets
+soccer.6909	罗伊特林根	SSV Reutlingen
+soccer.7027	锡根体育之友	Sportfreunde Siegen
+soccer.7033	开姆尼茨	Chemnitzer GC
+soccer.7102	大阪钢巴	Gamba Osaka
+soccer.7114	广岛三箭	Sanfrecce Hiroshima
+soccer.7119	全北现代	Jeonbuk Hyundai Motors
+soccer.7135	萨德	Al Sadd
+soccer.7203	比利亚诺文塞	Villanovense
+soccer.7425	克拉斯诺达尔库班	Kuban Krasnodar
+soccer.7572	蒙索	Montceau
+soccer.7632	米内罗竞技	Atlético-MG
+soccer.7648	科尼亚体育	Konyaspor
+soccer.7858	哈姆伦斯巴达	Hamrun Spartans
+soccer.7885	维多利亚体育	Club Deportivo Victoria
+soccer.7890	哈韦尔斯	TSV Havelse
+soccer.8653	怀塔科拉联	Waitakere United
+soccer.8654	惠灵顿队	Team Wellington
+soccer.9374	哈罗体育	Haro Deportivo
+soccer.9543	瓦尔多夫	FC Astoria Walldorf
+soccer.9693	浦项铁人	Pohang Steelers
+soccer.9708	萨尔布吕肯	1. FC Saarbrücken
+soccer.9817	美职联全明星	MLS All-Stars
+soccer.9881	巴列塔	Barletta
+code.soccer.5	CABJ
+code.soccer.8	EST
+code.soccer.16	RIV
+code.soccer.83	BAR
+code.soccer.84	MLL
+code.soccer.85	CEL
+code.soccer.86	RMA
+code.soccer.87	RAC
+code.soccer.88	ESP
+code.soccer.89	RSO
+code.soccer.90	DEP
+code.soccer.91	ZAR
+code.soccer.92	OVI
+code.soccer.93	ATH
+code.soccer.94	VAL
+code.soccer.95	VLL
+code.soccer.96	ALA
+code.soccer.97	OSA
+code.soccer.98	LPA
+code.soccer.99	MCF
+code.soccer.100	NUM
+code.soccer.101	RAY
+code.soccer.102	VIL
+code.soccer.103	MIL
+code.soccer.104	ROM
+code.soccer.105	ATA
+code.soccer.106	BAR
+code.soccer.107	BOL
+code.soccer.108	BRE
+code.soccer.109	FIO
+code.soccer.110	INT
+code.soccer.111	JUV
+code.soccer.112	LAZ
+code.soccer.113	LEC
+code.soccer.114	NAP
+code.soccer.115	PAR
+code.soccer.116	PER
+code.soccer.117	REG
+code.soccer.118	UDI
+code.soccer.119	VER
+code.soccer.120	VIC
+code.soccer.121	BOC
+code.soccer.122	KOE
+code.soccer.123	COT
+code.soccer.124	DOR
+code.soccer.125	SGE
+code.soccer.126	SCF
+code.soccer.127	HSV
+code.soccer.128	FCH
+code.soccer.129	BSC
+code.soccer.130	FCK
+code.soccer.131	B04
+code.soccer.132	FCB
+code.soccer.133	S04
+code.soccer.134	VFB
+code.soccer.135	TSV
+code.soccer.136	UNT
+code.soccer.137	SVW
+code.soccer.138	WOB
+code.soccer.139	AJA
+code.soccer.140	AZ
+code.soccer.142	FEY
+code.soccer.145	GRO
+code.soccer.146	HEE
+code.soccer.147	NEC
+code.soccer.148	PSV
+code.soccer.152	TWE
+code.soccer.153	UTR
+code.soccer.154	VIT
+code.soccer.159	BOR
+code.soccer.160	PSG
+code.soccer.165	NAN
+code.soccer.166	LILL
+code.soccer.167	LYON
+code.soccer.168	SED
+code.soccer.169	REN
+code.soccer.170	TRY
+code.soccer.171	EAG
+code.soccer.172	AUX
+code.soccer.173	BAS
+code.soccer.174	MON
+code.soccer.175	RCL
+code.soccer.176	OLM
+code.soccer.177	METZ
+code.soccer.178	ASSE
+code.soccer.179	TOU
+code.soccer.180	STR
+code.soccer.182	CHI
+code.soccer.183	CLB
+code.soccer.184	COL
+code.soccer.185	DAL
+code.soccer.186	SKC
+code.soccer.187	LA
+code.soccer.189	NE
+code.soccer.190	RBNY
+code.soccer.191	SJ
+code.soccer.193	DC
+code.soccer.219	GDL
+code.soccer.220	MTY
+code.soccer.226	ATL
+code.soccer.227	AME
+code.soccer.232	UANL
+code.soccer.234	PAC
+code.soccer.238	CVO
+code.soccer.239	TOR
+code.soccer.240	PIA
+code.soccer.243	SEV
+code.soccer.244	BET
+code.soccer.245	TEN
+code.soccer.256	CEL
+code.soccer.257	RAN
+code.soccer.262	HOM
+code.soccer.263	ABE
+code.soccer.266	MOT
+code.soccer.268	BMG
+code.soccer.269	FCN
+code.soccer.270	STP
+code.soccer.272	SOC
+code.soccer.273	LOR
+code.soccer.274	MON
+code.soccer.278	MOR
+code.soccer.279	DON
+code.soccer.280	BAR
+code.soccer.281	FAR
+code.soccer.282	FGR
+code.soccer.283	NUN
+code.soccer.284	YEO
+code.soccer.285	STE
+code.soccer.288	NWVC
+code.soccer.290	WOK
+code.soccer.292	CHE
+code.soccer.293	DOV
+code.soccer.301	LTN
+code.soccer.302	SHR
+code.soccer.303	RCH
+code.soccer.304	MNF
+code.soccer.305	DARL
+code.soccer.306	HUL
+code.soccer.307	PLY
+code.soccer.308	BRI
+code.soccer.309	LEY
+code.soccer.310	SOUT
+code.soccer.311	OXF
+code.soccer.312	HAL
+code.soccer.313	SCU
+code.soccer.314	LCN
+code.soccer.315	YORK
+code.soccer.316	MACC
+code.soccer.318	SWA
+code.soccer.319	KID
+code.soccer.320	CHL
+code.soccer.321	TQU
+code.soccer.322	CAR
+code.soccer.323	HAR
+code.soccer.324	EXE
+code.soccer.331	BHA
+code.soccer.332	OLD
+code.soccer.333	BRC
+code.soccer.334	QPR
+code.soccer.335	HUD
+code.soccer.336	STK
+code.soccer.337	BRE
+code.soccer.338	REA
+code.soccer.339	COL
+code.soccer.340	NCO
+code.soccer.341	SWI
+code.soccer.342	PET
+code.soccer.343	CHES
+code.soccer.344	WYC
+code.soccer.345	TRN
+code.soccer.346	BLP
+code.soccer.347	CAR
+code.soccer.348	PTV
+code.soccer.349	BOU
+code.soccer.350	WGA
+code.soccer.351	CAM
+code.soccer.352	WXM
+code.soccer.353	NHT
+code.soccer.354	BURY
+code.soccer.357	LEE
+code.soccer.358	BOL
+code.soccer.359	ARS
+code.soccer.360	MUN
+code.soccer.361	NEW
+code.soccer.362	AVL
+code.soccer.363	CHE
+code.soccer.364	LIV
+code.soccer.365	BLK
+code.soccer.366	SUN
+code.soccer.367	TOT
+code.soccer.368	EVE
+code.soccer.369	MID
+code.soccer.370	FUL
+code.soccer.371	WHU
+code.soccer.372	CHA
+code.soccer.373	IPS
+code.soccer.374	DER
+code.soccer.375	LEI
+code.soccer.376	SOU
+code.soccer.379	BUR
+code.soccer.380	WOL
+code.soccer.381	NOR
+code.soccer.382	MCI
+code.soccer.383	WBA
+code.soccer.384	CRY
+code.soccer.385	POR
+code.soccer.386	GRI
+code.soccer.387	BRA
+code.soccer.388	COV
+code.soccer.389	GIL
+code.soccer.390	MKD
+code.soccer.391	MIL
+code.soccer.392	BIR
+code.soccer.393	NFO
+code.soccer.394	PNE
+code.soccer.395	WAT
+code.soccer.396	CAX
+code.soccer.397	BAR
+code.soccer.398	SHU
+code.soccer.399	SHW
+code.soccer.400	STO
+code.soccer.401	WAL
+code.soccer.402	ROT
+code.soccer.432	GAL
+code.soccer.433	SPP
+code.soccer.435	OLY
+code.soccer.436	FEN
+code.soccer.437	FCP
+code.soccer.438	ROS
+code.soccer.440	KYIV
+code.soccer.441	AND
+code.soccer.442	LMO
+code.soccer.443	PAO
+code.soccer.487	HAK
+code.soccer.488	WLK
+code.soccer.489	HAJ
+code.soccer.490	LEV
+code.soccer.492	GCZ
+code.soccer.493	SHK
+code.soccer.494	SLP
+code.soccer.497	BATE
+code.soccer.498	TBIL
+code.soccer.500	OLJ
+code.soccer.501	VENT
+code.soccer.502	HJKH
+code.soccer.504	NEF
+code.soccer.506	BIR
+code.soccer.510	VFK
+code.soccer.513	BEL
+code.soccer.519	VIE
+code.soccer.521	SLB
+code.soccer.523	FKZ
+code.soccer.524	MTA
+code.soccer.525	APL
+code.soccer.526	TIR
+code.soccer.528	SHA
+code.soccer.529	ELF
+code.soccer.532	DEBR
+code.soccer.535	HEL
+code.soccer.541	PART
+code.soccer.542	SCO
+code.soccer.543	SLI
+code.soccer.545	RBUC
+code.soccer.551	SAR
+code.soccer.552	MAR
+code.soccer.555	LEGI
+code.soccer.557	FCSG
+code.soccer.559	STL
+code.soccer.560	VAR
+code.soccer.562	FCVA
+code.soccer.566	HBTO
+code.soccer.570	BRU
+code.soccer.571	GLT
+code.soccer.572	MID
+code.soccer.575	BRO
+code.soccer.576	TNS
+code.soccer.593	ANZ
+code.soccer.594	LIB
+code.soccer.596	DMO
+code.soccer.597	DZG
+code.soccer.598	FCU
+code.soccer.600	DNIP
+code.soccer.607	SIF
+code.soccer.609	SIG
+code.soccer.611	HAI
+code.soccer.612	TORP
+code.soccer.614	SHE
+code.soccer.615	BOH
+code.soccer.617	OMON
+code.soccer.619	MARI
+code.soccer.620	SKBR
+code.soccer.621	BAR
+code.soccer.622	FER
+code.soccer.632	ALD
+code.soccer.633	ALT
+code.soccer.635	NEW
+code.soccer.640	EBB
+code.soccer.641	KET
+code.soccer.642	BRW
+code.soccer.645	TAM
+code.soccer.819	FLA
+code.soccer.858	SAP
+code.soccer.874	COR
+code.soccer.887	AEK
+code.soccer.909	KBH
+code.soccer.929	HIL
+code.soccer.936	STVV
+code.soccer.938	GENK
+code.soccer.987	LSK
+code.soccer.989	BAS
+code.soccer.997	TRAB
+code.soccer.1010	OFI
+code.soccer.1032	KSC
+code.soccer.1068	ATM
+code.soccer.1382	VIE
+code.soccer.1538	LEV
+code.soccer.1895	BES
+code.soccer.1929	SLB
+code.soccer.1936	INT
+code.soccer.1941	SPM
+code.soccer.1963	CSK
+code.soccer.2026	SAO
+code.soccer.2029	PAL
+code.soccer.2250	SCP
+code.soccer.2256	BOA
+code.soccer.2276	ITT
+code.soccer.2290	RSB
+code.soccer.2339	DJU
+code.soccer.2428	H96
+code.soccer.2491	ZIL
+code.soccer.2493	PYU
+code.soccer.2494	ZEL
+code.soccer.2495	HAM
+code.soccer.2496	DBUC
+code.soccer.2497	APO
+code.soccer.2498	ZTE
+code.soccer.2499	HIB
+code.soccer.2502	NICE
+code.soccer.2503	ACA
+code.soccer.2506	DSC
+code.soccer.2508	TPU
+code.soccer.2509	POR
+code.soccer.2510	B36T
+code.soccer.2512	DUDE
+code.soccer.2528	KAI
+code.soccer.2530	GOM
+code.soccer.2533	ZEN
+code.soccer.2539	MNSK
+code.soccer.2540	LVT
+code.soccer.2542	SIRO
+code.soccer.2547	KLA
+code.soccer.2550	ANO
+code.soccer.2551	PART
+code.soccer.2552	FKSU
+code.soccer.2554	STA
+code.soccer.2555	LIN
+code.soccer.2556	GOT
+code.soccer.2559	DUN
+code.soccer.2560	BANG
+code.soccer.2564	SHR
+code.soccer.2567	BRT
+code.soccer.2571	HUE
+code.soccer.2572	COMO
+code.soccer.2573	MOD
+code.soccer.2574	EMP
+code.soccer.2588	GUI
+code.soccer.2589	STF
+code.soccer.2594	CRA
+code.soccer.2595	BOR
+code.soccer.2674	SAN
+code.soccer.2694	REYK
+code.soccer.2697	MNS
+code.soccer.2698	VAL
+code.soccer.2709	SHI
+code.soccer.2710	NSIR
+code.soccer.2712	DER
+code.soccer.2715	MOL
+code.soccer.2719	URA
+code.soccer.2720	MAL
+code.soccer.2722	YB
+code.soccer.2731	ACC
+code.soccer.2734	SAM
+code.soccer.2735	SNA
+code.soccer.2737	ALB
+code.soccer.2738	MUR
+code.soccer.2790	SLZ
+code.soccer.2791	VAL
+code.soccer.2804	WSM
+code.soccer.2922	GET
+code.soccer.2923	PAL
+code.soccer.2925	CAG
+code.soccer.2926	LVO
+code.soccer.2927	CAN
+code.soccer.2933	JEUN
+code.soccer.2935	FHA
+code.soccer.2942	OTG
+code.soccer.2948	MAR
+code.soccer.2950	M05
+code.soccer.2952	LOKP
+code.soccer.2959	BAO
+code.soccer.2980	BODO
+code.soccer.2988	RIJE
+code.soccer.2990	LECH
+code.soccer.2994	SCB
+code.soccer.2995	CHA
+code.soccer.2997	AAC
+code.soccer.3007	LLA
+code.soccer.3019	ZUR
+code.soccer.3024	THUN
+code.soccer.3052	KFF
+code.soccer.3067	EBS
+code.soccer.3070	SGF
+code.soccer.3076	SION
+code.soccer.3101	FCN
+code.soccer.3109	BRA
+code.soccer.3110	MAID
+code.soccer.3132	RAN
+code.soccer.3138	GAT
+code.soccer.3163	BLYT
+code.soccer.3165	ALF
+code.soccer.3170	DIJO
+code.soccer.3171	CLE
+code.soccer.3173	CRO
+code.soccer.3175	TER
+code.soccer.3207	IST
+code.soccer.3226	WEY
+code.soccer.3231	SUT
+code.soccer.3236	HAC
+code.soccer.3240	SAL
+code.soccer.3241	TRI
+code.soccer.3243	REIM
+code.soccer.3257	CAT
+code.soccer.3258	CAT
+code.soccer.3263	GEN
+code.soccer.3266	SLFC
+code.soccer.3267	ASNL
+code.soccer.3278	AAL
+code.soccer.3290	PES
+code.soccer.3291	ALB
+code.soccer.3307	SCP
+code.soccer.3308	DUI
+code.soccer.3335	AMI
+code.soccer.3337	CES
+code.soccer.3345	ARE
+code.soccer.3346	ASC
+code.soccer.3360	NKD
+code.soccer.3362	NKC
+code.soccer.3385	URA
+code.soccer.3445	FLU
+code.soccer.3472	CDN
+code.soccer.3519	BEL
+code.soccer.3535	SPEN
+code.soccer.3610	CBK
+code.soccer.3611	GENT
+code.soccer.3691	SIV
+code.soccer.3698	ACD
+code.soccer.3706	GAE
+code.soccer.3713	PFC
+code.soccer.3746	STG
+code.soccer.3747	GRA
+code.soccer.3748	PON
+code.soccer.3751	ELC
+code.soccer.3752	EIB
+code.soccer.3769	WEH
+code.soccer.3788	RSG
+code.soccer.3802	WIM
+code.soccer.3806	SLO
+code.soccer.3812	SVD
+code.soccer.3822	RAFC
+code.soccer.3828	BRN
+code.soccer.3829	CHO
+code.soccer.3835	XER
+code.soccer.3841	FCA
+code.soccer.3842	CAD
+code.soccer.3849	ERZ
+code.soccer.3851	RUB
+code.soccer.3852	ROS
+code.soccer.3857	TOT
+code.soccer.3866	SWB
+code.soccer.3887	WEA
+code.soccer.3891	FLE
+code.soccer.3897	ELH
+code.soccer.3929	FCSP
+code.soccer.3942	REG
+code.soccer.3943	CIT
+code.soccer.3952	PAD
+code.soccer.3954	NOV
+code.soccer.3955	GRO
+code.soccer.3956	PIS
+code.soccer.3958	SPA
+code.soccer.3961	RIM
+code.soccer.3963	PRO
+code.soccer.3973	LAT
+code.soccer.3975	JVS
+code.soccer.3988	CAR
+code.soccer.3991	MAN
+code.soccer.3995	VERC
+code.soccer.3997	SAS
+code.soccer.3999	NOC
+code.soccer.4007	MON
+code.soccer.4039	AEK
+code.soccer.4050	CRE
+code.soccer.4054	FOG
+code.soccer.4055	AVE
+code.soccer.4056	SPE
+code.soccer.4057	FRO
+code.soccer.4059	BEN
+code.soccer.4100	ZAG
+code.soccer.4146	LUM
+code.soccer.4236	DAR
+code.soccer.4248	TAU
+code.soccer.4347	RAV
+code.soccer.4411	LAS
+code.soccer.4438	CAS
+code.soccer.4471	KSC
+code.soccer.4473	BIL
+code.soccer.4489	OXC
+code.soccer.4492	GIM
+code.soccer.4515	MIR
+code.soccer.4691	ZUL
+code.soccer.4703	SAL
+code.soccer.4733	SBG
+code.soccer.4746	ABO
+code.soccer.4771	RSL
+code.soccer.4772	CHV
+code.soccer.4816	LDU
+code.soccer.4841	SAU
+code.soccer.5002	SAR
+code.soccer.5043	OFK
+code.soccer.5218	BJE
+code.soccer.5238	RAB
+code.soccer.5239	ZRIN
+code.soccer.5243	UESA
+code.soccer.5252	CORK
+code.soccer.5260	CLUJ
+code.soccer.5270	TRO
+code.soccer.5309	VSC
+code.soccer.5321	ADL
+code.soccer.5327	SYD
+code.soccer.5401	JAEN
+code.soccer.5404	CEU
+code.soccer.5413	HUE
+code.soccer.5419	CAR
+code.soccer.5421	BAR
+code.soccer.5424	AND
+code.soccer.5428	TAL
+code.soccer.5455	ATH
+code.soccer.5459	HOS
+code.soccer.5460	FUE
+code.soccer.5462	BAR
+code.soccer.5463	PON
+code.soccer.5807	USG
+code.soccer.6009	LEC
+code.soccer.6077	HOU
+code.soccer.6086	BOT
+code.soccer.6215	PAN
+code.soccer.6229	KAR
+code.soccer.6273	GRE
+code.soccer.6318	HAL
+code.soccer.6324	SFL
+code.soccer.6367	ING
+code.soccer.6392	SVS
+code.soccer.6418	HDH
+code.soccer.6608	FSV
+code.soccer.6610	SVW
+code.soccer.6628	BAB
+code.soccer.6728	KAR
+code.soccer.6732	VAFC
+code.soccer.6733	AKT
+code.soccer.6740	FEH
+code.soccer.6741	DRO
+code.soccer.6742	VAL
+code.soccer.6747	MAK
+code.soccer.6748	TOB
+code.soccer.6758	MLAD
+code.soccer.6827	ALC
+code.soccer.6832	ALM
+code.soccer.6833	HER
+code.soccer.6851	PAR
+code.soccer.6856	SES
+code.soccer.6990	NIO
+code.soccer.6991	LIB
+code.soccer.6992	TOUR
+code.soccer.6994	GRE
+code.soccer.6997	BRE
+code.soccer.7000	RMA
+code.soccer.7013	OSN
+code.soccer.7017	SGD
+code.soccer.7023	STK
+code.soccer.7027	SFS
+code.soccer.7028	ALN
+code.soccer.7033	CHEM
+code.soccer.7084	MSU
+code.soccer.7102	GAM
+code.soccer.7114	SAN
+code.soccer.7115	KAN
+code.soccer.7119	JHM
+code.soccer.7120	ULS
+code.soccer.7135	ALS
+code.soccer.7156	MAID
+code.soccer.7203	VIL
+code.soccer.7206	LOG
+code.soccer.7264	OBE
+code.soccer.7266	LUG
+code.soccer.7279	ACFC
+code.soccer.7318	TOR
+code.soccer.7320	ELD
+code.soccer.7425	KUBA
+code.soccer.7574	VAN
+code.soccer.7588	STP
+code.soccer.7597	CLF
+code.soccer.7599	CRU
+code.soccer.7601	SLI
+code.soccer.7632	CAM
+code.soccer.7648	KNY
+code.soccer.7672	LUG
+code.soccer.7707	GFC
+code.soccer.7718	CON
+code.soccer.7719	AVE
+code.soccer.7720	ANG
+code.soccer.7721	USQR
+code.soccer.7730	NIM
+code.soccer.7732	DUN
+code.soccer.7733	BAY
+code.soccer.7754	DRLD
+code.soccer.7759	DIF
+code.soccer.7822	BUPO
+code.soccer.7823	RUD
+code.soccer.7834	BKH
+code.soccer.7858	HAM
+code.soccer.7868	ANG
+code.soccer.7869	BOU
+code.soccer.7884	KSV
+code.soccer.7885	CDV
+code.soccer.7890	TSVH
+code.soccer.7891	ET
+code.soccer.7911	TSG
+code.soccer.7914	IBFK
+code.soccer.7922	JABL
+code.soccer.7949	STJ
+code.soccer.8089	CRA
+code.soccer.8094	VOR
+code.soccer.8095	META
+code.soccer.8102	TRE
+code.soccer.8151	SHK
+code.soccer.8169	KUPS
+code.soccer.8249	VIK
+code.soccer.8250	BRE
+code.soccer.8278	MLA
+code.soccer.8281	SUT
+code.soccer.8284	DGO
+code.soccer.8287	FKC
+code.soccer.8327	HHA
+code.soccer.8354	AST
+code.soccer.8364	ALJ
+code.soccer.8377	EST
+code.soccer.8447	COR
+code.soccer.8448	FER
+code.soccer.8449	SEV
+code.soccer.8544	NOR
+code.soccer.8591	TREF
+code.soccer.8592	TREP
+code.soccer.8594	FIO
+code.soccer.8618	RAJA
+code.soccer.8625	WYD
+code.soccer.8654	WEL
+code.soccer.8678	RUN
+code.soccer.8683	COS
+code.soccer.8706	HOR
+code.soccer.8807	CAC
+code.soccer.9009	ROU
+code.soccer.9010	EPI
+code.soccer.9028	MAJ
+code.soccer.9141	DON
+code.soccer.9322	VLB
+code.soccer.9346	VAR
+code.soccer.9374	HARO
+code.soccer.9449	ANT
+code.soccer.9543	ASW
+code.soccer.9657	PIAS
+code.soccer.9659	WRO
+code.soccer.9693	POH
+code.soccer.9705	RWE
+code.soccer.9707	F95
+code.soccer.9720	MTL
+code.soccer.9723	POR
+code.soccer.9726	SEA
+code.soccer.9727	VAN
+code.soccer.9811	STR
+code.soccer.9812	GIR
+code.soccer.9817	MLS
+code.soccer.9864	KOF
+code.soccer.9865	CZJ
+code.soccer.9867	PRM
+code.soccer.10073	MEL
+code.soccer.10182	CZN
+code.soccer.10207	AHL
+code.soccer.10232	VIT
+code.soccer.10235	VIL
+code.soccer.10373	ARL
+code.soccer.10376	KALJ
+code.soccer.10382	FCM
+code.soccer.10387	LUB
+code.soccer.10388	ELV
+code.soccer.10414	QAR
+code.soccer.10435	ALE
+code.soccer.10627	MAR
+code.soccer.10629	CLE
+code.soccer.10674	TPM
+code.soccer.10675	VER
+code.soccer.10678	PAU
+code.soccer.10683	THI
+code.soccer.10691	HER
+code.soccer.10739	PHI
+code.soccer.10834	CSKA
+code.soccer.11017	REG
+code.soccer.11058	EVN
+code.soccer.11121	ADA
+code.soccer.11126	CAR
+code.soccer.11128	TRAP
+code.soccer.11137	ENT
+code.soccer.11139	SUD
+code.soccer.11140	FER
+code.soccer.11312	MAR
+code.soccer.11336	FCK
+code.soccer.11420	RBL
+code.soccer.11429	SAM
+code.soccer.11439	FOLA
+code.soccer.11440	MIL
+code.soccer.11484	GUA
+code.soccer.11487	CDS
+code.soccer.11505	JAG
+code.soccer.11551	FCL
+code.soccer.11706	PLZ
+code.soccer.11880	CHA
+code.soccer.11884	RSFC
+code.soccer.11895	FBBP
+code.soccer.12008	ALD
+code.soccer.12009	GUA
+code.soccer.12011	ORL
+code.soccer.12030	RFS
+code.soccer.12033	SPA
+code.soccer.12124	AST
+code.soccer.12146	FLO
+code.soccer.12216	EPF
+code.soccer.12339	FCI
+code.soccer.12353	SAMT
+code.soccer.12587	AMO
+code.soccer.12594	MUR
+code.soccer.12596	LLA
+code.soccer.12597	BUR
+code.soccer.12611	FCVC
+code.soccer.12959	USM
+code.soccer.12971	CRE
+code.soccer.13018	LUD
+code.soccer.13061	SOL
+code.soccer.13083	HBE
+code.soccer.13238	VIK
+code.soccer.13294	WOL
+code.soccer.13884	FYL
+code.soccer.14263	BAL
+code.soccer.14439	PON
+code.soccer.15601	ILL
+code.soccer.15632	CAB
+code.soccer.15710	ULM
+code.soccer.15713	FKKU
+code.soccer.15961	LOR
+code.soccer.16739	BEZ
+code.soccer.16741	EUD
+code.soccer.16925	BRE
+code.soccer.17362	MIN
+code.soccer.17483	ORL
+code.soccer.17491	FWK
+code.soccer.17502	QBR
+code.soccer.17503	EUR
+code.soccer.17507	FOL
+code.soccer.17520	FCZA
+code.soccer.17530	VEN
+code.soccer.17534	LEG
+code.soccer.17537	ASTR
+code.soccer.17544	ANT
+code.soccer.17606	NYC
+code.soccer.17621	ANG
+code.soccer.17623	USM
+code.soccer.17835	RVC
+code.soccer.17855	SKE
+code.soccer.17856	LRI
+code.soccer.17858	ALA
+code.soccer.17884	RDFC
+code.soccer.18034	HWK
+code.soccer.18064	BES
+code.soccer.18066	ANN
+code.soccer.18067	ESPA
+code.soccer.18073	SUDC
+code.soccer.18267	CIN
+code.soccer.18283	FKL
+code.soccer.18321	OSM
+code.soccer.18327	SLO
+code.soccer.18330	AKB
+code.soccer.18333	FCO
+code.soccer.18335	AMR
+code.soccer.18339	SNL
+code.soccer.18348	PDC
+code.soccer.18392	WSTF
+code.soccer.18393	MER
+code.soccer.18418	ATL
+code.soccer.18741	FCS
+code.soccer.18749	HON
+code.soccer.18835	FCZ
+code.soccer.18906	PUY
+code.soccer.18908	BRI
+code.soccer.18909	CRFC
+code.soccer.18986	NSH
+code.soccer.19233	SSV
+code.soccer.19237	SVR
+code.soccer.19242	SWF
+code.soccer.19243	DRI
+code.soccer.19246	RIG
+code.soccer.19250	PET
+code.soccer.19262	HAR
+code.soccer.19288	NAV
+code.soccer.19291	YEC
+code.soccer.19292	MUT
+code.soccer.19293	ONT
+code.soccer.19294	SAL
+code.soccer.19386	SPS
+code.soccer.19388	LIM
+code.soccer.19392	ASLD
+code.soccer.20020	FER
+code.soccer.20024	ARA
+code.soccer.20025	IBE
+code.soccer.20028	ZAL
+code.soccer.20029	MURA
+code.soccer.20032	SER
+code.soccer.20039	LAR
+code.soccer.20173	HIE
+code.soccer.20179	AND
+code.soccer.20180	AND
+code.soccer.20223	LDE
+code.soccer.20225	ROZ
+code.soccer.20227	PSE
+code.soccer.20229	IBI
+code.soccer.20232	MIA
+code.soccer.20277	ASM
+code.soccer.20297	SHE
+code.soccer.20301	MJA
+code.soccer.20703	IDE
+code.soccer.20710	BBL
+code.soccer.20712	NOA
+code.soccer.20713	TSC
+code.soccer.20825	OUR
+code.soccer.20871	RUV
+code.soccer.20874	ODA
+code.soccer.20879	VOL
+code.soccer.20906	ATX
+code.soccer.20983	RSO2
+code.soccer.21005	RAK
+code.soccer.21290	CEE
+code.soccer.21300	CLT
+code.soccer.21303	EST
+code.soccer.21306	ASC
+code.soccer.21514	SVS
+code.soccer.21526	BAL
+code.soccer.21530	ARIS
+code.soccer.21615	TOR
+code.soccer.21633	DNP
+code.soccer.21717	PASO
+code.soccer.21767	VIE
+code.soccer.21769	LAT
+code.soccer.21775	VIT
+code.soccer.21812	STL
+code.soccer.21922	SAB
+code.soccer.21943	EGN
+code.soccer.22083	BAR
+code.soccer.22090	SCA
+code.soccer.22139	RCF
+code.soccer.22281	PAF
+code.soccer.22436	LAN
+code.soccer.22437	MIN
+code.soccer.22480	BGJL
+code.soccer.22484	HAGU
+code.soccer.22529	SD
+code.soccer.131465	TORD
+code.soccer.131470	REUS
+code.soccer.131473	TOR
+code.soccer.131494	MFC
+code.soccer.131495	CHA
+code.soccer.131572	SB
+code.soccer.131576	MON
+code.soccer.131858	CEL
+code.soccer.132144	SAL
+code.soccer.132948	PLY
+code.soccer.133370	WBT
+code.soccer.134085	ULS
+code.soccer.134101	PAY
+code.soccer.134148	BOR
+spelling.soccer.101424	Babacar Guèye	Babacar Gueye	Babacar Guèye
+spelling.soccer.102202	Mladen Petrić	Mladen Petric	Mladen Petrić
+spelling.soccer.102337	Edin Džeko	Edin Dzeko	Edin Džeko
+spelling.soccer.10257	Pierre-Yves André	Pierre-Yves Andre	Pierre-Yves André
+spelling.soccer.109308	Paul Alo'o Efoulou	Paul Alo'O Efoulou	Paul Alo'o Efoulou
+spelling.soccer.11001	Zlatan Ibrahimović	Zlatan Ibrahimovic	Zlatan Ibrahimović
+spelling.soccer.11074	Luís Figo	Luis Figo	Luís Figo
+spelling.soccer.12120	Darío Silva	Dario Silva	Darío Silva
+spelling.soccer.122575	Dušan Tadić	Dusan Tadic	Dušan Tadić
+spelling.soccer.12353	Veljko Paunović	Veljko Paunovic	Veljko Paunović
+spelling.soccer.12653	Hasan Salihamidžić	Hasan Salihamidzic	Hasan Salihamidžić
+spelling.soccer.12658	Giovane Élber	Giovane Elber	Giovane Élber
+spelling.soccer.12920	Éric Carrière	Eric Carriere	Eric Carrière	Éric Carrière
+spelling.soccer.12964	Víctor Sánchez	Sanchez Victor	Sánchez Víctor
+spelling.soccer.131424	İlkay Gündoğan	Ilkay Gündogan	İlkay Gündoğan
+spelling.soccer.139520	Andrej Kramarić	Andrej Kramaric	Andrej Kramarić
+spelling.soccer.145468	Ahmed Elmohamady	Ahmed El Mohamady	Ahmed Elmohamady
+spelling.soccer.149945	Son Heung-min	Son Heung-Min	Son Heung-min
+spelling.soccer.150298	Kévin Bérigaud	Kévin Berigaud	Kévin Bérigaud
+spelling.soccer.156187	Diego Fagúndez	Diego Fagundez	Diego Fagúndez
+spelling.soccer.163794	Ante Rebić	Ante Rebic	Ante Rebić
+spelling.soccer.178383	Marcelo Brozović	Marcelo Brozovic	Marcelo Brozović
+spelling.soccer.183209	Aleksandar Mitrović	Aleksandar Mitrovic	Aleksandar Mitrović
+spelling.soccer.184869	Haris Tabaković	Haris Tabakovic	Haris Tabaković
+spelling.soccer.18599	Luís Fabiano	Luis Fabiano	Luís Fabiano
+spelling.soccer.221332	Luka Jović	Luka Jovic	Luka Jović
+spelling.soccer.275444	Milutin Osmajić	Milutin Osmajic	Milutin Osmajić
+spelling.soccer.283672	Jérémy Doku	Jeremy Doku	Jérémy Doku
+spelling.soccer.289155	Benjamin Šeško	Benjamin Sesko	Benjamin Šeško
+spelling.soccer.29314	Cédric Fauré	Cedric Faure	Cédric Fauré
+spelling.soccer.300361	Víctor Meseguer	Victor Meseguer	Víctor Meseguer
+spelling.soccer.36783	Luis García	Luis Garcia	Luis García
+spelling.soccer.42015	Mario Gómez	Mario Gomez	Mario Gómez
+spelling.soccer.69197	Lisandro López	Lisandro Lopez	Lisandro López
+spelling.soccer.8033	Jérémie Aliadière	Jeremie Aliadiere	Jérémie Aliadière
+spelling.soccer.8062	Robert Pirès	Robert Pires	Robert Pirès
+spelling.soccer.81706	Vladimír Weiss	Vladimir Weiss	Vladimír Weiss
+spelling.soccer.84882	Claudiu Keșerü	Claudiu Keserü	Claudiu Keșerü
+spelling.soccer.84940	Bafétimbi Gomis	Bafetimbi Gomis	Bafétimbi Gomis
+spelling.soccer.87322	Cyril Théréau	Cyril Thereau	Cyril Théréau
+spelling.soccer.87633	Joseph-Désiré Job	Joseph-Desire Job	Joseph-Désiré Job
+spelling.soccer.88933	Yahia Kébé	Yahia Kebe	Yahia Kébé
+spelling.soccer.8999	Dado Pršo	Dado Prso	Dado Pršo
+spelling.soccer.92802	Bojan Krkić	Bojan Krkic	Bojan Krkić
+spelling.soccer.9829	Ivan Klasnić	Ivan Klasnic	Ivan Klasnić
+spelling.nba.3787	Xavier McDaniel	Xavier Mcdaniel
+spelling.nba.1727	Amar'e Stoudemire	Amar'e Stoudemire	Amare’ Stoudemire	Amar’e Stoudemire
+spelling.nba.2444	J.R. Smith	J.R. Smith	JR Smith
+spelling.nba.2490149	CJ McCollum	C.J. McCollum	CJ McCollum
+spelling.nba.2528210	Tim Hardaway Jr.	Tim Hardaway Jr	Tim Hardaway Jr.
+spelling.nba.3112335	Nikola Jokić	Nikola Jokic	Nikola Jokić
+spelling.nba.3136776	D'Angelo Russell	D'Angelo Russell	D’Angelo Russell
+spelling.nba.3934719	OG Anunoby	O.G. Anunoby	OG Anunoby
+spelling.nba.3945274	Luka Dončić	Luka Doncic	Luka Dončić
+spelling.nba.4065697	Dennis Smith Jr.	Dennis Smith Jr	Dennis Smith Jr.
+spelling.nba.4066259	De'Aaron Fox	De'Aaron Fox	De’Aaron Fox
+spelling.nba.4277961	Jaren Jackson Jr.	Jaren Jackson Jr	Jaren Jackson Jr.
+spelling.nba.4432639	Jabari Smith Jr.	Jabari Smith Jr	Jabari Smith Jr.
+spelling.nba.4432848	Jaime Jaquez Jr.	Jaime Jaquez Jr	Jaime Jaquez Jr.
+spelling.nba.495	Don MacLean	Don MacLean	Don Maclean
+spelling.nba.614	Shaquille O'Neal	Shaquille O'Neal	Shaquille O’Neal
+spelling.nba.615	Jermaine O'Neal	Jermaine O'Neal	Jermaine O’Neal
+spelling.soccer.100918	Jay Rodriguez	Jay Rodriguez	Jay Rodríguez
+spelling.soccer.101360	Benoît Costil	Benoit Costil	Benoît Costil
+spelling.soccer.10396	Milan Baroš	Milan Baros	Milan Baroš
+spelling.soccer.10514	Stéphane Noro	Stephane Noro	Stéphane Noro
+spelling.soccer.10711	Arie van Lent	Arie Van Lent	Arie van Lent
+spelling.soccer.10726	Tomáš Rosický	Tomas Rosicky	Tomáš Rosický
+spelling.soccer.10728	Márcio Amoroso	Marcio Amoroso	Márcio Amoroso
+spelling.soccer.108302	Colin Kazim-Richards	Colin Kazim-Richards	Colin Kazım Richards
+spelling.soccer.10876	Pauleta	Pauleta	Pedro Miguel Pauleta
+spelling.soccer.11065	Pavel Nedvěd	Pavel Nedved	Pavel Nedvěd
+spelling.soccer.11066	Zinédine Zidane	Zinedine Zidane	Zinédine Zidane
+spelling.soccer.11073	Hakan Şükür	Hakan Sukur	Hakan Şükür
+spelling.soccer.11710	Claudio López	Claudio Lopez	Claudio López
+spelling.soccer.11976	Dario Hübner	Dario Hubner	Dario Hübner
+spelling.soccer.121504	Senad Lulić	Senad Lulic	Senad Lulić
+spelling.soccer.121581	Cédric Fauré	Cedric Faure	Cédric Fauré
+spelling.soccer.121817	Óscar Díaz	Oscar Diaz	Óscar Díaz
+spelling.soccer.12349	Iván Campo	Ivan Campo	Iván Campo
+spelling.soccer.125088	Luis Suárez	Luis Suarez	Luis Suárez
+spelling.soccer.126790	Gaëtan Charbonnier	Gaetan Charbonnier	Gaëtan Charbonnier
+spelling.soccer.12907	Xavi Hernández	Xavi	Xavi Hernández
+spelling.soccer.14604	Dani Güiza	Dani Güiza	Daniel Güiza
+spelling.soccer.146355	Andy Nájar	Andy Najar	Andy Nájar
+spelling.soccer.148680	Vavá	Vava	Vavá
+spelling.soccer.148681	Pelé	Pele	Pelé
+spelling.soccer.155924	Gaëtan Courtet	Gaetan Courtet	Gaëtan Courtet
+spelling.soccer.156239	C.J. Sapong	C. J. Sapong	C.J. Sapong
+spelling.soccer.163121	Fayçal Fajr	Faycal Fajr	Fayçal Fajr
+spelling.soccer.169797	Sadio Mané	Sadio Mane	Sadio Mané
+spelling.soccer.170785	Hakan Çalhanoğlu	Hakan Çalhanoglu	Hakan Çalhanoğlu
+spelling.soccer.173556	N'Golo Kanté	N'Golo Kante	N'Golo Kanté
+spelling.soccer.174496	Filip Kostić	Filip Kostic	Filip Kostić
+spelling.soccer.176773	Nemanja Nikolić	Nemanja Nikolic	Nemanja Nikolić
+spelling.soccer.186593	Stefan Mugoša	Stefan Mugosa	Stefan Mugoša
+spelling.soccer.189668	Mario Pašalić	Mario Pasalic	Mario Pašalić
+spelling.soccer.19097	Răzvan Raț	Razvan Rat	Răzvan Raţ	Răzvan Raț
+spelling.soccer.19125	Cuauhtémoc Blanco	Cuauhtemoc Blanco	Cuauhtémoc Blanco
+spelling.soccer.192943	Mijat Gaćinović	Mijat Gacinovic	Mijat Gaćinović
+spelling.soccer.196876	Alisson Becker	Alisson	Alisson Becker
+spelling.soccer.211141	Sergej Milinković-Savić	Sergej Milinkovic-Savic	Sergej Milinković-Savić
+spelling.soccer.212927	Jānis Ikaunieks	Janis Ikaunieks	Jānis Ikaunieks
+spelling.soccer.213725	Ché Adams	Che Adams	Ché Adams
+spelling.soccer.214375	Emiliano Buendía	Emiliano Buendia	Emiliano Buendía
+spelling.soccer.21931	Patrice Evra	Patrice Evra	Patrice Évra
+spelling.soccer.234878	Rúben Dias	Ruben Dias	Rúben Dias
+spelling.soccer.235677	Dušan Vlahović	Dusan Vlahovic	Dušan Vlahović
+spelling.soccer.236322	Gabriel Magalhães	Gabriel	Gabriel Magalhães
+spelling.soccer.238990	Nikola Milenković	Nikola Milenkovic	Nikola Milenković
+spelling.soccer.24529	Nemanja Vidić	Nemanja Vidic	Nemanja Vidić
+spelling.soccer.25597	Tuncay Şanlı	Tuncay Sanli	Tuncay Şanlı
+spelling.soccer.25976	Marek Mintál	Marek Mintal	Marek Mintál
+spelling.soccer.287224	Andrei Rațiu	Andrei Ratiu	Andrei Rațiu
+spelling.soccer.301894	Igor Thiago	Igor Thiago	Thiago
+spelling.soccer.306199	Svit Sešlar	Svit Seslar	Svit Sešlar
+spelling.soccer.322510	Robin Hranáč	Robin Hranác	Robin Hranáč
+spelling.soccer.32703	Zoltán Gera	Zoltan Gera	Zoltán Gera
+spelling.soccer.35383	Nikola Žigić	Nikola Zigic	Nikola Žigić
+spelling.soccer.366509	Kenan Yıldız	Kenan Yildiz	Kenan Yıldız
+spelling.soccer.44101	Christian Gómez	Christian Gomez	Christian Gómez
+spelling.soccer.44323	Samir Handanović	Samir Handanovic	Samir Handanović
+spelling.soccer.44927	Sergio Agüero	Sergio Aguero	Sergio Agüero
+spelling.soccer.45386	Mahir Sağlık	Mahir Saglik	Mahir Sağlık
+spelling.soccer.69180	Peter Løvenkrands	Peter Lövenkrands	Peter Løvenkrands
+spelling.soccer.69597	Milivoje Novakovič	Milivoje Novakovic	Milivoje Novakovič
+spelling.soccer.76017	Nicolás González	Nico González	Nicolás González
+spelling.soccer.76762	Luka Modrić	Luka Modric	Luka Modrić
+spelling.soccer.79043	Tostão	Tostao	Tostão
+spelling.soccer.79086	Teófilo Cubillas	Teofilo Cubillas	Teófilo Cubillas
+spelling.soccer.8202	Juan Pablo Ángel	Juan Pablo Angel	Juan Pablo Ángel
+spelling.soccer.84685	Stefan Kießling	Stefan Kiessling	Stefan Kießling
+spelling.soccer.85403	Marek Mintál	Marek Mintal	Marek Mintál
+spelling.soccer.86454	Ivica Olić	Ivica Olic	Ivica Olić
+spelling.soccer.94407	Luciano Emílio	Luciano Emilio	Luciano Emílio
+spelling.soccer.9553	Davor Šuker	Davor Suker	Davor Šuker
+compact.soccer.109308	Paul Alo'o Efoulou	Alo'o Efoulou
+compact.soccer.252971	Randal Kolo Muani	Kolo Muani
+compact.soccer.43161	Guillermo Barros Schelotto	Barros Schelotto
+compact.soccer.2912	Roque Santa Cruz	Santa Cruz
+compact.soccer.12663	Roque Santa Cruz	Santa Cruz
+compact.soccer.93805	Kazenga Lua Lua	Lua Lua
+compact.soccer.12907	Xavi Hernández	Xavi
+compact.soccer.196876	Alisson Becker	Alisson
+compact.soccer.236322	Gabriel Magalhães	Gabriel
+code.soccer.3454	VAS
+code.soccer.2346	ETO
+code.soccer.17625	SAR
+code.soccer.21291	CSP
+code.soccer.4048	SAM
+code.soccer.5535	BDJ
+code.soccer.132785	SCT
+code.soccer.18966	LAFC
+code.soccer.17656	STP
+code.soccer.16916	ICC
+code.soccer.5113	JJK
+code.soccer.14445	DIE
+code.soccer.605	PAOK
+code.soccer.7526	SEP
+code.soccer.484	FCSB
+code.soccer.9024	PSV
+code.soccer.18405	BPFC
+code.soccer.3129	BRO
+code.soccer.8357	AEL
+code.soccer.574	SHE
+code.soccer.533	HTA
+badge.soccer.2997	8396
+crests.soccer	5 8 16 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 137 138 139 140 142 145 146 147 148 152 153 154 159 160 165 166 167 169 170 171 172 173 174 175 176 177 178 179 180 182 183 184 185 186 187 189 190 191 193 219 220 226 227 228 232 234 238 239 243 244 245 253 256 257 258 260 262 263 264 266 267 268 269 270 272 273 274 275 278 279 280 282 284 285 290 292 293 301 302 303 304 306 307 308 309 310 311 312 313 314 315 316 318 320 321 322 323 324 331 332 333 334 335 336 337 338 339 340 341 342 343 344 345 346 347 348 349 350 351 352 353 354 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 379 380 381 382 383 384 385 386 387 388 389 390 391 392 393 394 395 396 397 398 399 400 401 402 432 433 435 436 437 438 440 441 442 443 484 485 488 489 490 492 493 494 496 497 498 500 501 502 504 506 510 519 521 523 524 525 526 528 529 533 535 537 541 542 545 551 552 555 557 559 560 561 562 563 566 567 570 571 572 574 575 576 593 594 596 597 598 602 605 606 607 609 611 612 614 615 617 619 620 622 623 632 633 635 640 642 817 819 858 874 887 909 929 936 938 987 989 994 997 1010 1032 1068 1382 1538 1895 1929 1936 1941 1960 1963 2026 2029 2250 2256 2276 2290 2339 2428 2491 2493 2494 2495 2496 2497 2499 2502 2503 2506 2510 2512 2528 2530 2533 2534 2539 2540 2542 2546 2547 2550 2551 2552 2554 2555 2556 2559 2560 2564 2565 2567 2572 2573 2574 2583 2588 2594 2595 2674 2694 2697 2698 2706 2710 2712 2715 2716 2718 2719 2720 2722 2726 2731 2734 2735 2737 2782 2790 2791 2922 2923 2925 2926 2927 2935 2942 2950 2952 2980 2986 2988 2990 2994 2995 3007 3019 3024 3052 3067 3070 3076 3101 3110 3129 3132 3138 3170 3171 3173 3175 3226 3231 3236 3240 3243 3257 3258 3263 3266 3267 3278 3290 3307 3308 3327 3335 3337 3345 3346 3360 3362 3385 3445 3454 3472 3519 3610 3611 3616 3634 3691 3698 3706 3713 3746 3747 3751 3752 3759 3769 3788 3802 3806 3812 3822 3829 3841 3842 3849 3851 3852 3885 3887 3891 3897 3929 3942 3943 3952 3954 3956 3958 3973 3975 3988 3991 3995 3997 4007 4039 4050 4054 4055 4056 4057 4059 4236 4405 4411 4438 4471 4492 4495 4509 4515 4691 4703 4771 4772 4816 5002 5043 5218 5238 5239 5243 5248 5250 5252 5260 5270 5275 5309 5321 5327 5404 5413 5419 5460 5463 5767 5807 5967 6009 6077 6086 6175 6215 6229 6273 6367 6392 6418 6728 6732 6733 6740 6741 6742 6748 6758 6764 6790 6832 6851 6990 6992 6994 6997 7013 7017 7084 7102 7114 7115 7120 7128 7135 7155 7156 7206 7266 7279 7318 7320 7425 7588 7595 7597 7599 7601 7632 7640 7648 7672 7703 7707 7718 7719 7721 7730 7732 7758 7759 7822 7823 7825 7830 7834 7853 7858 7868 7869 7884 7885 7911 7914 7922 7944 8089 8094 8095 8102 8128 8131 8141 8151 8153 8169 8181 8219 8221 8243 8249 8250 8275 8278 8281 8284 8287 8348 8354 8364 8377 8447 8448 8449 8544 8591 8592 8594 8625 8654 8683 9028 9322 9657 9693 9707 9720 9723 9726 9727 9811 9812 9817 9865 9867 10207 10376 10382 10388 10414 10435 10496 10629 10675 10678 10691 10739 10834 11017 11058 11121 11126 11128 11137 11139 11140 11312 11336 11420 11429 11487 11505 11550 11551 11553 11706 11880 11884 11895 12008 12009 12011 12030 12033 12124 12146 12216 12339 12504 12587 12594 12597 12611 13018 13061 13083 13238 13294 13884 15710 15713 16739 16741 17362 17483 17489 17491 17495 17519 17520 17530 17534 17537 17544 17606 17855 17856 17858 17862 17884 18035 18066 18267 18283 18321 18327 18330 18333 18348 18405 18418 18741 18749 18835 18966 18986 19243 19246 19250 19262 20020 20024 20025 20028 20029 20032 20039 20179 20229 20232 20297 20301 20703 20710 20712 20713 20906 20983 21005 21300 21526 21530 21615 21633 21812 21922 21943 22281 22529 131494 131858
+absent.soccer	136 168 188 192 240 276 277 281 283 286 287 288 291 294 295 296 305 317 319 487 491 495 503 507 512 513 515 527 530 532 536 540 543 547 565 569 573 600 610 613 616 618 621 626 629 630 634 636 637 638 639 641 643 644 645 646 647 648 649 1037 1051 1071 2346 2498 2507 2508 2509 2511 2529 2531 2535 2571 2582 2584 2585 2586 2587 2589 2590 2591 2592 2593 2596 2696 2705 2709 2725 2729 2736 2738 2794 2795 2796 2797 2798 2802 2804 2805 2808 2811 2924 2931 2932 2933 2938 2943 2948 2959 2997 3109 3146 3163 3165 3200 3206 3207 3215 3217 3222 3241 3291 3364 3535 3547 3651 3726 3748 3755 3757 3770 3784 3792 3796 3811 3828 3835 3857 3866 3889 3899 3900 3908 3915 3955 3961 3963 3969 3999 4002 4004 4005 4032 4048 4093 4100 4146 4172 4181 4188 4193 4201 4229 4240 4248 4347 4401 4446 4472 4473 4475 4489 4639 4732 4733 4744 4746 4841 5113 5128 5244 5245 5273 5286 5389 5393 5401 5412 5421 5424 5428 5455 5459 5462 5464 5476 5535 5542 5543 5548 5561 5881 5927 5928 5929 5930 5987 6045 6114 6302 6318 6324 6325 6409 6608 6610 6628 6631 6730 6734 6737 6739 6747 6759 6766 6825 6827 6833 6856 6858 6909 6913 6937 6948 6991 7000 7023 7027 7028 7033 7041 7119 7147 7162 7203 7264 7277 7293 7296 7302 7526 7572 7574 7589 7591 7592 7716 7720 7723 7725 7729 7733 7754 7824 7837 7857 7890 7891 7949 7962 8008 8080 8083 8085 8098 8142 8143 8157 8160 8258 8314 8327 8357 8575 8586 8618 8653 8678 8706 8807 8961 9009 9010 9011 9017 9020 9021 9024 9141 9346 9374 9414 9449 9543 9658 9659 9682 9705 9708 9784 9864 9881 10073 10167 10177 10182 10183 10225 10232 10235 10373 10381 10385 10387 10449 10627 10628 10657 10674 10677 10680 10683 10685 10689 10693 10754 11021 11022 11023 11024 11027 11028 11029 11030 11031 11032 11033 11034 11035 11036 11037 11038 11040 11041 11042 11043 11044 11045 11046 11047 11048 11049 11050 11051 11052 11053 11054 11078 11082 11089 11090 11092 11093 11097 11098 11107 11108 11113 11114 11115 11175 11196 11199 11208 11209 11231 11233 11303 11313 11439 11440 11441 11467 11484 11494 11497 11523 11547 11844 11845 11855 12207 12271 12303 12305 12344 12353 12367 12585 12596 12603 12654 12710 12934 12957 12959 12971 13256 14263 14381 14439 14445 15601 15632 15961 15967 16735 16785 16913 16916 16917 16925 17490 17492 17497 17498 17501 17502 17503 17507 17565 17569 17570 17573 17620 17621 17623 17625 17656 17657 17835 17859 17861 17883 17888 17892 18033 18034 18036 18059 18064 18067 18068 18073 18083 18085 18101 18120 18288 18312 18334 18335 18339 18342 18392 18393 18400 18402 18747 18750 18751 18752 18901 18902 18906 18907 18908 18909 19233 19237 19242 19247 19251 19252 19288 19290 19291 19292 19293 19294 19386 19388 19390 19392 19393 20027 20173 20180 20189 20198 20223 20225 20226 20227 20228 20272 20275 20277 20735 20768 20770 20771 20776 20817 20821 20823 20824 20825 20871 20874 20876 20879 20988 21190 21290 21291 21299 21303 21306 21309 21366 21508 21510 21514 21711 21713 21714 21717 21718 21721 21722 21723 21765 21766 21767 21769 21772 21773 21775 21804 21817 21957 22043 22044 22080 22083 22084 22090 22138 22139 22140 22141 22272 22273 22320 22370 22371 22372 22373 22374 22375 22376 22377 22378 22379 22380 22381 22382 22383 22384 22385 22386 22430 22431 22432 22433 22434 22435 22436 22437 22438 22439 22440 22468 22469 22476 22477 22478 22479 22480 22481 22482 22483 22484 22485 22516 128663 131218 131403 131412 131419 131463 131465 131466 131470 131473 131474 131495 131572 131576 131785 131786 131787 131836 132144 132350 132415 132434 132785 132948 133366 133370 133831 133832 133833 133834 133835 133836 133837 133838 133839 133840 133841 133842 133843 133844 133845 133846 133847 133850 133851 134063 134064 134065 134066 134067 134068 134069 134070 134071 134072 134074 134075 134076 134077 134078 134079 134080 134081 134082 134083 134084 134085 134086 134087 134088 134089 134090 134091 134092 134093 134094 134096 134097 134098 134099 134101 134102 134103 134104 134105 134106 134107 134108 134109 134110 134111 134112 134113 134114 134115 134116 134117 134118 134119 134120 134121 134122 134123 134124 134125 134126 134127 134128 134129 134130 134131 134132 134133 134134 134135 134137 134138 134139 134140 134141 134142 134144 134145 134146 134147 134148 134149 134150 134151 134152 134153
+country.SCG	塞尔维亚和黑山
+national.soccer.446	SCG
+code.soccer.228	LEO
+code.soccer.253	ICT
+code.soccer.258	HIBS
+code.soccer.260	KIL
+code.soccer.264	DUN
+code.soccer.267	STJ
+code.soccer.496	FKS
+code.soccer.515	DIN
+code.soccer.540	ZIM
+code.soccer.561	VAR
+code.soccer.567	OSI
+code.soccer.573	GLV
+code.soccer.602	ODD
+code.soccer.606	KVCW
+code.soccer.623	LUG
+code.soccer.637	CMBC
+code.soccer.638	GRAY
+code.soccer.648	CAN
+code.soccer.817	NSR
+code.soccer.994	AIK
+code.soccer.1037	HTA
+code.soccer.2565	PEC
+code.soccer.2583	HEYB
+code.soccer.2596	VAU
+code.soccer.2716	VLL
+code.soccer.2726	ADO
+code.soccer.2802	HIST
+code.soccer.2808	BIS
+code.soccer.3200	CHA
+code.soccer.3217	RED
+code.soccer.3222	EBN
+code.soccer.3327	HAUG
+code.soccer.3364	KOP
+code.soccer.3547	BURS
+code.soccer.3616	CHA
+code.soccer.3634	GEF
+code.soccer.3651	RAM
+code.soccer.3726	ITU
+code.soccer.3759	SJR
+code.soccer.3885	LAH
+code.soccer.3899	HAR
+code.soccer.3915	HHT
+code.soccer.4002	POT
+code.soccer.4093	CRA
+code.soccer.4172	NEW
+code.soccer.4181	CHM
+code.soccer.4193	AIR
+code.soccer.4201	ABER
+code.soccer.4229	CRBY
+code.soccer.4401	VPS
+code.soccer.4405	SCR
+code.soccer.4475	CON
+code.soccer.4495	HON
+code.soccer.4744	CAL
+code.soccer.5244	KSTE
+code.soccer.5389	CHST
+code.soccer.5412	BAD
+code.soccer.5464	POR
+code.soccer.5543	HED
+code.soccer.5767	BUX
+code.soccer.5927	1C
+code.soccer.5928	2D
+code.soccer.5929	1D
+code.soccer.5930	2C
+code.soccer.6175	LOK
+code.soccer.6302	MEP
+code.soccer.6325	SCV
+code.soccer.6631	SGSG
+code.soccer.6764	BNEI
+code.soccer.6790	ATRO
+code.soccer.6825	GSCF
+code.soccer.6858	GUI
+code.soccer.6937	KOS
+code.soccer.7041	PEN
+code.soccer.7147	LOU
+code.soccer.7155	CHE
+code.soccer.7277	BSC
+code.soccer.7293	BOT
+code.soccer.7296	VES
+code.soccer.7302	ORI
+code.soccer.7589	UCD
+code.soccer.7591	COQ
+code.soccer.7595	BAL
+code.soccer.7640	FCL
+code.soccer.7716	ROM
+code.soccer.7723	FEI
+code.soccer.7725	AMN
+code.soccer.7729	CHA
+code.soccer.7825	VOJ
+code.soccer.7837	CHM
+code.soccer.7853	AGF
+code.soccer.7857	FLO
+code.soccer.7944	ORE
+code.soccer.7962	ORD
+code.soccer.8098	CHO
+code.soccer.8141	MIN
+code.soccer.8142	TZH
+code.soccer.8219	TPS
+code.soccer.8221	BRO
+code.soccer.8961	COR
+code.soccer.9011	SEL
+code.soccer.9017	AVR
+code.soccer.9020	USO
+code.soccer.9021	FRE
+code.soccer.9414	POB
+code.soccer.9658	GDA
+code.soccer.9682	BOT
+code.soccer.10167	HOR
+code.soccer.10183	ATU
+code.soccer.10225	CHA
+code.soccer.10385	VIL
+code.soccer.10496	BALA
+code.soccer.10677	RTA
+code.soccer.10680	BAL
+code.soccer.10685	TRE
+code.soccer.10689	STO
+code.soccer.10693	PLA
+code.soccer.11022	LACI
+code.soccer.11199	SWIN
+code.soccer.11208	FCUM
+code.soccer.11209	HEND
+code.soccer.11303	VER
+code.soccer.11313	FON
+code.soccer.11441	UESC
+code.soccer.11467	KEC
+code.soccer.11494	BGA
+code.soccer.11523	PAK
+code.soccer.11547	TRAN
+code.soccer.11550	OBK
+code.soccer.11553	ARI
+code.soccer.12207	MFK
+code.soccer.12271	ALB
+code.soccer.12303	VIT
+code.soccer.12305	FNG
+code.soccer.12344	BAT
+code.soccer.12367	GYR
+code.soccer.12504	ESBJ
+code.soccer.12585	TUD
+code.soccer.12603	PET
+code.soccer.12710	RBI
+code.soccer.12934	GZI
+code.soccer.12957	SAB
+code.soccer.14381	AFL
+code.soccer.15967	OLO
+code.soccer.16735	NES
+code.soccer.16785	LLE
+code.soccer.16913	OLM
+code.soccer.16917	LRY
+code.soccer.17489	BRE
+code.soccer.17490	FVB
+code.soccer.17492	VKO
+code.soccer.17495	TULA
+code.soccer.17498	BYD
+code.soccer.17501	LIB
+code.soccer.17519	SKN
+code.soccer.17565	ZAM
+code.soccer.17569	VAR
+code.soccer.17570	TOR
+code.soccer.17573	TRI
+code.soccer.17620	DLE
+code.soccer.17657	FRA
+code.soccer.17859	BFC
+code.soccer.17861	PRO
+code.soccer.17862	SJK
+code.soccer.17883	ARA
+code.soccer.17888	LAR
+code.soccer.17892	SDC
+code.soccer.18033	DIDC
+code.soccer.18035	GAIN
+code.soccer.18036	BAR
+code.soccer.18059	ENT
+code.soccer.18068	STB
+code.soccer.18083	GLI
+code.soccer.18085	BOU
+code.soccer.18101	HLY
+code.soccer.18120	MET
+code.soccer.18288	CAR
+code.soccer.18312	SOS
+code.soccer.18334	AEP
+code.soccer.18342	SEB
+code.soccer.18400	F91
+code.soccer.18402	DRA
+code.soccer.18747	LSKH
+code.soccer.18751	STJ
+code.soccer.18752	PRI
+code.soccer.18901	BIE
+code.soccer.18902	FAB
+code.soccer.18907	SEN
+code.soccer.19247	DUN
+code.soccer.19251	RAD
+code.soccer.19252	SHK
+code.soccer.19290	LAN
+code.soccer.19390	SPO
+code.soccer.19393	PON
+code.soccer.20027	AKA
+code.soccer.20189	MCD
+code.soccer.20198	MLD
+code.soccer.20226	ESC
+code.soccer.20228	BER
+code.soccer.20272	CHA
+code.soccer.20275	ELM
+code.soccer.20735	VSGA
+code.soccer.20768	TON
+code.soccer.20770	CRWD
+code.soccer.20771	MAR
+code.soccer.20776	ANA
+code.soccer.20817	LUC
+code.soccer.20821	COR
+code.soccer.20823	IIP
+code.soccer.20824	LLA
+code.soccer.20876	LOO
+code.soccer.20988	GRE
+code.soccer.21190	CD6
+code.soccer.21299	AGU
+code.soccer.21309	SDF
+code.soccer.21366	PIR
+code.soccer.21508	SCH
+code.soccer.21510	TTO
+code.soccer.21711	ALV
+code.soccer.21713	MNC
+code.soccer.21714	ALF
+code.soccer.21718	BES
+code.soccer.21721	TOR
+code.soccer.21722	MNR
+code.soccer.21723	UTB
+code.soccer.21765	CHA
+code.soccer.21766	AVO
+code.soccer.21772	LAN
+code.soccer.21773	SKO
+code.soccer.21804	DBN
+code.soccer.21817	VIR
+code.soccer.21957	WRH
+code.soccer.22043	MLL
+code.soccer.22044	CHI
+code.soccer.22080	ARO
+code.soccer.22084	COV
+code.soccer.22138	USF
+code.soccer.22140	REV
+code.soccer.22141	CSM
+code.soccer.22272	LUB
+code.soccer.22273	HILD
+code.soccer.22320	TOR
+code.soccer.22370	AST
+code.soccer.22371	PRO
+code.soccer.22372	BAZ
+code.soccer.22373	ONT
+code.soccer.22374	DOL
+code.soccer.22375	MAN
+code.soccer.22376	VIL
+code.soccer.22377	VIT
+code.soccer.22378	TIR
+code.soccer.22379	SEL
+code.soccer.22380	SON
+code.soccer.22381	PAR
+code.soccer.22382	PED
+code.soccer.22383	VIC
+code.soccer.22384	MAH
+code.soccer.22385	GEV
+code.soccer.22386	SOT
+code.soccer.22430	EXT
+code.soccer.22431	COR
+code.soccer.22432	CUA
+code.soccer.22433	EJEA
+code.soccer.22434	EST
+code.soccer.22435	JES
+code.soccer.22438	MOS
+code.soccer.22439	AVI
+code.soccer.22440	SAL
+code.soccer.22468	HAR
+code.soccer.22469	RUSH
+code.soccer.22476	SPGL
+code.soccer.22477	USJ
+code.soccer.22478	ASM
+code.soccer.22479	RCSJ
+code.soccer.22481	BAC
+code.soccer.22482	COR
+code.soccer.22483	GOAL
+code.soccer.22485	MERG
+code.soccer.22516	MAR
+code.soccer.128663	WOR
+code.soccer.131218	HEM
+code.soccer.131403	CAL
+code.soccer.131412	MAR
+code.soccer.131419	MEL
+code.soccer.131463	ALC
+code.soccer.131466	CIE
+code.soccer.131474	UDO
+code.soccer.131785	HEB
+code.soccer.131786	VFBK
+code.soccer.131787	STT
+code.soccer.131836	BRE
+code.soccer.132350	BER
+code.soccer.132415	AFC
+code.soccer.132434	PAR
+code.soccer.133366	SHO
+code.soccer.133831	SPH
+code.soccer.133832	APN
+code.soccer.133833	AUG
+code.soccer.133834	CDL
+code.soccer.133835	CDP
+code.soccer.133836	CSJ
+code.soccer.133837	CDT
+code.soccer.133838	TED
+code.soccer.133840	CFSR
+code.soccer.133841	CPT
+code.soccer.133842	RIB
+code.soccer.133843	SDA
+code.soccer.133844	UBL
+code.soccer.133845	UDC
+code.soccer.133846	UET
+code.soccer.133847	ACA
+code.soccer.133850	SDN
+code.soccer.133851	C6J
+code.soccer.134063	CHA
+code.soccer.134064	CHA
+code.soccer.134065	CAM
+code.soccer.134066	ESA
+code.soccer.134067	ENT
+code.soccer.134068	CER
+code.soccer.134070	ROC
+code.soccer.134071	MLN
+code.soccer.134072	SEY
+code.soccer.134074	PAT
+code.soccer.134075	VER
+code.soccer.134076	TEF
+code.soccer.134077	MAI
+code.soccer.134078	CHA
+code.soccer.134079	NEU
+code.soccer.134080	CON
+code.soccer.134081	VEA
+code.soccer.134082	SAG
+code.soccer.134083	LOU
+code.soccer.134084	VAN
+code.soccer.134086	TRM
+code.soccer.134087	MIL
+code.soccer.134088	KOE
+code.soccer.134089	JAR
+code.soccer.134090	ASP
+code.soccer.134091	CHO
+code.soccer.134092	COS
+code.soccer.134093	PAP
+code.soccer.134094	VAL
+code.soccer.134096	PAI
+code.soccer.134097	SUN
+code.soccer.134098	MON
+code.soccer.134099	SOT
+code.soccer.134102	MAS
+code.soccer.134103	NUE
+code.soccer.134104	USF
+code.soccer.134105	MUR
+code.soccer.134106	CAS
+code.soccer.134107	BOU
+code.soccer.134108	FIR
+code.soccer.134109	TOU
+code.soccer.134110	BAU
+code.soccer.134111	CAS
+code.soccer.134112	VIO
+code.soccer.134113	USPV
+code.soccer.134114	KEL
+code.soccer.134115	RIV
+code.soccer.134116	TAL
+code.soccer.134117	CHA
+code.soccer.134118	BUX
+code.soccer.134119	FUR
+code.soccer.134120	OBE
+code.soccer.134121	POU
+code.soccer.134122	LOU
+code.soccer.134123	CHA
+code.soccer.134124	TAT
+code.soccer.134125	TIN
+code.soccer.134126	TOU
+code.soccer.134127	GDR
+code.soccer.134128	BAL
+code.soccer.134129	REI
+code.soccer.134130	CLA
+code.soccer.134131	MON
+code.soccer.134132	MAC
+code.soccer.134133	FCR
+code.soccer.134134	COU
+code.soccer.134135	RIV
+code.soccer.134137	AEM
+code.soccer.134138	PAU
+code.soccer.134139	ODC
+code.soccer.134140	SCB
+code.soccer.134141	SLA
+code.soccer.134142	CHM
+code.soccer.134144	PUI
+code.soccer.134145	VER
+code.soccer.134146	PON
+code.soccer.134147	CHA
+code.soccer.134149	BRI
+code.soccer.134150	LLD
+code.soccer.134151	REN
+code.soccer.134152	SEB
+code.soccer.134153	CRU

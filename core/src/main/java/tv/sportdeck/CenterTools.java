@@ -40,7 +40,7 @@ final class CenterTools {
     ui.caption = ui.t("我的赛场", "My games");
     ui.action(
         Icon.SEARCH,
-        ui.t("搜索", "Search"),
+        ui.t("查找", "Search"),
         ui.t("球队、球员、赛事和历史比赛", "Teams, players, leagues and results"),
         () -> ui.open(View.FIND));
     ui.row(
@@ -51,7 +51,7 @@ final class CenterTools {
         () -> ui.open(View.FOLLOW));
     ui.action(
         Icon.GRID,
-        ui.t("编辑同屏", "Customize multiview"),
+        ui.t("编辑同屏", "Edit multiview"),
         ui.t("固定场次，选择双场、主副屏或六格", "Pin games and choose a layout"),
         () -> ui.open(View.WALL));
     ui.row(
@@ -84,6 +84,7 @@ final class CenterTools {
   void replay(Screen s) {
     ui.title = ui.t("平行比赛日", "Parallel matchday");
     ui.caption = ui.t("按比赛分钟对齐", "Aligned by elapsed game time");
+    if (ui.replay.games.size() < 2) ParallelDemo.options(ui);
     if (ui.replay.games.size() < 2)
       ui.action(
           Icon.HISTORY,
@@ -108,6 +109,7 @@ final class CenterTools {
             ui.replay.reset();
             ui.open(View.PLAY);
           });
+    if (ui.replay.games.size() >= 2) ParallelDemo.options(ui);
     for (ParallelDay.Track tr : ui.replay.games)
       ui.action(
                   Icon.DELETE,
@@ -178,7 +180,7 @@ final class CenterTools {
       }
       return;
     }
-    ui.title = ui.t("编辑同屏", "Multiview");
+    ui.title = ui.t("编辑同屏", "Edit multiview");
     ui.caption = ui.t("选中位置更换比赛", "Choose a slot to pin a game");
     String[] layouts = {
       ui.t("六场", "Six games"), ui.t("双场", "Side by side"), ui.t("一大两小", "One + two")

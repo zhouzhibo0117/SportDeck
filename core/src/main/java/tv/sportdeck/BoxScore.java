@@ -64,7 +64,7 @@ final class BoxScore extends Painter {
     if (game.state == State.PRE) {
       empty(
           t("本场尚未开始", "Game has not started"),
-          t("开赛后显示球队和球员技术统计", "Team and player statistics appear after kickoff"),
+          t("开赛后显示球队和球员技术统计", "Team and player stats appear when the game starts"),
           960,
           656,
           1370);
@@ -102,7 +102,7 @@ final class BoxScore extends Painter {
                 ? t(
                     "投篮命中 / 出手|投篮命中率|三分命中 / 出手|三分命中率|罚球命中 /"
                         + " 出手|罚球命中率|内线得分|快攻得分|利用失误得分|助攻|失误|最大领先|总篮板|进攻篮板|防守篮板|抢断|盖帽|犯规|技术犯规|恶意犯规|全队失误|总失误|领先交替|领先时间占比",
-                    "Field goals|FG %|3-pointers|3PT %|Free throws|FT %|Points in paint|Fast break"
+                    "FGM / FGA|FG%|3PM / 3PA|3PT%|FTM / FTA|FT%|Points in paint|Fast break"
                         + " points|Points off turnovers|Assists|Turnovers|Largest"
                         + " lead|Rebounds|Offensive rebounds|Defensive"
                         + " rebounds|Steals|Blocks|Fouls|Technical fouls|Flagrant fouls|Team"
@@ -111,7 +111,7 @@ final class BoxScore extends Painter {
                     "控球率|射门|射正|射门被挡|角球|越位|传球|传球成功|传中|传中成功|长传|长传成功|抢断尝试|抢断成功|拦截|解围|有效解围|扑救|犯规|黄牌|红牌|点球尝试|点球命中",
                     "Possession|Shots|On target|Shots blocked|Corners|Offsides|Passes|Passes"
                         + " completed|Crosses|Accurate crosses|Long balls|Accurate long"
-                        + " balls|Tackles|Tackles won|Interceptions|Clearances|Effective"
+                        + " balls|Tackles attempted|Tackles won|Interceptions|Clearances|Effective"
                         + " clearances|Saves|Fouls|Yellow cards|Red cards|Penalty"
                         + " attempts|Penalties scored"))
             .split("[|]");
@@ -124,8 +124,8 @@ final class BoxScore extends Painter {
       int x = 88 + 889 * col, group = index * 2 + col;
       s.box(x, 443, 855, 512, 30, card);
 
-      left(game.teamAt(0).abbr, x + 92, 493, 119, 23, orange);
-      right(game.teamAt(1).abbr, x + 763, 493, 119, 23, blue);
+      left(game.teamAt(0).scoreLabel(en), x + 92, 493, 119, 23, orange);
+      right(game.teamAt(1).scoreLabel(en), x + 763, 493, 119, 23, blue);
       centered(
           (game.nba() ? NBA_GROUPS : SOCCER_GROUPS)[group],
           sections[group],

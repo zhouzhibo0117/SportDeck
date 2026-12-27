@@ -125,7 +125,10 @@ final class Formation {
   }
 
   static String role(Match.Player p, boolean en) {
-    String name = p.position;
+    return (p.number.isEmpty() ? "" : "#" + p.number + "   ") + role(p.position, en);
+  }
+
+  static String role(String name, boolean en) {
     if (!en)
       switch (name) {
         case "G":
@@ -204,6 +207,6 @@ final class Formation {
         default:
           break;
       }
-    return (p.number.isEmpty() ? "" : "#" + p.number + "   ") + name;
+    return name;
   }
 }

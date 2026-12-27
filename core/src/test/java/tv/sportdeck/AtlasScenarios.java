@@ -44,6 +44,14 @@ final class AtlasScenarios {
     check(
         Geography.City.lookup(data.names, "venue.nba.1935") == null,
         "No cross-sport venue matches");
+    long rename = Dates.parse("2021-12-25T08:00Z");
+    check(
+        Venue.at(League.NBA, "1841", rename - 1, "crypto.com Arena").equals("Staples Center")
+            && Venue.at(League.NBA, "1841", rename, "Staples Center").equals("Crypto.com Arena")
+            && Venue.at(League.NBA, "1", rename - 1, "Crypto.com Arena").equals("Crypto.com Arena")
+            && Venue.at(League.PREMIER, "1841", rename - 1, "Crypto.com Arena")
+                .equals("Crypto.com Arena"),
+        "Los Angeles arena date and sport");
     Match football = d.hero();
     check(football.venue.equals("Allianz Arena"), "Use the feed's venue in both languages");
     check(
@@ -75,7 +83,7 @@ final class AtlasScenarios {
       check(canvas.vectors > before && canvas.requested.isEmpty(), "Offline arena");
     }
     d.input(UP, data.now);
-    d.input(RIGHT, data.now);
+    d.input(DOWN, data.now);
     d.input(OK, data.now);
     check(new AtlasPainter(canvas, d, data.now).regionLabel().equals("全球"), "All games show world");
     d.input(RIGHT, data.now);

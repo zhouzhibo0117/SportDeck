@@ -9,6 +9,7 @@ Read the [remote guide](docs/REMOTE.md), [current state](docs/STATE.md) and [bui
 - Use desktop fixtures and a dedicated Android TV emulator for routine regression. Reserve physical TV tests for the [hardware cases](docs/DEVELOPMENT.md#android-tv-emulator) or a requested device run.
 - Test both languages, both themes, reduced motion, long names, offline placeholders and Back. Keep player names in their original Latin spelling. Load media only for visible records.
 - Scope identities to a sport. Validate team and athlete matches before using alternate portraits. Keep individual awards separate from team titles. Update [title references](docs/CHAMPIONS.md) with the catalog.
+- For any change to names, logos, dates, text layout or translations, run the [seven identity and bilingual checks](docs/IDENTITY_QA.md). Review new omissions and machine checks separately from historical evidence and linguistic review.
 - Run `python3 tools/harness.py check` and `python3 tools/source_archive.py --check-git` for releases. Run the relevant network probes for feed changes. Keep desktop results separate from measurements on hardware.
 - Keep signing material, local paths, device identifiers, caches and raw media out of commits and source releases. Use the source archive allowlist.
 - Only create an annotated Git tag `v<versionName>` when building a GitHub Release. Verify the tag target against the tested source. Skip local builds, emulator tests and private TV Betas.

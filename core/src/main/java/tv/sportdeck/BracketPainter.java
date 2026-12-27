@@ -270,13 +270,17 @@ final class BracketPainter extends Painter {
       boolean through = team.id.equals(tie.winner);
       int text = through || tie.winner.isEmpty() ? ink : muted;
       int signal = last ? orange : blue;
-      if (through) s.box(left + 4, cy - h * .117f, 4, h * .234f, 2, signal);
+      if (through) {
+        s.line(left + 3, cy - 6, left + 10, cy, 3, signal);
+        s.line(left + 10, cy, left + 3, cy + 6, 3, signal);
+      }
       String name = !en && tie.game.nba() ? nbaName(team) : team.name(en);
       float size = dense ? 25 : 26;
       if (en && s.measure(name, 22, true) > room) {
-        if (!team.shortEn.isEmpty() && s.measure(team.shortEn, 22, true) <= room)
-          name = team.shortEn;
-        else if (!team.abbr.isEmpty()) name = team.abbr;
+        String compact = CardNames.compact(team, tie.game.nba(), true);
+        if (!compact.isEmpty() && s.measure(compact, 22, true) <= room) name = compact;
+        else if (!team.abbr.isEmpty() && !team.abbr.equalsIgnoreCase(tie.game.teamAt(1 - i).abbr))
+          name = team.abbr;
       }
       // Keep a localized name even in a dense draw. The score strip has room for the full label.
       if (!en)
@@ -301,7 +305,7 @@ final class BracketPainter extends Painter {
     control(86, 860, 1748, 105, 27, false);
     float x = 112;
     String name = RoundName.name(tie.stage, en);
-    left(name, x, 890, 330, 26, blue);
+    left(name, x, 890, 330, 26, ink);
     left(BracketView.date(m, en, false), x, 935, 330, 24, muted);
     String label = tie.result(en);
     float width = Math.max(144, Math.min(430, s.measure(label, 30, true) + 48));
@@ -312,7 +316,7 @@ final class BracketPainter extends Painter {
     int n = tie.games.size();
     String count = t(n + " 场", n + (n == 1 ? " game" : " games"));
     if (tie.champion() && m.phase.contains("GOLDEN_GOAL")) count = m.status(en);
-    right(count, 1808, 890, 280, 26, blue);
+    right(count, 1808, 890, 280, 26, muted);
     right(
         tie.champion()
             ? t("冠军", "Champion")
@@ -357,6 +361,6 @@ final class BracketPainter extends Painter {
   private void tag(String text, float cy) {
     float width = Math.min(580, s.measure(text, 27, true) + 46);
     s.box(413 - width / 2, cy - 25, width, 50, 25, blend(card, blue, .13f));
-    mid(text, 413, cy, width - 32, 27, blue);
+    mid(text, 413, cy, width - 32, 27, ink);
   }
 }

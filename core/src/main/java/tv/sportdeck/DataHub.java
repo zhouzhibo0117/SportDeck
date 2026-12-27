@@ -24,6 +24,9 @@ final class DataHub {
   final DataIndex index;
   final SquadBook book;
   final SeasonAwards awards;
+  final RankActions ranks;
+  final EditionGuide guide;
+  final PlayerCompare comparison;
   int view = TABLE, cursor, header = -1;
   private boolean railFromTable;
   private int previousMetric;
@@ -34,6 +37,9 @@ final class DataHub {
     index = new DataIndex(d);
     book = new SquadBook(this);
     awards = new SeasonAwards(this);
+    ranks = new RankActions(this);
+    guide = new EditionGuide(this);
+    comparison = new PlayerCompare(d);
   }
 
   String t(String zh, String en) {
@@ -52,6 +58,7 @@ final class DataHub {
   String transitionKey() {
     if (view == AWARDS && awards.archive != null)
       return "/honoree/" + awards.archive.selected().player + "/" + awards.archive.first();
+    if (view == AWARDS && awards.lineup != null) return "/selections/" + awards.lineup.type();
     if (view == AWARDS) return "/awards/" + awards.year + "/" + awards.group + "/" + awards.first();
     return "/"
         + (view == HUB ? TABLE : view)
@@ -127,6 +134,9 @@ final class DataHub {
   }
 
   String actionLabel(int item) {
+    if (item == TEAM_BOOK) return t("选球队，看阵容，按号码找人", "Teams, squads and shirt numbers");
+    if (item == PLAYER_BOOK)
+      return t("按姓氏、位置或号码找球员", "Find players by surname, position or number");
     if (item == CLUBS || item == PEOPLE) return t("全屏", "Expand") + "  " + label(item);
     if (item == CONTEXT && b.nbaPlayers()) return label(item) + t("  确认切换", "  OK to switch");
     return label(item);
@@ -138,26 +148,15 @@ final class DataHub {
     if (header == 0) return label(SEASON);
     if (header == 1) return filter();
     if (header == 2) return b.basis(d.english);
+    if (header == 3) return t("榜单工具", "Ranking tools");
     if (view == HUB) return cursor < 0 ? b.league.label(d.english) : actionLabel(cursor);
     List<DataIndex.Entry> list = index.list();
-    return list.isEmpty() ? t("暂无记录，确定重试", "No records, OK to retry") : list.get(index.at).label(d);
-  }
-
-  private void seasons(long now) {
-    QuickMenu m = d.menu;
-    m.start(Icon.CALENDAR, b.league.label(d.english) + "    ·    " + t("选择赛季", "Choose a season"));
-    m.columns = 4;
-    m.add(t("最新", "Latest"), () -> choose(0)).current(b.season == 0);
-    for (int year : RankingSeason.years(b.league, now)) {
-      if (year == b.season) m.cursor = m.items.size();
-      m.add(RankingSeason.label(b.league, year), () -> choose(year)).current(b.season == year);
-    }
-  }
-
-  private void choose(int year) {
-    b.chooseSeason(year);
-    header = -1;
-    index.reset();
+    if (!list.isEmpty()) return list.get(index.at).label(d);
+    if (ranks.minimum() > 0 && b.hasRows())
+      return t("未知场次不计入 · 确认调整筛选", "Unknown GP excluded · OK to change");
+    if (b.ranking != null && !b.hasRows() && b.failed == 0 && b.pending == 0)
+      return LeaderHistory.missing(b, d.english) + "   " + guide.next();
+    return b.pending > 0 ? t("正在读取", "Loading") : t("暂无记录，确定重试", "No records, OK to retry");
   }
 
   private void change(int metric) {
@@ -200,7 +199,7 @@ final class DataHub {
         d.studio.wantsKeyboard = true;
         break;
       case SEASON:
-        seasons(now);
+        guide.seasons(now);
         break;
       case CALENDAR:
         new DatePicker(d, b.league, now).year();
@@ -229,7 +228,7 @@ final class DataHub {
         }
         break;
       case CONTEXT:
-        if (b.nbaPlayers()) b.toggleBasis();
+        if (b.nbaPlayers()) ranks.toggle();
         else if (b.hasGroups()) d.shortcuts.groups();
         else table(b.metricIndex);
         break;
@@ -241,6 +240,7 @@ final class DataHub {
       view = AWARDS;
       return;
     }
+    if ((view == TEAMS || view == PLAYERS) && ranks.collapse()) return;
     if (view == TEAMS && b.league.knockoutOnly()) change(previousMetric);
     else if (view == TEAMS || view == PLAYERS) {
       List<DataIndex.Entry> rows = index.list();
@@ -270,14 +270,16 @@ final class DataHub {
         && b.focus == OPTIONS
         && b.ranking != null
         && !b.hasRows()
-        && !b.nbaPlayers()
+        && (!b.nbaPlayers() || b.season > 0)
         && b.pending == 0
         && b.failed == 0;
   }
 
   private boolean tableInput(Deck.Key k, long now) {
     if (d.pick >= 0) {
+      if (ranks.tableKey(k)) return true;
       if (k == BACK || k == UP && d.pick == 0 && b.page == 0) {
+        ranks.remember();
         table(b.metricIndex);
         return true;
       }
@@ -315,8 +317,7 @@ final class DataHub {
       return true;
     }
     if (k == OK && emptyAction()) {
-      if (b.noGroups()) BracketView.open(d.studio, b.league, b.season, BracketView.TREE, "");
-      else seasons(now);
+      guide.resolve(now);
       return true;
     }
     if (k == OK && b.failed == 0 && b.hasGroups()) {
@@ -324,7 +325,7 @@ final class DataHub {
       return true;
     }
     if (k == OK && b.failed == 0 && b.nbaPlayers()) {
-      b.toggleBasis();
+      ranks.toggle();
       return true;
     }
     if (k == DOWN || k == OK && b.failed == 0) return rows();
@@ -333,6 +334,7 @@ final class DataHub {
 
   boolean input(Deck.Key k, long now) {
     if (k == MENU) return false;
+    if (k == BACK && guide.back()) return true;
     if (view == AWARDS) return awards.input(k);
     if (view == BOOK) return book.input(k, now);
     if (view == TABLE) return tableInput(k, now);
@@ -425,16 +427,14 @@ final class DataHub {
   private boolean directory(Deck.Key key, long now) {
     List<DataIndex.Entry> list = index.list();
     if (header >= 0) {
-      if (key == LEFT) header = Math.max(0, header - 1);
-      else if (key == RIGHT) header = Math.min(basisControl() ? 2 : 1, header + 1);
+      if (key == LEFT) header = header == 3 && !basisControl() ? 1 : Math.max(0, header - 1);
+      else if (key == RIGHT) header = header == 1 && !basisControl() ? 3 : Math.min(3, header + 1);
       else if (key == OK) {
-        if (header == 0) seasons(now);
+        if (header == 0) guide.seasons(now);
+        else if (header == 3) ranks.tools();
         else if (header == 2 && basisControl()) {
           if (view == TEAMS) b.totals = !b.totals;
-          else {
-            b.toggleBasis();
-            index.reset();
-          }
+          else ranks.toggle();
         } else if (view == PLAYERS) metrics();
         else d.studio.wantsKeyboard = true;
       } else if (key == DOWN || key == BACK) header = -1;
@@ -449,7 +449,10 @@ final class DataHub {
       return true;
     }
     if (list.isEmpty()) {
-      if (key == OK) b.retry = true;
+      if (key == OK && ranks.minimum() > 0) ranks.tools();
+      else if (key == OK && b.ranking != null && b.failed == 0 && b.pending == 0 && !b.hasRows())
+        guide.resolve(now);
+      else if (key == OK) b.retry = true;
       if (key == RIGHT) d.studio.wantsKeyboard = true;
       return true;
     }

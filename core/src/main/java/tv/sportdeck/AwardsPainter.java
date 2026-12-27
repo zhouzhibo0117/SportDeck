@@ -16,22 +16,28 @@ final class AwardsPainter extends Painter {
       a.archive.draw(this);
       return;
     }
+    if (a.lineup != null) {
+      a.lineup.draw(this);
+      return;
+    }
     heading(
         Icon.CUP,
         a.league.label(en) + "   ·   " + a.hub.label(DataHub.TITLES),
         94,
         207,
-        695,
+        a.x(0) - 119,
         40,
         ink);
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 5; i++) {
       if (!a.visible(i)) continue;
       int x = a.x(i), w = SeasonAwards.WIDTH;
       boolean hot = !d.navigation && a.header == i;
       s.box(x, SeasonAwards.TOP, w, 76, 38, hot ? ink : card);
       if (hot) ring(x, SeasonAwards.TOP, w, 76, 38);
       centered(
-          i == 0 ? Icon.CALENDAR : i == 1 ? Icon.FILTER : Icon.HISTORY,
+          i == 0
+              ? Icon.CALENDAR
+              : i == 1 ? Icon.FILTER : i == 2 ? Icon.HISTORY : i == 3 ? Icon.INFO : Icon.PEOPLE,
           a.label(i),
           x + w / 2,
           207,
@@ -45,7 +51,7 @@ final class AwardsPainter extends Painter {
     int total = a.rows.size();
     if (total == 0)
       empty(
-          t("该赛季暂无收录", "No records for this season"),
+          t("该赛季暂无奖项记录", "No awards available for this season"),
           t("确定选择其他赛季", "OK to choose another season"),
           960,
           609,
@@ -54,14 +60,13 @@ final class AwardsPainter extends Painter {
       right((a.first() + 1) + " – " + a.end() + "   /   " + total, 1777, 303, 390, 25, muted);
       for (int i = a.first(); i < a.end(); i++) row(i);
     }
-    boolean single = a.groups.size() == 1;
     boolean linked =
-        a.header < 0 && (a.rows.get(a.at).subject != null || !a.rows.get(a.at).local.isEmpty());
+        total > 0
+            && a.header < 0
+            && (a.rows.get(a.at).subject != null || !a.rows.get(a.at).local.isEmpty());
     footer(
         Icon.INFO,
-        single && total > 0
-            ? t("本届仅收录冠军", "Champions only for this season")
-            : t("仅列已收录的奖项", "Recorded awards only"),
+        "",
         hint(Icon.LEFTRIGHT, "切换赛季", "Season"),
         a.header >= 0
             ? hint(Icon.OK, "选择", "Select")
@@ -81,14 +86,13 @@ final class AwardsPainter extends Painter {
     Subject who = row.subject;
     boolean title = row.type == AwardType.TITLE;
     int color = title ? (dark ? 0xffffd17c : 0xff8b5800) : blue;
-    (title ? Icon.CUP : row.type.group == 2 ? Icon.JERSEY : Icon.STAR).draw(s, 156, cy, 32, color);
+    HonourArt.draw(s, a.league, row.type, a.year, 156, cy, Math.min(h - 6, 58), dark);
     left(row.type.label(d), 194, cy, 446, size, color);
     if (who != null) {
       int dim = Math.min(61, h - 6);
       if (title) badge(who.team, 719, cy, dim);
       else {
-        if (portrait(who.league, who.player, 719, cy, dim) != Portrait.READY)
-          Icon.JERSEY.draw(s, 719, cy, 36, muted);
+        ViewerType.player(this, who.league, who.player, 719, cy, dim);
         right(who.team.name(en), 1715, cy, 458, size - 3, muted);
       }
     }

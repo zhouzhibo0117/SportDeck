@@ -68,9 +68,8 @@ public final class Preview {
     d.appearance = 1;
     d.english = true;
     rankings("18-world-cup", League.WORLD, Rankings.Metric.TABLE, "standings-world", 0);
-    d.input(BACK, data.now);
-    d.input(BACK, data.now);
-    d.input(BACK, data.now);
+    // The results preview builds tables directly, without a remote navigation stack.
+    d.go(0, data.now);
     data.choose("401910132");
     show("19-nba-team-stats", OK, LEFT);
     show("20-nba-box-score", DOWN, DOWN);

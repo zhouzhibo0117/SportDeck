@@ -51,6 +51,10 @@ final class VideoSelection {
     }
   }
 
+  String name(int i, boolean english) {
+    return FeedExperience.shortName(labels.get(i), english);
+  }
+
   String display(int i, boolean english) {
     return rules.display(labels.get(i), english);
   }
@@ -80,12 +84,12 @@ final class VideoSelection {
   String status(LiveTuning tuning, int index, int rendered, boolean paused, boolean en, long now) {
     if (index == rendered) {
       String state = paused ? (en ? "Paused" : "已暂停") : (en ? "Playing" : "正在播放");
-      return quality(index).isEmpty() ? state : state + "  " + quality(index);
+      return decodedSize(index).isEmpty() ? state : state + "  " + decodedSize(index);
     }
     if (unavailable(index, now)) return en ? "Unavailable" : "暂不可用";
     if (tuning.loading(index)) return en ? "Checking…" : "检查中…";
-    if (tuning.get(index, now) != null) return en ? "Verified" : "已验证";
-    return en ? "Unchecked" : "待检查";
+    if (tuning.get(index, now) != null) return en ? "Available" : "可用";
+    return "";
   }
 
   static String pauseTime(long ms) {
@@ -95,12 +99,21 @@ final class VideoSelection {
         : String.format(Locale.ROOT, "%02d:%02d", sec / 60, sec % 60);
   }
 
+  boolean automatic() {
+    return automatic;
+  }
+
   void manual() {
     automatic = false;
   }
 
   String quality(int i) {
     return heights[i] > 0 && widths[i] > 0 ? widths[i] + " × " + heights[i] : "";
+  }
+
+  String decodedSize(int index) {
+    String value = decoded.get(index);
+    return value == null ? "" : value;
   }
 
   void measured(int i, int width, int height) {

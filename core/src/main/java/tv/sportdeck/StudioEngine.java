@@ -71,6 +71,9 @@ final class StudioEngine {
                           if (screen != deck.studio.screen) return;
                           if (result != null) {
                             screen.data = result;
+                            long received = System.currentTimeMillis();
+                            for (Match row : result.games)
+                              deck.library.playback.sampleQuery(row, received);
                             if (screen.view == Studio.View.RECENT)
                               linkPlayer(screen.subject, result);
                             if (result.detail != null) deck.boards.mergeDetail(result.detail);
@@ -137,7 +140,8 @@ final class StudioEngine {
     Match candidate = null;
     long oldest = Long.MAX_VALUE;
     for (Match game : deck.boards.games()) {
-      if (!game.live()
+      if (deck.library.playback.protectedScore(game)
+          || !game.live()
           || deck.boards.stale(game, now)
           || !deck.moments.tracked(game)
           || selected != null && game.key.equals(selected.key)) continue;

@@ -25,6 +25,7 @@ final class DataScenarios {
     suite.offline();
     return suite.checks
         + new SquadScenarios(suite.fixtures, suite.surface).run()
+        + new ArchiveBetaScenarios(suite.fixtures, suite.surface).run()
         + new AwardScenarios().run(suite.fixtures, suite.surface)
         + new DataBarScenarios(suite.fixtures, suite.surface).run();
   }
@@ -74,7 +75,7 @@ final class DataScenarios {
   }
 
   private void data() {
-    keys(UP, RIGHT, RIGHT, RIGHT, DOWN);
+    keys(UP, RIGHT, RIGHT, DOWN);
     check(d.page == RANKINGS && d.data.view == DataHub.HUB && !d.navigation, "Data landing page");
     check(d.browse.league == League.NBA && d.data.cursor == DataHub.SEARCH, "entry context");
     focus("data/nba/" + DataHub.SEARCH);
@@ -82,7 +83,7 @@ final class DataScenarios {
 
   private void timeline() {
     start(false);
-    keys(UP, RIGHT, DOWN);
+    keys(UP, DOWN);
     focus("games/time/0");
     draw();
     check(d.current().live(), "opening near live play");
@@ -130,7 +131,7 @@ final class DataScenarios {
     check(
         d.page == SCHEDULE
             && d.navigation
-            && d.nav == 1
+            && d.nav == 0
             && d.timeline.period.key.equals("20261201"),
         "same date after leaving Games");
   }
@@ -405,7 +406,7 @@ final class DataScenarios {
         d.english = english;
         d.appearance = theme;
         d.reduceMotion = true;
-        keys(UP, RIGHT, OK, RIGHT);
+        keys(UP, DOWN);
         check(d.timeline.bar == 0 && d.list().isEmpty(), "empty slate exposes date controls");
         draw();
         keys(BACK, RIGHT, RIGHT, DOWN);

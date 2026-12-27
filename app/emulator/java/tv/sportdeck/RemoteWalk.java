@@ -64,6 +64,10 @@ class RemoteWalk {
                 + d.browse.season
                 + " "
                 + d.browse.focus
+                + " page="
+                + d.browse.page
+                + " row="
+                + d.pick
                 + " view="
                 + d.data.view
                 + " cursor="
@@ -88,6 +92,43 @@ class RemoteWalk {
     throw new AssertionError("Timeout " + name + " " + state());
   }
 
+  void awaitProfileBadge(boolean dark) throws Exception {
+    Field field = MainActivity.class.getDeclaredField("pictures");
+    field.setAccessible(true);
+    Pictures pictures = (Pictures) field.get(activity);
+    await(
+        "visible profile badge",
+        d -> {
+          String ref = d.directory.current.team.logo;
+          return pictures.hasBadge(ref) && pictures.get(ref, 160, dark) != null;
+        });
+  }
+
+  void settleTeamBadges() throws Exception {
+    Field field = MainActivity.class.getDeclaredField("pictures");
+    field.setAccessible(true);
+    Pictures pictures = (Pictures) field.get(activity);
+    long end = SystemClock.uptimeMillis() + 6500;
+    do {
+      if (read(
+          d -> {
+            for (Rankings.Row row : d.rankingRows())
+              if (!row.team.logo.isEmpty()
+                  && !pictures.hasBadge(row.team.logo)
+                  && !pictures.failed(row.team.logo)) return false;
+            return true;
+          })) break;
+      SystemClock.sleep(125);
+    } while (SystemClock.uptimeMillis() < end);
+  }
+
+  NavigationSample sample;
+
+  int speed() throws Exception {
+    new NavigationSample().run(this, activity);
+    return presses;
+  }
+
   void key(int... sequence) {
     for (int code : sequence) hold(code, 1, 0);
   }
@@ -97,7 +138,9 @@ class RemoteWalk {
     long down = SystemClock.uptimeMillis();
     for (int i = 0; i < steps; i++) {
       if (i > 0) SystemClock.sleep(intervalMs);
+      long pressAt = System.nanoTime();
       dispatch(down, code, KeyEvent.ACTION_DOWN, i);
+      if (sample != null) sample.press(pressAt);
       presses++;
     }
     dispatch(down, code, KeyEvent.ACTION_UP, 0);
@@ -113,6 +156,34 @@ class RemoteWalk {
                     && activity.dispatchKeyEvent(
                         new KeyEvent(down, SystemClock.uptimeMillis(), action, code, repeat)));
     if (!handled) throw new AssertionError("Key not handled " + code + " " + state());
+  }
+
+  /** Observe the transient cursor before the delayed (115 ms) panel repaint. */
+  void checkListArrows(int... keys) throws Exception {
+    Field view = MainActivity.class.getDeclaredField("stage");
+    view.setAccessible(true);
+    Object stage = view.get(activity);
+    Field surface = stage.getClass().getDeclaredField("surface");
+    surface.setAccessible(true);
+    FocusMotion cursor = ((AndroidSurface) surface.get(stage)).cursor;
+    int selected = read(d -> d.studio.screen.cursor);
+    float[] row = main(() -> cursor.bounds.clone());
+    if (row[0] < 750 || row[2] < 1000) throw new AssertionError("Expected Find list outline");
+    for (int code : keys) {
+      long down = SystemClock.uptimeMillis();
+      dispatch(down, code, KeyEvent.ACTION_DOWN, 0);
+      presses++;
+      expect(
+          "no header flash on key down",
+          d ->
+              cursor.visible
+                  && Arrays.equals(row, cursor.bounds)
+                  && !d.tabs.focused()
+                  && d.studio.screen.cursor == selected);
+      dispatch(down, code, KeyEvent.ACTION_UP, 0);
+      SystemClock.sleep(42);
+      expect("outline stays in list", d -> cursor.visible && Arrays.equals(row, cursor.bounds));
+    }
   }
 
   void shot(String name) throws Exception {
@@ -150,14 +221,25 @@ class RemoteWalk {
   void close() {
     if (activity != null) {
       suite.runOnMainSync(activity::finish);
+      // finish() posts a lifecycle transaction. A queue-idle callback can run before onPause.
+      await("activity destroyed", d -> activity.isDestroyed());
       suite.waitForIdleSync();
+      java.util.concurrent.CountDownLatch saved = new java.util.concurrent.CountDownLatch(1);
+      android.os.AsyncTask.SERIAL_EXECUTOR.execute(saved::countDown);
+      try {
+        if (!saved.await(8, java.util.concurrent.TimeUnit.SECONDS))
+          throw new AssertionError("Viewer preferences still being saved");
+      } catch (InterruptedException ex) {
+        Thread.currentThread().interrupt();
+        throw new AssertionError(ex);
+      }
     }
   }
 
   void tab(int index) {
     key(U);
     expect("home to navigation", d -> d.navigation && d.nav == 0);
-    for (int i = 0; i < index; i++) key(R);
+    for (int i = 1; i < index; i++) key(R);
     key(D);
     expect("tab " + index, d -> d.tabs.selected() == index && (index == 4 || !d.navigation));
   }
@@ -199,6 +281,29 @@ class RemoteWalk {
     }
   }
 
+  /** Changing basis follows the selected athlete, even if the new rank is on a later page. */
+  private void enterRanking(Rankings ranks, String previous) {
+    boolean available = false;
+    if (!previous.isEmpty())
+      for (Rankings.Page p : ranks.pages)
+        for (Rankings.Row r : p.rows)
+          if (r.athlete != null && previous.equals(r.athlete.id)) available = true;
+    if (available) {
+      expect(
+          "same athlete after switching basis " + previous,
+          d ->
+              d.browse.focus == Browse.Focus.RESULTS
+                  && d.pick >= 0
+                  && previous.equals(d.rankingRows().get(d.pick).athlete.id));
+      key(L);
+      new BetaRoutes(this).option(Icon.UP);
+    } else {
+      expect("new table at options", d -> d.pick < 0 && d.browse.focus == Browse.Focus.OPTIONS);
+      key(D);
+    }
+    expect("read from top", d -> d.browse.page == 0 && d.pick == 0);
+  }
+
   int tables() throws Exception {
     launch();
     firstLeague();
@@ -209,15 +314,18 @@ class RemoteWalk {
       key(R);
       for (Rankings.Metric metric : Rankings.Metric.forLeague(league)) {
         if (metric != Rankings.Metric.forLeague(league).get(0)) key(R);
+        String selected = "";
         for (int basis = 0; basis < (metric.total() != metric ? 2 : 1); basis++) {
           Rankings.Metric wanted = basis == 0 ? metric : metric.total();
           if (read(d -> d.browse.metric() != wanted && d.browse.nbaPlayers())) key(OK);
+          String previous = selected;
           expect(
               "query " + league + " " + wanted,
               d ->
                   d.browse.league == league
                       && d.browse.metric() == wanted
-                      && d.browse.focus == Browse.Focus.OPTIONS);
+                      && (d.browse.focus == Browse.Focus.OPTIONS
+                          || !previous.isEmpty() && d.browse.focus == Browse.Focus.RESULTS));
           ready();
           Rankings r = read(d -> d.browse.ranking);
           if (r.metric != wanted || r.league != league)
@@ -234,7 +342,7 @@ class RemoteWalk {
                 || wanted == Rankings.Metric.TABLE
                     && (league == League.NBA || league == League.MLS || league == League.CHAMPIONS))
               shot("table-" + id);
-            key(D);
+            enterRanking(r, previous);
             int page = 0;
             for (Rankings.Page p : r.pages) {
               if (page > 0) key(NEXT);
@@ -251,6 +359,8 @@ class RemoteWalk {
                 rows++;
               }
             }
+            if (basis == 0 && metric.total() != metric)
+              selected = read(d -> d.rankingRows().get(d.pick).athlete.id);
             key(BACK);
           }
         }

@@ -158,7 +158,8 @@ final class CenterScenarios {
     Explorer.Data r = recent();
     check(
         r.logs.size() == 5
-            && r.logs.get(0).statistics.contains("PTS 33")
+            && r.logs.get(0).metrics.stream()
+                .anyMatch(stat -> stat.key.equals("points") && stat.value.equals("33"))
             && r.nextKey.equals("nba:401910148"),
         "game log keyed by stat name");
     Explorer.Data kane =
@@ -265,7 +266,7 @@ final class CenterScenarios {
   }
 
   private void navigation() throws Exception {
-    keys(UP, RIGHT, RIGHT, RIGHT, RIGHT, RIGHT, OK);
+    keys(UP, RIGHT, RIGHT, RIGHT, RIGHT, OK);
     check(center.screen != null && center.screen.view == ROOT, "open from navigation");
     keys(RIGHT, RIGHT, DOWN);
     check(center.screen.cursor == 5, "Bottom-right replay card");

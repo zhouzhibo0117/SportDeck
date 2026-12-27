@@ -337,6 +337,14 @@ final class FootballCrestScenarios {
       check(
           keys.add(key) && field[2].matches("[0-9a-f]{64}") && field[3].startsWith("https://"),
           "unique source " + key);
+      if (key.startsWith("flag_")) {
+        check(
+            key.equals(SeasonMarks.resource(field[3]))
+                && LogoCache.accepts(field[3])
+                && !LogoCache.accepts(field[3] + "?unexpected=1"),
+            "Dated flag " + key);
+        continue;
+      }
       if (key.startsWith("league_")) {
         check(
             key.equals(CompetitionMarks.resource(field[3])) && LogoCache.accepts(field[3]),

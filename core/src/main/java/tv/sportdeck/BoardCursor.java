@@ -66,6 +66,14 @@ final class BoardCursor {
     return rail && d.mode == 0;
   }
 
+  boolean deepWall() {
+    return d.page == Page.HOME && d.mode == 1 && selected(d.list()) >= d.library.capacity();
+  }
+
+  void startWall() {
+    if (deepWall()) selectHero(d.list().get(0).key);
+  }
+
   boolean railActive() {
     return rail;
   }
@@ -88,6 +96,8 @@ final class BoardCursor {
     List<Match> out = new ArrayList<>();
     int start = index(all, heroKey);
     for (int i = 1; i < all.size(); i++) out.add(all.get((start + i) % all.size()));
+    Collections.sort(
+        out, (a, b) -> Integer.compare(d.desk.order(a, clock), d.desk.order(b, clock)));
     railSource = all;
     railHero = heroKey;
     return railGames = Collections.unmodifiableList(out);
@@ -95,6 +105,7 @@ final class BoardCursor {
 
   private List<Match> railSource, railGames;
   private String railHero;
+  private long clock;
 
   private static Match at(List<Match> list, String key) {
     return list.isEmpty() ? null : list.get(index(list, key));
@@ -114,12 +125,20 @@ final class BoardCursor {
   }
 
   void reconcile(long now) {
+    clock = now;
+    railSource = null;
     List<Match> all = d.homeGames();
     Match main = d.boards.match(heroKey);
     if (main == null
         || !d.home.includes(main.league)
         || !d.interacted && d.page == Page.HOME && d.mode != 2) {
       String next = all.isEmpty() ? "" : homeList().get(0).key;
+      if (!all.isEmpty() && !d.interacted && d.mode == 0) {
+        Match best = all.get(0);
+        for (Match candidate : all)
+          if (d.desk.order(candidate, now) < d.desk.order(best, now)) best = candidate;
+        next = best.key;
+      }
       if (!next.equals(heroKey)) {
         if (d.page == Page.HOME && d.action == WATCH) d.video.available("");
         d.action = 0;
@@ -222,7 +241,8 @@ final class BoardCursor {
       }
       if (schedule && dx < 0) d.filterFocus = true;
       else if (dy < 0 && (schedule ? i == 0 : i < width)) d.top(now);
-      else if (ok || schedule && dx > 0) d.openMatch(all.get(i));
+      else if (schedule && dx > 0) d.desk.tools(all.get(i), now);
+      else if (ok) d.openMatch(all.get(i));
       else {
         String id = all.get(clamp(i + dy * width + (schedule ? 0 : dx) + pg * 6, all.size())).key;
         if (d.page == Page.HOME) heroKey = id;
@@ -231,14 +251,17 @@ final class BoardCursor {
     } else if (inRail()) {
       List<Match> other = others();
       if (dy < 0 || other.isEmpty()) rail = false;
-      else if (ok) d.openMatch(current());
+      else if (dy > 0) {
+        d.desk.tools(current(), now);
+      } else if (ok) d.openMatch(current());
       else {
         d.railReveal = now + (d.animated() ? 180 : 0);
         railKey = other.get(wrap(railIndex(other) + dx + pg * 4, other.size())).key;
       }
     } else if (dy < 0) d.top(now);
     else if (dy > 0) {
-      if (d.mode == 2) d.action = 2;
+      if (d.mode == 0 && d.homeGames().size() <= 1) d.desk.schedule(now);
+      else if (d.mode == 2) d.action = 2;
       else if (d.homeGames().size() > 1) {
         d.railReveal = now + (d.animated() ? 180 : 0);
         rail = true;

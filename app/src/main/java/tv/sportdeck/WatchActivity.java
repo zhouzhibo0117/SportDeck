@@ -4,28 +4,29 @@ import android.app.Activity;
 import android.media.*;
 import android.os.*;
 import android.view.*;
-import tv.sportdeck.Deck.Key;
 
 /** Native player. Automatic quality checks wait for sustained playback. */
 public final class WatchActivity extends Activity implements SurfaceHolder.Callback {
-  private WatchScore scoreboard;
-  private final Handler ui = new Handler(Looper.getMainLooper());
-  private PlayerHud hud;
+  private WatchSession session;
+  private WatchRemote remote;
+  WatchScore scoreboard;
+  final Handler ui = new Handler(Looper.getMainLooper());
+  PlayerHud hud;
   private String title;
-  private VideoSelection selection;
-  private LiveSources.Game game;
-  private LiveTuning tuning;
+  VideoSelection selection;
+  LiveSources.Game game;
+  LiveTuning tuning;
   private final ChannelLookup channels = new ChannelLookup();
-  private MediaPlayer player;
+  MediaPlayer player;
   private MediaFocus audio;
-  private boolean english, dead, prepared, rendered, paused, hold;
-  private int current = -1, selected, pending = -1;
+  boolean english, dead, prepared, rendered, paused, hold;
+  int current = -1, selected, pending = -1;
   private long deadline;
   private final PlaybackWarmup warmup = new PlaybackWarmup(ui, this::afterFirstFrame);
   private final VideoProbe probe = new VideoProbe(ui);
-  private int comparing = -1, restore = -1, recovering = -1;
+  int comparing = -1, restore = -1, recovering = -1;
 
-  private final Runnable hover =
+  final Runnable hover =
       () -> {
         if (!dead && hud.choosing() && selected != current && pending < 0) lookup(selected);
       };
@@ -36,31 +37,57 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   protected void onCreate(Bundle state) {
     super.onCreate(state);
     WatchDiscovery.Offer offer = PlaybackWindow.take();
-    Match board = PlaybackWindow.snapshot();
-    if (offer == null || !offer.fresh()) {
+    session = PlaybackWindow.takeSession();
+    if (session == null
+        || offer == null
+        || !offer.fresh()
+        || !offer.game.key.equals(session.current.match.key)) {
       finish();
       return;
     }
-    title = getIntent().getStringExtra("title");
     english = getIntent().getBooleanExtra("english", false);
+    bind(offer);
+    PlaybackWindow.configure(this);
+    audio = new MediaFocus((AudioManager) getSystemService(AUDIO_SERVICE), this::interruptPlayback);
+    hud =
+        new PlayerHud(
+            this, selection, tuning, english, getIntent().getBooleanExtra("dark", true), session);
+    setContentView(hud.screen);
+    scoreboard = new WatchScore(this, hud.screen, session, english);
+    remote = new WatchRemote(this, session);
+    hud.surface.getHolder().addCallback(this);
+  }
+
+  private void bind(WatchDiscovery.Offer offer) {
+    Match m = session.current.match;
+    title = m.teamAt(0).name(english) + "  ·  " + m.teamAt(1).name(english);
     game = offer.game;
     selection = new VideoSelection(offer.labels, game.rules, offer.missing);
     tuning = new LiveTuning(offer.labels.size());
     tuning.remember(0, offer.address, offer.found);
-    PlaybackWindow.configure(this);
-    audio = new MediaFocus((AudioManager) getSystemService(AUDIO_SERVICE), this::interruptPlayback);
-    hud =
-        new PlayerHud(this, selection, tuning, english, getIntent().getBooleanExtra("dark", true));
-    setContentView(hud.screen);
-    scoreboard = new WatchScore(this, hud.screen, board, PlaybackWindow.timestamp(), english);
-    hud.surface.getHolder().addCallback(this);
+  }
+
+  void switchTo(WatchDiscovery.Offer offer) {
+    if (dead) return;
+    cancel();
+    probe.close();
+    releasePlayer();
+    tuning.clear();
+    hud.scores.switched();
+    bind(offer);
+    hud.bind(selection, tuning);
+    scoreboard.moved();
+    comparing = restore = recovering = -1;
+    selected = 0;
+    hold = false;
+    surfaceCreated(hud.surface.getHolder());
   }
 
   @Override
   public void surfaceCreated(SurfaceHolder holder) {
     if (dead || current >= 0 || pending >= 0) return;
     deadline = SystemClock.elapsedRealtime() + 16000;
-    request(0);
+    request(remote.first());
   }
 
   @Override
@@ -74,7 +101,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     }
   }
 
-  private void request(int index) {
+  void request(int index) {
     if (dead || pending >= 0 || index < 0 || index >= tuning.size()) return;
     ui.removeCallbacks(hover);
     if (hud.motion.target != index) hud.close();
@@ -83,6 +110,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
       status();
       return;
     }
+    remote.waiting(index);
     pending = index;
     hud.progress(rendered ? current : -1, index, false, recovering == index);
     String cached = tuning.get(index, SystemClock.elapsedRealtime());
@@ -93,7 +121,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   }
 
   // Speculative and confirmed requests share the same single lookup. Only OK changes playback.
-  private void lookup(int index) {
+  void lookup(int index) {
     if (dead || channels.skip(index, tuning, selection, pending, this::unavailable)) return;
     cancelLookup();
     channels.start(
@@ -110,6 +138,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
           }
           boolean ok = status == StreamCheck.Status.READY;
           if (ok) tuning.remember(index, address, SystemClock.elapsedRealtime());
+          remote.slower();
           if (hud.choosing()) hud.choose(selected, rendered ? current : -1);
           if (pending == index) {
             if (ok) prepare(index, address);
@@ -153,15 +182,20 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
         });
   }
 
-  private void keepCurrent() {
+  void keepCurrent() {
+    selection.manual();
+    stopComparing();
+  }
+
+  void stopComparing() {
     warmup.stop();
     comparing = -1;
     probe.close();
-    selection.manual();
   }
 
   private void unavailable(int index) {
     pending = -1;
+    if (prepared) remote.failed(index);
     if (prepared && rendered && hud.motion.target == index) {
       hud.motion.finish(true, paused);
       return;
@@ -179,10 +213,11 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     pending = -1;
     probe.close();
     comparing = -1;
-    restore = prepared && rendered ? current : -1;
+    if (prepared && rendered) restore = current;
     releasePlayer();
     current = index;
     hud.progress(restore, index, true, recovering == index);
+    remote.slower();
     try {
       MediaPlayer p = new MediaPlayer();
       player = p;
@@ -199,8 +234,10 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
           (mp, w, h) -> {
             if (mp == player) {
               hud.size(w, h);
-              if (rendered) selection.rendered(index, w, h);
-              else selection.measured(index, w, h);
+              if (rendered) {
+                selection.rendered(index, w, h);
+                remote.size(index, w, h);
+              } else selection.measured(index, w, h);
             }
           });
       p.setOnErrorListener(
@@ -233,14 +270,18 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
       timer.stop();
       if (!rendered && hud.motion.target == index) hud.motion.finish(false, false);
+      boolean recalibrate = !rendered && (restore >= 0 || !session.previous.isEmpty());
+      if (!rendered) remote.frame(index, mp.getVideoWidth(), mp.getVideoHeight());
       rendered = true;
       restore = -1;
       selection.rendered(index, mp.getVideoWidth(), mp.getVideoHeight());
       if (recovering == index && !hold)
         hud.info(
             hud.tr("切换失败 · 已恢复原线路", "Switch failed · Previous feed restored"),
-            selection.display(index, english),
+            selection.name(index, english),
             true);
+      else if (recalibrate && !hold)
+        hud.info(title, hud.tr("已切换 · 按 ↓ 核对比分延迟", "Switched · ↓ Recheck score delay"), true);
       else status();
       recovering = -1;
       if (comparing >= 0 && mp.getVideoHeight() < 1080) warmup.start(mp, deadline);
@@ -252,7 +293,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
         cancelLookup();
         keepCurrent();
       }
-      hud.info(title, hud.tr("正在缓冲…", "Buffering…"), false);
+      if (!remote.stall(index)) hud.info(title, hud.tr("正在缓冲…", "Buffering…"), false);
     } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END && rendered && !paused && pending < 0)
       status();
     return true;
@@ -262,7 +303,10 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     if (mp != player || dead) return;
     try {
       selection.measured(index, mp.getVideoWidth(), mp.getVideoHeight());
-      int chosen = selection.prepared(index, SystemClock.elapsedRealtime() < deadline);
+      int chosen =
+          session.viewer.mode == ViewerPlayback.QUALITY
+              ? selection.prepared(index, SystemClock.elapsedRealtime() < deadline)
+              : index;
       comparing = chosen == index ? -1 : chosen;
       if (hold) {
         prepared = true;
@@ -285,12 +329,13 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     }
   }
 
-  private void status() {
+  void status() {
     if (prepared && current >= 0 && pending < 0 && rendered) hud.playing(title, current, paused);
   }
 
   private void interruptPlayback() {
     if (dead) return;
+    remote.interrupted();
     hold = true;
     // The old channel can still be audible while the next one is being checked.
     cancel();
@@ -316,7 +361,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     }
   }
 
-  private void toggle() {
+  void toggle() {
     if (pending >= 0 && prepared) {
       cancel();
       keepCurrent();
@@ -361,13 +406,29 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   private void fail(int index) {
     hud.close();
     if (dead) return;
+    if (pending >= 0 && pending != index) {
+      // Losing the old decoder while the newly requested feed is being verified cannot veto OK.
+      session.viewer.feeds.fail(
+          game.key, selection.labels.get(index), SystemClock.elapsedRealtime());
+      tuning.invalidate(index);
+      releasePlayer();
+      hud.progress(-1, pending, false, false);
+      remote.slower();
+      return;
+    }
     cancel();
     probe.close();
     comparing = -1;
     releasePlayer();
+    remote.failed(index);
     tuning.invalidate(index);
-    int next =
-        restore >= 0 ? restore : selection.failed(index, SystemClock.elapsedRealtime() < deadline);
+    long now = SystemClock.elapsedRealtime();
+    int next = restore;
+    if (next < 0
+        && selection.automatic()
+        && (session.viewer.mode != ViewerPlayback.QUALITY || index != 0))
+      next = WatchSession.verified(tuning, selection, index, -1, now);
+    if (next < 0) next = selection.failed(index, now < deadline);
     recovering = restore;
     restore = -1;
     if (next >= 0) {
@@ -375,13 +436,10 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
       return;
     }
     hud.close();
-    hud.info(
-        hud.tr("信号暂不可用", "Feed unavailable"),
-        hud.tr("↑ 切换信号     返回 比分", "↑ Feeds     Back Scores"),
-        false);
+    remote.unavailable();
   }
 
-  private void releasePlayer() {
+  void releasePlayer() {
     warmup.stop();
     timer.stop();
     MediaPlayer old = player;
@@ -393,12 +451,12 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     if (audio != null) audio.abandonFocus();
   }
 
-  private void cancelLookup() {
+  void cancelLookup() {
     channels.cancel();
     if (tuning != null) tuning.cancel();
   }
 
-  private void cancel() {
+  void cancel() {
     ui.removeCallbacks(hover);
     cancelLookup();
     pending = -1;
@@ -406,72 +464,14 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
 
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
-    if (dead || hud == null) return super.dispatchKeyEvent(event);
-    Key key = RemoteKeys.playback(event);
-    if (key == null) return super.dispatchKeyEvent(event);
-    boolean arrow = RemoteKeys.arrow(key), ok = key == Key.OK, back = key == Key.BACK;
-    if (event.getAction() != KeyEvent.ACTION_DOWN || !arrow && event.getRepeatCount() > 0)
-      return true;
-    if (key != Key.DOWN || hud.choosing()) scoreboard.hide();
-    if (!hud.motion.accept(event, key, rendered && pending < 0)) return true;
-    if (hud.choosing()) choose(key, back, ok, arrow);
-    else if (back) {
-      if (pending >= 0 && prepared) {
-        cancel();
-        status();
-      } else if (!rendered && restore >= 0) {
-        int backup = restore;
-        restore = -1;
-        releasePlayer();
-        request(backup);
-      } else if (hud.scores.open) hud.scores.toggle();
-      else {
-        stop();
-        finish();
-      }
-    } else if (key == Key.UP && (rendered || player == null) && pending < 0) {
-      keepCurrent();
-      selected = Math.max(0, current);
-      cancelLookup();
-      hud.choose(selected, rendered ? current : -1);
-      if (current < 0) ui.postDelayed(hover, 180);
-    } else if (key == Key.DOWN && rendered && pending < 0) {
-      scoreboard.show();
-    } else if ((key == Key.LEFT || key == Key.RIGHT) && rendered && pending < 0) {
-      if (event.getRepeatCount() == 0) hud.scores.toggle();
-    } else if (arrow) status();
-    else toggle();
-    return true;
+    return !dead && remote != null && remote.input(event) || super.dispatchKeyEvent(event);
   }
 
-  private void choose(Key key, boolean back, boolean ok, boolean arrow) {
-    if (back) {
-      cancel();
-      hud.close();
-      if (prepared) status();
-      else hud.info(title, hud.tr("↑ 切换信号     返回 比分", "↑ Feeds     Back Scores"), false);
-    } else if (ok) {
-      if (!hud.confirmFeed(selected, rendered ? current : -1)) return;
-      selection.manual();
-      recovering = -1;
-      if (rendered && selected != current) hud.switching(selected, current);
-      request(selected);
-    } else if (key == Key.LEFT || key == Key.RIGHT) {
-      hud.motion.dock(key == Key.LEFT);
-    } else if (arrow) {
-      int by = key == Key.UP ? -1 : 1;
-      selected = Math.max(0, Math.min(tuning.size() - 1, selected + by));
-      if (!tuning.loading(selected)) cancelLookup();
-      hud.choose(selected, rendered ? current : -1);
-      ui.removeCallbacks(hover);
-      if (selected != current) ui.postDelayed(hover, 180);
-    }
-  }
-
-  private void stop() {
+  void stop() {
     if (scoreboard != null) scoreboard.stop();
     if (dead) return;
     dead = true;
+    if (remote != null) remote.stop();
     probe.close();
     cancel();
     releasePlayer();

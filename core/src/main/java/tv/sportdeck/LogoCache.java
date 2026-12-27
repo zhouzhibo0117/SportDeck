@@ -31,7 +31,8 @@ public final class LogoCache {
   }
 
   public static boolean accepts(String url) {
-    if (Web.trophy(url)
+    if (FootballCrests.flagAsset(url) != null
+        || Web.trophy(url)
         || HistoricalTeams.allowed(url)
         || SeasonMarks.allowed(url)
         || ClubMarks.mapped(url)) return true;

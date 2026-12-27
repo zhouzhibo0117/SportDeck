@@ -42,6 +42,10 @@ final class Archive {
     final String label, team, zh, competition;
     final String[] values;
     Season cumulative;
+    String teamId = "", period = "";
+    boolean combined;
+    int made = -1, attempted = -1;
+    List<Season> parts = Collections.emptyList();
     String[] career, careerTotals;
     final boolean complete, active;
     int total;
@@ -87,6 +91,25 @@ final class Archive {
   static final class Award {
     final String title, years, team, competition, titleZh, teamZh;
     final int count;
+    final AwardType nba, type;
+    final League league;
+
+    static Award season(League l, AwardType type, int year) {
+      return new Award(
+          type.text(true, l),
+          String.valueOf(year),
+          "",
+          type == AwardType.TITLE ? l.key : "",
+          type.text(false, l),
+          "",
+          1,
+          l,
+          type);
+    }
+
+    Award(AwardType type, String years, String team, String teamZh, int count) {
+      this(type.text(true), years, team, "", type.text(false), teamZh, count, League.NBA, type);
+    }
 
     Award(String title, String years, String team, String competition) {
       this(title, years, team, competition, "", "");
@@ -118,6 +141,22 @@ final class Archive {
         String titleZh,
         String teamZh,
         int count) {
+      this(title, years, team, competition, titleZh, teamZh, count, null, null);
+    }
+
+    Award(
+        String title,
+        String years,
+        String team,
+        String competition,
+        String titleZh,
+        String teamZh,
+        int count,
+        League league,
+        AwardType type) {
+      this.league = league;
+      this.type = type;
+      this.nba = league == League.NBA ? type : null;
       this.count = count;
       this.titleZh = titleZh;
       this.teamZh = teamZh;
@@ -237,7 +276,7 @@ final class Archive {
   static Bio bio(JSONObject root, League league, Catalog names) {
     Bio bio = new Bio();
     for (JSONObject row : list(root, "teamHistory")) {
-      String name = field(row, "displayName");
+      String name = Catalog.full(league, field(row, "id"), field(row, "displayName"));
       if (name.isEmpty()) continue;
       String localized = names.get(league.sport() + "." + field(row, "id"), 1, name);
       Side affiliation =
@@ -250,7 +289,8 @@ final class Archive {
           && affiliation == Side.CLUB
           && !league.basketball()
           && id.matches("[1-9][0-9]{0,15}"))
-        logo = "https://a.espncdn.com/i/teamlogos/soccer/500/" + id + ".png";
+        logo = names.clubBadge(league.nationalTeams() ? League.PREMIER : league, id);
+      if (affiliation == Side.NATIONAL) localized = names.nationalLabel(name, localized, logo);
       Match.Team team = Subject.team(id, name, localized, field(row, "abbreviation"), logo);
       League route = CareerTeams.route(names, league, affiliation, team, field(row, "leagueSlug"));
       CareerTeams.add(
@@ -268,17 +308,15 @@ final class Archive {
       }
       if (editions.isEmpty()) editions.add("");
       String teamTitle = league.basketball() && name.equalsIgnoreCase("NBA Champion") ? "nba" : "";
-      AwardType type = league.basketball() ? PlayerHonours.nbaType(name) : null;
       for (String season : editions) {
-        String title = type == null ? name : type.text(true);
-        String zh = type == null ? "" : type.text(false);
         // Some profiles report only "3x". A count is never a season.
         String times = field(row, "displayCount");
         int count =
             season.isEmpty() && times.matches("[1-9][0-9]?[x×]")
                 ? Integer.parseInt(times.substring(0, times.length() - 1))
                 : 1;
-        bio.awards.add(new Award(title, season, "", teamTitle, zh, "", count));
+        bio.awards.add(
+            PlayerHonours.canonical(league, new Award(name, season, "", teamTitle, "", "", count)));
       }
     }
     return bio;
@@ -363,7 +401,9 @@ final class Archive {
       String cup = competition(field(row, "idLeague"));
       Trophy trophy = Trophy.find(cup);
       if (trophy == null || field(row, "strTeam").isEmpty() || !teamTrophy(name, trophy)) cup = "";
-      out.add(new Award(name, field(row, "strSeason"), field(row, "strTeam"), cup));
+      out.add(
+          PlayerHonours.canonical(
+              league, new Award(name, field(row, "strSeason"), field(row, "strTeam"), cup)));
     }
     return out;
   }

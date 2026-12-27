@@ -165,7 +165,8 @@ final class AndroidSurface implements Surface {
   @Override
   public void focus(float x, float y, float w, float h, float radius, int color) {
     focused = true;
-    cursor.move(x, y, w, h, radius, color, android.os.SystemClock.uptimeMillis(), animated);
+    long now = android.os.SystemClock.uptimeMillis();
+    cursor.move(x, y, w, h, radius, color, now, animated && !images.cacheOnly);
   }
 
   @Override

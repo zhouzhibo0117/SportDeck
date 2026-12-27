@@ -83,8 +83,7 @@ final class ReportEffects extends Painter {
           d.motion.change("target/" + game.key + "/" + who.key + "/" + target, reached, 270);
       if (Boolean.FALSE.equals(step.prior) && reached) progress = step.ease();
     }
-    if (portrait(game.league, actual, 413, 477, 125) != Portrait.READY)
-      Icon.TARGET.draw(s, 413, 477, 85, blue);
+    ViewerType.player(this, game.league, actual, 413, 477, 125);
     mid(Milestone.label(target, en), 413, 589, 421, 35, ink);
     mid(value + " / " + goal, 413, 679, 357, 59, ink);
     if (reached) Icon.CHECK.draw(s, 609, 679, 42, blue);

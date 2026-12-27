@@ -2,6 +2,8 @@ package tv.sportdeck;
 
 import static tv.sportdeck.Deck.Key.*;
 
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 import java.util.*;
 
 /** Remote contracts that span a painter, a focus transition and the next content refresh. */
@@ -41,6 +43,8 @@ final class VisualUpgradeScenarios {
     Deck d = data.deck;
     long now = data.now;
     headerStatus();
+    portraitSpacing(false);
+    portraitSpacing(true);
     settings(d, now);
     d.mode = 2;
     d.rotatedAt = now;
@@ -179,10 +183,10 @@ final class VisualUpgradeScenarios {
     VideoSelection selection = new VideoSelection(Collections.nCopies(10, "中文高清"));
     tuning.remember(1, "test", now);
     check(
-        "Verified".equals(selection.status(tuning, 1, 0, false, true, now)),
+        "Available".equals(selection.status(tuning, 1, 0, false, true, now)),
         "Preflight never claims playback");
     check(
-        "待检查".equals(selection.status(tuning, 1, 0, false, false, now + LiveTuning.TTL)),
+        selection.status(tuning, 1, 0, false, false, now + LiveTuning.TTL).isEmpty(),
         "Expired verification");
     tuning.begin(2);
     check("检查中…".equals(selection.status(tuning, 2, 0, false, false, now)), "Dwell lookup");
@@ -257,6 +261,57 @@ final class VisualUpgradeScenarios {
     check(cue.remaining(t + ScoreMotion.HOLD + 3) == 0, "Score hint expiry");
     cue.bind(s, match(2, 0), 217, 80, 430, -1, t + 88);
     check(!cue.visible(), "Changing page cannot trigger a score cue");
+  }
+
+  private void portraitSpacing(boolean offline) throws Exception {
+    TestData data = new TestData();
+    Deck d = data.deck;
+    DesktopSurface screen = new DesktopSurface();
+    Match.Team team = SeasonAwards.team(data.names, League.PREMIER, "364", 2025);
+    Match.Player salah =
+        new Match.Player("173896", "Mohamed Salah", "Salah", "11", "F", "photo", new String[0]);
+    d.directory.open(League.PREMIER, team, salah);
+    d.directory.current.careerYear = 2025;
+    // An opaque white photograph cannot be the backing for a white night crest.
+    BufferedImage white = new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB);
+    for (int i = 0; i < 16; i++) white.setRGB(i % 4, i / 4, -1);
+    screen.supply("photo", white);
+    // Exercise the downloaded crest and the intentional code inside an empty
+    // slot independently of the machine's optional screenshot media cache.
+    for (String url :
+        new String[] {
+          team.logo, ClubMarks.forDark(team.id, team.logo), data.names.footballBadge(team.id)
+        }) {
+      if (offline) screen.unavailable.add(url);
+      else screen.supply(url, white);
+    }
+    for (boolean en : new boolean[] {false, true})
+      for (boolean large : new boolean[] {false, true})
+        for (int theme : new int[] {1, 2}) {
+          d.english = en;
+          d.browse.large = large;
+          d.appearance = theme;
+          new DeckPainter(screen, d, data.now).draw();
+          check(
+              !screen.portraits.isEmpty() && screen.crests.stream().anyMatch(box -> box.y < 287),
+              "Salah and Liverpool");
+          for (Rectangle2D crest : screen.crests) {
+            if (crest.getY() >= 287) continue;
+            check(crest.getMaxY() < 287, "Crest above tabs");
+            for (Rectangle2D photo : screen.portraits)
+              check(!photo.intersects(crest), "Crest clear of portrait");
+            int codes = 0;
+            for (int i = 0; i < screen.textBounds.boxes.size(); i++) {
+              Rectangle2D text = screen.textBounds.boxes.get(i);
+              if (offline
+                  && team.abbr.equals(screen.textBounds.text.get(i))
+                  && crest.contains(text)) codes++;
+              else check(!text.intersects(crest), "Crest clear of player and team text");
+            }
+            check(codes == (offline ? 1 : 0), "Team code fits inside missing crest only");
+          }
+        }
+    screen.g.dispose();
   }
 
   private void artwork(DesktopSurface s, long now) {

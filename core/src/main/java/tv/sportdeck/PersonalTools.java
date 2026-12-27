@@ -69,6 +69,20 @@ final class PersonalTools {
         t("所有赛事", "All competitions"),
         t("赛程、对阵与关注", "Schedule, bracket and follows"),
         () -> u.open(View.LEAGUES));
+    if (!d.desk.previous.isEmpty())
+      u.action(
+          Icon.HISTORY,
+          t("回到刚才那场", "Last game"),
+          Dates.stamp(d.desk.start, d.english),
+          () -> {
+            d.menu.start(Icon.HISTORY, t("上次比赛", "Last game"));
+            d.desk.recent(System.currentTimeMillis());
+          });
+    u.action(
+        Icon.PEOPLE,
+        t("选球队 · 找球员", "Find by squad"),
+        t("看阵容，再按号码找人", "Open a roster and filter by shirt number"),
+        () -> SearchChoices.book(d));
     if (!history.isEmpty())
       u.action(
           Icon.DELETE,
@@ -124,6 +138,16 @@ final class PersonalTools {
         t("添加关注", "Find more"),
         t("搜索或浏览赛事", "Search or browse competitions"),
         () -> u.open(View.FIND));
+    u.action(
+        Icon.HISTORY,
+        t("我错过了什么", "While you were away"),
+        t("赛果、球员出场与下一场", "Results, appearances and next fixtures"),
+        () -> MatchExtras.recap(d));
+    u.action(
+        Icon.CLOCK,
+        t("临时关注", "Temporary follows"),
+        t("管理本轮、本队或本届杯赛", "Manage round, team or tournament"),
+        () -> ShortFollow.manage(d));
     for (Subject h : d.library.following.values())
       if (s.option == 0 || kind(h) == s.option) u.entity(h);
   }
@@ -161,6 +185,16 @@ final class PersonalTools {
           d.changed = true;
           u.rebuild();
         });
+    u.action(
+        Icon.BELL,
+        t("提醒类型", "Alert types"),
+        t("独立选择事件和本场静音", "Choose events and mute the current game"),
+        () -> d.library.playback.alertMenu(d, 0));
+    u.action(
+        Icon.SHIELD,
+        t("防剧透与播放", "Spoilers and playback"),
+        t("今晚、比分延迟、线路偏好", "Tonight, score delay and feeds"),
+        () -> ViewerPlayback.menu(d, s.game));
     boolean marked = false;
     if (d.moments.entries.isEmpty()) u.info(Icon.INFO, t("暂无新动态", "No changes yet"), u.caption, "");
     for (LiveMoments.Notice n : d.moments.entries) {
@@ -183,8 +217,19 @@ final class PersonalTools {
   }
 
   void tonight() {
-    u.title = t("今晚至明早", "Tonight");
-    long[] range = evening(System.currentTimeMillis());
+    GamePeriod tonight = GamePeriod.night(System.currentTimeMillis());
+    if (u.screen.window == null) u.screen.window = tonight;
+    GamePeriod selected = u.screen.window;
+    u.title =
+        selected.start == tonight.start
+            ? t("今晚至明早", "Tonight")
+            : selected.start == tonight.next(-1).start
+                ? t("昨晚至今早", "Last night")
+                : selected.start == tonight.next(1).start
+                    ? t("明晚", "Tomorrow night")
+                    : Dates.full(selected.start, d.english);
+    u.tip = t("左右切换前后晚", "Left / Right · Change evening");
+    long[] range = {selected.start, selected.end};
     u.caption =
         Dates.shortDate(range[0], d.english)
             + "  "
@@ -196,14 +241,37 @@ final class PersonalTools {
     List<Match> slate = new ArrayList<>(d.boards.games());
     Collections.sort(slate, (a, b) -> Long.compare(a.start, b.start));
     for (Match m : slate) if (m.start >= range[0] && m.start < range[1]) u.game(m);
-    if (u.rows.isEmpty())
+    if (u.rows.isEmpty()
+        || d.boards.pending()
+        || d.boards.failures() != 0
+        || selected.start != tonight.start)
       u.action(
           Icon.CALENDAR,
-          t("查看全部赛程", "Full schedule"),
+          d.boards.pending()
+              ? t("查询中 · 打开本晚赛程", "Updating · Open evening")
+              : d.boards.failures() > 0
+                  ? t("部分赛事未同步 · 查看赛程", "Partial results · Open schedule")
+                  : t("查询本晚完整赛程", "Load this evening"),
           u.coverage(),
           () -> {
             u.close();
-            d.go(1, System.currentTimeMillis());
+            long now = System.currentTimeMillis();
+            d.go(1, now);
+            d.timeline.showPeriod(selected, now);
           });
+  }
+
+  static String coverage(Deck d) {
+    int ready = 0;
+    for (League l : League.ALL) if (!d.boards.failed(l) && !d.boards.pending(l)) ready++;
+    return ready
+        + " / "
+        + League.ALL.size()
+        + "    "
+        + (d.boards.pending()
+            ? d.tr("正在更新", "Updating")
+            : ready < League.ALL.size()
+                ? d.tr("部分赛事不可用", "Partial coverage")
+                : d.tr("该时段暂无比赛", "No games in this window"));
   }
 }

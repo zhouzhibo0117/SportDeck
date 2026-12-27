@@ -7,6 +7,7 @@ final class RoundName {
   private RoundName() {}
 
   static String label(String stage, boolean en) {
+    if (stage == null || stage.isEmpty()) return null;
     String side = "";
     if (stage.startsWith("group-stage-")) return en ? "Group stage" : "小组赛";
     if (stage.matches("league-[a-d]"))
@@ -116,14 +117,16 @@ final class RoundName {
       case "round-of-32":
         return en ? "Round of 32" : "三十二强";
       default:
-        if (stage.startsWith("round-of-"))
+        if (stage.matches("round-of-[1-9][0-9]{0,2}"))
           return en ? "Round of " + stage.substring(9) : stage.substring(9) + " 强";
-        if (stage.contains("conference-playoffs---")) {
+        if (stage.startsWith("eastern-conference-playoffs---")
+            || stage.startsWith("western-conference-playoffs---")) {
           String part = stage.substring(stage.lastIndexOf("---") + 3);
           String prefix = stage.startsWith("east") ? (en ? "East " : "东部") : (en ? "West " : "西部");
           if (part.equals("round-one")) return prefix + (en ? "First round" : "首轮");
           if (part.equals("wild-card")) return prefix + (en ? "Wild card" : "外卡赛");
-          return prefix + name(part, en);
+          String round = label(part, en);
+          return round == null ? null : prefix + round;
         }
         return null;
     }
@@ -132,8 +135,6 @@ final class RoundName {
   static String name(String stage, boolean en) {
     String label = label(stage, en);
     if (label != null) return label;
-    if (stage.isEmpty()) return en ? "Cup" : "杯赛";
-    String plain = stage.replace('-', ' ');
-    return plain.substring(0, 1).toUpperCase(Locale.US) + plain.substring(1);
+    return en ? "Knockout round" : "淘汰赛";
   }
 }

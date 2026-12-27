@@ -126,8 +126,14 @@ final class ControlSweep {
       if (d.data.view != DataHub.AWARDS) throw new AssertionError("Missing awards " + league);
       matrix.frame(d, t.now, true);
       d.input(UP, t.now);
+      SeasonAwards awards = d.data.awards;
+      if (awards.header != 0) throw new AssertionError("No season control " + league);
       d.input(RIGHT, t.now);
-      d.input(RIGHT, t.now);
+      if (awards.visible(1)) {
+        if (awards.header != 1) throw new AssertionError("Skipped award categories " + league);
+        d.input(RIGHT, t.now);
+      }
+      if (awards.header != 2) throw new AssertionError("Unreachable champions " + league);
       d.input(OK, t.now);
       if (d.data.view != DataHub.CHAMPIONS) throw new AssertionError("Missing history " + league);
       List<DataIndex.Entry> winners = d.data.index.list();

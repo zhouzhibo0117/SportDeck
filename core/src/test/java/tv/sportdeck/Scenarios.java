@@ -177,7 +177,7 @@ public final class Scenarios {
     check(d.page == DETAIL && d.current().key.equals(selected), "open focused game");
     press(BACK);
     check(d.current().key.equals(selected), "return to focused match");
-    press(UP, UP, RIGHT, OK);
+    press(UP, UP, DOWN, OK);
     for (int i = 0; i <= League.BUNDESLIGA.position(); i++) press(DOWN);
     press(RIGHT, OK);
     check(d.page == DETAIL && d.current().league == League.BUNDESLIGA, "schedule filter");
@@ -454,20 +454,20 @@ public final class Scenarios {
     cache();
     lifecycle();
     television();
-    assertions += new SeasonScenarios().run(canvas);
     layout();
-    return assertions;
-  }
-
-  private interface Suite {
-    int run() throws Exception;
+    return assertions + new SeasonScenarios().run(canvas) + new MatchExtrasScenarios().run(canvas);
   }
 
   public static void main(String[] args) throws Exception {
     Scenarios t = new Scenarios();
-    Map<String, Suite> suites = new LinkedHashMap<>();
+    Map<String, Callable<Integer>> suites = new LinkedHashMap<>();
     suites.put("scores", t::scores);
-    suites.put("home", () -> new NavigationScenarios().run() + new HomeScenarios().run(t.canvas));
+    suites.put(
+        "home",
+        () ->
+            new NavigationScenarios().run()
+                + new HomeScenarios().run(t.canvas)
+                + new ViewerScenarios().run());
     suites.put(
         "visuals",
         () ->
@@ -488,9 +488,9 @@ public final class Scenarios {
     if (args.length > 1 || args.length == 1 && !suites.containsKey(args[0]))
       throw new IllegalArgumentException("Choose one suite from " + suites.keySet());
     int total = 0;
-    for (Map.Entry<String, Suite> entry : suites.entrySet()) {
+    for (Map.Entry<String, Callable<Integer>> entry : suites.entrySet()) {
       if (args.length == 1 && !entry.getKey().equals(args[0])) continue;
-      int checks = entry.getValue().run();
+      int checks = entry.getValue().call();
       if (checks <= 0) throw new AssertionError("Empty suite: " + entry.getKey());
       System.out.println(entry.getKey() + ": " + checks);
       total += checks;

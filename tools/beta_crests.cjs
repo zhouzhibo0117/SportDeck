@@ -86,9 +86,9 @@ function digest(bytes) {
   return crypto.createHash('sha256').update(bytes).digest('hex');
 }
 
-function read(key, ext, expected) {
+function read(key, ext, expected, root=input) {
   if (ext !== '.png' && ext !== '.svg') throw Error(key);
-  const file = path.join(input,key+ext);
+  const file = path.join(root,key+ext);
   if (!fs.lstatSync(file).isFile()) throw Error(file);
   const bytes = fs.readFileSync(file);
   if (digest(bytes) !== expected) throw Error(key);
@@ -147,16 +147,103 @@ function rasterInk(bytes, recipe) {
 }
 
 const prefs = {font:{loadSystemFonts:false},fitTo:{mode:'width',value:640}};
+// The third column drops entire printer marks. The fourth cuts through underlying
+// paint where a traced SVG filled a letter counter with white. These are different
+// operations. Never colour-key an entire drawing or assume a background colour.
+function indices(value) {
+  if (value === '-') return new Set();
+  if (!/^\d+(,\d+)*$/.test(value)) throw Error('Invalid SVG path set');
+  const set = new Set(value.split(',').map(Number));
+  if (set.size !== value.split(',').length) throw Error('Duplicate SVG path');
+  return set;
+}
+const trim = new Map();
+for (const [key, hash, remove, holes='-', inks='-', nightRemove='-'] of rows('beta_trim.tsv')) {
+  if (trim.has(key)) throw Error('Duplicate outline recipe '+key);
+  trim.set(key,{hash,remove,holes,inks,nightRemove});
+}
+function clean(key, base, art) {
+  const spec = trim.get(key);
+  if (!spec) return art;
+  if (digest(base.toString()) !== spec.hash) throw Error('Changed outlines '+key);
+  const omit = indices(spec.remove), holes = indices(spec.holes);
+  if (base !== art) for (const n of indices(spec.nightRemove)) omit.add(n);
+  let xml = art.toString();
+  if (spec.inks !== '-') {
+    xml = palette(base.toString(),spec.inks);
+    if (art !== base) xml = palette(xml,night.get(key).recipe);
+  }
+  let at = 0;
+  const cuts = [];
+  let body = xml.replace(/<path [^>]+>/g, tag=>{
+    const i = at++;
+    if (omit.delete(i)) return '';
+    if (!holes.delete(i)) return tag;
+    if (!tag.includes('stroke="none"') || !/ fill="#[0-9a-f]{6}"/.test(tag))
+      throw Error('Expected flat counter '+key);
+    cuts.push(tag.replace(/ fill="#[0-9a-f]{6}"/,' fill="#000000"'));
+    return '';
+  });
+  if (omit.size || holes.size) throw Error('Missing trim path '+key);
+  if (cuts.length) {
+    if (/transform=|<mask|<clipPath/.test(xml)) throw Error('Transformed counter '+key);
+    const [x,y,w,h] = xml.match(/viewBox="([^"]+)"/)[1].split(' ');
+    const bounds='x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"';
+    body=body.replace(/^(<svg [^>]+>)([\s\S]*)<\/svg>\s*$/, (_, header, drawing) =>
+      header+'<defs><mask id="counter" maskUnits="userSpaceOnUse" '+bounds+'>'+
+      '<rect '+bounds+' fill="white"/>'+cuts.join('')+'</mask></defs>'+
+      '<g mask="url(#counter)">'+drawing+'</g></svg>');
+  }
+  return new Resvg(body,prefs);
+}
+// 512 is the largest edge requested by the TV. Integrate the source pixel
+// footprint in premultiplied alpha before packing, including transparent margins.
+function screenPng(bytes) {
+  const limit = 512;
+  if (Math.max(bytes.readUInt32BE(16), bytes.readUInt32BE(20)) <= limit) return bytes;
+  const {PNG} = require('pngjs');
+  const {width:w, height:h, data} = PNG.sync.read(bytes);
+  const scale = limit/Math.max(w,h);
+  const width = Math.round(w*scale), height = Math.round(h*scale);
+  const image = new PNG({width, height});
+  for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
+    const x0=x*w/width, x1=(x+1)*w/width, y0=y*h/height, y1=(y+1)*h/height;
+    let a=0, r=0, g=0, b=0;
+    for (let j=Math.floor(y0); j<y1; j++) for (let i=Math.floor(x0); i<x1; i++) {
+      const k=(j*w+i)*4;
+      const mass=(Math.min(x1,i+1)-Math.max(x0,i))*(Math.min(y1,j+1)-Math.max(y0,j))*data[k+3];
+      a+=mass;
+      r+=mass*data[k];
+      g+=mass*data[k+1];
+      b+=mass*data[k+2];
+    }
+    const k=(y*width+x)*4;
+    if (a>0) {
+      image.data[k]=Math.round(r/a);
+      image.data[k+1]=Math.round(g/a);
+      image.data[k+2]=Math.round(b/a);
+      image.data[k+3]=Math.round(a/((x1-x0)*(y1-y0)));
+    } else image.data.fill(0,k,k+4);
+  }
+  return PNG.sync.write(image);
+}
+
 function emit(key, last, suffix, art) {
   const name=key+suffix, dest=path.join(dir,'crest_'+name);
   unique(name);
   if (Buffer.isBuffer(art)) {
-    fs.writeFileSync(dest+'.png',art);
+    fs.writeFileSync(dest+'.png',screenPng(art));
     bitmaps++;
   } else {
     const xml = vector(art.toString());
     if (xml) {fs.writeFileSync(dest+'.xml',xml);vectors++;}
-    else {fs.writeFileSync(dest+'.png',art.render().asPng());rendered++;}
+    else {
+      // Rasterize masked or shaded designs once at the largest size a TV requests.
+      const mode=art.width >= art.height ? 'width' : 'height';
+      const raster=new Resvg(art.toString(),{...prefs,fitTo:{mode,value:512}});
+      fs.writeFileSync(dest+'.png',raster.render().asPng());
+      rendered++;
+    }
   }
   if (last === '-') return;
   const start = Number(key.slice(-4));
@@ -177,11 +264,11 @@ for (const [key,hash,recipe] of rows('beta_night.tsv')) {
   night.set(key,{hash,recipe});
 }
 for (const [key,last,hash,url] of rows('beta_crests.tsv')) {
-  if (!/^(?:nba_[a-z]{3}_\d{4}|league_\d+(?:_dark)?|club_\d+(?:_dark|_\d{4})?)$/.test(key)) throw Error(key);
+  if (!/^(?:nba_[a-z]{3}_\d{4}|flag_\d+|league_\d+(?:_dark)?|club_\d+(?:_dark|_\d{4})?)$/.test(key)) throw Error(key);
   const ext = path.extname(url);
   const bytes = read(key,ext,hash);
   const base = ext === '.svg' ? new Resvg(bytes,prefs) : bytes;
-  emit(key,last,'',base);
+  emit(key,last,'',clean(key,base,base));
   const style = night.get(key);
   if (!style) continue;
   let dark;
@@ -195,9 +282,27 @@ for (const [key,last,hash,url] of rows('beta_crests.tsv')) {
     if (ext !== '.svg' || digest(base.toString()) !== style.hash) throw Error('Changed paths '+key);
     dark = new Resvg(palette(base.toString(),style.recipe),prefs);
   }
-  emit(key,last,'_night',dark);
+  emit(key,last,'_night',clean(key,base,dark));
   night.delete(key);
 }
+for (const key of trim.keys()) if (!keys.has(key)) throw Error('Unknown trim '+key);
 if (night.size) throw Error('Unknown night crest '+[...night.keys()]);
 fs.writeFileSync(path.join(out,'values','crests.xml'),'<resources>\n'+aliases.join('\n')+'\n</resources>');
 console.log('Beta crests:',vectors,'native vectors,',rendered,'SVG renders,',bitmaps,'PNGs,',aliases.length,'aliases');
+
+const prizes = process.env.SPORTDECK_BETA_PRIZES;
+if (prizes) {
+  const {PNG} = require('pngjs');
+  const names = new Set();
+  for (const [key,hash] of rows('beta_prizes.tsv')) {
+    if (!/^prize_[a-z0-9_]+$/.test(key) || names.has(key)) throw Error('Invalid prize '+key);
+    const bytes = read(key,'.png',hash,prizes);
+    const {width,height,data} = PNG.sync.read(bytes);
+    if (Math.max(width,height)<128 || Math.max(width,height)>2048 ||
+        ![0,width-1,width*(height-1),width*height-1].every(at=>data[at*4+3]===0))
+      throw Error('Invalid prize bounds or opaque corners '+key);
+    fs.writeFileSync(path.join(dir,key+'.png'),screenPng(bytes));
+    names.add(key);
+  }
+  console.log('Beta award images:',names.size);
+}

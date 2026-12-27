@@ -283,11 +283,11 @@ final class BrowseScenarios {
   }
 
   private void remote() throws Exception {
-    press(UP, RIGHT, DOWN, RIGHT, OK);
+    press(UP, DOWN, RIGHT, OK);
     check(d.page == SCHEDULE && d.timeline.period.key.equals("20261207"), "previous week");
     press(PREV, NEXT);
     check(d.timeline.period.key.equals("20261207"), "channel keys change weeks");
-    press(BACK, OK, DOWN, DOWN);
+    press(BACK, DOWN, DOWN, DOWN, DOWN);
     check(d.timeline.league() == League.PREMIER, "choose league");
     d.timeline.publish(
         League.PREMIER, data.feed.parse(League.PREMIER, TestData.bytes("results-eng")), now);
@@ -434,13 +434,16 @@ final class BrowseScenarios {
           d.boards.games().size() == 17 && d.boards.match(d.current().key) == null,
           "archive stays separate");
       int before = requests.get();
+      long published = d.timeline.received;
+      check(published > 0, "period publish timestamp");
       engine.check(now);
       check(requests.get() == before && d.timeline.pending == 0, "no duplicate query");
       d.timeline.jump(League.PREMIER, "20261212", now);
       engine.check(now);
       Runnable oldPeriod = ui.poll(4, TimeUnit.SECONDS);
       d.timeline.jump(League.PREMIER, "20261213", now);
-      engine.check(System.currentTimeMillis());
+      // Test warm-cache age relative to the actual publication, even if the host clock changes.
+      engine.check(published + 1000L);
       oldPeriod.run();
       check(
           d.timeline.pending == 0 && d.list().size() == 4 && requests.get() == before + 1,

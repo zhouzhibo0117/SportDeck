@@ -11,17 +11,20 @@ final class RosterPainter extends Painter {
   void draw(Directory.Entry e) {
     heading(
         Icon.PEOPLE,
-        e.position == 0
-            ? e.squadEdition > 0 && e.league.basketball()
-                ? t("常规赛出场球员", "Regular-season participants")
-                : e.squadLabel(d)
-            : ArchiveTools.group(d, e.league.basketball(), e.position),
+        !e.teammateOf.isEmpty()
+            ? t("当季队友", "Season teammates")
+            : e.position == 0
+                ? e.squadEdition > 0 && e.league.basketball()
+                    ? t("常规赛出场球员", "Regular-season participants")
+                    : e.squadLabel(d)
+                : ArchiveTools.group(d, e.league.basketball(), e.position),
         127,
         453,
         702,
         30,
         ink);
-    right(e.team.name(en), 1786, 453, 744, 26, muted);
+    right(
+        e.teammateOf.isEmpty() ? e.team.name(en) : TeamPeers.note(d, e), 1786, 453, 924, 26, muted);
     for (int i = e.offset(); i < Math.min(e.count(), e.offset() + e.size()); i++) {
       Match.Player a = e.squad().get(i);
       float y = 524 + 75 * (i - e.offset());
@@ -32,14 +35,7 @@ final class RosterPainter extends Painter {
       }
       mid(a.number.isEmpty() ? "–" : a.number, 173, y, 83, 26, muted);
       disc(264, y, 29, soft);
-      Portrait status = portrait(e.league, a, 264, y, 58);
-      if (status != Portrait.READY) {
-        Icon mark =
-            status == Portrait.LOADING
-                ? Icon.SYNC
-                : status == Portrait.FAILED ? Icon.PHOTO : Icon.JERSEY;
-        mark.draw(s, 264, y, 34, status == Portrait.LOADING ? blue : muted);
-      }
+      ViewerType.player(this, e.league, a, 264, y, 58);
       playerLabel(a.en, 330, y, 975, 30, LEFT);
       left(a.position.isEmpty() ? "–" : a.position, 1340, y, 114, 27, muted);
       left(

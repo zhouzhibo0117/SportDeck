@@ -18,9 +18,9 @@ if TARGET not in ("tv.sportdeck.live", "tv.sportdeck.live.beta"):
     raise SystemExit("Unknown emulator target")
 PREFIX = "SPORTDECK_BETA_" if TARGET.endswith(".beta") else "SPORTDECK_"
 ENTRY = "tv.sportdeck.EmulatorSuite"
-SCENARIOS = """Navigation Home Season FootballHistory Experience Tab Center Bracket NbaPlayoff Motion
+SCENARIOS = """Viewer MatchExtras Interest Playback Cutoff ArchiveHistory ArchiveBeta Navigation Home Season FootballHistory Experience Tab Center Bracket NbaPlayoff Motion
 LiveMotion Video Playlist Rule DirectoryRoute Browse Calendar RankingSeason NbaTotals NbaPortrait
-HistoricalTeam FootballCrest Discover Data DataBar Award Squad ArchiveSearch StatScope Studio Directory CrestIndex"""
+HistoricalTeam FootballCrest Discover Data DataBar Award Squad ArchiveSearch StatScope Studio Directory CrestIndex Prize ProfileMetric Identity"""
 
 
 def json_jar():
@@ -88,7 +88,7 @@ def build(work, dest, archive, draws):
     )
     assets = work / "assets"
     shutil.copytree(h.ROOT / "tests/fixtures", assets / "fixtures")
-    for file in ("beta_crests.tsv", "beta_night.tsv"):
+    for file in ("beta_crests.tsv", "beta_night.tsv", "beta_prizes.tsv"):
         shutil.copyfile(h.ROOT / "tools" / file, assets / file)
     if archive:
         snapshots(assets, "rankings", archive)
@@ -285,7 +285,7 @@ if __name__ == "__main__":
     parser.add_argument("--serial", default="")
     parser.add_argument(
         "--suite",
-        choices=("fixtures", "remote", "tables", "matrix", "history", "draws", "outage", "all"),
+        choices=("fixtures", "crests", "editions", "remote", "tables", "matrix", "history", "draws", "outage", "all"),
         default="fixtures",
     )
     parser.add_argument("--route", default="", help="Optional comma-separated remote route IDs")

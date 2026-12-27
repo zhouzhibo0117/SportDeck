@@ -23,6 +23,8 @@ public final class Match {
   public final int period;
   public final Team home, away;
   final GameInfo context;
+  final Match original; // Only a presentation copy has an original.
+
   final String darkLogo;
 
   Match(
@@ -70,6 +72,7 @@ public final class Match {
       String logo,
       String darkLogo,
       GameInfo context) {
+    original = null;
     this.context = context;
     this.league = league;
     this.id = id;
@@ -91,6 +94,45 @@ public final class Match {
     this.background = background;
     this.logo = logo;
     this.darkLogo = darkLogo;
+  }
+
+  /**
+   * Keep team identity and kickoff without exposing score, shootout, records, phase or statistics.
+   */
+  Match(Match source, boolean delayed) {
+    original = source;
+    league = source.league;
+    id = source.id;
+    key = source.key;
+    start = source.start;
+    state = source.state;
+    phase = delayed ? "WAIT" : "HIDDEN";
+    clock = "";
+    period = 0;
+    home = concealedTeam(source.home);
+    away = concealedTeam(source.away);
+    venue = source.venue;
+    background = source.background;
+    logo = source.logo;
+    darkLogo = source.darkLogo;
+    context = GameInfo.EMPTY;
+  }
+
+  private static Team concealedTeam(Team t) {
+    return new Team(
+        t.id,
+        t.en,
+        t.zh,
+        t.shortEn,
+        t.abbr,
+        t.logo,
+        "",
+        t.color,
+        -1,
+        -1,
+        Collections.emptyList(),
+        Collections.emptyMap(),
+        t.former);
   }
 
   String competitionLogo(boolean dark) {
@@ -150,6 +192,10 @@ public final class Match {
   }
 
   public String status(boolean en) {
+    if (original != null)
+      return phase.equals("WAIT")
+          ? (en ? "Waiting for delay" : "等待延迟比分")
+          : (en ? "Score hidden" : "防剧透");
     switch (state) {
       case PRE:
         return en ? "Upcoming" : "未开赛";
@@ -230,6 +276,11 @@ public final class Match {
       this.pens = pens;
       this.periods = Collections.unmodifiableList(periods);
       this.stats = Collections.unmodifiableMap(stats);
+    }
+
+    // A missing scoreboard code is not a licence to truncate the first three letters.
+    String scoreLabel(boolean english) {
+      return abbr.isEmpty() || abbr.equals("–") ? name(english) : abbr;
     }
 
     public String name(boolean english) {
@@ -321,6 +372,9 @@ public final class Match {
   public static final class Side {
     public String formation = "", honors = "";
     Formation.Layout lineup;
+    FieldList field;
+    int missingLocations, heaves;
+    final Appearances appearances = new Appearances();
     public final List<Player> starters = new ArrayList<>(), players = new ArrayList<>();
     final List<String> verifiedLineup = new ArrayList<>();
     public final List<Shot> shots = new ArrayList<>();

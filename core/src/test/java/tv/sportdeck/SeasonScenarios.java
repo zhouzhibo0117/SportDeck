@@ -109,6 +109,57 @@ final class SeasonScenarios {
           "avoid ambiguous Manchester labels");
       canvas.textBounds.check(80, 270);
     }
+    Match.Team palace = Subject.team("384", "Crystal Palace", "水晶宫", "CRY", "");
+    Match match =
+        new Match(League.PREMIER, "3", t.now, Match.State.PRE, "", "", 0, city, palace, "", "", "");
+    for (String expected : new String[] {"Crystal Palace", "Palace", "CRY"}) {
+      canvas.labels.clear();
+      canvas.beginFrame(false);
+      CardNames.draw(
+          canvas, match, true, false, 100, 122, canvas.measure(expected, 29, true) + 2, 0xffffffff);
+      check(canvas.labels.contains(expected), "Palace width " + expected);
+      check(
+          canvas.labels.contains(expected.equals("Crystal Palace") ? "Man City" : "MCI"),
+          "Both labels fit " + expected);
+    }
+    for (String[] row :
+        new String[][] {
+          {"Crystal Palace", "C Palace", "Palace"},
+          {"Northern Ireland", "N Ireland", "Northern Ireland"},
+          {"Dynamo Dresden", "D. Dresden", "Dynamo Dresden"},
+          {"Paris Saint-Germain", "PSG", "PSG"}
+        }) {
+      Match.Team sample =
+          new Match.Team(
+              "384",
+              row[0],
+              "水晶宫",
+              row[1],
+              "CRY",
+              "",
+              "",
+              0,
+              -1,
+              -1,
+              Collections.emptyList(),
+              Collections.emptyMap());
+      check(
+          CardNames.compact(sample, false, true).equals(row[2])
+              && CardNames.compact(sample, false, false).equals("水晶宫"),
+          "No feed initials " + row[1]);
+    }
+    for (int y = 2002; y <= 2009; y++) {
+      String ref = EarlyBasketball.team(t.names, "3", y).logo;
+      String svg = SeasonMarks.preferred(ref);
+      check(SeasonMarks.HORNETS.equals(svg) == (y >= 2003 && y <= 2008), "Hornets artwork " + y);
+    }
+    check(
+        SeasonMarks.vector(SeasonMarks.HORNETS)
+            && CrestInk.adjust(SeasonMarks.HORNETS)
+            && !Web.allowed(SeasonMarks.HORNETS + "?other", true)
+            && MarkVector.hornetsInk(2, false) == 0xff00778b
+            && MarkVector.hornetsInk(29, true) == 0xffffffff,
+        "Pinned Hornets palettes");
     int[] ink = new int[32 * 32];
     for (int y = 5; y < 27; y++) for (int x = 5; x < 27; x++) ink[32 * y + x] = 0xff131421;
     int[] orig = ink.clone();
@@ -139,7 +190,7 @@ final class SeasonScenarios {
           SeasonMarks.vector(dark) && !dark.equals(SeasonMarks.preferred(key)),
           "separate dark design");
       try {
-        MarkVector.draw(dark, new byte[] {1}, null);
+        MarkVector.draw(dark, new byte[] {1}, true, null);
         throw new AssertionError("bad vector accepted");
       } catch (java.io.IOException expected) {
       }
@@ -234,6 +285,108 @@ final class SeasonScenarios {
         "shared clubs not assigned to just one");
   }
 
+  // A second provider repeats only the early years, with a different name for the same distinction.
+  private void jordan(TestData t) throws Exception {
+    League nba = League.NBA;
+    List<Archive.Award> catalog = PlayerHonours.read(t.names, nba, "1035");
+    JSONArray seasons = new JSONArray();
+    JSONArray records = new JSONArray();
+    for (int year : new int[] {1987, 1988, 1989, 1990, 1991, 1992, 1993, 1996, 1997, 1998}) {
+      seasons.put(year);
+      if (year <= 1991)
+        records.put(
+            new JSONObject()
+                .put("idPlayer", "1")
+                .put("strSport", "Basketball")
+                .put("strTeam", "Chicago Bulls")
+                .put("strHonour", "All NBA First Team")
+                .put("strSeason", "" + year));
+    }
+    JSONObject row = new JSONObject().put("name", "All-NBA 1st Team").put("seasons", seasons);
+    List<Archive.Award> bio =
+        Archive.bio(new JSONObject().put("awards", new JSONArray().put(row)), nba, t.names).awards;
+    JSONObject extra = new JSONObject().put("honours", records);
+    Archive.Identity id = new Archive.Identity("1", "", "");
+    List<Archive.Award> repeat = Archive.honours(extra, id, nba);
+    check(
+        repeat.size() == 5
+            && bio.size() == 10
+            && repeat.get(0).nba == AwardType.ALL1
+            && bio.get(0).nba == AwardType.ALL1,
+        "both player feeds assign the same award identity");
+    check(
+        Archive.honours(extra, id, League.LIGA).isEmpty()
+            && Archive.honours(extra, new Archive.Identity("2", "", ""), nba).isEmpty(),
+        "honours respect sport and player boundaries");
+    List<Archive.Award> variant =
+        Arrays.asList(
+            new Archive.Award("ALL‑NBA  1st TEAM", "1990 / 91", "", ""),
+            new Archive.Award("All NBA First Team", "1990–1991", "", ""),
+            new Archive.Award("All NBA First Team", "", "", "", "", "", 5),
+            new Archive.Award("All-NBA First Team", "", "", "", "", "", 10));
+    for (boolean late : new boolean[] {true, false}) {
+      Directory.Entry e =
+          new Directory.Entry(
+              nba,
+              SeasonAwards.team(t.names, nba, "4", 1985),
+              new Match.Player(
+                  "1035", "Michael Jordan", "Michael Jordan", "", "SG", "", new String[0]));
+      e.forEdition(1985);
+      e.tab = 2;
+      List<List<Archive.Award>> batches = Arrays.asList(catalog, bio, repeat, variant);
+      if (late) Collections.reverse(batches);
+      for (List<Archive.Award> items : batches) PlayerHonours.merge(e, items);
+      check(
+          e.honours.rows().size() == 37 && e.honours.total() == 37,
+          "Jordan timeline after three sources");
+      e.honours.toggle();
+      for (List<Archive.Award> items : batches) PlayerHonours.merge(e, items);
+      Map<AwardType, Integer> seen = new EnumMap<>(AwardType.class);
+      for (List<Archive.Award> group : e.honours.rows()) {
+        Archive.Award first = group.get(0);
+        check(
+            first.nba != null && seen.put(first.nba, HonourList.count(group)) == null,
+            "one group per NBA honour");
+        if (first.nba == AwardType.ALL1) {
+          check(
+              first.name(true).equals("All-NBA First Team")
+                  && first.name(false).equals("最佳阵容 · 一阵"),
+              "bilingual First Team");
+          Set<String> years = new HashSet<>();
+          for (Archive.Award a : group) years.add(HonourList.year(a.years));
+          for (int i = 0; i < seasons.length(); i++)
+            check(years.remove(seasons.optString(i)), "First Team year");
+          check(years.isEmpty(), "only the ten verified editions");
+        }
+      }
+      check(
+          e.honours.total() == 37
+              && seen.get(AwardType.ALL1) == 10
+              && seen.get(AwardType.ALL2) == 1
+              && seen.get(AwardType.STOP1) == 9
+              && seen.get(AwardType.ROOK1) == 1,
+          "tiers, defensive and rookie teams stay separate");
+      e.changePeriod();
+      check(e.honours.total() == 3, "1984/85 cutoff excludes later honours");
+    }
+    check(
+        PlayerHonours.nbaType("All NBA Second Team") == AwardType.ALL2
+            && PlayerHonours.nbaType("All-NBA 3rd Team") == AwardType.ALL3
+            && PlayerHonours.nbaType("NBA All-Defensive 1st Team") == AwardType.STOP1
+            && PlayerHonours.nbaType("NBA All Rookie 2nd Team") == AwardType.ROOK2
+            && PlayerHonours.nbaType("NBA All-Star Game MVP") == AwardType.STAR
+            && PlayerHonours.nbaType("NBA Finals MVP") == AwardType.FMVP,
+        "recognised team and MVP aliases");
+    Archive.Award soccer = new Archive.Award("MVP", "1998", "", "");
+    check(
+        PlayerHonours.nbaType("1st Team AP All-American") == null
+            && PlayerHonours.nbaType("All NBA First Team votes") == null
+            && PlayerHonours.canonical(League.LIGA, soccer) == soccer
+            && PlayerHonours.canonical(nba, new Archive.Award("MVP", "1998", "", "nba")).nba
+                == null,
+        "preserve unrelated awards and club titles");
+  }
+
   private void undatedAwards(TestData data) throws Exception {
     Archive.Bio incomplete =
         Archive.bio(
@@ -264,6 +417,7 @@ final class SeasonScenarios {
     cards(t, canvas);
     records(t);
     undatedAwards(t);
+    jordan(t);
     long now = t.now;
     Match m = t.deck.hero();
     Match prior = t.feed.parse(League.BUNDESLIGA, TestData.bytes("result-401884701")).get(0);

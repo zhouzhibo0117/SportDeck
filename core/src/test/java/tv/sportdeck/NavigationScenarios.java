@@ -22,7 +22,9 @@ final class NavigationScenarios {
     Match first = deck.hero();
     deck.input(DOWN, now);
     deck.input(NEXT, now);
-    check(deck.inRail() && deck.current() == board.get(5), "Page over four cards");
+    check(
+        deck.inRail() && deck.current() == deck.others().get(4),
+        "Page over four time-prioritized cards");
     Match selected = deck.current();
     deck.input(OK, now);
     check(deck.page == DETAIL && deck.current() == selected, "Open focused card");
@@ -32,7 +34,7 @@ final class NavigationScenarios {
     check(deck.inRail() && deck.current() == selected && deck.hero() == first, "Restore rail");
     deck.input(UP, now);
     deck.input(UP, now);
-    deck.input(RIGHT, now);
+    deck.input(DOWN, now);
     deck.input(OK, now);
     check(deck.page == SCHEDULE && deck.filterFocus, "Schedule opens on competitions");
     deck.input(RIGHT, now);
@@ -44,7 +46,7 @@ final class NavigationScenarios {
     deck.input(BACK, now);
     check(deck.page == SCHEDULE && deck.filterFocus, "Return to competition");
     deck.input(BACK, now);
-    check(deck.navigation && deck.nav == 1, "Return to schedule tab");
+    check(deck.navigation && deck.nav == 0, "Return to schedule tab");
     deck.input(BACK, now);
     check(deck.page == HOME && deck.hero() == first, "Return to the original game");
 

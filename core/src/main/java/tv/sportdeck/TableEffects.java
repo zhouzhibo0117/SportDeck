@@ -25,6 +25,8 @@ final class TableEffects extends Painter {
     String key =
         b.league.key
             + "/"
+            + labels.length
+            + "/"
             + b.metric()
             + "/"
             + b.ranking.season
@@ -105,6 +107,7 @@ final class TableEffects extends Painter {
     float step = (1808 - start) / count;
     for (int j = 0; j < count; j++) {
       int i = begin + j;
+      int field = d.browse.ranking.compact.index(i);
       float cx = x + (j + .5f) * step;
       if (cx + step / 2 <= start || cx - step / 2 >= 1808) continue;
       if (row == null) {
@@ -114,7 +117,9 @@ final class TableEffects extends Painter {
         mid(labels[i], cx, y, step - 7, 23, i == primary ? blue : muted);
       } else
         text(
-            row.value(i, teamTotals),
+            i == primary && d.data.ranks.mode() > 0
+                ? d.data.ranks.gap(row, field)
+                : row.value(field, teamTotals),
             cx,
             y,
             step - 8,

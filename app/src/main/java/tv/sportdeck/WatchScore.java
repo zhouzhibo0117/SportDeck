@@ -21,6 +21,9 @@ final class WatchScore {
   private final ExecutorService worker = Executors.newSingleThreadExecutor();
   private boolean stopped, busy;
   private Match match;
+  private final WatchSession session;
+  private int generation;
+  private final Runnable refresh = this::paint, collect = this::poll;
   private long fetched, until, lastRequest;
   private final Runnable hide = this::hide, frame = this::frame;
   private final boolean animate;
@@ -42,10 +45,11 @@ final class WatchScore {
     else ui.postDelayed(frame, until - at - PlayerMotion.EDGE);
   }
 
-  WatchScore(Activity context, FrameLayout root, Match initial, long timestamp, boolean english) {
-    match = initial;
+  WatchScore(Activity context, FrameLayout root, WatchSession session, boolean english) {
+    this.session = session;
+    match = session.current.match;
     animate = context.getIntent().getBooleanExtra("motion", false);
-    fetched = timestamp;
+    fetched = session.current.at;
     owner = context;
     en = english;
     strip = new TextView(context);
@@ -70,6 +74,26 @@ final class WatchScore {
     box.topMargin = h / 14;
     strip.setVisibility(View.GONE);
     root.addView(strip, box);
+    schedule();
+  }
+
+  void moved() {
+    generation++;
+    hide();
+    match = session.current.match;
+    fetched = session.current.at;
+    busy = false;
+    lastRequest = 0;
+    schedule();
+  }
+
+  boolean shown() {
+    return !stopped && SystemClock.elapsedRealtime() < until;
+  }
+
+  void adjust(int step) {
+    session.adjust(step, System.currentTimeMillis());
+    show();
   }
 
   void show() {
@@ -89,11 +113,27 @@ final class WatchScore {
       strip.setTranslationY(0);
       if (animate) ui.postDelayed(frame, PlayerMotion.STRIP - PlayerMotion.EDGE);
     } else frame();
-    if (busy
+    poll();
+  }
+
+  // Only an active delayed feed needs observations between deliberate presses of Down.
+  private void schedule() {
+    ui.removeCallbacks(collect);
+    if (!stopped && session.delay > 0 && match.live() && !session.viewer.protectedScore(match))
+      ui.postDelayed(collect, 11000);
+  }
+
+  private void poll() {
+    if (stopped) return;
+    schedule();
+    long now = SystemClock.elapsedRealtime();
+    if (session.viewer.protectedScore(match)
+        || busy
         || lastRequest > 0 && now - lastRequest < 10000
         || System.currentTimeMillis() - fetched < 10000) return;
     lastRequest = now;
     busy = true;
+    int token = generation;
     Match target = match;
     worker.execute(
         () -> {
@@ -112,8 +152,11 @@ final class WatchScore {
           long at = System.currentTimeMillis();
           ui.post(
               () -> {
+                if (token != generation || stopped) return;
                 busy = false;
-                if (!stopped && result != null) {
+                if (result != null && at >= fetched && session.current.accepts(result)) {
+                  session.current = new PlayerMotion.Score(result, at);
+                  session.history.remember(result, at);
                   match = result;
                   fetched = at;
                   paint();
@@ -128,31 +171,47 @@ final class WatchScore {
 
   void paint() {
     if (stopped || SystemClock.elapsedRealtime() >= until) return;
+    ui.removeCallbacks(refresh);
+    PlayerMotion.Score sample = session.display(session.current, System.currentTimeMillis());
+    boolean hidden = session.viewer.protectedScore(match);
+    Match visible = sample == null ? null : sample.match;
     String prefix = match.teamAt(0).abbr + "   ";
-    String score = match.displayScore();
-    SpannableString text =
-        new SpannableString(
-            prefix
-                + score
-                + "   "
-                + match.teamAt(1).abbr
-                + "      "
-                + match.status(en)
-                + "\n"
+    String score =
+        hidden
+            ? (en ? "Score hidden" : "防剧透")
+            : visible == null ? (en ? "Waiting for delay" : "等待延迟比分") : visible.displayScore();
+    String detail =
+        visible == null
+            ? ""
+            : "    "
+                + visible.status(en)
+                + "    "
                 + (en ? "Data  " : "数据  ")
-                + (fetched > 0 ? Dates.format(fetched, "HH:mm:ss") : "—")
-                + (en ? "    ·    May be ahead of video" : "    ·    比分可能领先画面"));
-    text.setSpan(
-        scoreFace,
-        prefix.length(),
-        prefix.length() + score.length(),
-        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                + (sample.at > 0 ? Dates.format(sample.at, "HH:mm:ss") : "—");
+    String calibration =
+        hidden
+            ? ""
+            : "\n"
+                + (en ? "Delay  " : "比分延迟  ")
+                + session.delay
+                + " s    ← −1 s    → +1 s"
+                + (en ? "    ·    Check sync" : "    ·    请核对画面");
+    SpannableString text =
+        new SpannableString(prefix + score + "   " + match.teamAt(1).abbr + detail + calibration);
+    if (visible != null && visible.scored())
+      text.setSpan(
+          scoreFace,
+          prefix.length(),
+          prefix.length() + score.length(),
+          Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    if (session.delay > 0 && !hidden) ui.postDelayed(refresh, 500);
     strip.setText(text);
     strip.setVisibility(View.VISIBLE);
   }
 
   void hide() {
     until = 0;
+    ui.removeCallbacks(refresh);
     ui.removeCallbacks(hide);
     ui.removeCallbacks(frame);
     strip.removeCallbacks(frame);
@@ -161,6 +220,7 @@ final class WatchScore {
 
   void stop() {
     stopped = true;
+    ui.removeCallbacks(collect);
     ui.removeCallbacks(hide);
     worker.shutdownNow();
     hide();

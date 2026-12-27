@@ -15,6 +15,7 @@ final class DataRows extends Painter {
   private final boolean players, titles, nba, large;
   private final int nameSize, headSize, badgeSize, teamX;
   private boolean grouped, sources;
+  private final RankColumns fields;
   private String[] columns;
   private int primary;
   private float start, step;
@@ -30,7 +31,8 @@ final class DataRows extends Painter {
     nameSize = large ? 35 : 30;
     headSize = large ? 28 : 24;
     badgeSize = large ? 66 : 53;
-    teamX = nba ? 733 : 840;
+    fields = b.ranking == null ? null : b.ranking.expanded;
+    teamX = (nba ? 733 : 840) + (players && fields != null ? fields.shift(nba) : 0);
   }
 
   void draw(List<DataIndex.Entry> list, int first) {
@@ -41,14 +43,14 @@ final class DataRows extends Painter {
       heading(Icon.DOWN, t("赛季", "Season"), 135, HEAD, 212, headSize, orange);
       left(t("冠军球队", "Champion"), 415, HEAD, 528, headSize, muted);
       left(t("赛事", "Competition"), 1080, HEAD, 384, headSize, muted);
-      mid(t("上次夺冠（已收录）", "Previous listed title"), 1614, HEAD, 260, headSize, muted);
+      mid(t("此前夺冠记录", "Prior title"), 1614, HEAD, 260, headSize, muted);
     } else {
       sources = !players && (b.league.knockoutOnly() || list.get(0).record == null);
       if (sources) {
         left(t("球队", "Team"), 222, HEAD, 606, headSize, muted);
         left(t("来源", "Source"), 850, HEAD, 289, headSize, muted);
         if (b.league.knockoutOnly()) {
-          left(t("收录球员", "Player"), 1140, HEAD, 433, headSize, muted);
+          left(t("球员", "Player"), 1140, HEAD, 433, headSize, muted);
           mid(t("个人进球", "Goals"), 1668, HEAD, 158, headSize, muted);
         }
       } else {
@@ -86,18 +88,8 @@ final class DataRows extends Painter {
     left(players ? t("球员", "Player") : t("球队", "Team"), 290, HEAD, 330, headSize, muted);
     if (players) {
       left(t("球队", "Team"), teamX + 39, HEAD, 321, headSize, muted);
-      if (nba) {
-        columns =
-            (b.totals
-                    ? t("场次|总得分|总篮板|总助攻|总抢断|总盖帽", "GP|PTS|REB|AST|STL|BLK")
-                    : t("场次|场均分|篮板|助攻|抢断|盖帽", "GP|PPG|RPG|APG|SPG|BPG"))
-                .split("[|]");
-      } else {
-        boolean goals = b.metric() == Rankings.Metric.GOALS;
-        columns = new String[] {t("出场", "Games"), goals ? t("进球", "Goals") : t("助攻", "Assists")};
-      }
-      primary = nba ? b.metricIndex : 1;
-      start = nba ? 1172 : 1348;
+      columns = RankColumns.headings(d, false, b.totals);
+      start = teamX + (nba ? 439 : 508);
     } else {
       if (grouped)
         mid(
@@ -107,24 +99,20 @@ final class DataRows extends Painter {
             224,
             headSize,
             muted);
-      columns =
-          (nba
-                  ? b.totals && hub.basisControl()
-                      ? t("胜|负|胜率|胜差|总得分|总失分|近十场", "W|L|PCT|GB|PF|PA|L10")
-                      : t("胜|负|胜率|胜差|场均分|场均失分|近十场", "W|L|PCT|GB|PPG|OPP|L10")
-                  : t("场次|胜|平|负|进球|失球|净胜|积分", "GP|W|D|L|GF|GA|GD|PTS"))
-              .split("[|]");
-      primary = nba ? 2 : 7;
-      start = grouped ? 980 : 831;
+      columns = RankColumns.headings(d, true, b.totals && hub.basisControl());
+      start = grouped ? 980 : 831 + (8 - fields.count()) * 60;
     }
+    columns = fields.labels(columns, hub.ranks);
+    primary = fields.primary;
     step = (1748 - start) / columns.length;
-    s.box(
-        start + step * primary + 2,
-        279,
-        step - 4,
-        height - 18,
-        16,
-        blend(card, blue, dark ? .12f : .08f));
+    if (primary >= 0)
+      s.box(
+          start + step * primary + 2,
+          279,
+          step - 4,
+          height - 18,
+          16,
+          blend(card, blue, dark ? .12f : .08f));
     for (int i = 0; i < columns.length; i++) {
       float cx = start + step * (i + .5f);
       boolean sorted = players && i == primary;
@@ -149,10 +137,10 @@ final class DataRows extends Painter {
       playerPortrait(who.league, who.player, 240, y, large ? 78 : 62);
       playerLabel(who.name(en), 290, y, teamX - 338, nameSize, LEFT);
       badge(who.team, teamX, y, large ? 57 : 46);
-      teamLabel(who.team.name(en), teamX + 39, y, start - teamX - 50, large ? 32 : 26, muted);
+      left(who.team.name(en), teamX + 39, y, start - teamX - 50, large ? 32 : 26, muted);
     } else {
       badge(who.team, 240, y, badgeSize);
-      teamLabel(who.name(en), 290, y, (grouped ? 715 : start - 15) - 290, nameSize, ink);
+      left(who.name(en), 290, y, (grouped ? 715 : start - 15) - 290, nameSize, ink);
       if (entry.record == null) {
         left(t("近期比赛", "Recent games"), start + 16, y, 430, headSize, muted);
         return;
@@ -166,10 +154,11 @@ final class DataRows extends Painter {
     }
     for (int i = 0; i < columns.length; i++) {
       boolean active = i == primary;
-      // NBA standings skip the streak field and finish with the last ten games.
-      String value = entry.cell(!players && nba && i == 6 ? 7 : i);
-      if (!players && nba && b.totals && (i == 4 || i == 5) && hub.basisControl())
-        value = entry.record.value(i, true);
+      int field = fields.index(i);
+      String value = entry.cell(field);
+      if (active && hub.ranks.mode() > 0) value = hub.ranks.gap(entry.record, field);
+      if (!players && nba && b.totals && (field == 4 || field == 5) && hub.basisControl())
+        value = entry.record.value(field, true);
       text(
           value,
           start + step * (i + .5f),
@@ -184,7 +173,7 @@ final class DataRows extends Painter {
 
   private void source(DataIndex.Entry entry, float y) {
     badge(entry.subject.team, 167, y, badgeSize);
-    teamLabel(entry.subject.name(en), 222, y, 595, nameSize, ink);
+    left(entry.subject.name(en), 222, y, 595, nameSize, ink);
     if (entry.fromScorer()) {
       left(t("射手榜", "Top scorers"), 850, y, 262, headSize, muted);
       playerLabel(entry.record.player, 1140, y, 431, nameSize, LEFT);
@@ -195,11 +184,11 @@ final class DataRows extends Painter {
   private void champion(DataIndex.Entry entry, float y) {
     left(entry.season(), 135, y, 182, nameSize, orange);
     badge(entry.subject.team, 363, y, badgeSize);
-    teamLabel(entry.subject.name(en), 415, y, 545, nameSize, ink);
+    left(entry.subject.name(en), 415, y, 545, nameSize, ink);
     Trophy cup = Trophy.find(b.league.key);
     if (cup != null) cup.drawForYear(s, 1034, y, badgeSize, dark, entry.year);
     String name = cup == null ? b.league.label(en) : cup.title(en, entry.year);
-    teamLabel(name, 1080, y, 388, large ? 31 : 26, muted);
+    left(name, 1080, y, 388, large ? 31 : 26, muted);
     mid(entry.prior.isEmpty() ? "–" : entry.prior, 1614, y, 241, large ? 32 : 27, muted);
   }
 }

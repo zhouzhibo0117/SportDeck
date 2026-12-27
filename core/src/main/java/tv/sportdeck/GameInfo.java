@@ -8,13 +8,13 @@ import org.json.JSONObject;
 /** Competition context carried by the scoreboard, independent of the detail feed. */
 final class GameInfo {
   static final GameInfo EMPTY = new GameInfo(0, "", 0, -1, -1, "", "");
-  final int year, leg, home, away;
+  final int year, leg, home, away, week;
   final String stage, advancing, cards;
   final List<String> goals;
   final Geography.City city;
 
   GameInfo(int year, String stage, int leg, int home, int away, String advancing, String cards) {
-    this(year, stage, leg, home, away, advancing, cards, null, Collections.emptyList());
+    this(year, stage, leg, home, away, advancing, cards, null, Collections.emptyList(), 0);
   }
 
   private GameInfo(
@@ -26,7 +26,9 @@ final class GameInfo {
       String advancing,
       String cards,
       Geography.City city,
-      List<String> goals) {
+      List<String> goals,
+      int week) {
+    this.week = week > 0 && week < 100 ? week : 0;
     this.goals = goals;
     this.city = city;
     this.year = year;
@@ -133,11 +135,20 @@ final class GameInfo {
         winner,
         cards.toString(),
         city,
-        Collections.unmodifiableList(goals));
+        Collections.unmodifiableList(goals),
+        obj(event, "week").optInt("number", obj(c, "week").optInt("number")));
   }
 
   String label(boolean en) {
-    return stage.isEmpty() ? "" : RoundName.name(stage, en);
+    // Provider season identifiers (e.g. 2026-27-english-premier-league) are not rounds.
+    // Keep the original key for joins, but only show a recognised stage.
+    String name = RoundName.label(stage, en);
+    return name == null ? "" : name;
+  }
+
+  String suffix(boolean en) {
+    String name = label(en);
+    return name.isEmpty() ? "" : "   ·   " + name;
   }
 
   String seriesLabel(Match m, boolean en) {

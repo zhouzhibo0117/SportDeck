@@ -49,6 +49,11 @@ final class About {
         : d.tr("版本 ", "Version ") + installed;
   }
 
+  void check() {
+    select(Topic.HELP);
+    update.press();
+  }
+
   void open() {
     select(Topic.APP);
   }

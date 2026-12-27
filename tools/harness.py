@@ -8,6 +8,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -85,13 +86,19 @@ def build(work, live_test=None):
         version_code = str(live_test)
         signing_prefix = "SPORTDECK_TEST_"
         output = DIST / "experimental"
-        manifest = manifest.replace('android:label="SportDeck"', 'android:label="SportDeck Live Test"', 1)
+        manifest = re.sub(r'android:label="SportDeck(?: Beta)?"', 'android:label="SportDeck Live Test"',
+                          manifest, count=1)
     manifest = manifest.replace("<manifest ", f'<manifest package="{appid}" ', 1)
     (work / "AndroidManifest.xml").write_text(manifest, encoding="utf-8")
     run(AAPT, "compile", "--dir", APP / "res", "-o", work / "res.zip")
     resources = [work / "res.zip"]
     # Only a private Beta can opt in. No network or raw team artwork in a source build.
     local_crests = os.getenv("SPORTDECK_BETA_CRESTS")
+    local_prizes = os.getenv("SPORTDECK_BETA_PRIZES")
+    if local_prizes and appid.endswith(".beta"):
+        prizes = Path(local_prizes).resolve()
+        if not local_crests or not prizes.is_dir() or prizes == ROOT or ROOT in prizes.parents:
+            raise SystemExit("Expected an external, verified Beta prize directory and crest pack")
     if local_crests and appid.endswith(".beta"):
         inputs = Path(local_crests).resolve()
         if not inputs.is_dir() or inputs == ROOT or ROOT in inputs.parents:
@@ -149,21 +156,22 @@ def build(work, live_test=None):
     identity = f"package: name='{appid}' versionCode='{version_code}' versionName='{version}'"
     if identity not in info or "leanback-launchable-activity" not in info:
         raise SystemExit("Invalid television manifest")
+    if live_test is not None and "SportDeck Live Test" not in info:
+        raise SystemExit("Live test must use its own launcher name")
     if appid.endswith(".beta") and ("REQUEST_INSTALL_PACKAGES" in info or "SportDeck Beta" not in info):
         raise SystemExit("Beta must use its own launcher and cannot request package installs")
     if appid == "tv.sportdeck.live" and ("REQUEST_INSTALL_PACKAGES" not in info or "SportDeck Beta" in info):
         raise SystemExit("Release package must support user-confirmed updates and use the public launcher")
     with zipfile.ZipFile(target) as apk:
-        if not appid.endswith(".beta") and any("/crest_" in n for n in apk.namelist()):
+        if not appid.endswith(".beta") and any("/crest_" in n or "/prize_" in n for n in apk.namelist()):
             raise SystemExit("Private badge in a public APK")
         if apk.testzip() or "classes.dex" not in apk.namelist():
             raise SystemExit("Broken APK")
         assets = [n for n in apk.namelist() if n.startswith("assets/")]
         expected = ["assets/names.tsv", *("assets/fonts/" + name for name in FONT_ASSETS)]
-        budget = 1280 * 1024  # Public builds keep line numbers and the expanded season catalog.
+        budget = 1664 * 1024  # Public builds keep line numbers, the expanded viewer and season catalog.
         if appid.endswith(".beta"):
-            # A larger Chinese team index and the optional private drawables have separate budgets.
-            budget = 1088 * 1024
+            # Only the viewer Beta can package private drawables.
             if local_crests:
                 badges = [n for n in apk.namelist() if n.startswith("res/drawable") and "/crest_" in n]
                 crests = (ROOT / "tools/beta_crests.tsv").read_text().splitlines()
@@ -173,6 +181,12 @@ def build(work, live_test=None):
                 if len(badges) != len(names) or {Path(n).stem for n in badges} != names:
                     raise SystemExit("Incomplete local crest pack")
                 budget += 24 * 1024 * 1024
+                if local_prizes:
+                    packed = [Path(n).stem for n in apk.namelist() if "/prize_" in n]
+                    prizes = (ROOT / "tools/beta_prizes.tsv").read_text().splitlines()
+                    if sorted(packed) != sorted(row.split("\t")[0] for row in prizes):
+                        raise SystemExit("Incomplete local trophy pack")
+                    budget += 3 * 1024 * 1024
         if sorted(assets) != sorted(expected) or target.stat().st_size > budget:
             raise SystemExit(f"Unexpected packaged data or APK size regression ({target.stat().st_size} bytes)")
     output.mkdir(parents=True, exist_ok=True)
@@ -200,6 +214,8 @@ if __name__ == "__main__":
         parser.error("--live-test requires apk or check and a positive Android version code")
     with tempfile.TemporaryDirectory(prefix="sportdeck-") as temp:
         folder = Path(temp)
+        if args.mode == "check":
+            run(sys.executable, ROOT / "tools/identity_audit.py", "--static", "--output", folder / "audit")
         if args.mode != "apk":
             suite(folder, "test" if args.mode == "check" else args.mode, args.rounds,
                   "--refresh" if args.refresh else args.suite)

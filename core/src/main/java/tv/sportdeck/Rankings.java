@@ -78,7 +78,8 @@ public final class Rankings {
   static final int PER_PAGE = 8;
 
   static final class Row {
-    String zone = "";
+    String zone = "", note = "";
+    int required, alternate;
     String[] scoring;
     final int rank;
     final Match.Team team;
@@ -89,7 +90,9 @@ public final class Rankings {
     String value(int column, boolean teamTotals) {
       if (teamTotals && (column == 4 || column == 5))
         return scoring == null ? "–" : scoring[column - 4];
-      return column < cells.length ? cells[column] : "–";
+      return column >= 0 && column < cells.length && RankActions.present(cells[column])
+          ? cells[column]
+          : "–";
     }
 
     Row(int rank, Match.Team team, String player, String[] cells) {
@@ -115,19 +118,21 @@ public final class Rankings {
     }
 
     String title(boolean en) {
-      if (group.startsWith("archive.")) return LeaderHistory.title(group, en);
-      if (en) return group;
-      if (group.equals("Central Division")) return "中部";
-      if (group.equals("Eastern Conference") || group.equals("Eastern Conference Table"))
-        return "东部";
-      if (group.equals("Western Conference") || group.equals("Western Conference Table"))
-        return "西部";
-      if (group.equals("League Phase")) return "联赛阶段";
-      if (group.startsWith("Group ")) return group.substring(6) + " 组";
-      return group;
+      return StandingLanguage.group(group, en);
     }
   }
 
+  boolean hasColumn(int column) {
+    for (Page page : pages)
+      for (Row r : page.rows)
+        if (column < r.cells.length && RankActions.present(r.cells[column])
+            || r.scoring != null
+                && (column == 4 || column == 5)
+                && RankActions.present(r.value(column, true))) return true;
+    return false;
+  }
+
+  final RankColumns compact, expanded;
   final League league;
   final Metric metric;
   final String season;
@@ -144,6 +149,9 @@ public final class Rankings {
     this.season = season;
     this.pages = Collections.unmodifiableList(new ArrayList<>(pages));
     this.edition = edition;
+    compact = new RankColumns(this, false);
+    expanded =
+        league.basketball() && metric == Metric.TABLE ? new RankColumns(this, true) : compact;
   }
 
   static void paginate(List<Page> pages, String group, List<Row> rows) {

@@ -21,7 +21,12 @@ final class DirectoryReports {
     for (int i = 0; i < ui.rows.size(); i++) {
       Row r = ui.rows.get(i);
       if (prior.game != null && r.game != null && prior.game.key.equals(r.game.key)
-          || prior.subject != null && r.subject != null && prior.subject.key.equals(r.subject.key)
+          || prior.subject != null
+              && r.subject != null
+              && prior.subject.key.equals(r.subject.key)
+              && (prior.subject.team != null
+                  || prior.subject.player != null
+                  || prior.name.equals(r.name))
           || prior.subject == null && prior.game == null && prior.name.equals(r.name)) {
         ui.screen.cursor = i;
         return;
@@ -58,7 +63,7 @@ final class DirectoryReports {
       return;
     } else {
       if (ArchiveSearch.year(q) > 0) ui.open(View.SEARCH);
-      else ui.read(View.SEARCH, f -> f.explorer().search(q));
+      else ui.read(View.SEARCH, f -> f.explorer().search(SearchChoices.phrase(q)));
       ui.screen.text = q;
     }
     ui.rebuild();
@@ -67,15 +72,25 @@ final class DirectoryReports {
   void search(Screen s) {
     ui.title = ui.t("搜索", "Search");
     ui.caption = s.text;
-    ui.action(Icon.SEARCH, ui.t("编辑原词", "Edit search"), "", () -> ui.wantsKeyboard = true);
-    String q = Subject.fold(s.text);
+    ui.action(
+        Icon.SEARCH,
+        ui.t("编辑原词", "Edit search") + "   ·   " + s.text,
+        s.error
+            ? ui.t("当前可查本机内容", "Offline · device results")
+            : s.query == null
+                ? ui.t("本地历史索引", "Archive index")
+                : s.data == null
+                    ? ui.t("正在补充网络结果", "Searching online")
+                    : ui.t("网络检索完成", "Online results included"),
+        () -> ui.wantsKeyboard = true);
+    String term = SearchChoices.phrase(s.text);
+    String q = Subject.fold(term);
     if (q.isEmpty()) return;
     boolean edition = ArchiveSearch.year(s.text) > 0;
     Set<String> shown = new HashSet<>();
     if (!edition) localSubjects(q, shown);
-    int local = ui.rows.size();
+    SearchChoices.historic(ui, term);
     if (s.data != null) for (Subject item : s.data.people) if (shown.add(item.key)) ui.entity(item);
-    int remote = ui.rows.size() - local;
     Set<String> matches = new HashSet<>();
     if (!edition)
       for (List<Match> group :
@@ -87,12 +102,7 @@ final class DirectoryReports {
               && Subject.fold(ui.pair(m) + " " + m.home.en + " " + m.away.en).contains(q)
               && matches.add(m.key)) ui.game(m);
     archive.find(s, matches);
-    ui.caption =
-        s.text
-            + "   ·   "
-            + ui.t("本机 ", "Device ")
-            + (ui.rows.size() - 1 - remote)
-            + (s.data == null ? "" : "   " + ui.t("网络 +", "Online +") + remote);
+    SearchChoices.arrange(ui, s);
     if ((s.data != null || s.query == null) && ui.rows.size() == 1)
       ui.info(
           Icon.INFO,
@@ -140,6 +150,19 @@ final class DirectoryReports {
     ui.title = item.name(d.english);
     ui.caption = item.meta(d.english);
     boolean follows = d.library.has(item);
+    if (d.desk.atOrigin())
+      ui.action(
+          Icon.RETURN,
+          ui.t("回到原比赛", "Back to original game"),
+          "",
+          () -> d.desk.origin(System.currentTimeMillis()));
+    Directory.Entry shown = d.directory.current;
+    if (shown != null
+        && (shown.careerYear > 0 || shown.squadEdition > 0)
+        && new Subject(shown.league, shown.team, shown.athlete).key.equals(item.key)) {
+      ProfilePeriod.actions(d, shown, item);
+      return;
+    }
     if (item.player != null
         && d.directory.current != null
         && d.directory.current.athlete == item.player
@@ -174,6 +197,12 @@ final class DirectoryReports {
             ui.t("打开档案", "Open profile"),
             ui.t("资料、历年表现与荣誉", "Bio, seasons and honours"),
             () -> d.visit(item));
+      if (same && item.player != null)
+        ui.action(
+            Icon.PEOPLE,
+            ui.t("加入球员对比", "Compare players"),
+            d.data.comparison.hint(),
+            () -> d.data.comparison.fromProfile(current));
       if (item.player != null) {
         ui.action(
             Icon.PULSE,
@@ -263,11 +292,10 @@ final class DirectoryReports {
     }
     if (s.data == null) return;
     for (Match m : s.data.games) {
-      if (!match && BracketView.scoreOnly(m)) {
+      if (!match && BracketView.scoreOnly(m) && !ViewerPlayback.hidden(d, m)) {
         String note =
             BracketView.date(m, d.english, false)
-                + "   ·   "
-                + m.context.label(d.english)
+                + m.context.suffix(d.english)
                 + "   ·   "
                 + BracketView.resultLabel(m, d.english);
         ui.row(Icon.BALL, ui.pair(m), note, m.displayScore(), null).game = m;
@@ -331,10 +359,6 @@ final class DirectoryReports {
         for (Match.Side side : detail.sides)
           for (Match.Player p : side.players)
             if (p.id.equals(who.player.id) && p.stats.length >= 3) {
-              String stats =
-                  nba
-                      ? "PTS " + p.stats[0] + "   REB " + p.stats[1] + "   AST " + p.stats[2]
-                      : "G " + p.stats[0] + "   A " + p.stats[1] + "   SH " + p.stats[2];
               int v = target == null ? -1 : Milestone.progress(nba, p, target);
               String remaining = "";
               if (v >= 0) {
@@ -344,7 +368,9 @@ final class DirectoryReports {
                         ? ui.t("已达成", "Reached")
                         : left + ui.t(target.equals("TD") ? " 项待达标" : " 待完成", " to go");
               }
-              ui.info(Icon.LIVE, stats, ui.pair(s.game), remaining);
+              ui.row(Icon.LIVE, ui.t("本场表现", "This game"), ui.pair(s.game), remaining, null)
+                      .metrics =
+                  ProfileLabels.box(nba, p);
               for (Analysis.Play play : detail.analysis.plays)
                 if (play.athlete.equals(p.id) && play.points > 0) involved.add(play);
             }
@@ -364,6 +390,13 @@ final class DirectoryReports {
       }
       if (s.data.logs.isEmpty()) ui.info(Icon.INFO, ui.t("暂无近况", "No game log"), "ESPN", "");
       for (Explorer.Appearance item : s.data.logs) {
+        String id = item.league == null ? "" : item.league.key + ":" + item.id;
+        if (d.library.playback.protectedScore(id, item.start)
+            || d.library.playback.delayed(d.boards.match(id))) {
+          ui.info(
+              Icon.SHIELD, Dates.full(item.start, d.english), ui.t("已隐藏赛果", "Result hidden"), "");
+          continue;
+        }
         String competition =
             item.league == null ? item.competition : item.league.compact(d.english);
         String label =
@@ -376,9 +409,10 @@ final class DirectoryReports {
             ui.row(
                 Icon.HISTORY,
                 label,
-                competition + "    " + item.statistics,
+                competition,
                 item.result,
                 item.league == null ? null : () -> locate(item.league, item.id, item.start));
+        r.metrics = item.metrics;
         if (item.league != null) r.game = d.boards.match(item.league.key + ":" + item.id);
       }
     }

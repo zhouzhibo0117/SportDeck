@@ -115,7 +115,9 @@ def main():
         print("Update check:", outcome)
     keys("BACK", "BACK")
     home = text("returned")
-    require("Home" in home or "赛场" in home, "Back did not restore Home")
+    require(all(tab in home for tab in ("比赛", "发现", "数据", "关注"))
+            or all(tab in home for tab in ("Games", "Discover", "Data", "Following")),
+            "Back did not restore the four main tabs")
     print(f"PASS: SportDeck {version}, About, updates and Back")
 
 

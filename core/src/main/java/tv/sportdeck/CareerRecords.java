@@ -65,11 +65,16 @@ final class CareerRecords {
                 false,
                 false,
                 nba ? Side.CLUB : side(names, teamId, field(side, "logo"), competition)));
-        if (nba) statsBySeason.attach(row, out.get(out.size() - 1));
+        Season record = out.get(out.size() - 1);
+        record.teamId = teamId;
+        record.combined = combined(row);
+        record.period = SeasonTotals.period(row);
+        if (nba) statsBySeason.attach(row, record);
       }
       break;
     }
     Collections.sort(out, (a, b) -> Integer.compare(b.year, a.year));
+    SeasonTotals.combine(out, nba);
     if (nba) statsBySeason.finish(out);
     return out;
   }
@@ -106,8 +111,11 @@ final class CareerRecords {
   }
 
   private static boolean combined(JSONObject row) {
-    return field(row, "teamId").isEmpty()
-        && field(row, "teamSlug").matches("[0-9]{4}-[0-9]{2,4} +Totals");
+    String id = field(row, "teamId");
+    return (id.isEmpty() || id.equals("0") || id.equals("-1"))
+        && field(row, "teamSlug")
+            .trim()
+            .matches("(?i)([0-9]{4}-[0-9]{2,4} +Totals|TOT|[2-9] ?(TM|Teams))");
   }
 
   private static String key(JSONObject row) {
@@ -146,50 +154,14 @@ final class CareerRecords {
   }
 
   void attach(JSONObject source, Season row) {
-    String[] result = values(source.optJSONArray("stats"), totals.get(key(source)), true);
-    if (result != null) row.cumulative = copy(row, result);
-  }
-
-  private Season copy(Season row, String[] cells) {
-    return new Season(
-        row.year,
-        row.label,
-        row.team,
-        row.zh,
-        row.competition,
-        cells,
-        row.complete,
-        row.active,
-        row.side);
+    JSONArray counts = totals.get(key(source));
+    String[] result = values(source.optJSONArray("stats"), counts, true);
+    row.made = SeasonTotals.number(get(counts, sum, "FGM"));
+    row.attempted = SeasonTotals.number(get(counts, sum, "FGA"));
+    if (result != null) row.cumulative = SeasonTotals.copy(row, result);
   }
 
   void finish(List<Season> rows) {
-    Set<Integer> merged = new HashSet<>();
-    for (Season row : rows)
-      if (row.team.matches("[0-9]{4}-[0-9]{2,4} +Totals")) merged.add(row.year);
-    if (!merged.isEmpty()) {
-      for (ListIterator<Season> it = rows.listIterator(); it.hasNext(); ) {
-        Season row = it.next();
-        if (!merged.contains(row.year)) continue;
-        if (!row.team.matches("[0-9]{4}-[0-9]{2,4} +Totals")) {
-          it.remove();
-          continue;
-        }
-        Season full =
-            new Season(
-                row.year,
-                row.label,
-                "Multiple teams",
-                "多队合计",
-                "nba",
-                row.values,
-                false,
-                false,
-                Side.CLUB);
-        full.cumulative = row.cumulative == null ? null : copy(full, row.cumulative.values);
-        it.set(full);
-      }
-    }
     if (careerAvg == null || rows.isEmpty()) return;
     Season first = rows.get(0);
     first.career = values(careerAvg, careerTotal, false);

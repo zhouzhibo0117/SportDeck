@@ -53,6 +53,7 @@ final class WatchDiscovery {
   }
 
   void start() {
+    deck.library.playback.returned(deck);
     updates.start();
   }
 
@@ -63,6 +64,7 @@ final class WatchDiscovery {
       reset();
       directory.stop();
       recent.clear();
+      deck.video.offers.clear();
       schedule = null;
       rules = active;
     }
@@ -81,11 +83,14 @@ final class WatchDiscovery {
     }
     if (offer != null && !offer.fresh()) {
       recent.remove(key);
+      deck.video.offers.remove(key);
       offer = null;
       deck.video.available("");
     }
     if (target.isEmpty() || now < retryAt || reader != null || directory.busy()) return;
     retryAt = now + 45000;
+    deck.video.checking = target;
+    deck.video.checkingUntil = System.currentTimeMillis() + 12000;
     // Skip transient selections during fast D-pad repeats.
     ui.postDelayed(this::load, 180);
   }
@@ -196,6 +201,10 @@ final class WatchDiscovery {
     retryAt = found.found + 42000;
     if (retryAt > now) ui.postDelayed(redraw, retryAt - now);
     ui.postDelayed(redraw, Math.max(1, found.found + LiveTuning.TTL - now));
+    deck.video.offers.keySet().retainAll(recent.keySet());
+    deck.video.offers.put(
+        found.game.key, System.currentTimeMillis() + found.found + LiveTuning.TTL - now);
+    deck.video.checking = "";
     deck.video.available(found.game.key);
   }
 
@@ -208,7 +217,7 @@ final class WatchDiscovery {
           activity,
           offer,
           m,
-          deck.boards.fetched(m.league),
+          deck.boards.observedAt(GameTimeline.latest(deck, m)),
           m.teamAt(0).name(deck.english) + "  ·  " + m.teamAt(1).name(deck.english),
           deck.english,
           deck);
@@ -228,6 +237,7 @@ final class WatchDiscovery {
     offer = null;
     retryAt = 0;
     key = "";
+    deck.video.checking = "";
     deck.video.available("");
   }
 
@@ -238,6 +248,7 @@ final class WatchDiscovery {
     if (watching) ui.postDelayed(recent::clear, LiveTuning.TTL);
     else {
       recent.clear();
+      deck.video.offers.clear();
       schedule = null;
     }
     watching = false;

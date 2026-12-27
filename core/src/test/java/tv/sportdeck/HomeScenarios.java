@@ -104,7 +104,7 @@ final class HomeScenarios {
       new DeckPainter(canvas, d, data.now).draw();
     }
     d.mode = 0;
-    press(UP, RIGHT, OK);
+    press(UP, DOWN, OK);
     check(d.page == Deck.Page.SCHEDULE && d.filter == 0, "Games ignores the Home filter");
     for (Match m : all)
       check(
@@ -123,6 +123,14 @@ final class HomeScenarios {
     wall.input(NEXT, data.now);
     check(wall.selected(wall.list()) == 6, "Second page starts on its first game");
     Match focused = wall.current();
+    wall.input(BACK, data.now);
+    check(wall.navigation && wall.nav == 0, "Back to tabs from any later wall page");
+    wall.input(OK, data.now);
+    check(!wall.navigation && wall.hero() == focused, "return to exact wall slot");
+    wall.input(BACK, data.now);
+    wall.input(BACK, data.now);
+    check(!wall.navigation && wall.selected(wall.list()) == 0, "Back again reaches first page");
+    wall.input(NEXT, data.now);
     wall.input(UP, data.now);
     check(!wall.navigation && wall.selected(wall.list()) == 3, "Up returns to the previous row");
     wall.input(DOWN, data.now);

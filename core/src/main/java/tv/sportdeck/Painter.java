@@ -39,8 +39,8 @@ abstract class Painter {
   }
 
   final String phaseLabel(Match m) {
-    if (m.state == Match.State.PRE) return m.status(en);
-    return phase(m, false);
+    if (ViewerDesk.overdue(m, now)) return t("等待开赛信息", "Awaiting start");
+    return m.state == Match.State.PRE ? m.status(en) : phase(m, false);
   }
 
   static int alpha(int value, int a) {
@@ -56,11 +56,11 @@ abstract class Painter {
 
   void text(
       String msg, float x, float y, float max, float size, boolean bold, int align, int color) {
-    TextFit.line(s, msg, x, y, max, size, bold, align, color);
+    TextFit.line(s, msg, x, y, max, ViewerType.size(d, size), bold, align, color);
   }
 
   void playerLabel(String name, float x, float y, float width, float size, int align) {
-    TextFit.twoLines(s, name, x, y, width, size, align, ink, size * .9f);
+    TextFit.twoLines(s, name, x, y, width, ViewerType.size(d, size), align, ink, size * .9f);
   }
 
   void teamLabel(String name, float x, float y, float width, float size, int color) {
@@ -68,7 +68,8 @@ abstract class Painter {
   }
 
   void teamLabel(String name, float x, float y, float width, float size, int align, int color) {
-    TextFit.twoLines(s, name, x, y, width, size, align, color, Math.max(22, size * .72f));
+    TextFit.twoLines(
+        s, name, x, y, width, ViewerType.size(d, size), align, color, Math.max(22, size * .72f));
   }
 
   void mid(String v, float x, float y, float w, float size, int color) {
@@ -143,7 +144,7 @@ abstract class Painter {
     if (label == null || label.isEmpty()) return;
     float side = size * 1.04f, gap = Math.max(7, size * .32f);
     float room = width - side - gap;
-    float measured = s.measure(label, size, bold);
+    float measured = s.measure(label, ViewerType.size(d, size), bold);
     float length = Math.min(room, measured);
     float left = x - (align + 1) * .5f * (length + side + gap);
     if (d.animated() && (icon == Icon.LIVE || icon == Icon.WATCH))
@@ -260,8 +261,7 @@ abstract class Painter {
 
   void playerPortrait(League league, Match.Player player, float x, float y, int size) {
     disc(x, y, size * .5f, blend(card, blue, .10f));
-    if (player == null || portrait(league, player, x, y, size) != Portrait.READY)
-      Icon.JERSEY.draw(s, x, y, size * .74f, blue);
+    ViewerType.player(this, league, player, x, y, size);
   }
 
   Portrait portrait(League l, Match.Player player, float cx, float cy, float size) {
@@ -279,6 +279,11 @@ abstract class Painter {
 
   void badge(Match.Team team, float x, float y, float size) {
     badge(team, x, y, size, size);
+  }
+
+  // A portrait can be opaque white even in night mode. Keep the entire crest on the panel.
+  void badgeBesidePortrait(Match.Team team, float x, float y, float radius, float size) {
+    badge(team, x + radius + 8 + size / 2, y + radius - size / 2, size);
   }
 
   void badge(Match.Team team, float x, float y, float widthLimit, float size) {
@@ -302,13 +307,9 @@ abstract class Painter {
       } else disc(x, y, size * .46f, blend(card, team.color, .21f));
       float width = size * .79f, font = size * .31f;
       String abbr = team.abbr;
-      if (abbr.isEmpty() || abbr.codePointCount(0, abbr.length()) > 4) {
-        String name = team.en.isEmpty() ? team.name(en) : team.en;
-        abbr =
-            name.substring(
-                    0,
-                    name.offsetByCodePoints(0, Math.min(3, name.codePointCount(0, name.length()))))
-                .toUpperCase(Locale.ROOT);
+      if (abbr.isEmpty() || abbr.equals("–") || abbr.codePointCount(0, abbr.length()) > 5) {
+        Icon.JERSEY.draw(s, x, y, size * .59f, team.former ? WHITE : ink);
+        return;
       }
       float measured = s.measure(abbr, font, true);
       if (measured > width) font *= .95f * width / measured;
@@ -363,6 +364,7 @@ abstract class Painter {
   }
 
   String phase(Match m, boolean full) {
+    if (ViewerDesk.overdue(m, now)) return t("待确认", "Pending");
     if (m.state == Match.State.PRE)
       return full ? Dates.kickoff(m.start, now, en) : Dates.format(m.start, "HH:mm");
     if (d.boards.stale(m, now) && (m.live() || m.state == Match.State.PAUSED))
@@ -386,8 +388,7 @@ abstract class Painter {
   String sync(Match m) {
     if (d.archived()) return t("历史赛果  ·  ", "Result  ·  ") + Dates.stamp(m.start, en);
     if (d.page == Deck.Page.SCHEDULE && d.timeline.period != null) {
-      if (d.timeline.pending > 0) return t("正在更新", "Updating");
-      if (d.timeline.failed > 0) return t("更新不完整", "Partial data");
+      if (d.timeline.pending + d.timeline.failed > 0) return d.timeline.progress();
       if (d.timeline.received > 0) return freshness(d.timeline.received);
     }
     if (d.page == Deck.Page.RANKINGS) {
@@ -444,16 +445,17 @@ abstract class Painter {
   }
 
   void footer(Icon icon, String note, Hint... hints) {
-    if (d.navigation
-        && (d.studio.screen == null || d.studio.atRoot())
-        && d.directory.current == null) {
+    if (d.tabs.focused()) {
       hints = NavigationHints.forTab(d);
     }
+    hints = ViewerType.shortcuts(this, hints);
+    float hintSize = d.browse.large ? 27 : 24;
     FooterNote caption = note.isEmpty() ? null : new FooterNote(s, d, icon, note, muted);
     float x = 88;
     float limit = 1828 - (caption == null ? 0 : caption.width) - 64;
     float requested = 0;
-    for (Hint hint : hints) if (hint != null) requested += s.measure(hint.label, 24, false) + 87;
+    for (Hint hint : hints)
+      if (hint != null) requested += s.measure(hint.label, hintSize, false) + 87;
     float scale = Math.min(1, (limit - x + 30) / Math.max(requested, 1));
     for (Hint hint : hints) {
       if (hint == null) continue;
@@ -462,8 +464,8 @@ abstract class Painter {
       if (hint.key == Icon.OK) mid("OK", x + keyW / 2, 1004, keyW - 5, 20 * scale, ink);
       else hint.key.draw(s, x + keyW / 2, 1004, 28 * scale, ink);
       x += 57 * scale;
-      float width = s.measure(hint.label, 24 * scale, false);
-      text(hint.label, x, 1004, width + 2, 24 * scale, false, LEFT, muted);
+      float width = s.measure(hint.label, hintSize * scale, false);
+      text(hint.label, x, 1004, width + 2, hintSize * scale, false, LEFT, muted);
       x += width + 30 * scale;
     }
     if (caption != null) s.footerNote(caption);

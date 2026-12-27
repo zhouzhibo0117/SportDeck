@@ -157,23 +157,11 @@ final class BrowseActions {
     List<Rankings.Row> all = new ArrayList<>();
     for (Rankings.Page page : b.ranking.pages) if (page.group.equals(group)) all.addAll(page.rows);
     int at = all.indexOf(ref);
+    StandingLines lines = new StandingLines(d, ref, group);
     for (int j = 0; j < all.size(); j++) {
       Rankings.Row row = all.get(j);
-      if (Math.abs(j - at) > 1
-          && (row.zone.isEmpty() || j > 0 && row.zone.equals(all.get(j - 1).zone))) continue;
-      String diff = "";
-      try {
-        if (b.league.basketball()) diff = t("胜差  ", "GB  ") + row.cells[3];
-        else {
-          int gap = Integer.parseInt(row.cells[7]) - Integer.parseInt(ref.cells[7]),
-              games = Integer.parseInt(ref.cells[0]) - Integer.parseInt(row.cells[0]);
-          diff =
-              String.format(Locale.US, "  %+d", gap)
-                  + t(" 分", " pts")
-                  + (games > 0 ? "  " + games + t(" 场少赛", " in hand") : "");
-        }
-      } catch (NumberFormatException ignored) {
-      }
+      if (Math.abs(j - at) > 1 && !lines.boundary(all, j)) continue;
+      String diff = lines.distance(row);
       if (row == ref) menu.cursor = menu.items.size();
       menu.add(
               Icon.SHIELD,
@@ -193,9 +181,11 @@ final class BrowseActions {
           .team(row.team)
           .rank(row.rank)
           .current(row == ref)
-          .detail(zone(row.zone))
+          .detail(lines.context(row, zone(row.zone)))
           .value(diff.trim());
     }
+    menu.add(Icon.EXPAND, t("查看完整榜单", "Full ranking"), () -> d.data.ranks.expand(ref));
+    lines.actions();
   }
 
   void move(int dx, int dy, int pg, boolean ok, long now) {

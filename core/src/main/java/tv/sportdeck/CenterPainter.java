@@ -108,7 +108,7 @@ final class CenterPainter extends Painter {
     float extra = h - 217, glyph = y + 50 + extra * .31f;
     if (active) s.movable(row.icon, x + 51, glyph, 39, accent);
     else row.icon.draw(s, x + 51, glyph, 39, accent);
-    left(status(row), x + 84, glyph, 216, 24, active ? ink : accent);
+    left(status(row), x + 84, glyph, 216, 24, active ? ink : muted);
     float title = y + 116 + extra * .6f;
     left(row.name, x + 32, title, 311, 36, ink);
     text(row.note, x + 32, y + 172 + extra * .76f, w - 64, 25, false, LEFT, muted);
@@ -164,8 +164,7 @@ final class CenterPainter extends Painter {
       if (who.player != null) {
         disc(x, cy, radius + 2, blend(card, color, .43f));
         disc(x, cy, radius, card);
-        if (portrait(who.league, who.player, x, cy, radius * 1.6f) != Portrait.READY)
-          Icon.JERSEY.draw(s, x, cy, radius * 1.1f, color);
+        ViewerType.player(this, who.league, who.player, x, cy, radius * 1.6f);
       } else if (who.team != null) badge(who.team, x, cy, radius * 1.6f);
       else Icon.CUP.draw(s, x, cy, radius * 1.1f, color);
     }

@@ -15,12 +15,13 @@ final class PlayerHud {
   final SideScores scores;
   final FeedMotion motion;
   private final BoardFonts fonts;
-  private final VideoSelection selection;
+  private VideoSelection selection;
+  private final WatchSession session;
   private final boolean en, dark;
   private final int w, h;
   private final LinearLayout card, picker;
   private final TextView heading, subtitle, title, hint;
-  private final LiveTuning tuning;
+  private LiveTuning tuning;
   private final View bar;
   private long pauseStart = -1;
   private final Runnable timer = this::clock;
@@ -39,7 +40,9 @@ final class PlayerHud {
       VideoSelection selection,
       LiveTuning tuning,
       boolean english,
-      boolean dark) {
+      boolean dark,
+      WatchSession session) {
+    this.session = session;
     fonts = BoardFonts.get(activity.getAssets());
     this.tuning = tuning;
     this.selection = selection;
@@ -52,7 +55,7 @@ final class PlayerHud {
     surface = new SurfaceView(activity);
     screen.addView(surface, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
     boolean animated = activity.getIntent().getBooleanExtra("motion", false);
-    scores = new SideScores(activity, screen, surface, en, dark, animated);
+    scores = new SideScores(activity, screen, surface, en, dark, animated, session);
     card = column();
     card.setPadding(w / 21, h / 36, w / 24, h / 24);
     GradientDrawable fade =
@@ -76,7 +79,7 @@ final class PlayerHud {
     title.setText(en ? "Live feeds" : "切换信号");
     title.setPadding(w / 95, 0, 0, h / 65);
     picker.addView(title);
-    rows = new TextView[Math.min(7, selection.labels.size())];
+    rows = new TextView[7];
     details = new TextView[rows.length];
     marks = new TextView[rows.length];
     normal = new GradientDrawable[rows.length];
@@ -86,7 +89,8 @@ final class PlayerHud {
     for (int i = 0; i < rows.length; i++) {
       normal[i] = round(dark ? 0xff24344a : 0xffe5ebf3, h * .016f);
       active[i] = round(dark ? 0xfff7faff : 0xff142843, h * .016f);
-      TextView row = text(.026f, ink, false);
+      TextView row = text(.022f, ink, false);
+      row.setMaxLines(2);
       row.setPadding(0, 0, w / 130, 0);
       LinearLayout.LayoutParams box = new LinearLayout.LayoutParams(-1, h / 15);
       box.setMargins(0, h / 210, 0, h / 210);
@@ -110,11 +114,11 @@ final class PlayerHud {
     picker.addView(hint);
     FrameLayout.LayoutParams box =
         new FrameLayout.LayoutParams(
-            (int) (w * (en ? .396f : .338f)), -2, Gravity.END | Gravity.CENTER_VERTICAL);
+            (int) (w * (en ? .452f : .396f)), -2, Gravity.END | Gravity.CENTER_VERTICAL);
     box.rightMargin = w / 24;
     picker.setVisibility(View.GONE);
     screen.addView(picker, box);
-    if (selection.labels.size() > 7) {
+    {
       int track = (h / 15 + 2 * (h / 210)) * rows.length;
       FrameLayout.LayoutParams scroll =
           new FrameLayout.LayoutParams(
@@ -125,6 +129,16 @@ final class PlayerHud {
       bar.setVisibility(View.GONE);
       screen.addView(bar, scroll);
     }
+  }
+
+  void bind(VideoSelection feeds, LiveTuning urls) {
+    close();
+    hide();
+    selection = feeds;
+    tuning = urls;
+    int track = (h / 15 + 2 * (h / 210)) * rows.length;
+    bar.getLayoutParams().height = Math.max(h / 27, track * 7 / feeds.labels.size());
+    bar.requestLayout();
   }
 
   private LinearLayout column() {
@@ -186,7 +200,8 @@ final class PlayerHud {
         en
             ? "     ↑ Feeds   ↓ Score   ←→ Other games   OK Pause / resume   Back Scores"
             : "     ↑ 选源   ↓ 比分   ←→ 旁场   确定 暂停 / 继续   返回 比分页";
-    info(title, selection.display(index, en) + "    " + selection.quality(index) + hint, !paused);
+    String measured = selection.decodedSize(index);
+    info(title, (measured.isEmpty() ? tr("未实测", "Unmeasured") : measured) + hint, !paused);
     showClock = paused;
     if (paused) clock();
   }
@@ -201,14 +216,12 @@ final class PlayerHud {
     String stage =
         restoring
             ? (en ? "Restoring feed" : "正在恢复线路")
-            : decoding
-                ? (en ? "Waiting for first frame" : "等待首帧")
-                : (en ? "Finding feed" : "正在找信号");
+            : decoding ? (en ? "Loading video" : "正在加载画面") : (en ? "Finding feed" : "正在找信号");
     String back =
         current < 0
             ? (en ? "Back Scores" : "返回 比分")
             : decoding ? (en ? "Back Restore" : "返回 原线路") : (en ? "Back Cancel" : "返回 取消切换");
-    String line = selection.display(target, en) + "    ·    " + back;
+    String line = selection.name(target, en) + "    ·    " + back;
     info(stage, line, false);
     long start = android.os.SystemClock.elapsedRealtime();
     wait =
@@ -292,7 +305,7 @@ final class PlayerHud {
     int count = selection.labels.size();
     int offset = VideoSelection.firstVisible(selected, count);
     boolean outside = current >= 0 && (current < offset || current >= offset + rows.length);
-    String suffix = outside ? "     ✓  " + selection.display(current, en) : "";
+    String suffix = outside ? "     ✓  " + selection.name(current, en) : "";
     title.setText(
         (en ? "Live feeds" : "切换信号")
             + (count > 7 ? "    " + (selected + 1) + " / " + count : "")
@@ -303,15 +316,23 @@ final class PlayerHud {
       bar.setVisibility(View.VISIBLE);
     }
     for (int i = 0; i < rows.length; i++) {
+      ((View) rows[i].getParent()).setVisibility(i < count ? View.VISIBLE : View.GONE);
+      if (i >= count) continue;
       int index = i + offset;
       TextView row = rows[i];
       boolean focus = selected == index;
-      String name = selection.display(index, en);
+      String name =
+          session.viewer.feeds.name(
+              session.current.match.key, selection.labels.get(index), en, now);
       row.setText(name);
       marks[i].setText(current == index ? (pauseStart >= 0 ? "Ⅱ" : "▶") : "");
       boolean missing = selection.unavailable(index, now);
       details[i].setText(
-          selection.rowStatus(tuning, index, current, pauseStart >= 0, en, now, focus));
+          index == current
+              ? (pauseStart >= 0 ? tr("暂停", "Paused") : tr("播放中", "Playing"))
+              : selection.unavailable(index, now)
+                  ? selection.rowStatus(tuning, index, current, false, en, now, focus)
+                  : selection.status(tuning, index, current, false, en, now));
       row.setTypeface(fonts.face(focus ? TypeStyle.LABEL : TypeStyle.BODY));
       row.setTextColor(focus == dark ? 0xff101c2e : 0xfff7faff);
       details[i].setTextColor(row.getCurrentTextColor());
@@ -357,7 +378,7 @@ final class PlayerHud {
         selection.unavailable(index, android.os.SystemClock.elapsedRealtime())
             ? tr("线路暂不可用", "Feed temporarily unavailable")
             : tr("切换未完成", "Feed unavailable"),
-        tr("保留当前信号   ", "Keeping   ") + selection.display(current, en),
+        tr("保留当前信号   ", "Keeping   ") + selection.name(current, en),
         true);
   }
 

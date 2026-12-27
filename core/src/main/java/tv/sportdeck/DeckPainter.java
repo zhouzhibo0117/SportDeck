@@ -91,20 +91,22 @@ public final class DeckPainter extends Painter {
   }
 
   private static final Icon[] NAV = {
-    Icon.ARENA, Icon.CALENDAR, Icon.SPARK, Icon.INSIGHTS, Icon.STAR, Icon.CENTER_HUB
+    Icon.ARENA, Icon.CALENDAR, Icon.SPARK, Icon.INSIGHTS, Icon.STAR
   };
 
   private float navWidth() {
-    return 2 * (960 - TabNavigation.edge(en, 0)) + 12;
+    return 2 * (960 - d.tabs.x(0)) + 12;
   }
 
   private void header(boolean over) {
-    s.brand(
-        ink,
-        (d.page != HOME || d.studio.atRoot())
-            && (!s.compactDisplay() || 960 - navWidth() / 2 - 392 >= 48));
+    s.brand(ink, false);
+    if (d.tabs.selected() >= 0) {
+      control(343, 55, 76, 68, 34, over);
+      Icon.UP.draw(s, 363, 89, 21, muted);
+      Icon.SEARCH.draw(s, 390, 89, 30, ink);
+    }
     boolean center = d.studio.atRoot();
-    if (d.page == HOME && !center) {
+    if ((d.page == HOME || d.page == SCHEDULE) && !center) {
       symbol(209, 89, Icon.LAYOUT, false, over);
       control(259, 55, 68, 68, 34, over);
       boolean filtered = !d.home.all();
@@ -114,20 +116,36 @@ public final class DeckPainter extends Painter {
     }
     float width = navWidth();
     control(960 - width / 2, 50, width, 78, 39, over);
-    String[] names = en ? NAV_EN : NAV_ZH;
-    for (int i = 0; i < NAV.length; i++) {
-      float step = TabNavigation.width(en, i);
-      float x = TabNavigation.edge(en, i) + step / 2;
-      boolean chosen = d.tabs.selected() == i;
+    for (int i : TabNavigation.TABS) {
+      float step = d.tabs.w(i);
+      float x = d.tabs.x(i) + step / 2;
+      boolean chosen = d.tabs.active(d.tabs.selected()) == i;
       if (chosen) s.box(x - step / 2, 56, step, 66, 33, ink);
       caption(
           chosen && i == 4 ? Icon.STARRED : NAV[i],
-          names[i],
-          x,
+          d.tabs.name(i),
+          i == 0 ? x - 13 : x,
           89,
-          step - 26,
+          step - (i == 0 ? 54 : 26),
           27,
           chosen ? bg : ink,
+          CENTER,
+          true,
+          d.navigation);
+      if (i == 0) Icon.DOWN.draw(s, x + 69, 89, 20, chosen ? bg : muted);
+    }
+    if (d.tabs.selected() >= 0) {
+      int x = TabNavigation.CENTER_X, w = TabNavigation.CENTER_W;
+      control(x, 55, w, 68, 34, over);
+      if (center) s.box(x, 55, w, 68, 34, ink);
+      caption(
+          Icon.CENTER_HUB,
+          d.tabs.name(TabNavigation.CENTER),
+          x + w / 2f,
+          89,
+          w - 24,
+          en ? 22 : 25,
+          center ? bg : ink,
           CENTER,
           true,
           d.navigation);
@@ -141,40 +159,44 @@ public final class DeckPainter extends Painter {
             : d.page == SCHEDULE
                 ? d.timeline.failed > 0
                 : updateFailed() || m != null && d.boards.stale(m, now);
-    // The right cluster keeps the time at a fixed position in either language.
-    if (!state.isEmpty()) {
-      int syncX = en ? 1632 : 1590;
-      float widthLeft = syncX - (960 + width / 2) - (en ? 10 : 18);
-      int color = stale ? red : muted;
-      Icon mark = stale ? Icon.WARNING : Icon.SYNC;
-      int pos = state.indexOf("  ");
-      if (pos > 0) {
-        caption(
-            mark,
-            state.substring(0, pos),
-            syncX,
-            71,
-            widthLeft,
-            en ? 18 : 20,
-            color,
-            RIGHT,
-            true,
-            false);
-        text(state.substring(pos).trim(), syncX, 101, widthLeft, 20, false, RIGHT, color);
-      } else caption(mark, state, syncX, 89, widthLeft, en ? 18 : 21, color, RIGHT, true, false);
+    // Screens without the global tools have space for the full update status.
+    boolean fullStatus = d.tabs.selected() < 0 && !state.isEmpty();
+    if (fullStatus) {
+      int split = state.indexOf("  ");
+      int tint = stale ? red : muted;
+      caption(
+          stale ? Icon.WARNING : Icon.SYNC,
+          split < 0 ? state : state.substring(0, split),
+          1590,
+          split < 0 ? 89 : 71,
+          187,
+          20,
+          tint,
+          RIGHT,
+          true,
+          false);
+      if (split >= 0) right(state.substring(split).trim(), 1590, 102, 187, 20, tint);
     }
-    right(Dates.format(now, "HH:mm"), 1744, 89, en ? 99 : 130, en ? 31 : 35, ink);
+    boolean warn = stale && !fullStatus;
+    right(Dates.format(now, "HH:mm"), 1744, warn ? 72 : 89, 130, warn ? 29 : 34, ink);
+    if (warn) {
+      String warning = state.isEmpty() || state.contains("  ") ? t("更新延迟", "Delayed") : state;
+      caption(Icon.WARNING, warning, 1744, 107, 139, 19, red, RIGHT, true, false);
+    }
     symbol(1798, 89, Icon.GEAR, false, over);
     if (d.navigation) moveNavigationFocus();
   }
 
   void moveNavigationFocus() {
-    if (d.nav == Deck.FILTER) ring(259, 55, 68, 68, 34);
+    if (!d.tabs.focused()) return;
+    if (d.nav == TabNavigation.FIND) ring(343, 55, 76, 68, 34);
+    else if (d.nav == Deck.FILTER) ring(259, 55, 68, 68, 34);
     else if (d.nav == Deck.LAYOUT) ring(175, 55, 68, 68, 34);
+    else if (d.nav == TabNavigation.RECAP) ring(706, 176, 324, 66, 33);
     else if (d.nav == Deck.MANAGE_FOLLOWS) ring(1050, 176, 306, 66, 33);
     else if (d.nav == Deck.ALERTS) ring(1376, 176, 260, 66, 33);
     else if (d.nav == Deck.SECTIONS.size()) ring(1764, 55, 68, 68, 34);
-    else ring(TabNavigation.edge(en, d.nav), 56, TabNavigation.width(en, d.nav), 66, 33);
+    else ring(d.tabs.x(d.nav), 56, d.tabs.w(d.nav), 66, 33);
   }
 
   void moveRailFocus(int index) {
@@ -273,6 +295,8 @@ public final class DeckPainter extends Painter {
     else mid(score, 960, 347, 570, 144, ink);
     boolean live = m.live() && !d.boards.stale(m, now);
     String status = (live ? "" : Dates.compact(m.start, now, en) + "   ") + phaseLabel(m);
+    if (ViewerDesk.overdue(m, now))
+      status = t("原定 ", "Due ") + Dates.format(m.start, "HH:mm") + " · " + phaseLabel(m);
     float statusW = Math.min(510, s.measure(status, 27, true) + 84);
     fx.status(m, status, statusW, live);
     HeroActions row = new HeroActions(d, m, now);
@@ -292,7 +316,7 @@ public final class DeckPainter extends Painter {
     }
     caption(
         Icon.PULSE,
-        t("比赛详情", "Game Details"),
+        t("比赛详情", "Game details"),
         c - 13,
         cy,
         bw - 58,

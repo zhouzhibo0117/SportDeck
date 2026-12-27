@@ -283,6 +283,8 @@ final class LogoScenarios {
   int run() throws Exception {
     limits();
     checks += new CrestIndexScenarios().run();
+    checks += new PrizeScenarios().run(null);
+    checks += new ProfileMetricScenarios().run();
     historicCrests();
     highResolution();
     for (String url :

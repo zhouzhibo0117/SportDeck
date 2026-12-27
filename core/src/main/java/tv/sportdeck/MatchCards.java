@@ -18,8 +18,11 @@ final class MatchCards extends Painter {
       return;
     }
     int sel = d.railIndex(list), start = sel / 4 * 4;
-    heading(Icon.GRID, t("更多赛事", "More Games"), 88, 736, 880, 36, ink);
-    right((start / 4 + 1) + "  /  " + ((list.size() + 3) / 4), 1829, 736, 190, 25, muted);
+    boolean later = d.desk.priority(list.get(start), now) == 3;
+    heading(
+        Icon.GRID, later ? t("之后", "Later") : t("现在与今晚", "Now & tonight"), 88, 736, 315, 34, ink);
+    if (d.inRail() && !d.navigation)
+      caption(Icon.DOWN, t("比赛工具", "Game tools"), 1829, 736, 222, 25, muted, RIGHT, true, false);
     if (d.inRail() && !d.navigation && list.size() > 4) {
       if (start > 0) arrow(1550, 736, -1, .85f, ink);
       if (start + 4 < list.size()) arrow(1588, 736, 1, .85f, ink);
@@ -36,7 +39,7 @@ final class MatchCards extends Painter {
           fact.isEmpty() ? 1070 : 805,
           28,
           ink);
-      if (!fact.isEmpty()) right(fact, 1518, 736, 299, 24, blue);
+      if (!fact.isEmpty()) right(fact, 1518, 736, 299, 24, muted);
     }
     for (int k = start; k < Math.min(start + 4, list.size()); k++)
       card(
@@ -96,7 +99,9 @@ final class MatchCards extends Painter {
     if (live) s.liveEmphasis(active);
     if (large || live)
       caption(
-          statusIcon(m),
+          d.video.verified(m, now)
+              ? Icon.WATCH
+              : d.video.checking(m, now) ? Icon.SYNC : statusIcon(m),
           label,
           x + w - pad,
           top,
@@ -129,7 +134,7 @@ final class MatchCards extends Painter {
             - 18
             - scoreW
             - (pulse != null && (pulse.delta(0) != 0 || pulse.delta(1) != 0) ? 64 : 0);
-    CardNames.draw(s, m, en, large, x + pad + size + 17, firstY, room, ink);
+    CardNames.draw(s, m, en, large, x + pad + size + 17, firstY, room, ink, d.browse.large);
     for (int k = 0; k < 2; k++) {
       Match.Team team = m.teamAt(k);
       float cy = firstY + k * (large ? 91 : 68);
@@ -167,6 +172,15 @@ final class MatchCards extends Painter {
     if (d.page == SCHEDULE && d.timeline.period != null) {
       waiting = d.timeline.pending > 0 || d.timeline.received == 0 && d.timeline.failed == 0;
       failed = d.timeline.failed > 0;
+    }
+    if (d.page == SCHEDULE && d.timeline.followingOnly && !waiting && !failed) {
+      empty(
+          t("这段时间没有关注的比赛", "No followed games in this period"),
+          t("在筛选中关闭只看关注", "Turn off Only following in Filter"),
+          x,
+          y,
+          1080);
+      return;
     }
     if (d.page == SCHEDULE && d.timeline.archiveYear() > 0) {
       String year = BracketSeason.label(league, d.timeline.archiveYear());
@@ -211,6 +225,8 @@ final class MatchCards extends Painter {
         48,
         ink);
     if (d.page == FOLLOWING) {
+      control(706, 176, 324, 66, 33, false);
+      centered(Icon.HISTORY, t("我错过了什么", "Catch up"), 868, 209, 294, 26, ink);
       control(1050, 176, 306, 66, 33, false);
       centered(Icon.PEOPLE, t("管理关注", "Manage follows"), 1203, 209, 284, 26, ink);
       control(1376, 176, 260, 66, 33, false);
@@ -262,11 +278,7 @@ final class MatchCards extends Painter {
       if (active) fx.restore(m, box.x + 40, box.y + box.height - 12, box.width - 80);
     }
     if (d.navigation) {
-      footer(
-          syncIcon(d.current()),
-          sync(d.current()),
-          hint(Icon.DPAD, "移动", "Move"),
-          hint(Icon.OK, "打开", "Open"));
+      footer(syncIcon(d.current()), sync(d.current()));
     } else if (list.isEmpty()) {
       footer(
           syncIcon(null),
@@ -284,7 +296,8 @@ final class MatchCards extends Painter {
           hint(Icon.DPAD, "选择比赛", "Select game"),
           count == 3 && sel % 3 > 0
               ? hint(Icon.OK, "详情或交换主画面", "Details / swap")
-              : hint(Icon.OK, "比赛详情", "Game details"));
+              : hint(Icon.OK, "比赛详情", "Game details"),
+          d.cursor.deepWall() ? hint(Icon.RETURN, "回到顶栏", "Tabs") : null);
     }
   }
 
@@ -365,8 +378,12 @@ final class MatchCards extends Painter {
     rail.draw(d.filterFocus && d.timeline.bar < 0);
 
     if (!list.isEmpty())
-      right((start / 6 + 1) + "   /   " + ((list.size() + 5) / 6), 1828, 208, 260, 27, muted);
+      right((start / 6 + 1) + "   /   " + ((list.size() + 5) / 6), 1828, 208, 128, 24, muted);
     if (list.isEmpty()) noGames(1160, 520);
+    int here =
+        d.timeline.period != null && d.timeline.period.contains(now)
+            ? GameTimeline.boundary(list, now)
+            : -1;
     for (int i = start; i < Math.min(list.size(), start + 6); i++) {
       Match m = list.get(i);
       float y = 269 + (i - start) * 116;
@@ -375,6 +392,13 @@ final class MatchCards extends Painter {
         ring(495, y, 1337, 103, 23);
         new BoardEffects(s, d, now).restore(m, 528, y + 94, 1270);
       }
+      if (i == here || here == i + 1 && (here == list.size() || here == start + 6)) {
+        float line = i == here ? y - 6 : y + 109;
+        s.line(728, line, 1712, line, 3, blue);
+        s.box(1708, line - 14, 110, 28, 14, blue);
+        mid(t("现在", "Now"), 1763, line, 90, 20, bg);
+      }
+      Match after = d.timeline.moved(m);
       boolean all = d.filter == 0;
       float teamWidth = 325;
       if (all) left(m.league.compact(en), 521, y + 34, 175, 23, muted);
@@ -408,13 +432,26 @@ final class MatchCards extends Painter {
       teamLabel(m.teamAt(0).name(en), 1032, y + 52, teamWidth, 29, RIGHT, ink);
       badge(m.teamAt(0), 1080, y + 52, 72, 60);
       mid(
-          m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore(),
+          after != null
+              ? Dates.format(after.start, "MM/dd HH:mm")
+              : m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore(),
           1220,
           y + 36,
           195,
           37,
           ink);
-      centered(statusIcon(m), phaseLabel(m), 1220, y + 75, 195, 21, m.live() ? red : muted);
+      centered(
+          after != null
+              ? Icon.CALENDAR
+              : d.video.verified(m, now)
+                  ? Icon.WATCH
+                  : d.video.checking(m, now) ? Icon.SYNC : statusIcon(m),
+          after != null ? t("改期至 · 确认跳转", "Moved · OK") : phaseLabel(m),
+          1220,
+          y + 75,
+          195,
+          21,
+          m.live() ? red : muted);
       badge(m.teamAt(1), 1361, y + 52, 72, 60);
       teamLabel(m.teamAt(1).name(en), 1410, y + 52, 336, 29, ink);
       favoriteMark(m, 1785, y + 52, 16);
@@ -435,8 +472,8 @@ final class MatchCards extends Painter {
           Icon.CLOCK,
           t("当地时间", "Local time"),
           hint(Icon.UPDOWN, "选比赛", "Game"),
-          hint(Icon.LEFT, "赛事", "Leagues"),
-          list.size() > 6 ? hint(Icon.GRID, "频道键翻页", "CH ± Pages") : null,
+          hint(Icon.LEFT, "赛事", "Competitions"),
+          hint(Icon.RIGHT, "比赛工具", "Game tools"),
           hint(Icon.OK, "详情", "Details"));
   }
 

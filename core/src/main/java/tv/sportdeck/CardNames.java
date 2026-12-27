@@ -49,6 +49,7 @@ final class CardNames {
 
   static String nba(Match.Team t, boolean english) {
     String name = t.name(english);
+    if (t.id.indexOf('+') >= 0) return name;
     String[] current = english ? NICKNAMES : Catalog.NBA_NAMES;
     // Check the name itself. A franchise may have moved or changed its nickname.
     for (int i = 1; i < current.length; i++)
@@ -70,6 +71,39 @@ final class CardNames {
       return full;
     }
     switch (full) {
+      case "Liverpool":
+        return "Liverpool";
+      case "Paris Saint Germain":
+        return "PSG";
+      case "Athletic Club":
+        return "Athletic";
+      case "Borussia Dortmund":
+        return "Dortmund";
+      case "Bayern Munich":
+        return "Bayern";
+      case "Real Madrid":
+        return "Real Madrid";
+      case "Internazionale":
+        return "Inter";
+      case "Crystal Palace":
+        return "Palace";
+      case "Newcastle United":
+        return "Newcastle";
+      case "Nottingham Forest":
+        return "Nottm Forest";
+      case "Queens Park Rangers":
+        return "QPR";
+      case "Sheffield Wednesday":
+        return "Sheff Wed";
+      case "Sheffield United":
+        return "Sheff United";
+      case "West Bromwich Albion":
+        return "West Brom";
+      case "Atlético Madrid":
+      case "Atletico Madrid":
+        return "Atlético";
+      case "Bayer 04 Leverkusen":
+        return "Leverkusen";
       case "Manchester United":
         return "Man United";
       case "Manchester City":
@@ -87,28 +121,42 @@ final class CardNames {
       case "Borussia Mönchengladbach":
         return "M’gladbach";
       default:
-        String shortName = team.shortEn;
-        return shortName.trim().isEmpty()
-                || shortName.equals("null")
-                || shortName.length() > full.length()
-            ? full
-            : shortName;
+        // A provider may send initials, the name, or the full text for one club
+        // depending on the endpoint. Only reviewed forms are used as nicknames.
+        return full;
     }
   }
 
   static void draw(
       Surface s, Match m, boolean english, boolean large, float x, float y, float room, int color) {
+    draw(s, m, english, large, x, y, room, color, false);
+  }
+
+  static void draw(
+      Surface s,
+      Match m,
+      boolean english,
+      boolean large,
+      float x,
+      float y,
+      float room,
+      int color,
+      boolean zoom) {
     Match.Team a = m.teamAt(0), b = m.teamAt(1);
     String first = compact(a, m.nba(), english), second = compact(b, m.nba(), english);
-    if (first.equalsIgnoreCase(second)) {
+    if (Subject.fold(first).equals(Subject.fold(second))) {
       first = a.name(english);
       second = b.name(english);
     }
     int min = large ? 29 : 24, font = large ? 36 : 29;
+    if (zoom) {
+      min += 1;
+      font += 3;
+    }
     if (!m.nba()) {
-      first = fit(s, a, first, b, min, room);
-      second = fit(s, b, second, a, min, room);
-      if (first.equalsIgnoreCase(second)) {
+      first = fit(s, a, first, b, min, font, room, english);
+      second = fit(s, b, second, a, min, font, room, english);
+      if (Subject.fold(first).equals(Subject.fold(second))) {
         first = a.name(english);
         second = b.name(english);
       }
@@ -121,12 +169,24 @@ final class CardNames {
   }
 
   private static String fit(
-      Surface s, Match.Team team, String text, Match.Team other, int min, float room) {
+      Surface s,
+      Match.Team team,
+      String text,
+      Match.Team other,
+      int min,
+      int font,
+      float room,
+      boolean english) {
+    if (!english && !team.name(false).equals(team.en)) return text;
+    if (text.equals("Palace")
+        && team.en.equals("Crystal Palace")
+        && s.measure(team.en, font, true) <= room) return team.en;
+    // Apply the same width rule to reviewed short forms and provider labels on both sides.
     if (s.measure(text, min, true) <= room
         || team.abbr.equalsIgnoreCase(other.abbr)
         || team.abbr.length() < 2
         || team.abbr.length() > 5
-        || !text.equals(team.shortEn) && !text.equals(team.en)) return text;
+        || s.measure(team.abbr, min, true) > room) return text;
     return team.abbr;
   }
 }

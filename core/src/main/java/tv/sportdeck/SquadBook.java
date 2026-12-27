@@ -21,6 +21,9 @@ final class SquadBook {
   boolean players, anchored;
   int club, at, header = -1, letter, position;
 
+  String number = "";
+  private final List<Integer> applied = new ArrayList<>();
+
   SquadBook(DataHub hub) {
     this.hub = hub;
     d = hub.d;
@@ -121,6 +124,7 @@ final class SquadBook {
       if (letter != 0 && !entry.getKey().startsWith(initial)) continue;
       if (position != 0
           && ArchiveTools.position(league.basketball(), s.player.position) != position) continue;
+      if (!number.isEmpty() && !s.player.number.equals(number)) continue;
       if (!shown.add(s.key)) continue;
       if (anchor.equals(s.key)) at = rows.size();
       rows.add(s);
@@ -130,6 +134,8 @@ final class SquadBook {
 
   private void chooseClub(int n) {
     club = n;
+    number = "";
+    applied.clear();
     letter = position = 0;
     anchored = false;
     header = -1;
@@ -199,18 +205,19 @@ final class SquadBook {
       return position == 0
           ? t("全部位置", "All positions")
           : ArchiveTools.group(d, league.basketball(), position);
+    if (item == 3) return number.isEmpty() ? t("球衣号码", "Shirt no.") : "#" + number;
+    if (item == 4) return t("清除筛选", "Clear all");
     if (more()) {
       if (nextBatch()) return t("更多球队  ", "More  ") + Math.min(limit, count()) + "/" + count();
       return t("重试", "Retry")
           + (club == 0 && !failed.isEmpty() ? "  " + failed.size() + t(" 队", " teams") : "");
     }
-    if (club == 0 && count() > 0) return squads.size() + " / " + count() + t(" 队", " teams");
-    if (busy()) return t("正在加载", "Loading…");
-    int total = squads.get(team(club).id).size();
-    return (letter > 0 || position > 0 ? rows.size() + " / " : "") + total + t(" 人", " players");
+    return t("正在加载", "Loading…");
   }
 
   String empty() {
+    if (!applied.isEmpty())
+      return t("已载入名单中无匹配 · 确认撤销上次筛选", "No matches in loaded squads · OK to undo last filter");
     if (busy()) return t("正在加载阵容…", "Loading squads…");
     if (more())
       return nextBatch()
@@ -224,12 +231,21 @@ final class SquadBook {
     if (!players) return name(club);
     if (rows.isEmpty()) return empty();
     Subject s = rows.get(at);
-    return s.player.en + "  " + s.player.position + "  " + s.team.name(d.english);
+    return s.player.en
+        + "  "
+        + s.player.number
+        + "  "
+        + s.player.position
+        + "  "
+        + s.team.name(d.english);
   }
 
   private void filter(int item, int n) {
     if (item == 0) letter = n;
-    else position = n;
+    if (item == 1) position = n;
+    if (item == 3 && n == 0) number = "";
+    applied.remove(Integer.valueOf(item));
+    if (n > 0) applied.add(item);
     players = true;
     anchored = false;
     header = -1;
@@ -237,6 +253,15 @@ final class SquadBook {
   }
 
   private void menu(int item) {
+    if (item == 4) {
+      chooseClub(club);
+      players = true;
+      return;
+    }
+    if (item == 3) {
+      shirts();
+      return;
+    }
     if (item == 2) {
       retry();
       return;
@@ -258,11 +283,44 @@ final class SquadBook {
     }
   }
 
+  private void shirts() {
+    Set<String> numbers =
+        new TreeSet<>(
+            (a, b) -> {
+              int order = Integer.compare(Integer.parseInt(a), Integer.parseInt(b));
+              return order == 0 ? a.compareTo(b) : order;
+            });
+    for (Subject s : people.values()) {
+      if (club != 0 && (team(club) == null || !s.team.id.equals(team(club).id))) continue;
+      if (s.player.number.matches("[0-9]{1,3}")) numbers.add(s.player.number);
+    }
+    QuickMenu m = d.menu;
+    m.start(
+        Icon.JERSEY,
+        numbers.isEmpty()
+            ? t("已载入名单未提供号码", "No numbers in loaded squads")
+            : t("按球衣号码筛选", "Choose a shirt number"));
+    m.columns = 6;
+    m.add(t("全部", "All"), () -> filter(3, 0)).current(number.isEmpty());
+    for (String value : numbers) {
+      if (value.equals(number)) m.cursor = m.items.size();
+      m.add(
+              "#" + value,
+              () -> {
+                number = value;
+                filter(3, 1);
+              })
+          .current(value.equals(number));
+    }
+  }
+
   boolean input(Deck.Key key, long now) {
     if (header >= 0) {
-      if (key == LEFT || key == RIGHT)
-        header = Deck.clamp(header + (key == LEFT ? -1 : 1), more() ? 3 : 2);
-      else if (key == DOWN || key == BACK) header = -1;
+      if (key == LEFT || key == RIGHT) {
+        int delta = key == LEFT ? -1 : 1;
+        header = Deck.clamp(header + delta, 5);
+        if (header == 2 && !more()) header += delta;
+      } else if (key == DOWN || key == BACK) header = -1;
       else if (key == OK) menu(header);
       return true;
     }
@@ -289,7 +347,8 @@ final class SquadBook {
       }
       if (players ? rows.isEmpty() : team(club) == null) {
         if (key == OK) {
-          if (more()) retry();
+          if (players && !applied.isEmpty()) filter(applied.get(applied.size() - 1), 0);
+          else if (more()) retry();
           else if (!busy()) header = 0;
         }
         return true;
@@ -307,7 +366,7 @@ final class SquadBook {
   }
 
   static int toolX(int i) {
-    return 1086 + 254 * i;
+    return 720 + 224 * i;
   }
 
   int top(int i) {
@@ -329,13 +388,14 @@ final class SquadBook {
   void controls(SpokenControls c) {
     boolean list = !d.navigation && header < 0;
     int h = hub.rowHeight() - 10;
-    for (int i = 0; i < (more() ? 3 : 2); i++) {
+    for (int i = 0; i < 5; i++) {
+      if (i == 2 && !more()) continue;
       int n = i;
       c.button(
           label(i),
           toolX(i),
           169,
-          238,
+          212,
           76,
           !d.navigation && header == i,
           () -> focusOn(players, 0, n));

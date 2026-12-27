@@ -17,7 +17,7 @@ final class PanelStamp {
   final BracketLayout layout;
   final Match game;
   final Match.Detail detail;
-  final boolean dark, english, glass, compact;
+  final boolean dark, english, glass, compact, large;
 
   PanelStamp(Slot slot, Match game, Match.Detail detail, Deck d, Surface s) {
     this(slot, game, detail, d, s, null);
@@ -34,6 +34,7 @@ final class PanelStamp {
     this.game = game;
     this.detail = detail;
     dark = d.dark();
+    large = d.browse.large;
     english = d.english;
     glass = d.glass();
     compact = s.compactDisplay();
@@ -48,6 +49,7 @@ final class PanelStamp {
         && dark == b.dark
         && english == b.english
         && glass == b.glass
+        && large == b.large
         && compact == b.compact;
   }
 }

@@ -51,7 +51,7 @@ final class CompetitionReports {
     if (chosen == null) {
       ui.info(
           Icon.INFO,
-          ui.t("当前积分榜未收录", "Outside current standings"),
+          ui.t("不在当前积分榜中", "Outside current standings"),
           ui.t("历史赛季与本季分开", "This table is for the current season"),
           "");
       return;
@@ -86,7 +86,7 @@ final class CompetitionReports {
         ui.info(
             Icon.INFO,
             ui.t("小组前两名直接晋级", "Top two advance"),
-            ui.t("同分和跨组比较以官方排名为准", "Ties and third-place comparisons require official results"),
+            ui.t("同分和跨组比较以官方排名为准", "Official rankings decide ties and cross-group comparisons"),
             "");
       if (base < 0) return;
       for (Match game : d.boards.games(l)) {

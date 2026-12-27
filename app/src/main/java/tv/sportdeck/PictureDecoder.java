@@ -7,8 +7,8 @@ import android.graphics.BitmapFactory;
 final class PictureDecoder {
   private PictureDecoder() {}
 
-  static Bitmap decode(byte[] data, int target, String url) {
-    if (SeasonMarks.vector(url)) return BadgeBitmap.vector(url, data);
+  static Bitmap decode(byte[] data, int target, String url, boolean dark) {
+    if (SeasonMarks.vector(url)) return BadgeBitmap.vector(url, data, dark);
     BitmapFactory.Options o = new BitmapFactory.Options();
     o.inJustDecodeBounds = true;
     BitmapFactory.decodeByteArray(data, 0, data.length, o);

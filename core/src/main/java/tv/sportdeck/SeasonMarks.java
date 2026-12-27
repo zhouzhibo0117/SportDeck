@@ -6,10 +6,12 @@ import java.util.*;
 
 /**
  * The saved key is always the original franchise code and year. Only reviewed bytes can replace its
- * artwork, with the low-resolution season image as a fallback.
+ * artwork. The reference is not a preview when a reviewed edition exists.
  */
 final class SeasonMarks {
   private SeasonMarks() {}
+
+  static final String HORNETS = "https://cdn.worldvectorlogo.com/logos/new-orleans-hornets.svg";
 
   private static final class Catalog {
     static final Map<String, String> sources = new HashMap<>(), hashes = new HashMap<>();
@@ -85,7 +87,7 @@ final class SeasonMarks {
     }
   }
 
-  // These URL identities are pinned to the reviewed PNG in Web and LogoCache.
+  // These URL identities are pinned to the reviewed artwork in Web and LogoCache.
   static String design(String url) {
     String key = Catalog.designs.get(url);
     return key == null ? "" : key;
@@ -96,8 +98,20 @@ final class SeasonMarks {
     return Catalog.sources.get(original.substring(original.length() - 12, original.length() - 4));
   }
 
+  // Pick a single candidate before reading either cache. Never race the small white-page
+  // thumbnail against a reviewed transparent mark, including on a cold or failing connection.
+  static String source(
+      String reference, boolean dark, java.util.function.Predicate<String> failed) {
+    String night = dark ? night(reference) : null;
+    if (night != null && !failed.test(night)) return night;
+    String standard = preferred(reference);
+    return standard != null ? standard : reference;
+  }
+
   // A year-specific key stays stable even when a remote PNG is replaced or expires.
   static String resource(String url) {
+    String flag = FootballCrests.flagAsset(url);
+    if (flag != null) return flag;
     String mark = CompetitionMarks.resource(url);
     if (mark != null) return mark;
     if (!HistoricalTeams.allowed(url)) return ClubMarks.resource(url);
@@ -114,7 +128,7 @@ final class SeasonMarks {
 
   static boolean vector(String url) {
     return url != null
-        && url.startsWith("https://cdn.nba.com/logos/nba/")
+        && (url.startsWith("https://cdn.nba.com/logos/nba/") || HORNETS.equals(url))
         && Catalog.hashes.containsKey(url);
   }
 
@@ -129,7 +143,8 @@ final class SeasonMarks {
   }
 
   static void verify(String url, byte[] data) throws IOException {
-    String expected = ClubMarks.digest(url);
+    PrizeArt prize = PrizeArt.lookup(url);
+    String expected = prize == null ? ClubMarks.digest(url) : prize.digest;
     if (expected == null) {
       if (!allowed(url)) return;
       expected = Catalog.hashes.get(url);
@@ -155,6 +170,7 @@ final class SeasonMarks {
     "BAL,1972,1972,https://i.ibb.co/KxwrBLb/bal1972.png,52f27c0e048ac4cefbf899d77c30fc33bc2cbd5b32274891e28ac69e5c3a8ab2",
     "BAL,1973,1973,https://i.ibb.co/bLPHZxK/bal1973.png,fe864174eefb049b8beef46c2fcd10d50c6838c3547c4390f2c31e566f638e61",
     "BOS,1947,1950,https://i.imgur.com/H94UWlD.png,2c04d9ad98ffecd9db676eab864d7ac0e9e7b4b00a703cbeb03a9ca1eb7781fd",
+    "BOS,1951,1960,https://i.ibb.co/d5T2N2m/bos1951.png,183b6cfff291dd5e8c6198e7e25003862a31c96acec7a13122face1633d303f4",
     "BOS,1961,1968,https://i.ibb.co/gMJ6fCK/bos1961.png,60e001c252602489c213218c986e03e3e8db0f2d67dc9060b099dc03395c5ddd",
     "BOS,1969,1976,https://i.imgur.com/FfbLfgd.png,a7906c76a71a5f93b92f498fe3fe95bf0e6b9b1d2a6fd913c8885127795b9623",
     "BOS,1977,1996,https://i.ibb.co/sv4n0CR/bos1977.png,51d2a7a7ba10acb9dbab25648f872a9f40a28c2f6250c60703dd4eb9f825e68d",
@@ -240,9 +256,15 @@ final class SeasonMarks {
     "NJN,1979,1990,https://i.ibb.co/TYsP79C/njn1979.png,74892bd42cd23daa4c469e46acea9e6420af3ba043cb3aebffc134d0916d4134",
     "NJN,1991,1997,https://i.ibb.co/wJBbVCD/njn1991.png,658f12c6348be855eb4dfce7561179ed23d4f2f5ec83fa4bcd45dfd9380b2fdf",
     "NJN,1998,2012,https://i.ibb.co/dfNzgn0/njn1998.png,9c25bf69734fe1fe31c853e26a60c063644648ca6da80057707780f7789b76c1",
-    "NOH,2003,2005,https://i.ibb.co/hm7MgtM/noh2003.png,ae81fc9a232e7d9637b44adf2c8fe87dc031bcd3bbdb169e13325c9b3c8586d0",
-    "NOH,2008,2008,https://i.ibb.co/hm7MgtM/noh2003.png,ae81fc9a232e7d9637b44adf2c8fe87dc031bcd3bbdb169e13325c9b3c8586d0",
-    "NOK,2006,2007,https://i.ibb.co/hm7MgtM/noh2003.png,ae81fc9a232e7d9637b44adf2c8fe87dc031bcd3bbdb169e13325c9b3c8586d0",
+    "NOH,2003,2005,"
+        + HORNETS
+        + ",60c68072775db06c320d975f34960fb798429e3416bbbafd89d2899316fded75",
+    "NOH,2008,2008,"
+        + HORNETS
+        + ",60c68072775db06c320d975f34960fb798429e3416bbbafd89d2899316fded75",
+    "NOK,2006,2007,"
+        + HORNETS
+        + ",60c68072775db06c320d975f34960fb798429e3416bbbafd89d2899316fded75",
     "NOH,2009,2013,https://i.ibb.co/LPJKL4V/noh2009.png,6c84ddc2227e7c5a14b22b5ef86141ee72af1b783795f739304e38cc2d36bfea",
     "NOJ,1975,1979,https://i.ibb.co/894qpF7/noj.png,9d49cbe222d6ddfe15820183616cb167447b29dbdc39b70071de9cb09a3db50b",
     "NOP,2014,2023,https://i.imgur.com/vB0C6GZ.png,de8db6dd68419949b9131a4df2f59f0f2f98b62dd2c8ec3372be93c123093a9c",

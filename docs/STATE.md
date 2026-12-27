@@ -1,5 +1,33 @@
 # Project state
 
+## SportDeck 1.1.0 · version code 48 · `tv.sportdeck.live`
+
+2026-12-27 · [Release](../../../releases/tag/v1.1.0) · [Verification](VERIFICATION.md#110-checks) · [Remote](REMOTE.md#top-bar) · [Update channel](APP_UPDATES.md)
+
+Games now includes the schedule. Discover, Data and Following complete the four tabs. Game Center has its own button. Press Up on a tab for Find. Score protection, cross-midnight viewing nights, catch-up, player comparisons and season-aware profiles share the same remote controls.
+
+The stable APK is 1,451,281 bytes. SHA-256 `8b238d1f4fb1ea11fe0862ce03ff585759769fc76975ddaeee9f81c61a7968e9`. It retains the public signing identity and loads visible artwork on demand. The private Beta keeps its own data, signing identity and media packs. See [award coverage](PRIZES.md) for gaps. Some older tables, team badges and player photos remain unavailable. This release uses emulator testing. Earlier TV results below refer to their named builds.
+
+## Private test history · SportDeck 1.1.0-beta.6 · version code 19 · `tv.sportdeck.live.beta`
+
+This local [viewer Beta](BETA_110.md) has its own launcher, storage and signing key. During this test the stable app was 1.0.1. Beta updates require a separate APK.
+
+Build 19 separates season and game totals into labelled columns in profiles, Discover, comparison panels and Game Center. It corrects 20 historical NBA designs and includes 70 [trophy and award images](PRIZES.md). Of 3,753 stored competition, award and year combinations, 1,294 have artwork and 2,459 use a category symbol. The [emulator results](VERIFICATION.md#beta-6-emulator-checks) cover the private APK only.
+
+Build 18 groups [NBA player honours](CHAMPIONS.md#player-honours) by award and season across the catalog and both online feeds. [Emulator checks](VERIFICATION.md#beta-5-emulator-checks) cover the full list of Michael Jordan’s ten First Team selections. The physical TV remains on build 17.
+
+Build 17 uses a single game status above the featured actions. The season picker is year-only and the award list links directly to winners. Date limits, retries and alternative rankings appear where a result is missing.
+
+The physical TV upgraded from build 16 to build 17. The installed viewer’s SHA-256 matches the signed APK tested on [two emulators](VERIFICATION.md#beta-4-emulator-checks). The [TV record](VERIFICATION.md#beta-4-tv-checks) separates direct viewer checks from screenshots and input checks in an isolated copy. The [build 16 checks](VERIFICATION.md#beta-3-tv-checks) cover the earlier changes to portraits and team marks.
+
+The only tabs are Games, Discover, Data and Following. Game Center is a separate button with six tools. The schedule and featured game share Games. [Remote shortcuts](REMOTE.md#top-bar) include viewing nights, score protection, profile scope, pair comparisons and an offline demonstration. Use [the regression checklist](EMULATOR_QA.md) for coverage, exceptions and repeatable tests. The optional crest pack is private. The source package contains only its recipe and index.
+
+[Identity and language checks](IDENTITY_QA.md) include season boundaries, competition-specific awards, compound surnames, team codes, group titles and promotion or relegation notes. The local snapshot covers 152,296 references and 1,790 independent team profiles. The media review lists 602 missing artwork entries and 193 missing codes, with overlap. Twenty common user-facing terms have a shared English spelling check. Coverage varies by season and publisher.
+
+Team columns use one line. The private pack covers 1,687 NBA team seasons in the current franchise catalog through 2025/26. It includes a transparent Celtics reproduction for the ten seasons ending in 1951–60. Historical reproductions vary in quality. History and awards are partial. Delayed scores require prior observations. Video overlays, background notifications, hardware decoding, remote latency and viewing distance are outside the emulator result.
+
+## Public channel
+
 Updated 2026-12-27 · SportDeck 1.0.1 · version code 47 · `tv.sportdeck.live`
 
 ## SportDeck 1.0.1

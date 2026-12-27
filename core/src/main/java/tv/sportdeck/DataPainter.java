@@ -130,7 +130,7 @@ final class DataPainter extends Painter {
         mid(name, x + w / 2f - 13, 301, w - 54, 26, focused ? bg : blue);
         Icon.DOWN.draw(s, x + w - 28, 301, 20, focused ? bg : blue);
       } else
-        centered(Icon.EXPAND, t("全屏", "Full"), x + w / 2f, 301, w - 14, 25, focused ? bg : ink);
+        centered(Icon.EXPAND, t("全屏", "Expand"), x + w / 2f, 301, w - 14, 25, focused ? bg : ink);
     }
     if (b.pages() > 0) right((b.page + 1) + " / " + b.pages(), 1825, 301, 112, 25, muted);
   }
@@ -173,9 +173,7 @@ final class DataPainter extends Painter {
     if (titles) {
       left(league, 420, 206, 690, 30, muted);
       right(
-          t(
-              "收录 " + list.size() + " 届    ·    由近到远",
-              list.size() + " editions    ·    Newest first"),
+          t(list.size() + " 届    ·    由近到远", list.size() + " editions    ·    Newest first"),
           1644,
           206,
           510,
@@ -204,24 +202,71 @@ final class DataPainter extends Painter {
           true,
           !d.navigation && hub.header == 1);
     }
-    if (!list.isEmpty())
-      right((hub.index.page() + 1) + " / " + hub.index.pages(), 1826, 204, 151, 28, muted);
+    if (!titles)
+      pill(
+          1746,
+          208,
+          168,
+          76,
+          Icon.FILTER,
+          t("工具", "Tools"),
+          true,
+          !d.navigation && hub.header == 3);
+    if (!list.isEmpty()) {
+      String pages = (hub.index.page() + 1) + " / " + hub.index.pages();
+      if (titles) right(pages, 1826, 204, 151, 28, muted);
+      else {
+        String detail =
+            hub.ranks.minimum() > 0
+                ? t("自定 · 至少 ", "Custom · ≥ ")
+                    + hub.ranks.minimum()
+                    + t(" 场 · 保留原排名", " GP · source ranks")
+                : list.get(0).group;
+        left(pages + "   " + detail, 99, 248, 646, 21, muted);
+      }
+    }
     if (!list.isEmpty()) new DataRows(s, d, now).draw(list, first);
     if (list.isEmpty()) {
+      boolean filtered = hub.ranks.minimum() > 0 && b.hasRows();
+      boolean resolved = b.ranking != null && b.failed == 0 && b.pending == 0 && !b.hasRows();
       empty(
-          b.pending > 0
-              ? t("正在读取", "Loading")
-              : b.failed > 0 ? t("数据暂时不可用", "Data unavailable") : t("暂无记录", "No records"),
-          t("向右搜索其他球队或球员", "Press Right to search by name"),
+          filtered
+              ? t("没有符合出场条件的记录", "No matches for the selected minimum")
+              : resolved
+                  ? LeaderHistory.missing(b, en)
+                  : b.pending > 0
+                      ? t("正在读取", "Loading")
+                      : b.failed > 0 ? t("数据暂时不可用", "Data unavailable") : t("暂无记录", "No records"),
+          filtered
+              ? t("未知场次不计入 · 确认调整筛选", "Unknown GP excluded · OK to change")
+              : resolved ? hub.guide.next() : t("向右搜索其他球队或球员", "Press Right to search by name"),
           960,
           525,
           1220);
-      pill(960, 691, 344, 76, Icon.SYNC, t("重试", "Retry"), true, !d.navigation && hub.header < 0);
+      String action =
+          filtered
+              ? t("调整筛选", "Filters")
+              : resolved
+                  ? b.noGroups()
+                      ? t("对阵", "Bracket")
+                      : hub.guide.early()
+                          ? t("最早记录", "First record")
+                          : b.season > 0 ? t("其他数据", "More stats") : t("选择赛季", "Select season")
+                  : t("重试", "Retry");
+      pill(
+          960,
+          691,
+          344,
+          76,
+          resolved ? Icon.HISTORY : Icon.SYNC,
+          action,
+          true,
+          !d.navigation && hub.header < 0);
       footer(
           Icon.INFO,
           "",
           hint(Icon.UP, "筛选", "Filters"),
-          hint(Icon.OK, "重试", "Retry"),
+          new Hint(Icon.OK, action),
           hint(Icon.RIGHT, "搜索", "Search"),
           hint(Icon.RETURN, "数据", "Data"));
     } else if (hub.header >= 0)

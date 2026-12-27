@@ -95,6 +95,7 @@ public final class LiveEngine {
 
   public void tick(long now) {
     if (pool == null) return;
+    if (deck.library.playback.tick(deck, now)) updated();
     Match visible = deck.current();
     if (visible != null) refresh(visible.league, now);
     for (League l : League.values()) if (visible == null || l != visible.league) refresh(l, now);
@@ -172,7 +173,7 @@ public final class LiveEngine {
                 () -> {
                   recentDue = now + 3600000;
                   recentBusy = false;
-                  deck.boards.recent(games);
+                  deck.boards.recent(games, System.currentTimeMillis());
                   updated();
                 });
           } catch (IOException | RuntimeException ex) {
@@ -193,7 +194,9 @@ public final class LiveEngine {
     browser.check(now);
     profiles.check();
     directory.check();
-    Match selected = deck.page == Deck.Page.DETAIL ? deck.current() : null;
+    Match choice = deck.page == Deck.Page.DETAIL ? deck.current() : null;
+    Match selected =
+        deck.library.playback.protectedScore(choice) ? null : ViewerPlayback.original(choice);
     String next = selected == null ? "" : selected.key;
     if (!desired.equals(next) || selected != null && detailState != selected.state) {
       if (detailTask != null) detailTask.cancel(true);

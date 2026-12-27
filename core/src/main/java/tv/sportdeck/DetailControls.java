@@ -10,6 +10,18 @@ final class DetailControls {
   long revealAt;
   boolean periods;
   private String homePerspective = "";
+  private Match storyGame;
+  private Match.Detail storyDetail;
+  private ScoreStory scoreStory;
+
+  ScoreStory story(Match game, Match.Detail detail) {
+    if (storyGame != game || storyDetail != detail) {
+      storyGame = game;
+      storyDetail = detail;
+      scoreStory = ScoreStory.create(game, detail);
+    }
+    return scoreStory;
+  }
 
   boolean homePerspective(Match game) {
     return homePerspective.equals(game.key);
@@ -18,6 +30,7 @@ final class DetailControls {
   boolean period(Key key) {
     Match m = d.current();
     Match.Detail v = d.boards.details(m);
+    if (key == Key.OK && MatchExtras.graph(d, m, v)) return true;
     if (key == Key.BACK || key == Key.OK || v == null || v.lead.isEmpty()) {
       periods = false;
       return true;
@@ -140,6 +153,10 @@ final class DetailControls {
   }
 
   boolean input(int dx, int dy, int pg, boolean ok, long now) {
+    if (!d.tools && ok && d.current().original != null) {
+      ViewerPlayback.menu(d, d.current());
+      return true;
+    }
     if (!d.tools
         && d.tab == 0
         && !d.current().nba()
@@ -162,6 +179,15 @@ final class DetailControls {
 
     if (!d.tools) {
       Match.Detail data = d.boards.details(d.current());
+      if (d.tab == 1
+          && d.current().nba()
+          && dy > 0
+          && data != null
+          && d.current().state != Match.State.PRE
+          && !ViewerPlayback.hidden(d, d.current())) {
+        MatchExtras.open(d, new ShotZones(d.current(), data), 0);
+        return true;
+      }
       if (d.tab == 1 && d.current().nba() && ok && d.choices.shotMenu(data)) return true;
       if (d.tab == 1
           && !d.current().nba()
@@ -339,7 +365,7 @@ final class DetailControls {
     Match game = d.current();
     Match.Detail detail = d.boards.details(game);
     if (detail == null || game.state == Match.State.PRE) return;
-    d.menu.start(Icon.TABLE, d.tr("技术统计", "Box score"));
+    d.menu.start(Icon.TABLE, d.tr("技术统计", "Box Score"));
     d.menu.add(Icon.TABLE, d.tr("球队数据", "Team stats"), () -> d.extra = 0).current(d.extra == 0);
     for (int slot = 0; slot < 2; slot++) {
       final int i = game.sideAt(slot);

@@ -18,7 +18,7 @@ final class HomePickerPainter extends Painter {
         198,
         520,
         30,
-        blue);
+        muted);
     for (int i = 0; i < ACTIONS.length; i++) {
       float cx = 372 + i * 588;
       boolean hot = home.cursor == i;
@@ -46,7 +46,7 @@ final class HomePickerPainter extends Painter {
       if (home.cursor == i + FIRST) ring(x, y, 420, 68, 19);
       if (!competitionBadge(l, x + 43, y + 34, 45)) {
         Trophy trophy = Trophy.find(l.key);
-        if (trophy != null) trophy.drawForYear(s, x + 43, y + 34, 42, dark, "");
+        if (trophy != null) trophy.draw(s, x + 43, y + 34, 42, dark);
         else Icon.BALL.draw(s, x + 43, y + 34, 37, muted);
       }
       left(l.label(en), x + 84, y + 34, 264, 28, checked ? ink : muted);

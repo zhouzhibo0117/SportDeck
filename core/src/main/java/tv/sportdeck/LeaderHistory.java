@@ -40,9 +40,10 @@ final class LeaderHistory {
       String[] cells) {
     Match.Player player =
         id.startsWith("@")
-            ? new Match.Player(id, name, name, "", "", "", new String[0])
+            ? new Match.Player(id, name, PlayerNames.tail(name), "", "", "", new String[0])
             : c.player(l, id, name, name, "", "", "", new String[0]);
-    return new Row(rank, club(c, l, year, team), name, cells, player);
+    player = PlayerNames.at(l, player, year, 0);
+    return new Row(rank, club(c, l, year, team), player.en, cells, player);
   }
 
   static Rankings get(Catalog c, League l, Metric m, int year) {
@@ -86,7 +87,7 @@ final class LeaderHistory {
       case "archive.D":
         return en ? "From the round of 64" : "从 64 强起统计";
       case "archive.P":
-        return en ? "Top scorers only" : "仅收录最佳射手";
+        return en ? "Top scorers only" : "仅列最佳射手";
       default:
         return en ? "Season leaders" : "赛季领先球员";
     }
@@ -104,9 +105,9 @@ final class LeaderHistory {
     if (b.league == League.WORLD && b.season > 0 && b.season < 1966 && b.metric() == Metric.ASSISTS)
       return en ? "FIFA assist records begin in 1966" : "国际足联从 1966 年起记录世界杯助攻";
     if (b.season > 0 && b.metric() == Metric.ASSISTS)
-      return en ? "No verified assists for this edition" : "暂无可核实的本届助攻数据";
+      return en ? "No assists data for this edition" : "暂无本届助攻数据";
     if (b.season > 0 && b.metric() == Metric.GOALS)
-      return en ? "No verified goals for this edition" : "暂无可核实的本届进球数据";
+      return en ? "No goals data for this edition" : "暂无本届进球数据";
     return en ? "No rankings available" : "暂无排名数据";
   }
 

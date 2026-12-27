@@ -56,7 +56,7 @@ final class DataIndex {
         return season()
             + d.tr("  冠军  ", "  Champion  ")
             + name
-            + (prior.isEmpty() ? "" : d.tr("  上次收录  ", "  Previous listed title  ") + prior);
+            + (prior.isEmpty() ? "" : d.tr("  此前夺冠记录  ", "  Prior title  ") + prior);
       if (record == null) return name + d.tr("  近期比赛", "  Recent games");
       if (fromScorer())
         return name
@@ -216,6 +216,13 @@ final class DataIndex {
       if (slate != null)
         for (Match m : slate)
           for (int i = 0; i < 2; i++) add(new Subject(league, m.team(i), null), keys, "", null);
+    }
+    if (view == DataHub.PLAYERS && d.data.ranks.minimum() > 0) {
+      for (Iterator<Entry> it = entries.iterator(); it.hasNext(); ) {
+        String games = it.next().cell(0);
+        if (!games.matches("[0-9]{1,6}") || Integer.parseInt(games) < d.data.ranks.minimum())
+          it.remove();
+      }
     }
     at = 0;
     if (!key.isEmpty())

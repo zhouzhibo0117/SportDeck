@@ -93,11 +93,13 @@ final class Subject {
             ? null
             : team(
                 a.optString(1),
-                a.optString(2),
+                Catalog.full(l, a.optString(1), a.optString(2)),
                 names == null
                     ? a.optString(3)
                     : names.get(l.sport() + "." + a.optString(1), 1, a.optString(3)),
-                a.optString(4),
+                names == null || l.basketball() || ClubMarks.mapped(a.optString(5))
+                    ? a.optString(4)
+                    : names.code(l, a.optString(1), a.optString(4)),
                 names == null ? a.optString(5) : names.badge(l, a.optString(1), a.optString(5)));
     if (l.basketball()) t = HistoricalTeams.restore(t);
     else if (!l.nationalTeams()) t = FootballCrests.restore(t, a.optString(5).isEmpty());
@@ -113,6 +115,7 @@ final class Subject {
                 a.optString(8),
                 a.optString(9),
                 new String[0]);
+    if (p != null && names != null) p = names.normalizePlayer(l, p);
     Subject s = new Subject(l, t, p);
     return s.valid() ? s : null;
   }

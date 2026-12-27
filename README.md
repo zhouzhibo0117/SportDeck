@@ -1,17 +1,23 @@
 <h1 align="center"><img src="docs/images/mark.svg" width="42" align="absmiddle" alt=""> SportDeck</h1>
 
+**SportDeck 1.1.0** · [Release notes](CHANGELOG.md) · [Remote guide](docs/REMOTE.md#top-bar) · [Artwork by season](docs/PRIZES.md)
+
+The four tabs are **Games**, **Discover**, **Data** and **Following**. On Games, press **Down** for the schedule or **OK** for the featured game. Press **Up** from a tab to find a player by team and shirt number. **Game Center** sits beside Following.
+
+Try a viewing night across midnight, hide scores, compare two NBA players or browse a career up to a chosen season. Each number in the profile summary has its own label.
+
 <p align="center"><strong>Football &amp; NBA scores on Android TV</strong><br>
 Track six games at once, follow playoff brackets and watch live video.</p>
 
 <p align="center">
-  <a href="../../releases/tag/v1.0.1"><kbd>v1.0.1</kbd></a>
+  <a href="../../releases/tag/v1.1.0"><kbd>v1.1.0</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v1.0.1/SportDeck-1.0.1.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">简体中文</a> · <a href="../../releases/download/v1.1.0/SportDeck-1.1.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
 ## Explore teams, players and seasons
@@ -32,14 +38,14 @@ In team and player **Honours**, press **OK** on the tab to switch between **Time
 
 If you also use the private Beta, open **SportDeck** to check for stable updates. Each app keeps its own preferences.
 
-**Version 1.0.1 (47)** · Android TV 6.0+ · 1,303,825 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#101-checks)
+**Version 1.1.0 (48)** · Android TV 6.0+ · 1,451,281 bytes · [Release notes](CHANGELOG.md) · [Verification](docs/VERIFICATION.md#110-checks)
 
 **Compatible devices** · Android TV and Google TV sets, boxes and streaming sticks that allow APK installation. Use the directional pad, OK and Back. Live video also requires a working system WebView and support for the stream’s audio and video codecs.
 
 **Running 0.13.0 or later?** Open **Settings → About SportDeck → Updates & feedback** and press **OK** to [check for updates](#check-for-updates).
 
-1. Download the [signed APK](../../releases/download/v1.0.1/SportDeck-1.0.1.apk) and [SHA-256 file](../../releases/download/v1.0.1/SportDeck-1.0.1.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Transfer `SportDeck-1.0.1.apk` to the device over the network or by USB. Open the file and confirm installation.
+1. Download the [signed APK](../../releases/download/v1.1.0/SportDeck-1.1.0.apk) and [SHA-256 file](../../releases/download/v1.1.0/SportDeck-1.1.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Transfer `SportDeck-1.1.0.apk` to the device over the network or by USB. Open the file and confirm installation.
 3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 **Upgrading from 0.12.1 or earlier?** Install the APK over your existing release to keep your follows, layouts and settings. In-app updates start with 0.13.0.
@@ -47,7 +53,7 @@ If you also use the private Beta, open **SportDeck** to check for stable updates
 <details>
 <summary>Alternative download and ADB installation</summary>
 
-The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-1.0.1.apk`.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. The [release check](docs/APP_UPDATES.md#channel-checks) compares both APKs against the signed SHA-256 and tests each manifest URL. With an authorized TV connected, run `adb install -r SportDeck-1.1.0.apk`.
 
 Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 
@@ -55,7 +61,7 @@ Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#re
 
 ## Check for updates
 
-Open **Settings → About SportDeck → Updates & feedback** and press **OK**. When an update is available, review its size and release notes. Press **OK** again to download, or **Back** during the transfer to cancel.
+On 1.1.0, open **Settings** and choose the update action. On earlier versions, open **Settings → About SportDeck → Updates & feedback** and press **OK**. When an update is available, review its size and release notes. Press **OK** again to download, or **Back** during the transfer to cancel.
 
 If **Update syncing** appears, the signed update and the latest release differ. Check again in a few minutes.
 
@@ -144,11 +150,11 @@ Feed numbers and picture quality vary by game. Both Chinese feeds decoded at 720
 
 ## Matchday tools
 
-| Home · Choose your competitions | Game Center · Six shortcuts |
+| Games · Choose your competitions | Game Center · Six shortcuts |
 | --- | --- |
 | ![Competition picker in light mode](docs/images/filter-en.webp) | ![Game Center with the current score and quick actions](docs/images/center-en.webp) |
 
-- **Home competitions** · From the main score, press **Up → Left → OK** to open the filter. All 29 competitions start enabled. The score strip, Multiview and Auto Director share your selection. Schedule keeps every game.
+- **Home competitions** · From the main score, press **Up** and move left to the funnel, then press **OK** to open the filter. All 29 competitions start enabled. The score strip, Multiview and Auto Director share your selection. Schedule keeps every game.
 - **Layout** · Open the layout icon beside the filter. Pin games to a wall, change the rotation interval or enable smart rotation for close finishes.
 - **Player profiles** · Use **Data → Players** to find past seasons and honours. Set a game target in **Player focus**. The star on a matchup saves that game.
 - **Match analysis** · Choose **Match center** beside the star in the game toolbar. Set your preferred tab with the pin. Review shootouts, scoring runs or five-player lineups. **Insights** adds true shooting and estimated points per 100 possessions for NBA games.
@@ -187,7 +193,7 @@ Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, ima
 
 [Android TV emulator tests](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[1.0.1 source ZIP](../../releases/download/v1.0.1/SportDeck-1.0.1-source.zip) · [SHA-256 checksum](../../releases/download/v1.0.1/SportDeck-1.0.1-source.zip.sha256)
+[1.1.0 source ZIP](../../releases/download/v1.1.0/SportDeck-1.1.0-source.zip) · [SHA-256 checksum](../../releases/download/v1.1.0/SportDeck-1.1.0-source.zip.sha256)
 
 Install JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` and run from the repository root.
 

@@ -63,7 +63,7 @@ final class NbaLeaders {
     final JSONObject athlete;
     final String[] cells = new String[6];
     final double score;
-    final int count, games;
+    final int count, games, required, alternate;
     final boolean qualifies;
     final double adjusted;
     int rank;
@@ -77,6 +77,8 @@ final class NbaLeaders {
         int[] minimum,
         int required) {
       this.athlete = athlete;
+      this.required = required;
+      alternate = minimum == null ? 0 : minimum[column];
       count = counts[column];
       games = counts[0];
       for (int i = 0; i < cells.length; i++) {

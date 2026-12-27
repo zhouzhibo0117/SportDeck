@@ -18,6 +18,11 @@ final class SideScores {
   private final LinearLayout panel;
   private final TextView[] cards = new TextView[2];
   private final List<PlayerMotion.Score> games;
+  private final WatchSession session;
+  private final GradientDrawable[] backgrounds = new GradientDrawable[2];
+  private final Runnable advance = this::bind;
+  private int cursor;
+  private boolean unavailable;
   private final ExecutorService worker = Executors.newSingleThreadExecutor();
   private final Handler main = new Handler(Looper.getMainLooper());
   private final boolean en, animate;
@@ -35,12 +40,14 @@ final class SideScores {
       SurfaceView video,
       boolean en,
       boolean dark,
-      boolean animate) {
+      boolean animate,
+      WatchSession session) {
     this.video = video;
     this.owner = owner;
     this.en = en;
     this.animate = animate;
-    games = PlaybackWindow.companions();
+    this.session = session;
+    games = session.others;
     w = owner.getResources().getDisplayMetrics().widthPixels;
     int h = owner.getResources().getDisplayMetrics().heightPixels;
     panel = new LinearLayout(owner);
@@ -56,7 +63,7 @@ final class SideScores {
       card.setMaxLines(7);
       card.setLineSpacing(0, 1.27f);
       card.setPadding(w / 128, 0, w / 128, 0);
-      GradientDrawable bg = new GradientDrawable();
+      GradientDrawable bg = backgrounds[i] = new GradientDrawable();
       bg.setColor(dark ? 0xff162437 : 0xffeaf1fa);
       bg.setCornerRadius(h * .027f);
       card.setBackground(bg);
@@ -75,6 +82,8 @@ final class SideScores {
     generation++;
     open = !open;
     if (open) {
+      cursor = 0;
+      unavailable = false;
       panel.setVisibility(View.VISIBLE);
       bind();
       update();
@@ -104,28 +113,69 @@ final class SideScores {
     else if (!open) panel.setVisibility(View.GONE);
   }
 
+  void move(int by) {
+    cursor = Deck.clamp(cursor + by, games.size());
+    unavailable = false;
+    bind();
+  }
+
+  PlayerMotion.Score selected() {
+    return cursor >= games.size() ? null : games.get(cursor);
+  }
+
+  void result(boolean failed) {
+    unavailable = failed;
+    bind();
+  }
+
+  void switched() {
+    if (open) toggle();
+    lastRequest = 0;
+  }
+
   private void bind() {
+    main.removeCallbacks(advance);
+    if (!open) return;
+    if (session.delay > 0) main.postDelayed(advance, 1000);
     for (int i = 0; i < cards.length; i++) {
+      backgrounds[i].setStroke(i == cursor ? Math.max(3, w / 400) : 0, 0xff4397eb);
       if (i >= games.size()) {
         cards[i].setText(en ? "No other game" : "暂无其他场次");
         continue;
       }
-      PlayerMotion.Score item = games.get(i);
-      Match m = item.match;
-      String score = m.scored() ? m.displayScore() : Dates.format(m.start, "HH:mm");
+      PlayerMotion.Score raw = games.get(i);
+      PlayerMotion.Score item = session.display(raw, System.currentTimeMillis());
+      Match m = item == null ? raw.match : item.match;
+      String status =
+          session.viewer.protectedScore(m)
+              ? (en ? "Score hidden" : "防剧透")
+              : item == null ? (en ? "Waiting for delay" : "等待延迟比分") : m.status(en);
+      String score =
+          item == null ? "–" : m.scored() ? m.displayScore() : Dates.format(m.start, "HH:mm");
+      String time = item != null && item.at > 0 ? Dates.format(item.at, "HH:mm:ss") : "—";
+      String action =
+          raw.match.key.equals(session.previous)
+              ? (en ? "OK  Previous game" : "确定  回到上一场")
+              : (en ? "OK  Switch game" : "确定  切到这场");
+      if (!raw.match.live()) action = en ? "No live feed" : "非直播场次";
+      if (i == cursor && unavailable && raw.match.live())
+        action = en ? "Unavailable · OK Retry" : "暂不可用 · 确定重试";
+      if (i == cursor && session.busy()) action = en ? "Switching · Back Cancel" : "切换中 · 返回取消";
       cards[i].setText(
           m.league.label(en)
               + "    "
-              + m.status(en)
+              + status
               + "\n\n"
               + m.teamAt(0).abbr
               + "   "
               + score
               + "   "
               + m.teamAt(1).abbr
-              + "\n\n"
+              + "\n"
               + (en ? "Data  " : "数据  ")
-              + (item.at > 0 ? Dates.format(item.at, "HH:mm:ss") : "—"));
+              + time
+              + "\n\n"
+              + (i == cursor ? "›  " + action : (en ? "↑↓  Select" : "↑↓  选择场次")));
     }
   }
 
@@ -170,6 +220,7 @@ final class SideScores {
                     if (!open || token != generation) return;
                     games.clear();
                     games.addAll(visible);
+                    for (PlayerMotion.Score s : visible) session.history.remember(s.match, s.at);
                     bind();
                     main.postDelayed(refresh, 20000);
                   });
@@ -178,6 +229,7 @@ final class SideScores {
 
   private void cancel() {
     main.removeCallbacks(refresh);
+    main.removeCallbacks(advance);
     if (task != null) task.cancel(true);
   }
 

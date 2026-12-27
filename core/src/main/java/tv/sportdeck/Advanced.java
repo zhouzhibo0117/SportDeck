@@ -121,7 +121,7 @@ final class Advanced {
     int n = 0;
     for (Shot shot : s.shots) if (shot.visible()) n++;
     double total = part(s.stats, "fieldGoals", 1);
-    return (en ? "Located FG " : "有坐标的投篮 ")
+    return (en ? "Mapped shots " : "有坐标的投篮 ")
         + (total >= n && total > 0 ? fraction(n, total) : "" + n);
   }
 }

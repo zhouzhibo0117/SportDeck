@@ -94,7 +94,7 @@ final class FeedMotion {
       if (released) marks[previous - offset].setText("◁");
     }
     details[target - offset].setText(
-        released ? hud.tr("等待首帧", "First frame…") : hud.tr("正在核验", "Checking…"));
+        released ? hud.tr("加载中…", "Loading…") : hud.tr("连接中…", "Connecting…"));
     hint.setText(
         released
             ? hud.tr("返回 恢复原线路", "Back Restore feed")
@@ -112,9 +112,7 @@ final class FeedMotion {
     details[target - offset].setText(
         failed ? hud.tr("线路暂不可用", "Unavailable") : hud.tr("正在播放", "Playing"));
     hint.setText(
-        failed
-            ? hud.tr("切换未完成   ↑↓ 选源    返回 关闭", "Switch failed    ↑↓ Feed    Back Close")
-            : hud.tr("已收到首帧", "First frame received"));
+        failed ? hud.tr("切换未完成   ↑↓ 选源    返回 关闭", "Switch failed    ↑↓ Feed    Back Close") : "");
     started = SystemClock.uptimeMillis();
     change();
   }

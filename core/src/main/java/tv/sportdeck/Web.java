@@ -25,10 +25,6 @@ public final class Web {
               "olvallee.twic.pics",
               "www.frosinonecalcio.com"));
 
-  private static final java.util.regex.Pattern TROPHY =
-      java.util.regex.Pattern.compile(
-          "https://r2[.]thesportsdb[.]com/images/media/league/trophy/[a-zA-Z0-9]+[.]png/small");
-
   private static final java.util.regex.Pattern PORTRAIT =
       java.util.regex.Pattern.compile(
           "https://r2[.]thesportsdb[.]com/images/media/player/(cutout|thumb)/[a-zA-Z0-9]+[.](png|jpg|webp)/small");
@@ -37,10 +33,7 @@ public final class Web {
           "https://www[.]thesportsdb[.]com/api/v1/json/123/((searchplayers[.]php[?]p=|searchteams[.]php[?]t=)([a-zA-Z0-9._+*-]|%[0-9a-fA-F]{2}){1,240}|lookuphonours[.]php[?]id=[0-9]{1,16})");
 
   public static boolean trophy(String address) {
-    return address != null
-        && (HonourArt.allowed(address)
-            || address.startsWith("https://r2.thesportsdb.com/images/media/league/trophy/")
-                && TROPHY.matcher(address).matches());
+    return address != null && HonourArt.allowed(address);
   }
 
   public static boolean allowed(String address, boolean media) {
@@ -55,7 +48,7 @@ public final class Web {
       if (media && "cdn.ssref.net".equals(u.getHost())) return HistoricalTeams.allowed(address);
       if (media && "cdn.nba.com".equals(u.getHost())) return NbaPortraits.allowed(address);
       if (media && "r2.thesportsdb.com".equals(u.getHost()))
-        return TROPHY.matcher(address).matches() || PORTRAIT.matcher(address).matches();
+        return PORTRAIT.matcher(address).matches();
       if (!media && "www.thesportsdb.com".equals(u.getHost()))
         return RECORD.matcher(address).matches();
       return media ? MEDIA.contains(u.getHost()) : "site.api.espn.com".equals(u.getHost());

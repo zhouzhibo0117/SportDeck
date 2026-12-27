@@ -25,6 +25,7 @@ public final class Boards {
           return size() > 8;
         }
       };
+  ViewerPlayback viewer;
   public long lastSuccess;
   public String detailError = "";
 
@@ -41,10 +42,37 @@ public final class Boards {
     return changed;
   }
 
+  /** Keep a short redirect when the same two teams are rescheduled under the same event ID. */
+  static final class Move {
+    final Match before;
+
+    Move(Match before) {
+      this.before = before;
+    }
+  }
+
+  final Map<String, Move> moves = new LinkedHashMap<>();
+
   public void replace(League league, List<Match> data, long at) {
     Long previous = times.get(league);
     if (previous != null && previous > at && !pending.contains(league) && !failed.contains(league))
       return;
+    for (Match next : data) {
+      Match old = byKey.get(next.key);
+      if (old == null
+          || old.start <= 0
+          || next.start <= 0
+          || old.start == next.start
+          || old.state != Match.State.PRE && old.state != Match.State.POSTPONED
+          || next.state != Match.State.PRE
+          || old.home.id.isEmpty()
+          || old.away.id.isEmpty()
+          || !old.home.id.equals(next.home.id)
+          || !old.away.id.equals(next.away.id)) continue;
+      if (!moves.containsKey(next.key)) moves.put(next.key, new Move(old));
+      if (moves.get(next.key).before.start == next.start) moves.remove(next.key);
+      if (moves.size() > 64) moves.remove(moves.keySet().iterator().next());
+    }
     buckets.put(league, data);
     times.put(league, at);
     failed.remove(league);
@@ -53,7 +81,15 @@ public final class Boards {
     rebuild();
   }
 
+  private long yesterdayAt;
+
   public void recent(List<Match> data) {
+    recent(data, 0);
+  }
+
+  void recent(List<Match> data, long received) {
+    if (received < yesterdayAt) return;
+    yesterdayAt = received;
     List<Match> finals = new ArrayList<>();
     for (Match m : data) if (m.league == League.NBA && m.state == Match.State.FINAL) finals.add(m);
     yesterday = finals;
@@ -98,6 +134,14 @@ public final class Boards {
     return failed.contains(league);
   }
 
+  long observedAt(Match m) {
+    m = ViewerPlayback.original(m);
+    if (m == null) return 0;
+    List<Match> current = buckets.get(m.league);
+    if (current != null && current.contains(m)) return fetched(m.league);
+    return m.league == League.NBA && yesterday.contains(m) ? yesterdayAt : 0;
+  }
+
   public long fetched(League l) {
     Long v = times.get(l);
     return v == null ? 0 : v;
@@ -119,17 +163,21 @@ public final class Boards {
 
   public void put(Match.Detail d) {
     details.put(d.key, d);
+    if (viewer != null && viewer.delay > 0) viewer.history.remember(d);
   }
 
   boolean mergeDetail(Match.Detail d) {
     Match.Detail previous = details.get(d.key);
     if (previous != null && previous.fetched > d.fetched) return false;
     details.put(d.key, d);
+    if (viewer != null && viewer.delay > 0) viewer.history.remember(d);
     if (d.key.equals(detailError)) detailError = "";
     return true;
   }
 
   public Match.Detail details(Match m) {
-    return m == null ? null : details.get(m.key);
+    if (m == null) return null;
+    Match.Detail current = details.get(m.key);
+    return viewer == null ? current : viewer.detail(m, current);
   }
 }

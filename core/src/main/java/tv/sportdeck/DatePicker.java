@@ -70,10 +70,25 @@ final class DatePicker {
     q.start(Icon.CALENDAR, Dates.pretty(Dates.format(date.getTimeInMillis(), "yyyyMM"), d.english));
     q.columns = 7;
     q.add(d.tr("整月", "Full month"), () -> open(Dates.format(date.getTimeInMillis(), "yyyyMM")));
+    int[] marks = new int[32];
+    int[] counts = new int[32];
+    Calendar dayOf = (Calendar) date.clone();
+    for (Match match : d.timeline.known()) {
+      if (league != null && match.league != league) continue;
+      dayOf.setTimeInMillis(match.start);
+      if (dayOf.get(Calendar.YEAR) != date.get(Calendar.YEAR)
+          || dayOf.get(Calendar.MONTH) != date.get(Calendar.MONTH)) continue;
+      int index = dayOf.get(Calendar.DAY_OF_MONTH);
+      boolean tracked = d.favorite(match) || d.library.match(match);
+      if (d.page == Deck.Page.SCHEDULE && d.timeline.followingOnly && !tracked) continue;
+      counts[index]++;
+      marks[index] = Math.max(marks[index], tracked ? 2 : 1);
+    }
+    q.title += d.tr("   · 已载场次   ★ 关注", "   · Loaded   ★ Following");
     for (int i = 1; i <= date.getActualMaximum(Calendar.DAY_OF_MONTH); i++) {
       int day = i;
       q.add(
-          "" + day,
+          day + (marks[i] == 0 ? "" : (marks[i] == 2 ? " ★" : " · ") + counts[i]),
           () -> {
             date.set(Calendar.DATE, day);
             open(Dates.format(date.getTimeInMillis(), "yyyyMMdd"));

@@ -145,6 +145,7 @@ final class MotionView extends View {
       }
     }
     canvas.restore();
+    if (owner.changingTab()) return;
     if (part < 1) postInvalidateOnAnimation();
     else if (moving
         || sample < 1

@@ -1,5 +1,73 @@
 # Release history
 
+## 1.1.0
+
+2026-12-27 · Android TV 6.0+ · version code 48 · [Release](../../releases/tag/v1.1.0) · [Checks](docs/VERIFICATION.md#110-checks)
+
+- **看比赛**　顶栏收为比赛、发现、数据、关注。赛程并入比赛，观赛中心独立。支持跨零点的观赛夜、隐藏或延迟比分、播放中切换场次和离开后的关注回顾。
+- **找人和看数据**　支持按球队和球衣号码找人、NBA 球员同屏比较、查看当季队友和截至指定赛季的生涯。可从比赛转折点回到逐球记录，按时间查看足球阵容。
+- **历史与荣誉**　按奖项直达获奖人，按届次匹配奖杯。修复同一赛季 NBA 荣誉因不同拼写重复计数的问题，优化历史队徽、球员统计分列、双语长名称和遥控焦点。
+- **Navigation and viewing**　Four tabs, a separate Game Center, viewing nights, hidden or delayed scores, in-player game switching and catch-up for follows.
+- **Data and profiles**　Find players by shirt number, compare NBA players and explore past teammates or a career through a selected year. Revisit turning points and lineups by minute.
+- **History and presentation**　Jump to award winners, browse [trophies by edition](docs/PRIZES.md) and see distinct NBA selections counted once per season. Updated historical badges, labelled stats, bilingual names and remote focus.
+
+## 1.1.0-beta.6
+
+2026-12-27 · Private Beta · version code 19 · [Emulator checks](docs/VERIFICATION.md#beta-6-emulator-checks)
+
+- Separate season, starts, substitute appearances and performance figures in player profiles. Reuse the labelled columns for Discover, comparisons and recent appearances.
+- Correct the 2006/07 Hornets lettering and other dated crests on light and dark backgrounds. Preserve painted white details.
+- Select award art by competition, honour and season. The [edition list](docs/PRIZES.md) records the images and gaps.
+- 球员档案、发现、比赛详情和观赛中心按列显示统计。修正黄蜂等历史队徽的透明区域。奖杯按届次匹配，缺图时保留类别图标。
+
+## 1.1.0-beta.5
+
+2026-12-27 · Private Beta · version code 18 · [Emulator checks](docs/VERIFICATION.md#beta-5-emulator-checks)
+
+- Count each NBA player selection once across spelling variants, season formats and repeated responses. Michael Jordan now has one All-NBA First Team row with ten years.
+- Keep defensive, rookie and All-NBA teams separate, including each tier. Apply the same counts to the timeline, grouped view, season filter and profile total.
+- 修复同一项 NBA 球员荣誉因名称写法不同被分成两行、重复计数的问题。按荣誉展开乔丹的最佳阵容一阵，可以逐年查看全部十次入选。
+
+## 1.1.0-beta.4
+
+2026-12-27 · Private TV Beta · version code 17 · [TV checks](docs/VERIFICATION.md#beta-4-tv-checks)
+
+- Give kickoff, status and actions their own space. Game details, Watch and Star share the same position in manual and rotating views. Keep the pending status when kickoff is overdue.
+- Remove the coverage line and its empty space from the season picker. Keep the selected year, page count and Back. A missing table still offers the first available season, another ranking, the draw or a retry.
+- Open an award by name and recipient count. Remove internal verification labels from team history, honours, comparison and playback. Add a bilingual check for these labels and [TV layout tests](docs/EMULATOR_QA.md).
+
+## 1.1.0-beta.3
+
+2026-12-27 · Private TV Beta · version code 16
+
+- On the TV, a white Liverpool crest disappeared against the white part of a player photo in build 15. Build 16 moves the crest to the team line on profiles and keeps crests outside portraits in match details, comparisons, Discover and Game Center.
+
+- Separate the name, short label, display code and season artwork. Use historical player names for dated records, preserve accents and compound surnames, and avoid invented three-letter placeholders.
+- Fix eight Inter Milan entries and a duplicate Manchester United row in early Champions League tables. Separate Guam and Guatemala. Extend MLS history and add verified display alternatives for dark backgrounds.
+- Localize tournament group names, qualification and relegation notes, basketball percentages and sport-specific season awards. Add a repeatable [identity and language audit](docs/IDENTITY_QA.md).
+
+## 1.1.0-beta.2
+
+2026-12-27 · Private TV Beta · version code 14
+
+- Games combines the spotlight with the schedule. Discover, Data and Following complete the four tabs. Open Game Center next to Following for all six tools.
+- Keep the outline in Find on horizontal input. Reserve a heading for the competition count. Remove duplicate coaching text and hide raw competition codes from match previews.
+- Use single-line team names on leaderboards. Give the team more room without moving the player column.
+- Prefer reviewed historical artwork throughout loading. Dark palettes share the same geometry at list and detail sizes. Check the Rockets and Clippers on archived April 2016 scoreboards.
+- Prefer Crystal Palace, Palace and CRY at the appropriate widths. Avoid automatically displaying provider contractions such as C Palace.
+- Include the Celtics design for seasons ending 1951–60. Restore the contemporary Staples Center name on earlier Los Angeles NBA scoreboards.
+- See [the emulator log](docs/EMULATOR_QA.md) for results and limits. The stable update channel remains on 1.0.1.
+
+## 1.1.0-beta.1
+
+Local Android TV Beta · independent package · [Implementation and acceptance plan](docs/BETA_110.md)
+
+- Pick a viewing night, resume a game, narrow results by favorites or look up a player by team, role and shirt number.
+- Hide scores, delay updates, choose a playback policy and preview other games before switching. Recaps link to the underlying plays when available.
+- Compare two players, retain selections across ranking modes, browse rosters as of a season, and follow a championship through its bracket.
+- Review changes since leaving, try a temporary follow, explore themed collections and open a simulated final day.
+- Compare the default six tabs with four, return directly to a match and reach common actions from a match row. The [regression log](docs/EMULATOR_QA.md) lists coverage and hardware limits.
+
 ## 1.0.1
 
 Android TV · version code 47 · 2026-12-27 · [Verification](docs/VERIFICATION.md#101-checks)

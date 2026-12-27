@@ -149,6 +149,7 @@ final class SquadFeed {
                 "",
                 Archive.field(obj(a, "position"), "abbreviation"),
                 new String[0]);
+        p = PlayerNames.at(League.NBA, p, year, 0);
         for (String team : teams)
           if (result.byTeam.containsKey(team)) result.byTeam.get(team).add(p);
       }

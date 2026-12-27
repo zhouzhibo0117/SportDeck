@@ -34,31 +34,6 @@ final class Pictures {
     return frosted.get(source);
   }
 
-  private static Bitmap diffuse(Bitmap image) {
-    Bitmap tiny =
-        Bitmap.createScaledBitmap(
-            image, 80, Math.max(1, Math.min(90, 80 * image.getHeight() / image.getWidth())), true);
-    int width = tiny.getWidth(), height = tiny.getHeight();
-    int[] pixels = new int[width * height], result = new int[pixels.length];
-    tiny.getPixels(pixels, 0, width, 0, 0, width, height);
-    for (int y = 0; y < height; y++)
-      for (int x = 0; x < width; x++) {
-        int r = 0, g = 0, b = 0, n = 0;
-        for (int j = Math.max(0, y - 2); j <= Math.min(height - 1, y + 2); j++)
-          for (int i = Math.max(0, x - 2); i <= Math.min(width - 1, x + 2); i++) {
-            int c = pixels[j * width + i];
-            r += Color.red(c);
-            g += Color.green(c);
-            b += Color.blue(c);
-            n++;
-          }
-        result[y * width + x] = Color.rgb(r / n, g / n, b / n);
-      }
-    Bitmap backdrop = Bitmap.createBitmap(result, width, height, Bitmap.Config.ARGB_8888);
-    backdrop.prepareToDraw();
-    return backdrop;
-  }
-
   boolean cacheOnly;
   private final Runnable invalidate;
   private final Set<String> visible = new HashSet<>();
@@ -162,7 +137,7 @@ final class Pictures {
                 if (token == generation) {
                   resume();
                   done.finish(photos && icons);
-                  invalidate.run();
+                  if (!cacheOnly) invalidate.run();
                 }
               });
         });
@@ -217,14 +192,10 @@ final class Pictures {
   Bitmap get(String url, float width, boolean darkCrest) {
     if (url == null || url.isEmpty()) return null;
     int resource = bundled.index.id(url, darkCrest);
-    if (resource != 0) return lookup(url, width, resource, false);
-    String night = darkCrest ? SeasonMarks.night(url) : null;
-    String hd = night != null && !failed(night) ? night : SeasonMarks.preferred(url);
-    if (hd != null) {
-      Bitmap best = lookup(hd, width, 0, darkCrest);
-      if (best != null) return sized(best, width);
-    }
-    return sized(lookup(url, width, 0, darkCrest), width);
+    if (resource != 0) return lookup(url, width, resource, darkCrest);
+    if (FootballCrests.flagAsset(url) != null) return null;
+    String source = SeasonMarks.source(url, darkCrest, this::failed);
+    return sized(lookup(source, width, 0, darkCrest), width);
   }
 
   private Bitmap sized(Bitmap original, float width) {
@@ -304,8 +275,9 @@ final class Pictures {
     }
 
     private Bitmap decode(byte[] bytes) {
-      Bitmap result = PictureDecoder.decode(bytes, target, url);
-      return result != null && key.endsWith("#ink")
+      boolean dark = key.endsWith("#ink");
+      Bitmap result = PictureDecoder.decode(bytes, target, url, dark);
+      return result != null && dark && !SeasonMarks.vector(url)
           ? BadgeBitmap.contrast(result, url, bytes)
           : result;
     }
@@ -321,7 +293,7 @@ final class Pictures {
                 if (!current()) return;
                 requests.remove(key);
                 bundled.index.unavailable(url, resource);
-                invalidate.run();
+                if (!cacheOnly) invalidate.run();
               });
         }
         return;
@@ -437,7 +409,7 @@ final class Pictures {
           && !url.contains("/teamlogos/leagues/")) {
         sample = BadgeBitmap.measure(result);
       }
-      Bitmap small =
+      Bitmap scaled =
           resource == 0
                   && sample != null
                   && (SeasonMarks.allowed(url)
@@ -445,9 +417,10 @@ final class Pictures {
                       || ClubMarks.mapped(url))
               ? BadgeBitmap.reduce(result, 80)
               : null;
+      Bitmap small = key.endsWith("#ink") ? BadgeBitmap.smallNight(scaled) : scaled;
       Artwork tiny = small == null ? null : BadgeBitmap.measure(small);
       Artwork measured = sample;
-      Bitmap blur = result != null && target > 1000 ? diffuse(result) : null;
+      Bitmap blur = result != null && target > 1000 ? BadgeBitmap.diffuse(result) : null;
       main.post(
           () -> {
             if (!current()) return;
@@ -455,7 +428,7 @@ final class Pictures {
             LruCache<String, Bitmap> store = emblem ? badges : memory;
             if (result == null || result.getAllocationByteCount() > store.maxSize()) {
               retry.put(url, SystemClock.elapsedRealtime() + retryAfter);
-              invalidate.run();
+              if (!cacheOnly) invalidate.run();
               return;
             }
             retry.remove(url);
@@ -468,16 +441,32 @@ final class Pictures {
             store.put(key, result);
             if (lifetime <= 0) transientFrames.add(key);
             else expiry.put(key, SystemClock.elapsedRealtime() + lifetime);
-            invalidate.run();
+            if (!cacheOnly) invalidate.run();
           });
     }
+  }
+
+  void clearForViewer(Deck deck, SceneView content, android.view.View stage) {
+    if (content != null) content.clearStadium();
+    deck.clearImages = false;
+    clear(
+        deck.cache.all,
+        success -> {
+          measure(deck, stage::invalidate);
+          deck.message(
+              success
+                  ? deck.tr("图片缓存已清理", "Image cache cleared")
+                  : deck.tr("部分文件未能清理", "Some images could not be cleared"),
+              System.currentTimeMillis());
+          stage.invalidate();
+        });
   }
 
   void retryPortrait(Deck deck) {
     Directory.Entry e = deck.directory.current;
     if (e == null || e.athlete == null) return;
     for (String url : Painter.portraits(deck, e.league, e.athlete)) retry.remove(url);
-    invalidate.run();
+    if (!cacheOnly) invalidate.run();
   }
 
   void measure(Deck d, Runnable done) {

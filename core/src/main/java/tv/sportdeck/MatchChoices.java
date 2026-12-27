@@ -103,7 +103,7 @@ final class MatchChoices {
       for (Shot shot : team.shots) {
         if (shot.visible() && shot.period > 0) periods.add(shot.period);
       }
-    d.menu.start(Icon.TARGET, t("有坐标的投篮", "Located shots"));
+    d.menu.start(Icon.TARGET, t("有坐标的投篮", "Mapped shots"));
     d.menu
         .add(Icon.TARGET, t("全场 · 两队", "Full game · Both teams"), this::all)
         .current(period == 0 && side < 0);
@@ -137,7 +137,7 @@ final class MatchChoices {
                     shotTitle = p.en;
                   })
               .player(d.current().league, p)
-              .value(d.current().team(j).abbr)
+              .value(d.current().team(j).scoreLabel(d.english))
               .current(side == j && athlete.equals(p.id));
     }
     if (d.menu.items.size() < 2) d.menu.close();
@@ -145,23 +145,9 @@ final class MatchChoices {
   }
 
   boolean field(Detail detail) {
-    if (detail == null) return false;
-    d.menu.start(Icon.TACTICS, t("场上球员", "On the field"));
-    for (int i = 0; i < 2; i++) {
-      final int j = i;
-      Side s = detail.sides[i];
-      if (!s.verifiedLineup.isEmpty())
-        d.menu
-            .add(
-                Icon.SHIELD,
-                d.current().team(i).name(d.english),
-                () -> {
-                  d.menu.start(Icon.SHIELD, d.current().team(j).name(d.english));
-                  for (String name : s.verifiedLineup) d.menu.add(Icon.JERSEY, name, () -> {});
-                })
-            .team(d.current().team(i))
-            .value("" + s.verifiedLineup.size());
-    }
-    return d.menu.active();
+    if (detail == null || detail.sides[0].field == null && detail.sides[1].field == null)
+      return false;
+    MatchExtras.open(d, new FieldView(d.current(), detail), 0);
+    return true;
   }
 }

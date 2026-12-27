@@ -26,22 +26,33 @@ final class SquadPainter extends Painter {
         book.league.label(en) + "  ·  " + d.browse.seasonLabel(en),
         92,
         207,
-        480,
-        34,
+        600,
+        32,
         ink);
     String title = all ? t("球员名录", "Player directory") : book.name(book.club);
-    heading(Icon.JERSEY, title, 618, 207, 445, 33, ink);
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 5; i++) {
       int x = SquadBook.toolX(i);
       boolean hot = !d.navigation && book.header == i;
       if (i == 2 && !book.more()) {
-        right(book.label(i), 1816, 207, 219, 26, book.busy() ? blue : muted);
+        right(
+            book.busy() ? book.label(i) : book.rows.size() + t(" 人", " players"),
+            x + 200,
+            207,
+            194,
+            25,
+            muted);
         continue;
       }
-      s.box(x, 169, 238, 76, 38, hot ? ink : card);
-      if (hot) ring(x, 169, 238, 76, 38);
+      s.box(x, 169, 212, 76, 38, hot ? ink : card);
+      if (hot) ring(x, 169, 212, 76, 38);
       centered(
-          i == 2 ? Icon.SYNC : Icon.FILTER, book.label(i), x + 119, 207, 214, 25, hot ? bg : blue);
+          i == 2 ? Icon.SYNC : i == 3 ? Icon.JERSEY : Icon.FILTER,
+          book.label(i),
+          x + 106,
+          207,
+          194,
+          25,
+          hot ? bg : blue);
     }
     panelBox(88, 268, 500, 678, 28);
     panelBox(612, 268, 1220, 678, 28);
@@ -66,14 +77,8 @@ final class SquadPainter extends Painter {
       if (chosen) Icon.RIGHT.draw(s, 548, cy, 26, blue);
     }
     boolean history = book.historical();
-    String names = history ? t("常规赛出场", "Regular season") : t("球员", "Players");
-    left(
-        names + (all && !book.rows.isEmpty() ? "   " + book.rows.size() : ""),
-        650,
-        302,
-        474,
-        26,
-        muted);
+    String names = title + "   ·   " + book.rows.size();
+    left(names, 650, 302, 474, 26, muted);
     if (!history) mid(t("号码", "No."), all ? 1140 : 1280, 302, 84, 24, muted);
     mid(t("位置", "Position"), all ? 1255 : 1480, 302, 126, 24, muted);
     if (all) left(t("球队", "Team"), 1360, 302, 255, 25, muted);
@@ -109,7 +114,7 @@ final class SquadPainter extends Painter {
     }
     String note =
         history
-            ? t("仅列已收录的常规赛出场球员", "Recorded regular-season appearances")
+            ? t("常规赛出场名单", "Regular-season participants")
             : book.more() ? t("名单尚不完整", "Incomplete list") : t("按姓氏排序", "Sorted by surname");
     if (book.header >= 0)
       footer(

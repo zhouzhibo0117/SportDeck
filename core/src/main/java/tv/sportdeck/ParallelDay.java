@@ -58,7 +58,7 @@ final class ParallelDay {
 
   long changedAt;
   int elapsed, duration;
-  boolean playing, showPoints;
+  boolean playing, showPoints, demo;
 
   static final class Points {
     final Match.Team team;
@@ -91,7 +91,10 @@ final class ParallelDay {
       for (int i = 0; i < 2; i++) {
         Match.Team team = track.game.team(i);
         Points row = rows.get(team.id);
-        if (row == null) rows.put(team.id, row = new Points(team));
+        if (row == null) {
+          rows.put(team.id, row = new Points(team));
+          if (demo) row.points = i == 0 ? 70 : 40;
+        }
         row.scored += score[i];
         row.allowed += score[1 - i];
         row.points += score[i] > score[1 - i] ? 3 : score[i] == score[1 - i] ? 1 : 0;

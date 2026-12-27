@@ -46,7 +46,9 @@ final class StatScopeScenarios {
           b.totals
               ? new String[] {"57", "" + (1600 - i), "501", "206", "49", "14"}
               : new String[] {"57", "" + (30 - i) + ".2", "8.8", "3.6", "0.9", "0.2"};
-      rows.add(new Row(i, team, name, cells, player));
+      Match.Team club =
+          i == 2 ? Subject.team("16", "Minnesota Timberwolves", "明尼苏达森林狼", "MIN", "") : team;
+      rows.add(new Row(i, club, name, cells, player));
     }
     List<Page> pages = new ArrayList<>();
     Rankings.paginate(pages, "", rows);
@@ -55,6 +57,9 @@ final class StatScopeScenarios {
 
   private void visible() {
     frame();
+    check(
+        s.labels.contains(d.tr("明尼苏达森林狼", "Minnesota Timberwolves")),
+        "single full team name on the player baseline");
     check(s.requested.contains(sample.names.portrait(NBA, "60001")), "visible headshot");
     check(!s.requested.contains(sample.names.portrait(NBA, "60009")), "no offscreen headshot");
     check(
@@ -123,7 +128,7 @@ final class StatScopeScenarios {
         b.metric() == Metric.PTS && b.focus == Browse.Focus.OPTIONS && d.data.view == DataHub.TABLE,
         "points tab");
     for (boolean large : new boolean[] {false, true}) {
-      d.english = large;
+      d.english = true;
       b.large = large;
       b.replaceRanking(d, leaders(), sample.now);
       visible();

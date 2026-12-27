@@ -6,7 +6,8 @@ import java.util.regex.*;
 /** Season keys use the closing year. Match dates in the index use the TV's civil calendar. */
 final class ArchiveSearch {
   private static final Pattern YEAR =
-      Pattern.compile("(?<![0-9])((?:19|20)[0-9]{2})(?:/([0-9]{2}|[0-9]{4}))?(?![0-9])");
+      Pattern.compile(
+          "(?<![0-9])((?:19|20)[0-9]{2})(?:[-–/]([0-9]{2}|[0-9]{4})(?![-/][0-9]))?(?![0-9])");
   private final Studio ui;
   private final Deck d;
   private Classics classics;
@@ -27,7 +28,8 @@ final class ArchiveSearch {
   }
 
   static boolean season(String query) {
-    return year(query) != 0 && query.contains("/") && !query.matches("[0-9]{4}/[0-9]{2}/[0-9]{2}");
+    Matcher match = YEAR.matcher(query);
+    return match.find() && match.group(2) != null && year(query) != 0;
   }
 
   private static boolean leagueName(League l, String key) {
@@ -83,7 +85,7 @@ final class ArchiveSearch {
     ui.action(
                 Icon.PODIUM,
                 l.label(d.english) + "   ·   " + label,
-                ui.t("打开赛季榜单", "Open season rankings"),
+                ui.t("赛季榜单", "Season rankings") + "   ·   " + label,
                 () -> {
                   ui.close();
                   d.tabs.search(System.currentTimeMillis());
@@ -98,7 +100,7 @@ final class ArchiveSearch {
 
   void find(Studio.Screen screen, Set<String> seen) {
     if (classics == null) classics = new Classics(d.catalog);
-    String input = screen.text;
+    String input = SearchChoices.phrase(screen.text);
     int edition = year(input);
     String key = Subject.fold(edition == 0 ? input : YEAR.matcher(input).replaceFirst(""));
     League filter = null;
@@ -110,8 +112,7 @@ final class ArchiveSearch {
     League selected = filter;
     if (edition > 0
         && (filter != null || key.isEmpty())
-        && screen.parent == null
-        && (d.page == Deck.Page.RANKINGS || d.page == Deck.Page.SCHEDULE)) {
+        && (selected != null || d.page == Deck.Page.RANKINGS || d.page == Deck.Page.SCHEDULE)) {
       if (selected == null)
         selected = d.page == Deck.Page.RANKINGS ? d.browse.league : d.timeline.league();
       seasonRow(selected, edition);
@@ -133,7 +134,25 @@ final class ArchiveSearch {
         continue;
       if (seen.add(m.key)) ui.game(m);
     }
-    if (selected != null && edition > 0) drawRow(selected, edition);
+    if (selected != null && edition > 0) {
+      drawRow(selected, edition);
+      if (!bySeason) {
+        League scope = selected;
+        ui.action(
+            Icon.CALENDAR,
+            edition + ui.t(" 自然年比赛", " · Calendar year"),
+            scope.label(d.english) + "   ·   " + edition + "/01 – " + edition + "/12",
+            () -> {
+              d.menu.start(Icon.CALENDAR, "" + edition);
+              for (int i = 1; i <= 12; i++) {
+                String month = String.format(Locale.ROOT, "%d%02d", edition, i);
+                d.menu.add(
+                    Dates.pretty(month, d.english),
+                    () -> d.timeline.jump(scope, month, System.currentTimeMillis()));
+              }
+            });
+      }
+    }
   }
 
   // A tournament draw can exist years before its first complete player or standings table.

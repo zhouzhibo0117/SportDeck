@@ -2,7 +2,6 @@ package tv.sportdeck;
 
 import static tv.sportdeck.Deck.Page.*;
 
-import android.os.SystemClock;
 import java.util.*;
 
 /** Each route starts in a new Activity. Never clear storage or trigger an installer. */
@@ -12,6 +11,7 @@ final class ViewerRoutes extends RemoteWalk {
   }
 
   void run() {
+    if (suite.route.equals("Speed")) route("Speed", this::speed);
     route("home", this::home);
     route("settings", this::settings);
     route("games", this::games);
@@ -38,11 +38,27 @@ final class ViewerRoutes extends RemoteWalk {
     route("UCL archive", () -> archive(League.CHAMPIONS, 2016));
     route("Asian archive", () -> previous(League.ASIAN, 2023));
     route("EURO qualifier archive", () -> previous(League.EURO_QUAL, 2024));
-    route("Rebounds", this::rebounds);
+    route("Rebounds", () -> SeasonRoutes.rebounds(this));
     route("CWC", this::cup);
     route("Copa", this::copa);
     route("following", this::following);
     route("center", this::center);
+    BetaRoutes beta = new BetaRoutes(this);
+    route("Pedri", () -> ProfileRoutes.pedri(this, true));
+    route("PedriZh", () -> ProfileRoutes.pedri(this, false));
+    route("Hornets", () -> beta.hornets(true));
+    route("HornetsZh", () -> beta.hornets(false));
+    route("Jordan", () -> beta.jordan(true));
+    route("JordanZh", () -> beta.jordan(false));
+    route("Steals", beta::steals);
+    route("Evening", beta::evening);
+    route("Playback", beta::viewer);
+    route("Compact", beta::compact);
+    route("Search", beta::search);
+    route("Picks", beta::picks);
+    route("Blocks", beta::blocks);
+    route("Demo", beta::demo);
+    route("Compare", beta::compare);
   }
 
   private void route(String name, EmulatorSuite.Check check) {
@@ -60,7 +76,8 @@ final class ViewerRoutes extends RemoteWalk {
           } catch (Throwable e) {
             try {
               shot("error-" + name.replace(" ", "-"));
-            } catch (Exception ignored) {
+            } catch (Throwable screenshotFailure) {
+              e.addSuppressed(screenshotFailure);
             }
             throw e;
           } finally {
@@ -93,8 +110,19 @@ final class ViewerRoutes extends RemoteWalk {
       int mode = read(d -> d.col);
       key(OK, BACK, BACK);
       expect("apply layout", d -> d.homeMode() == mode && d.page == HOME);
+      expect("layout returned to Home tab", d -> d.navigation && d.nav == 0);
+      key(OK);
+      expect("layout restored Home", d -> !d.navigation && d.page == HOME);
       shot("home-layout-" + mode);
-      key(U, L, L, OK, R);
+      if (mode == 1) {
+        // Verify the deep-page shortcut even on a quiet day with no live match.
+        if (!read(d -> d.cursor.deepWall()) && read(d -> d.list().size() > 6)) key(NEXT);
+        if (read(d -> d.cursor.deepWall())) key(BACK);
+      }
+      for (int step = 0; step < 2 && !read(d -> d.navigation); step++) key(U);
+      expect("reached tabs from layout " + mode, d -> d.navigation && d.nav == 0);
+      key(L, L, OK, R);
+      expect("next layout preview", d -> d.page == HOME_LAYOUT && d.col == (mode + 1) % 3);
     }
     key(OK, BACK);
     return presses;
@@ -192,13 +220,13 @@ final class ViewerRoutes extends RemoteWalk {
 
   private int holdNavigation() throws Exception {
     key(U);
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 6; i++) {
       hold(R, 5, 88);
-      expect("hold to Center", d -> d.navigation && d.nav == 5 && d.studio.atRoot());
+      expect("hold to Settings", d -> d.navigation && d.nav == 6 && !d.studio.atRoot());
       hold(L, 5, 88);
       expect("hold to Home", d -> d.navigation && d.nav == 0 && d.page == HOME);
     }
-    key(D);
+    key(OK);
     competition(League.NBA);
     season(2012);
     await("NBA standings", d -> d.browse.hasRows());
@@ -232,11 +260,11 @@ final class ViewerRoutes extends RemoteWalk {
     shot("teams");
     key(OK);
     expect("team page", d -> d.directory.current != null && !d.directory.current.person());
-    SystemClock.sleep(2400);
+    android.os.SystemClock.sleep(2400);
     shot("team-profile");
     key(R, R, L, L, BACK, R, D, OK);
     expect("player page", d -> d.directory.current != null && d.directory.current.person());
-    SystemClock.sleep(1800);
+    android.os.SystemClock.sleep(1800);
     shot("player-profile");
     key(R, R, L, L, BACK, BACK, BACK, R, OK);
     await(
@@ -371,27 +399,6 @@ final class ViewerRoutes extends RemoteWalk {
     return presses;
   }
 
-  private int rebounds() throws Exception {
-    competition(League.NBA);
-    season(2022);
-    key(D, R, R);
-    for (int i = 0; i < 2; i++) {
-      if (i == 1) key(OK);
-      ready();
-      String leader = i == 0 ? "Rudy Gobert" : "Nikola Jokic";
-      String value = i == 0 ? "14.7" : "1019";
-      expect(
-          "2022 " + leader,
-          d ->
-              d.browse.hasRows()
-                  && d.browse.ranking.edition == 2022
-                  && d.rankingRows().get(0).athlete.en.equals(leader)
-                  && value.equals(d.rankingRows().get(0).cells[2]));
-      shot("rebounds-" + i);
-    }
-    return presses;
-  }
-
   private int archive(League league, int year) throws Exception {
     competition(league);
     season(year);
@@ -400,7 +407,8 @@ final class ViewerRoutes extends RemoteWalk {
     key(R, R, R, OK);
     expect("awards", d -> d.data.view == DataHub.AWARDS && d.data.awards.year == year);
     shot("awards-" + league);
-    key(U, R, R, OK);
+    key(U, R);
+    key(read(d -> d.data.awards.header == 1) ? new int[] {R, OK} : new int[] {OK});
     expect("champions", d -> d.data.view == DataHub.CHAMPIONS);
     shot("champions-" + league);
     key(BACK, BACK, L, OK);
@@ -427,7 +435,12 @@ final class ViewerRoutes extends RemoteWalk {
 
   private int following() throws Exception {
     tab(4);
+    key(L);
+    expect("recap action", d -> d.nav == TabNavigation.RECAP);
+    shot("beta-following");
     key(OK);
+    expect("recap", d -> d.studio.screen != null && d.studio.screen.extra instanceof FollowRecap);
+    key(BACK, R, OK);
     expect("manage follows", d -> d.studio.screen.view == Studio.View.FOLLOW);
     key(BACK, R, OK);
     expect("alerts", d -> d.studio.screen.view == Studio.View.UPDATES);

@@ -97,7 +97,7 @@ final class CareerPlot extends Painter {
         mid(row.values[e.trend], x, y - 33, 120, 23, ink);
       } else mid("—", x, 764, 96, 28, muted);
       if (last != null && row.year > last.year + 1)
-        mid(t("未收录", "Gap"), x - step / 2, 552, Math.min(151, step - 8), 21, muted);
+        mid(t("暂无", "Gap"), x - step / 2, 552, Math.min(151, step - 8), 21, muted);
       last = row;
     }
     footer(

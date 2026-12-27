@@ -65,7 +65,7 @@ final class AboutPainter extends Painter {
         Icon.INFO,
         "",
         hint(Icon.UPDOWN, "栏目", "Sections"),
-        hint(Icon.LEFTRIGHT, "翻页", "Pages"),
+        hint(Icon.LEFTRIGHT, "翻页", "Page"),
         hint(Icon.OK, "下一页", "Next page"),
         hint(Icon.RETURN, "返回", "Back"));
   }
@@ -135,7 +135,7 @@ final class AboutPainter extends Painter {
     }
     content.link.draw(s, 1395, 399);
     s.line(INSET, 816, RIGHT_EDGE, 816, 2, soft);
-    heading(Icon.FEEDBACK, content.rows.get(2).value, INSET, 879, 680, 28, blue);
+    heading(Icon.FEEDBACK, content.rows.get(2).value, INSET, 879, 680, 28, muted);
     right("GitHub  /  SportDeck", RIGHT_EDGE, 879, 820, 28, ink);
   }
 

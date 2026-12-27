@@ -5,7 +5,9 @@ import static tv.sportdeck.Surface.*;
 
 /** The two games and all four profiles fit in one TV viewport. */
 final class DiscoverPainter extends Painter {
-  private static final Icon[] MARKS = {Icon.SYNC, Icon.PEOPLE, Icon.INSIGHTS, Icon.GRID, Icon.BALL, Icon.BASKETBALL};
+  private static final Icon[] MARKS = {
+    Icon.SYNC, Icon.PEOPLE, Icon.INSIGHTS, Icon.GRID, Icon.BALL, Icon.BASKETBALL, Icon.SPARK
+  };
   private final Discover ui;
 
   DiscoverPainter(Surface s, Deck d, long now) {
@@ -22,7 +24,7 @@ final class DiscoverPainter extends Painter {
       form(ui.form);
       return;
     }
-    heading(Icon.SPARK, t("精选比赛", "Game picks"), 88, 209, 328, 45, ink);
+    heading(Icon.SPARK, t("精选比赛", "Game picks"), 88, 209, 247, 38, ink);
     for (int i = 0; i < FEATURE; i++) {
       int x = X[i], y = top(i), w = WIDTH[i], h = height(i);
       boolean active = selected(i), chosen = ui.filter == i;
@@ -32,23 +34,29 @@ final class DiscoverPainter extends Painter {
       }
       pill(x + w / 2f, y + h / 2f, w, h, MARKS[i], ui.control(i), chosen, active);
     }
-    game(ui.feature.game, FEATURE);
-    game(ui.other, OTHER);
-    heading(Icon.PEOPLE, t("经典之战 · 球队与球员", "Teams & players from the classic"),
-        90, 646, 890, 32, ink);
+    game(ViewerPlayback.visible(d, ui.feature.game), FEATURE);
+    game(ViewerPlayback.visible(d, ui.other), OTHER);
+    heading(
+        Icon.PEOPLE, t("经典之战 · 球队与球员", "Teams & players from the classic"), 90, 646, 890, 32, ink);
     Match m = ui.feature.game;
     right(m.teamAt(0).name(en) + "   ·   " + m.teamAt(1).name(en), 1830, 646, 820, 25, muted);
     for (int i = FIRST; i <= LAST; i++) profile(ui.feature.cards[i - FIRST], i);
     int c = ui.cursor;
-    footer(Icon.INFO, "",
+    footer(
+        Icon.INFO,
+        "",
         hint(Icon.DPAD, "选择", "Navigate"),
-        c < FEATURE ? new Hint(Icon.OK, ui.control(c))
-            : c >= FIRST ? hint(Icon.OK, "打开档案", "Open profile")
-            : c == OTHER && ui.unavailable(now) ? hint(Icon.OK, "刷新", "Refresh")
-            : hint(Icon.OK, "比赛详情", "Game details"),
+        c < FEATURE
+            ? new Hint(Icon.OK, ui.control(c))
+            : c >= FIRST
+                ? hint(Icon.OK, "打开档案", "Open profile")
+                : c == OTHER && ui.unavailable(now)
+                    ? hint(Icon.OK, "刷新", "Refresh")
+                    : hint(Icon.OK, "比赛详情", "Game details"),
         hint(Icon.LEFTRIGHT, "频道键换一批", "CH ± Shuffle"),
         c >= FIRST || c == OTHER && !ui.archivedOther() && !ui.unavailable(now)
-            ? hint(Icon.STAR, "关注", "Follow") : null,
+            ? hint(Icon.STAR, "关注", "Follow")
+            : null,
         hint(Icon.RETURN, "返回", "Back"));
   }
 
@@ -56,7 +64,7 @@ final class DiscoverPainter extends Painter {
     String competition = m.league.label(en);
     if (m.context.stage.equals("nba-finals") && en) return m.context.label(true);
     if (m.context.stage.equals("regular-season")) return competition;
-    return competition + "  ·  " + m.context.label(en);
+    return competition + m.context.suffix(en);
   }
 
   private void game(Match m, int i) {
@@ -72,12 +80,22 @@ final class DiscoverPainter extends Painter {
       rays(x, y, w, h, m);
     }
     if (selected(i)) ring(x, y, w, h, 32);
-    heading(main ? Icon.HISTORY : expired ? Icon.WARNING : Icon.SPARK,
+    heading(
+        main ? Icon.HISTORY : expired ? Icon.WARNING : Icon.SPARK,
         main ? t("经典回顾", "Classic") : ui.reason(now),
-        x + 31, y + 43, main ? 210 : 308, 26, accent);
+        x + 31,
+        y + 43,
+        main ? 210 : 308,
+        26,
+        accent);
     if (main) mid(edition(m), cx, y + 43, 450, 26, muted);
-    right(archived ? Dates.full(m.start, en) : Dates.kickoff(m.start, now, en),
-        x + w - 34, y + 43, main ? 250 : 274, 25, muted);
+    right(
+        archived ? Dates.full(m.start, en) : Dates.kickoff(m.start, now, en),
+        x + w - 34,
+        y + 43,
+        main ? 250 : 274,
+        25,
+        muted);
     if (expired) {
       centered(Icon.SYNC, t("刷新推荐", "Refresh pick"), cx, y + 163, w - 72, 38, ink);
       mid(m.league.label(en), cx, y + 267, w - 72, 24, muted);
@@ -90,13 +108,15 @@ final class DiscoverPainter extends Painter {
       badge(team, tx, y + 135, size * 1.24f, size);
       teamLabel(team.name(en), tx, y + 224, main ? 326 : 212, main ? 31 : 27, CENTER, ink);
     }
-    String result = m.scored() ? m.displayScore() : m.state == Match.State.PRE
-        ? Dates.format(m.start, "HH:mm") : "–";
+    String result =
+        m.scored()
+            ? m.displayScore()
+            : m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : "–";
     mid(result, cx, y + 135, main ? 310 : 205, main ? 100 : 75, ink);
     String status = archived && m.context.series() ? m.context.seriesLabel(m, en) : phaseLabel(m);
     if (archived && m.nba() && m.period > 4) status += t("  ·  加时", "  ·  OT");
     centered(statusIcon(m), status, cx, y + 217, main ? 302 : 214, 25, m.live() ? red : muted);
-    if (main) centered(Icon.INSIGHTS, ui.feature.headline(en), cx, y + 287, w - 108, 33, accent);
+    if (main) centered(Icon.INSIGHTS, ui.headline(), cx, y + 287, w - 108, 33, accent);
     else {
       String title = archived ? edition(m) : m.league.label(en);
       float span = Math.min(493, s.measure(title, 28, true));
@@ -117,8 +137,9 @@ final class DiscoverPainter extends Painter {
       float band = dir * w * .19f;
       float skew = dir * w * .115f;
       for (int i = 0; i < 2; i++) {
-        s.polygon(new float[] {edge, y, edge + band, y, edge + band + skew, y + h,
-            edge + skew, y + h}, alpha(color, dark ? 45 : 22));
+        s.polygon(
+            new float[] {edge, y, edge + band, y, edge + band + skew, y + h, edge + skew, y + h},
+            alpha(color, dark ? 45 : 22));
         edge += band + 10 * dir;
         band = dir * 12;
       }
@@ -134,30 +155,38 @@ final class DiscoverPainter extends Painter {
     if (d.library.has(item)) star(x + w - 39, y + 36, 14, true, orange);
     else Icon.RIGHT.draw(s, x + w - 36, y + 36, 26, selected(i) ? blue : muted);
     if (item.player == null) {
-      badge(item.team, cx, y + 79, 136, 104);
+      badge(item.team, cx, y + 64, 128, 94);
       Icon.SHIELD.draw(s, x + 39, y + 36, 27, muted);
     } else {
-      disc(cx, y + 78, 58, blend(soft, tint, .15f));
-      if (portrait(item.league, item.player, cx, y + 78, 116) != Portrait.READY) {
-        Icon.JERSEY.draw(s, cx, y + 78, 87, ink);
-      }
+      disc(cx, y + 64, 49, blend(soft, tint, .15f));
+      ViewerType.player(this, item.league, item.player, cx, y + 64, 98);
       badge(item.team, x + 44, y + 43, 47);
     }
-    mid(item.name(en), cx, y + 169, w - 46, 31, ink);
-    text(ui.stats(item), cx, y + 216, w - 46, 25, true, CENTER, muted);
+    mid(item.name(en), cx, y + 141, w - 46, 31, ink);
+    if (ViewerPlayback.hidden(d, ui.feature.game))
+      centered(Icon.SHIELD, t("已隐藏", "Hidden"), cx, y + 205, w - 46, 25, muted);
+    else ProfileLabels.draw(this, ui.cardStats(item), x + 17, w - 34, y + 168, 72, true);
   }
 
   private void form(InForm form) {
-    heading(Icon.INSIGHTS, t("近期焦点", "In form") + "   ·   " + ui.control(ui.filter),
-        88, 207, 508, 41, ink);
-    text(form.coverage(),
-        623, 207, 844, 25, false, LEFT, muted);
+    heading(
+        Icon.INSIGHTS,
+        t("近期焦点", "In form") + "   ·   " + ui.control(ui.filter),
+        88,
+        207,
+        508,
+        41,
+        ink);
+    text(form.coverage(), 623, 207, 844, 25, false, LEFT, muted);
     control(1508, 177, 324, 65, 33, false);
     pill(1670, 209.5f, 324, 65, Icon.SYNC, form.label(-1), false, form.cursor < 0 && !d.navigation);
     heading(Icon.SHIELD, t("球队", "Teams"), 88, 269, 380, 30, ink);
     heading(Icon.JERSEY, t("球员", "Players"), 88, 623, 380, 30, ink);
     for (int i = 0; i < InForm.COUNT; i++) formCard(form, i);
-    footer(Icon.INFO, "", hint(Icon.DPAD, "选择", "Navigate"),
+    footer(
+        Icon.INFO,
+        "",
+        hint(Icon.DPAD, "选择", "Navigate"),
         form.cursor < 0 ? hint(Icon.OK, "刷新推荐", "Refresh picks") : hint(Icon.OK, "档案", "Profile"),
         hint(Icon.LEFTRIGHT, "频道键换一批", "CH ± Shuffle"),
         form.cursor < 0 ? null : hint(Icon.STAR, "关注", "Follow"),
@@ -167,24 +196,38 @@ final class DiscoverPainter extends Painter {
   private void formCard(InForm form, int i) {
     int x = InForm.left(i), y = InForm.top(i), cx = x + 209;
     InForm.Pick p = form.picks[i];
+    if (p == null || ViewerPlayback.hidden(d, p.game)) {
+      panelBox(x, y, 418, 279, 28);
+      if (i == form.cursor) ring(x, y, 418, 279, 28);
+      centered(Icon.SHIELD, form.label(i), cx, y + 140, 376, 28, muted);
+      return;
+    }
     Subject who = p.who;
     int accent = p.classic ? orange : p.game != null && p.game.live() ? red : blue;
     panelBox(x, y, 418, 279, 28);
     if (d.glass()) s.tint(x, y, 418, 279, 28, blend(card, accent, dark ? .13f : .08f), card);
     if (!d.navigation && i == form.cursor) ring(x, y, 418, 279, 28);
-    heading(p.classic ? Icon.HISTORY : p.ranking != null ? Icon.PODIUM : Icon.PULSE,
-        p.source(d), x + 22, y + 33, 334, 22, accent);
+    heading(
+        p.classic ? Icon.HISTORY : p.ranking != null ? Icon.PODIUM : Icon.PULSE,
+        p.source(d),
+        x + 22,
+        y + 33,
+        334,
+        22,
+        accent);
     if (d.library.has(who)) star(x + 383, y + 33, 13, true, orange);
     else Icon.RIGHT.draw(s, x + 383, y + 33, 24, muted);
+    boolean stats = who.player != null && p.ranking == null;
     if (who.player == null) badge(who.team, cx, y + 103, 110, 87);
     else {
-      disc(cx, y + 103, 46, blend(soft, who.team.color, .17f));
-      if (portrait(who.league, who.player, cx, y + 103, 92) != Portrait.READY)
-        Icon.JERSEY.draw(s, cx, y + 103, 72, ink);
-      badge(who.team, cx + 43, y + 128, 40);
+      int cy = y + (stats ? 91 : 103), r = stats ? 39 : 46;
+      disc(cx, cy, r, blend(soft, who.team.color, .17f));
+      ViewerType.player(this, who.league, who.player, cx, cy, r * 2);
+      badgeBesidePortrait(who.team, cx, cy, r, 40);
     }
-    mid(who.name(en), cx, y + 175, 374, 30, ink);
-    text(who.meta(en), cx, y + 211, 374, 22, false, CENTER, muted);
-    mid(p.note(d), cx, y + 248, 374, 25, accent);
+    mid(who.name(en), cx, y + (stats ? 154 : 175), 374, 30, ink);
+    text(who.meta(en), cx, y + (stats ? 186 : 211), 374, 22, false, CENTER, muted);
+    if (stats) ProfileLabels.draw(this, ProfileLabels.box(who), x + 17, 384, y + 204, 66, true);
+    else mid(p.note(d), cx, y + 248, 374, 25, accent);
   }
 }

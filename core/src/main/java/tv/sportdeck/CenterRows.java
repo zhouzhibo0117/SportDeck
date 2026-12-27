@@ -17,27 +17,28 @@ final class CenterRows extends Painter {
   void heading() {
     switch (screen.view) {
       case FIND:
+        break;
       case SEARCH:
       case LEAGUES:
-        heading(Icon.SEARCH, t("数据检索", "Sports data"), 88, 84, 650, 30, blue);
+        heading(Icon.SEARCH, t("搜索", "Search"), 88, 84, 650, 30, muted);
         break;
       case APPEARANCE:
       case TEAM:
       case TONIGHT:
-        heading(Icon.CALENDAR, t("赛历", "Calendar"), 88, 84, 650, 30, blue);
+        heading(Icon.CALENDAR, t("赛历", "Calendar"), 88, 84, 650, 30, muted);
         break;
       case PERSON:
       case RACE:
       case RECENT:
       case TARGET:
-        heading(Icon.TABLE, t("数据档案", "Profiles & stats"), 88, 84, 650, 30, blue);
+        heading(Icon.TABLE, t("数据档案", "Profiles & stats"), 88, 84, 650, 30, muted);
         break;
       case BRACKET:
-        heading(Icon.BRACKET, t("淘汰赛", "Knockouts"), 88, 84, 650, 30, blue);
+        heading(Icon.BRACKET, t("淘汰赛", "Knockouts"), 88, 84, 650, 30, muted);
         break;
       case FOLLOW:
       case UPDATES:
-        heading(Icon.STAR, t("我的关注", "Following"), 88, 84, 650, 30, blue);
+        heading(Icon.STAR, t("我的关注", "Following"), 88, 84, 650, 30, muted);
         break;
       default:
         String section = ui.selected() == null ? "" : ui.selected().section;
@@ -48,12 +49,12 @@ final class CenterRows extends Painter {
             84,
             650,
             30,
-            blue);
+            muted);
     }
   }
 
   String caption() {
-    if (screen.view == View.FIND) return t("按名称、赛事或日期查找", "Names, competitions and dates");
+    if (screen.view == View.FIND) return "";
     if (screen.view == View.LEAGUES) return League.ALL.size() + t(" 项赛事", " competitions");
     return ui.caption;
   }
@@ -74,9 +75,14 @@ final class CenterRows extends Painter {
       int inset = mark(row, i, x, y + 50, active, accent);
       float valueW = row.value.isEmpty() ? 0 : Math.min(294, s.measure(row.value, 31, true) + 10);
       float textW = w - inset - (valueW == 0 ? 65 : valueW + 61);
+      if (row.metrics != null && !row.metrics.isEmpty()) {
+        float width = Math.min(row.metrics.size() * 100f, textW * .56f);
+        ProfileLabels.draw(this, row.metrics, x + inset + textW - width, width, y + 13, 74, true);
+        textW -= width + 15;
+      }
       left(row.name, x + inset, y + (row.note.isEmpty() ? 50 : 34), textW, 32, ink);
       if (!row.note.isEmpty()) text(row.note, x + inset, y + 71, textW, 24, false, LEFT, muted);
-      if (valueW > 0) right(row.value, x + w - 34, y + 50, valueW, 31, active ? blue : ink);
+      if (valueW > 0) right(row.value, x + w - 34, y + 50, valueW, 31, ink);
       else if (row.select != null)
         Icon.RIGHT.draw(s, x + w - 37, y + 50, 27, active ? blue : muted);
     }
@@ -114,8 +120,7 @@ final class CenterRows extends Painter {
     if (who != null && row.icon != Icon.STAR && row.icon != Icon.STARRED) {
       if (who.player != null) {
         disc(cx, cy, 34, blend(card, blue, .12f));
-        if (portrait(who.league, who.player, cx, cy, 68) != Portrait.READY)
-          Icon.JERSEY.draw(s, cx, cy, 42, blue);
+        ViewerType.player(this, who.league, who.player, cx, cy, 68);
       } else if (who.team != null) badge(who.team, cx, cy, 61);
       else competition(who.league, cx, cy, 63);
     } else {
@@ -129,8 +134,7 @@ final class CenterRows extends Painter {
   void competition(League l, float cx, float cy, float size) {
     if (competitionBadge(l, cx, cy, size)) return;
     Trophy trophy = Trophy.find(l.key);
-    if (l == League.LIGUE_1) Trophy.modernCup(s, cx, cy, size * .84f, dark);
-    else if (trophy != null) trophy.outline(s, cx, cy, size * .84f, dark);
+    if (trophy != null) trophy.outline(s, cx, cy, size * .84f, dark);
     else (l.basketball() ? Icon.BASKETBALL : Icon.BALL).draw(s, cx, cy, size * .76f, muted);
   }
 }

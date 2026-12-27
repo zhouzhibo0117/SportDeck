@@ -64,9 +64,14 @@ final class Analysis {
   static final class Record {
     final int side;
     final long date;
-    final String title, detail;
+    final String title, detail, eventKey;
 
     Record(int side, long date, String title, String detail) {
+      this(side, date, title, detail, "");
+    }
+
+    Record(int side, long date, String title, String detail, String eventKey) {
+      this.eventKey = eventKey;
       this.side = side;
       this.date = date;
       this.title = title;
@@ -82,6 +87,11 @@ final class Analysis {
   int duration, redCards, penalties;
   boolean complete, mapAvailable;
   private boolean reliable = true;
+
+  boolean reliable() {
+    return reliable;
+  }
+
   final int[] onTarget = new int[2], totalShots = new int[2];
   final int[][] shots = new int[25][2];
   final int[][] corners = new int[25][2];
@@ -133,8 +143,9 @@ final class Analysis {
               new Record(
                   host,
                   at,
-                  m.teamAt(host).abbr + "  –  " + m.teamAt(1 - host).abbr,
-                  score[m.sideAt(host)] + " – " + score[m.sideAt(1 - host)]));
+                  m.teamAt(host).scoreLabel(true) + "  –  " + m.teamAt(1 - host).scoreLabel(true),
+                  score[m.sideAt(host)] + " – " + score[m.sideAt(1 - host)],
+                  e.optString("id").isEmpty() ? "" : m.league.key + ":" + e.optString("id")));
       }
     }
     Collections.sort(meetings, (a, b) -> Long.compare(b.date, a.date));

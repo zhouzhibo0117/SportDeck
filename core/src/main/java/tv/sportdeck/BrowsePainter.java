@@ -33,12 +33,10 @@ final class BrowsePainter extends Painter {
               ? b.league.label(en)
               : b.failed > 0
                   ? d.data.view == HUB && d.data.cursor >= 0
-                      ? t("切换赛季，或进入榜单重试", "Select a season or retry on the table")
+                      ? t("切换赛季，或进入榜单重试", "Change season or reopen rankings to retry")
                       : t("按确认键重试", "Press OK to retry")
                   : d.data.emptyAction()
-                      ? b.noGroups()
-                          ? t("按确认键查看本届对阵", "Press OK for this edition’s bracket")
-                          : t("按确认键选择其他赛季", "Press OK to choose another season")
+                      ? d.data.guide.next()
                       : t("可切换赛季、赛事或榜单", "Try another season, competition or category");
       empty(title, sub, 1166, 566, 1220);
     }
@@ -53,15 +51,20 @@ final class BrowsePainter extends Painter {
                   ? t("选榜单", "Category")
                   : below == DataHub.CONTEXT
                       ? (b.nbaPlayers() ? t("场均 / 累计", "Per game / Totals") : bar.groupAction())
-                      : t("全屏", "Full");
+                      : t("全屏", "Expand");
       footer(
           Icon.INFO,
           b.league.label(en),
-          hint(Icon.LEFTRIGHT, "选择", "Select"),
-          hint(
-              Icon.OK,
-              item == DataHub.CONTEXT && b.nbaPlayers() ? "切换" : "打开",
-              item == DataHub.CONTEXT && b.nbaPlayers() ? "Switch" : "Open"),
+          item == DataHub.SEARCH
+              ? hint(Icon.RIGHT, "球队 → 阵容 → 按号码", "Teams → Squad → Shirt number")
+              : hint(Icon.LEFTRIGHT, "选择", "Select"),
+          item == DataHub.TEAM_BOOK
+              ? hint(Icon.OK, "阵容 → 按号码", "Squad → Shirt number")
+              : item == DataHub.PLAYER_BOOK
+                  ? hint(Icon.OK, "按姓氏、位置或号码", "Surname, position or number")
+                  : item == DataHub.CONTEXT && b.nbaPlayers()
+                      ? hint(Icon.OK, "切换", "Switch")
+                      : hint(Icon.OK, "打开", "Open"),
           new Hint(Icon.DOWN, next),
           item == DataHub.SEARCH ? hint(Icon.LEFT, "赛事", "Competitions") : null,
           top ? hint(Icon.RETURN, "页签", "Tabs") : hint(Icon.RETURN, "榜单", "Rankings"));
@@ -104,13 +107,17 @@ final class BrowsePainter extends Painter {
           hint(Icon.UP, "赛季", "Season"),
           b.failed > 0
               ? null
-              : b.nbaPlayers()
-                  ? hint(Icon.OK, "场均 / 累计", "Per game / Totals")
+              : d.data.guide.early() && d.data.emptyAction()
+                  ? hint(Icon.OK, "最早记录", "First record")
                   : d.data.emptyAction()
                       ? b.noGroups()
                           ? hint(Icon.OK, "对阵", "Bracket")
-                          : hint(Icon.OK, "选择赛季", "Choose season")
-                      : b.hasGroups() ? new Hint(Icon.OK, bar.groupAction()) : null,
+                          : b.season > 0
+                              ? hint(Icon.OK, "其他数据", "More stats")
+                              : hint(Icon.OK, "选择赛季", "Select season")
+                      : b.nbaPlayers()
+                          ? hint(Icon.OK, "场均 / 累计", "Per game / Totals")
+                          : b.hasGroups() ? new Hint(Icon.OK, bar.groupAction()) : null,
           b.failed > 0
               ? hint(Icon.OK, "重试", "Retry")
               : b.pages() > 0 ? hint(Icon.DOWN, "查看排名", "View ranking") : null,
@@ -119,27 +126,33 @@ final class BrowsePainter extends Painter {
       footer(
           symbol,
           note,
-          hint(Icon.UPDOWN, "选行", "Row"),
+          b.metric() != Rankings.Metric.TABLE && d.pick == d.rankingRows().size() - 1
+              ? hint(Icon.DOWN, "查看完整榜单", "Full ranking")
+              : hint(Icon.UPDOWN, "选行", "Row"),
           b.hasExtraColumns() && !d.pickTeam
               ? hint(Icon.LEFT, "数据列", "Columns")
-              : b.pages() > 1 ? hint(Icon.GRID, "频道键翻页", "CH ± Pages") : null,
+              : b.metric() != Rankings.Metric.TABLE
+                  ? d.pickTeam
+                      ? hint(Icon.RIGHT, "对比 / 筛选", "Compare / filter")
+                      : hint(Icon.LEFT, "对比 / 筛选", "Compare / filter")
+                  : b.pages() > 1 ? hint(Icon.GRID, "频道键翻页", "CH ± Page") : null,
           b.metric() != Rankings.Metric.TABLE
               ? d.pickTeam ? hint(Icon.LEFT, "球员", "Player") : hint(Icon.RIGHT, "球队", "Team")
               : hint(Icon.RIGHT, "相邻球队", "Neighbors"),
           hint(Icon.OK, "档案", "Details"),
-          hint(Icon.RETURN, "榜单", "Categories"));
+          hint(Icon.RETURN, "榜单", "Rankings"));
     else
       footer(
           symbol,
           note,
-          hint(Icon.UPDOWN, "翻页", "Change page"),
+          hint(Icon.UPDOWN, "翻页", "Page"),
           b.hasGroups()
               ? (b.hasExtraColumns()
                   ? hint(Icon.RIGHT, "分组与数据列", "Groups & columns")
                   : hint(Icon.RIGHT, "切换分组", "Groups"))
               : b.hasExtraColumns() ? hint(Icon.RIGHT, "数据列", "Columns") : null,
           hint(Icon.OK, "选择条目", "Select row"),
-          hint(Icon.RETURN, "榜单", "Categories"));
+          hint(Icon.RETURN, "榜单", "Rankings"));
   }
 
   private void rankings() {
@@ -147,30 +160,18 @@ final class BrowsePainter extends Painter {
     Rankings.Page page = r.pages.get(b.page);
     boolean table = b.metric() == Rankings.Metric.TABLE, nba = b.league.basketball();
     boolean teamTotals = b.totals && b.hasTeamScores();
-    String[] labels =
-        (table
-                ? (nba
-                    ? teamTotals
-                        ? t("胜|负|胜率|胜差|总得分|总失分|近况|近十场", "W|L|PCT|GB|PF|PA|STRK|L10")
-                        : t("胜|负|胜率|胜差|场均分|场均失分|近况|近十场", "W|L|PCT|GB|PPG|OPP|STRK|L10")
-                    : t("场|胜|平|负|进球|失球|净胜|积分", "GP|W|D|L|GF|GA|GD|PTS"))
-                : (nba
-                    ? b.totals
-                        ? t("场次|总得分|总板|总助|总断|总帽", "GP|PTS|REB|AST|STL|BLK")
-                        : t("场|场均分|板/场|助/场|断/场|帽/场", "GP|PPG|RPG|APG|SPG|BPG")
-                    : t(
-                        "出场|" + (b.metric() == Rankings.Metric.GOALS ? "总进球" : "总助攻"),
-                        "GP|"
-                            + (b.metric() == Rankings.Metric.GOALS
-                                ? "Total goals"
-                                : "Total assists"))))
-            .split("[|]");
-    int primary = table ? (nba ? 2 : 7) : nba ? b.metricIndex : 1;
-    // Keep the player column wide enough for compound names and reserve a full NBA team name.
-    float first = table ? 1014 : nba ? 1306 : 1460;
+    String[] labels = RankColumns.headings(d, table, table ? teamTotals : b.totals);
+    RankColumns fields = r.compact;
+    int primary = fields.primary;
+    labels = fields.labels(labels, d.data.ranks);
+    float teamX = (nba ? 976 : 1116) + fields.shift(nba);
     boolean sliding = b.large && labels.length > 4;
+    // Leave room for full team names even on a six-stat player table. Large text
+    // shows four numbers at once, so its team column can take another 40 pixels.
+    float teamWidth = nba ? (sliding ? 410 : 370) : 395;
+    float first = table ? 1014 + (8 - fields.count()) * 60 : teamX + teamWidth;
     TableEffects fx = new TableEffects(s, d, now, page, labels, primary, first);
-    boolean grouped = table && !nba && !b.large;
+    boolean grouped = table && !nba && !b.large && labels.length == 8;
     float rowH = b.rowHeight();
     boolean small = rowH == 107;
     float stepCell = (1808 - first - (grouped ? 66 : 0)) / labels.length;
@@ -210,7 +211,7 @@ final class BrowsePainter extends Painter {
         24,
         muted);
     if (page.group.startsWith("archive.")) right(page.title(en), 1085, 385, 340, 22, muted);
-    if (!table) heading(Icon.JERSEY, t("球队", "Team"), nba ? 980 : 1118, 385, 178, 24, muted);
+    if (!table) heading(Icon.JERSEY, t("球队", "Team"), teamX + 4, 385, 178, 24, muted);
     if (sliding) fx.data(null, 385, h);
     else
       for (int i = 0; i < labels.length; i++)
@@ -226,7 +227,6 @@ final class BrowsePainter extends Painter {
       Rankings.Row row = page.rows.get(j);
       float y = fx.center(j, rowH);
       if (d.pick == j) {
-        float teamX = nba ? 976 : 1116;
         s.box(502, y - rowH / 2 + 2, 1321, rowH - 4, 16, alpha(blue, 32));
         float x = table ? 592 : d.pickTeam ? teamX - 10 : 584;
         float end = table ? first - 10 : d.pickTeam ? first - 10 : teamX - 22;
@@ -249,21 +249,22 @@ final class BrowsePainter extends Painter {
       }
       if (table) {
         badge(row.team, 617, y, 44);
-        teamLabel(row.team.name(en), 658, y, first - 671, b.large ? 34 : 27, ink);
+        left(row.team.name(en), 658, y, first - 671, b.large ? 34 : 27, ink);
       } else {
-        float teamX = nba ? 976 : 1116;
         playerPortrait(b.league, row.athlete, 619, y, b.large ? 64 : 50);
         playerLabel(row.player, 662, y, teamX - 692, b.large ? 33 : 27, LEFT);
         boolean single = !row.team.id.contains("+") && !row.team.id.startsWith("@");
         if (single) badge(row.team, teamX + 20, y, 40);
         float start = teamX + (single ? 54 : 8);
-        teamLabel(row.team.name(en), start, y, first - start - 13, b.large ? 29 : 24, muted);
+        left(row.team.name(en), start, y, first - start - 13, b.large ? 29 : 24, muted);
       }
       if (sliding) fx.data(row, y, h);
       else
         for (int i = 0; i < labels.length; i++)
           text(
-              row.value(i, teamTotals),
+              i == primary && d.data.ranks.mode() > 0
+                  ? d.data.ranks.gap(row, fields.index(i))
+                  : row.value(fields.index(i), teamTotals),
               first + (i + .5f) * stepCell + (grouped ? (i >= 7 ? 66 : i >= 4 ? 32 : 0) : 0),
               y,
               stepCell - 8,

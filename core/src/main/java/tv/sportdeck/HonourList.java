@@ -3,6 +3,7 @@ package tv.sportdeck;
 import static tv.sportdeck.Deck.Key.*;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 /** Two views of the same edition records. Keep the selected award across grouping and late data. */
 final class HonourList {
@@ -16,8 +17,12 @@ final class HonourList {
     this.e = e;
   }
 
+  private static final Pattern YEAR_SEPARATOR =
+      Pattern.compile("[\\s\\p{Zs}]*[\\p{Pd}/][\\s\\p{Zs}]*");
+
   static String year(String value) {
-    value = value.trim().replace('–', '-').replace('—', '-');
+    value = value.trim();
+    if (value.length() > 4) value = YEAR_SEPARATOR.matcher(value).replaceAll("-");
     if (value.matches("[0-9]{4}[-/][0-9]{4}")) return value.substring(5);
     if (value.matches("[0-9]{4}[-/][0-9]{2}")) {
       int start = Integer.parseInt(value.substring(0, 4));
@@ -29,6 +34,7 @@ final class HonourList {
 
   static String key(Archive.Award a) {
     if (!a.competition.isEmpty()) return "club/" + a.competition;
+    if (a.nba != null) return "nba/" + a.nba.name();
     return "individual/" + a.title.replace('’', '\'').trim().toLowerCase(Locale.ROOT);
   }
 
@@ -49,7 +55,8 @@ final class HonourList {
         !views.isEmpty() ? views.get(Deck.clamp(e.cursor[2], views.size())).get(0) : null;
     views.clear();
     Map<String, List<Archive.Award>> index = new LinkedHashMap<>();
-    List<Archive.Award> ordered = new ArrayList<>(e.awards);
+    List<Archive.Award> ordered = new ArrayList<>();
+    for (Archive.Award award : e.awards) if (visible(award)) ordered.add(award);
     Collections.sort(ordered, (a, b) -> year(b.years).compareTo(year(a.years)));
     for (Archive.Award a : ordered) {
       if (!grouped) {
@@ -68,6 +75,18 @@ final class HonourList {
     if (anchor != null) select(anchor);
     e.cursor[2] = Deck.clamp(e.cursor[2], views.size());
     return views;
+  }
+
+  private boolean visible(Archive.Award record) {
+    if (!e.through) return true;
+    String dated = year(record.years);
+    return !dated.isEmpty() && Integer.parseInt(dated) <= e.careerYear;
+  }
+
+  int total() {
+    int n = 0;
+    for (List<Archive.Award> group : rows()) n += count(group);
+    return n;
   }
 
   private void select(Archive.Award record) {
@@ -174,10 +193,13 @@ final class HonourList {
                     if (grouped) toggle();
                     select(a);
                     active = true;
+                    if (!e.person()) Championship.open(d, e, a);
                   })
               .award(a);
       String side = a.side(d.english);
       item.detail(side.isEmpty() ? (grouped ? name : date) : side);
+      if (!e.person() && Championship.subject(d, e, a) != null)
+        item.value(d.tr("夺冠回顾", "Title history"));
       if (e.person())
         item.value(personal ? d.tr("个人奖项", "Individual") : d.tr("球队冠军", "Team title"));
       if (a == (grouped && chosen.contains(selectedEdition) ? selectedEdition : first))

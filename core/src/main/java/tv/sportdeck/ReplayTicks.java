@@ -30,7 +30,7 @@ final class ReplayTicks extends Painter {
     if (next != null && !day.playing)
       right(
           t("下一次得分  ", "Next  ")
-              + game.team(next.side).abbr
+              + game.team(next.side).scoreLabel(en)
               + "   "
               + next.clock
               + "   "

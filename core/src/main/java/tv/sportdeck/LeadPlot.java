@@ -32,6 +32,12 @@ final class LeadPlot extends Painter {
       s.line(180, y, 897, y, i == 0 ? 2 : 1, i == 0 ? muted : soft);
       right(i > 0 ? "+" + (int) max : String.valueOf((int) (max * i)), 169, y, 60, 21, muted);
     }
+    // teamAt(0) is the away side for NBA games. Keep labels outside the plotted data.
+    for (int side = 0; side < 2; side++) {
+      Match.Team team = game.teamAt(side);
+      String name = team.scoreLabel(en).isEmpty() ? CardNames.nba(team, en) : team.scoreLabel(en);
+      mid(name, 144, side == 0 ? 623 : 745, 62, 21, ink);
+    }
     for (int i = 1; i <= end; i++) {
       float x = 180 + 717f * GameClock.end(i) / duration;
       float start = 180 + 717f * GameClock.end(i - 1) / duration;
@@ -60,8 +66,20 @@ final class LeadPlot extends Painter {
       } else caption += t("   暂无记录", "   No scoring plays");
       centered(Icon.TIMER, caption, 515, 905, 699, 28, ink);
     } else {
-      left(game.teamAt(0).abbr + t(" 最大领先 ", " max lead ") + high, 132, 903, 356, 24, orange);
-      right(game.teamAt(1).abbr + t(" 最大领先 ", " max lead ") + (-low), 897, 903, 356, 24, blue);
+      left(
+          game.teamAt(0).scoreLabel(en) + t(" 最大领先 ", " max lead ") + high,
+          132,
+          903,
+          356,
+          24,
+          orange);
+      right(
+          game.teamAt(1).scoreLabel(en) + t(" 最大领先 ", " max lead ") + (-low),
+          897,
+          903,
+          356,
+          24,
+          blue);
     }
   }
 

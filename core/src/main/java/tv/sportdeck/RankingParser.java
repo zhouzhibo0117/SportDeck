@@ -72,7 +72,7 @@ final class RankingParser {
   Match.Team team(League league, JSONObject t, String teamId, int year) {
     String id = t.optString("id", teamId);
     String fallback = names.get(league.sport() + "." + id, 2, "–");
-    String en = t.optString("displayName", t.optString("name", fallback));
+    String en = Catalog.full(league, id, t.optString("displayName", t.optString("name", fallback)));
     String code = league.basketball() ? names.get("nba." + id, 3, "") : "";
     String abbreviation = t.optString("abbreviation");
     String logo = names.badge(league, id, t);
@@ -83,7 +83,7 @@ final class RankingParser {
             en,
             names.get(league.sport() + "." + id, 1, en),
             t.optString("shortDisplayName", en),
-            abbreviation,
+            names.code(league, id, abbreviation),
             logo,
             "",
             color(t.optString("color")),
@@ -92,7 +92,9 @@ final class RankingParser {
             Collections.emptyList(),
             Collections.emptyMap());
     if (league.basketball()) return HistoricalTeams.season(record, year);
-    return league.nationalTeams() ? record : FootballCrests.competition(league, record, year);
+    return league.nationalTeams()
+        ? FootballCrests.national(record, year)
+        : FootballCrests.competition(league, record, year);
   }
 
   private static String[] cells(Map<String, String> source, String[] keys) {
@@ -133,12 +135,25 @@ final class RankingParser {
         if (league.basketball() && line.cells[4].equals("0.0") && line.cells[5].equals("0.0"))
           line.cells[4] = line.cells[5] = "–";
         if (league.basketball()) line.scoring = TeamScoring.counts(entry, line.cells);
-        String source = obj(entry, "note").optString("description", "").toLowerCase(Locale.US);
+        line.note = obj(entry, "note").optString("description", "");
+        String source = line.note.toLowerCase(Locale.US);
         if (source.contains("relegation")) line.zone = "REL";
         else if (source.contains("champions league")) line.zone = "UCL";
         else if (source.contains("europa league")) line.zone = "UEL";
         else if (source.contains("conference league")) line.zone = "UECL";
         rows.add(line);
+      }
+      // A second, winless Manchester United appears below the four Group D teams.
+      // Only discard the provider's empty fifth slot with the complete real entry present.
+      if (league == League.CHAMPIONS && edition == 2005 && rows.size() == 5) {
+        boolean played = false;
+        Row empty = null;
+        for (Row r : rows) {
+          if (!"Manchester United".equals(r.team.en)) continue;
+          if ("360".equals(r.team.id) && "6".equals(r.cells[0])) played = true;
+          if ("1071".equals(r.team.id) && "0".equals(r.cells[0]) && r.rank == 5) empty = r;
+        }
+        if (played && empty != null) rows.remove(empty);
       }
       if (!list(table, "entries").isEmpty() && rows.isEmpty())
         throw new IOException("Malformed standings");
@@ -150,11 +165,11 @@ final class RankingParser {
             return Integer.compare(
                 a.rank == 0 ? Integer.MAX_VALUE : a.rank, b.rank == 0 ? Integer.MAX_VALUE : b.rank);
           });
-      String title = group.optString("name");
+      String title = TextFit.clean(group.optString("name")).trim();
       if (!league.groups()
           && league != League.MLS
           && !league.basketball()
-          && !title.startsWith("Group ")
+          && !StandingLanguage.group(title, true).startsWith("Group ")
           && !title.equals("League Phase")) title = "";
       paginate(pages, title, rows);
     }
@@ -169,6 +184,18 @@ final class RankingParser {
     } catch (NumberFormatException ignored) {
       return -1;
     }
+  }
+
+  private Match.Team leaderTeam(League league, JSONObject athlete, int year) {
+    JSONObject item = obj(athlete, "team");
+    // The archived 2012/13 leaderboard attached Vrančić to Ahlen. DFB lists
+    // Paderborn for 2012–15. Other records with the same team ID stay intact.
+    if (league == League.BUNDESLIGA_2
+        && year == 2013
+        && athlete.optString("id").equals("161459")
+        && item.optString("id").equals("7028"))
+      return FootballAward.team(names, league, "3307", year);
+    return team(league, item, "", year);
   }
 
   private void football(
@@ -193,13 +220,8 @@ final class RankingParser {
         last = score;
         Matcher matches = GAMES.matcher(record.optString("displayValue"));
         String[] cells = {matches.find() ? matches.group(1) : "–", Integer.toString((int) score)};
-        rows.add(
-            new Row(
-                rank,
-                team(league, obj(a, "team"), "", edition),
-                name,
-                cells,
-                names.player(league, a, "", "", new String[0])));
+        Match.Player person = names.player(league, a, "", "", new String[0]);
+        rows.add(new Row(rank, leaderTeam(league, a, edition), person.en, cells, person));
       }
       paginate(pages, "", rows);
       break;
@@ -224,7 +246,11 @@ final class RankingParser {
               ? names.player(League.NBA, athlete, "", "", new String[0])
               : new Match.Player(
                   "", name, PlayerNames.compact(athlete, name), "", "", "", new String[0]);
-      rows.add(new Row(line.rank, club, name, line.cells, player));
+      player = PlayerNames.at(League.NBA, player, edition, 0);
+      Row row = new Row(line.rank, club, player.en, line.cells, player);
+      row.required = line.required;
+      row.alternate = line.alternate;
+      rows.add(row);
     }
     if (root.getJSONArray("athletes").length() > 0 && rows.isEmpty())
       throw new IOException("No verified NBA player rows");

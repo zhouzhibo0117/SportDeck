@@ -72,7 +72,7 @@ final class DetailPanels extends Painter {
     panel(
         0,
         t("关键事件", "Key Events"),
-        d.detailControls.focusEvents ? t("进球与红牌", "Goals & reds") : t("最新在前", "Latest first"),
+        d.detailControls.focusEvents ? t("进球与红牌", "Goals & red cards") : t("最新在前", "Latest first"),
         false);
     if (shown.isEmpty()) {
       missing(0, t("暂未记录关键事件", "No key events recorded"));
@@ -149,7 +149,11 @@ final class DetailPanels extends Painter {
   }
 
   void stats() {
-    panel(1, t("球队数据", "Team Stats"), game.teamAt(0).abbr + "  /  " + game.teamAt(1).abbr, false);
+    panel(
+        1,
+        t("球队数据", "Team Stats"),
+        game.teamAt(0).scoreLabel(en) + "  /  " + game.teamAt(1).scoreLabel(en),
+        false);
     String[] keys =
         game.nba()
             ? new String[] {
@@ -172,8 +176,10 @@ final class DetailPanels extends Painter {
         (game.nba()
                 ? t(
                     "投篮命中率|三分命中率|篮板|助攻|失误|内线得分",
-                    "Field goals|3-pointers|Rebounds|Assists|Turnovers|Paint points")
-                : t("控球率|射门|射正|角球|犯规|成功传球", "Possession|Shots|On target|Corners|Fouls|Passes made"))
+                    "FG%|3PT%|Rebounds|Assists|Turnovers|Points in paint")
+                : t(
+                    "控球率|射门|射正|角球|犯规|成功传球",
+                    "Possession|Shots|On target|Corners|Fouls|Passes completed"))
             .split("[|]");
     for (int i = 0; i < keys.length; i++) {
       float y = 571 + 63 * i;
@@ -248,14 +254,14 @@ final class DetailPanels extends Painter {
     }
     for (int i = 0; i < 2; i++) {
 
-      left(game.teamAt(i).abbr, 1084, 705 + i * 109, 99, 25, ink);
+      left(game.teamAt(i).scoreLabel(en), 1084, 705 + i * 109, 99, 25, ink);
     }
     s.line(1013, 650, 1798, 650, 1.5f, soft);
     s.line(1013, 760, 1798, 760, 1.5f, soft);
   }
 
   void lead() {
-    panel(0, t("比分走势", "Lead Tracker"), t("上方为客队领先", "Away lead above zero"), false);
+    panel(0, t("比分走势", "Lead Tracker"), t("上方为客队领先", "Away team leads above zero"), false);
     if (detail.lead.isEmpty()) {
       missing(0, t("暂无逐球记录", "No play-by-play yet"));
       return;
@@ -282,10 +288,16 @@ final class DetailPanels extends Painter {
     boolean reveal = chosen != null && now >= d.detailControls.revealAt;
     panel(
         i,
-        reveal ? game.team(i).abbr : game.teamAt(i).name(en),
+        reveal ? game.team(i).scoreLabel(en) : game.teamAt(i).name(en),
         reveal ? Formation.role(chosen, en) : a.formation,
         true);
-    if (reveal) playerLabel(chosen.en, x + 189, 496, 447, 30, LEFT);
+    if (reveal) {
+      playerLabel(chosen.en, x + 189, 496, 447, 30, LEFT);
+      if (!ViewerPlayback.hidden(d, game)) {
+        String facts = a.appearances.contribution(chosen.id, a.field, en);
+        if (!facts.isEmpty()) left(facts, x + 90, 526, 723, 22, blue);
+      }
+    }
     int[][] formation = Formation.positions(a);
     if (a.starters.isEmpty()) {
       missing(i, t("暂无首发名单", "Lineup unavailable"));
@@ -415,9 +427,8 @@ final class DetailPanels extends Painter {
       pair[i] = p;
       Team team = game.teamAt(i);
       disc(x, 623, 124, blend(soft, team.color, .13f));
-      if (portrait(game.league, p, x, 623, 248) != Portrait.READY)
-        mid(p.number.isEmpty() ? team.abbr : p.number, x, 623, 186, 89, ink);
-      badge(team, x + 94, 714, 79);
+      ViewerType.player(this, game.league, p, x, 623, 248);
+      badgeBesidePortrait(team, x, 623, 124, 79);
       playerLabel(p.en, x, 808, 531, 38, CENTER);
       text(
           team.name(en) + (p.number.isEmpty() ? "" : "    #" + p.number),

@@ -158,14 +158,13 @@ final class CenterAside extends Painter {
 
   private void competitions() {
     wash(blue);
-    centered(Icon.CUP, t("赛事一览", "Competition index"), 413, 414, 562, 33, ink);
-    int n = 0;
-    for (League l : League.ALL) {
-      float x = 174 + n % 6 * 96, y = 516 + n / 6 * 90;
-      rows.competition(l, x, y, 67);
-      n++;
-    }
-    mid(n + t(" 项赛事", " competitions"), 413, 867, 544, 27, blue);
+    int count = League.ALL.size();
+    centered(Icon.CUP, count + t(" 项赛事", " competitions"), 413, 408, 562, 32, ink);
+    // The heading owns its own band. Centre the last row even when it's incomplete.
+    s.line(134, 447, 692, 447, 1.5f, alpha(muted, 56));
+    CompetitionGrid grid = new CompetitionGrid(count);
+    for (int n = 0; n < count; n++)
+      rows.competition(League.ALL.get(n), grid.x(n), grid.y(n), grid.size);
   }
 
   private void recent() {
@@ -179,8 +178,7 @@ final class CenterAside extends Painter {
       s.box(x - 92, 483, 184, 235, 25, chosen ? blend(card, blue, .2f) : soft);
       if (chosen) s.border(x - 92, 483, 184, 235, 25, 3, blue);
       if (item.player != null) {
-        if (portrait(item.league, item.player, x, 563, 117) != Portrait.READY)
-          Icon.JERSEY.draw(s, x, 563, 68, muted);
+        ViewerType.player(this, item.league, item.player, x, 563, 117);
       } else if (item.team != null) badge(item.team, x, 563, 106);
       else rows.competition(item.league, x, 563, 109);
       playerLabel(item.name(en), x, 661, 165, 24, CENTER);
@@ -192,12 +190,19 @@ final class CenterAside extends Painter {
         812,
         562,
         27,
-        blue);
+        muted);
   }
 
   private void replay() {
     wash(blue);
     int count = ui.replay.games.size();
+    if (count < 2) {
+      centered(Icon.HISTORY, t("末轮争冠演示", "Final-day demo"), 413, 427, 535, 36, ink);
+      mid(t("虚构的四支球队 · 两场比赛", "Four fictional teams · Two games"), 413, 520, 540, 27, muted);
+      mid(t("A 队与 B 队同积 70 分", "Teams A and B start level on 70 points"), 413, 599, 539, 27, ink);
+      mid(t("保留已选比赛", "Keeps your own games"), 413, 770, 540, 26, muted);
+      return;
+    }
     centered(
         Icon.HISTORY,
         count + t(" 场已加入", count == 1 ? " game added" : " games added"),
@@ -228,7 +233,7 @@ final class CenterAside extends Painter {
         863,
         556,
         26,
-        blue);
+        muted);
   }
 
   private void subject(Subject who) {
@@ -254,17 +259,13 @@ final class CenterAside extends Painter {
       s.border(263, 422, 300, 300, 150, 2, alpha(accent, 81));
     }
     if (who.player != null) {
-      if (portrait(who.league, who.player, 413, 572, 260) != Portrait.READY)
-        Icon.JERSEY.draw(s, 413, 572, 136, muted);
-      if (who.team != null && !who.team.id.isEmpty()) {
-        disc(526, 661, 52, card);
-        badge(who.team, 526, 661, 84);
-      }
+      ViewerType.player(this, who.league, who.player, 413, 572, 260);
+      if (who.team != null && !who.team.id.isEmpty())
+        badgeBesidePortrait(who.team, 413, 572, 150, 84);
     } else if (who.team != null) badge(who.team, 413, 572, 247, 209);
     else {
       Trophy trophy = Trophy.find(who.league.key);
       if (trophy == null) Icon.BALL.draw(s, 413, 572, 131, blue);
-      else if (who.league == League.LIGUE_1) Trophy.modernCup(s, 413, 572, 214, dark);
       else trophy.draw(s, 413, 572, 214, dark);
     }
     if (screen.view == View.PERSON && who.player == null) {
@@ -305,10 +306,11 @@ final class CenterAside extends Painter {
       }
     }
     playerLabel(identity, 413, 787, 565, 38, CENTER);
-    mid(detail, 413, 869, 570, 26, blue);
+    mid(detail, 413, 869, 570, 26, muted);
   }
 
-  private void game(Match game) {
+  private void game(Match source) {
+    Match game = ViewerPlayback.visible(d, source);
     wash(blue);
     league(game, 151, 405, 47);
     left(game.league.label(en), 189, 405, 284, 27, ink);
@@ -330,8 +332,8 @@ final class CenterAside extends Painter {
     if (series.isEmpty() && (game.nba() ? periods(game) : possession(game))) return;
     String context = game.context.label(en);
     if (!series.isEmpty()) context = context.isEmpty() ? series : context + "   ·   " + series;
-    if (context.isEmpty() && game.venue.isEmpty()) context = Dates.stamp(game.start, en);
-    if (!context.isEmpty()) mid(context, 413, game.venue.isEmpty() ? 832 : 799, 562, 28, blue);
+    if (context.isEmpty() && game.venue.isEmpty()) context = game.league.label(en);
+    if (!context.isEmpty()) mid(context, 413, game.venue.isEmpty() ? 832 : 799, 562, 28, ink);
     if (!game.venue.isEmpty())
       centered(Icon.LOCATION, game.venue, 413, context.isEmpty() ? 832 : 863, 560, 25, muted);
   }
@@ -389,7 +391,7 @@ final class CenterAside extends Painter {
         boolean leader =
             Integer.parseInt(points) > Integer.parseInt(m.teamAt(1 - side).periods.get(i));
         int y = 828 + 45 * side;
-        if (i == 0) left(team.abbr, 136, y, 91, 24, ink);
+        if (i == 0) left(team.scoreLabel(en), 136, y, 91, 24, ink);
         if (leader) s.box(x - step * .4f, y - 19, step * .8f, 38, 11, alpha(blue, 38));
         mid(points, x, y, step - 8, 26, leader ? blue : ink);
       }

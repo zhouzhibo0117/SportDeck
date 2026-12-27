@@ -20,6 +20,7 @@ final class AwardScenarios {
     d.page = Deck.Page.RANKINGS;
     d.navigation = false;
     int editions = 0, people = 0, linked = 0, football = 0, archived = 0;
+    Map<String, List<Archive.Award>> nba = new HashMap<>();
     for (League league : League.ALL) {
       d.browse.enter(league);
       if (!d.data.titles()) {
@@ -43,6 +44,13 @@ final class AwardScenarios {
           }
           check(!row.name.isEmpty() && names.add(row.type + "/" + row.name), "unique honoree");
           check(row.type.group > 0 && !row.name.contains("~"), "valid honour");
+          if (league == League.NBA && row.type != AwardType.COACH && row.type != AwardType.EXEC) {
+            String alias = row.type.text(true).replace('-', ' ').toUpperCase(Locale.ROOT);
+            check(PlayerHonours.nbaType(alias) == row.type, "NBA individual award alias " + alias);
+            if (row.subject != null)
+              nba.computeIfAbsent(row.subject.player.id, ignored -> new ArrayList<>())
+                  .add(new Archive.Award(alias, "" + year, "", ""));
+          }
           if (row.subject != null) {
             check(
                 row.subject.valid()
@@ -85,6 +93,17 @@ final class AwardScenarios {
         if (league == League.NBA && year == 2000) check(count(AwardType.ROY) == 2, "co-rookies");
         if (count(AwardType.XI) != 0) check(count(AwardType.XI) == 11, "football XI");
       }
+    }
+    for (Map.Entry<String, List<Archive.Award>> player : nba.entrySet()) {
+      Directory.Entry e = new Directory.Entry(League.NBA, data.deck.hero().home, null);
+      PlayerHonours.merge(e, PlayerHonours.read(data.names, League.NBA, player.getKey()));
+      int count = e.honours.total();
+      check(
+          count >= player.getValue().size(), "all linked NBA awards on profile " + player.getKey());
+      PlayerHonours.merge(e, player.getValue());
+      check(
+          e.honours.total() == count,
+          "replaying every linked NBA award as an alias " + player.getKey());
     }
     check(football >= 403 && football + archived >= 501, "football coverage");
     for (boolean en : new boolean[] {false, true}) {

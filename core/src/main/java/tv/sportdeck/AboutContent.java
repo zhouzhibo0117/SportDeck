@@ -49,16 +49,20 @@ final class AboutContent {
         return new AboutContent(d.tr("本版更新", "What’s new"))
             .add(
                 Icon.TABLE,
-                d.tr("焦点与比分", "Focus and scores"),
-                d.tr("连按方向键时焦点跟手，比分只滚动变化的数字", "Faster navigation and rolling score digits"))
+                d.tr("四栏导航", "Four tabs"),
+                d.tr(
+                    "比赛、发现、数据、关注。比赛栏按下看赛程和赛果",
+                    "Games, Discover, Data, Following · Down on Games for scores"))
             .add(
-                Icon.GRID,
-                d.tr("比赛分析", "Game analysis"),
-                d.tr("回看足球射门时段，按得分方式拆解 NBA 分差", "Shot intervals and NBA scoring breakdowns"))
+                Icon.CENTER_HUB,
+                d.tr("观赛中心", "Game Center"),
+                d.tr("选择顶栏右侧的观赛中心，按确定打开", "Select Game Center next to Following and press OK"))
             .add(
-                Icon.WATCH,
-                d.tr("直播旁场", "Other scores"),
-                d.tr("播放时按左或右，查看另外两场比赛", "Press Left or Right during playback"));
+                Icon.SEARCH,
+                d.tr("查找", "Search"),
+                d.tr(
+                    "顶栏按上，按日期、球队或球衣号码查找",
+                    "Press Up on a tab to search by date, team or shirt number"));
       case STATUS:
         return status(d, page);
       case REMOTE:
@@ -135,11 +139,12 @@ final class AboutContent {
   private static AboutContent guide(Deck d, int page) {
     switch (page) {
       case 0:
-        return new AboutContent(d.tr("赛场 · 主比分", "Home · Main score"))
+        return new AboutContent(d.tr("比赛 · 主赛场", "Games · Spotlight"))
             .add(
                 Icon.LEFTRIGHT,
                 d.tr("切换页签", "Switch tabs"),
-                d.tr("上 → 左右选择 → 下或确定", "Up → Left or Right → Down or OK"))
+                d.tr(
+                    "上 → 左右选择。比赛栏按下看赛程，按确定回主赛场", "Games tab · Down for schedule, OK for spotlight"))
             .add(Icon.FILTER, d.tr("赛事筛选", "Competitions"), d.tr("上 → 左 → 确定", "Up → Left → OK"))
             .add(
                 Icon.GRID,
@@ -181,7 +186,7 @@ final class AboutContent {
                     "阵容或球员统计 → 确定 → 选择球员 → 确定", "Lineup or player stats → OK → Select player → OK"))
             .add(
                 Icon.HISTORY,
-                d.tr("效力经历", "Career history"),
+                d.tr("效力经历", "Team history"),
                 d.tr("球员概览 → 右 → 选择球队 → 确定", "Player overview → Right → Select team → OK"))
             .add(
                 Icon.SEARCH,
@@ -215,7 +220,7 @@ final class AboutContent {
         .add(
             Icon.HISTORY,
             d.tr("最近浏览", "Recently viewed"),
-            d.tr("观赛中心 → 搜索 → 最近浏览", "Center → Search → Recently viewed"))
+            d.tr("顶栏按上 → 最近浏览", "Press Up on a tab → Recently viewed"))
         .add(
             Icon.SYNC,
             d.tr("自动检查规则", "Automatic rule checks"),

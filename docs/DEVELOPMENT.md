@@ -10,7 +10,7 @@ Run `./gradlew --configure-on-demand :core:check` for core tests or `./gradlew :
 
 ### SDK harness
 
-This branch builds **SportDeck** (`tv.sportdeck.live`). Set `SPORTDECK_KEYSTORE` and `SPORTDECK_PASSWORD_FILE` to external signing files for repeat installations. Leave both unset for a disposable local key. The public APK budget is 1,280 KiB including the multilingual season index, line numbers and fonts. Private crest assets are excluded.
+This branch builds **SportDeck** (`tv.sportdeck.live`). The APK budget is 1,664 KiB. Release builds load artwork on demand and exclude private media packs. See [signing and release](#release-checklist) for the release workflow.
 
 The harness runs without a Gradle download. Install Python 3.9 or newer. The desktop suite uses JSON-java 20250107, which the commands below fetch and verify. Run them from the repository root on Linux or WSL.
 
@@ -22,9 +22,9 @@ export JSON_JAR="$PWD/.gradle/json-20250107.jar"
 python3 tools/harness.py check
 ```
 
-To test live video alongside the release, run `python3 tools/harness.py check --live-test 7`. This builds **SportDeck Live Test** under `dist/experimental/` with its own application ID, `tv.sportdeck.live.beta.watchtest`. Increment the build number for each update. Set `SPORTDECK_TEST_KEYSTORE` and `SPORTDECK_TEST_PASSWORD_FILE` to external test-only files to keep the same signing identity across installs. With both unset, the harness creates a disposable identity.
+To test live video alongside the release, run `python3 tools/harness.py check --live-test 7`. This builds **SportDeck Live Test** under `dist/experimental/` with its own application ID, `tv.sportdeck.live.watchtest`. Increment the build number for each update. Set `SPORTDECK_TEST_KEYSTORE` and `SPORTDECK_TEST_PASSWORD_FILE` to external test-only files to keep the same signing identity across installs. With both unset, the harness creates a disposable identity.
 
-The checked local APK appears under `dist/` with a `-local.apk` suffix. Use `python3 tools/harness.py test` for offline tests without the Android SDK.
+The APK appears under `dist/`. Disposable builds have a `-local.apk` suffix. Use `python3 tools/harness.py test` for offline tests without the Android SDK.
 
 ### Local crest library
 
@@ -33,11 +33,14 @@ The following procedure applies only to a private build configured with the sepa
 1. Use Node.js 20 or newer and install `@resvg/resvg-js@2.6.2` and `pngjs@7.0.0` in a separate tools directory.
 2. Each line in [the index](../tools/beta_crests.tsv) records a key, optional last NBA season, SHA-256 and source URL. Name each input after the key with the URL's original extension. The build verifies every file locally and never fetches artwork.
 3. The [dark variant index](../tools/beta_night.tsv) uses the same first year as the base design. For an HTTPS entry, provide `<key>_night.svg` matching the recorded digest. A palette entry uses the SHA-256 of the normalized SVG and zero-based inclusive path ranges with RGB fills. A raster entry uses the base file digest and an `ink:from=to@radius` rule with a minimum radius in percent of the image dimension. These entries need no extra files. Review each variant against its light original after a source or parser change.
-4. Run the SDK check with the following environment. Leave the Beta signing variables unset for a disposable build.
+4. Review [the trim list](../tools/beta_trim.tsv) for marks outside the design. Each entry pins the normalized SVG digest and specific paths. Inspect both sizes on both themes. A white area inside a crest can be part of the design.
+5. Run the SDK check with the following environment. Leave the Beta signing variables unset for a disposable build.
 
 ```sh
 NODE_PATH=/external/tools/node_modules SPORTDECK_BETA_CRESTS=/external/crests python3 tools/harness.py check
 ```
+
+For [award images](PRIZES.md), optionally set `SPORTDECK_BETA_PRIZES` alongside `SPORTDECK_BETA_CRESTS`. The separate external directory contains one `<key>.png` per row in [the digest index](../tools/beta_prizes.tsv). The converter checks its hash, dimensions and corners. Neither external pack goes into source archives. For a new image, check the actual award, design period and recipient engraving before adding the source and digest. Refresh the coverage table from `PrizeScenarios` and test the preceding and following editions.
 
 The converter keeps simple paths as Android vectors and uses a transparent rendering for SVG gradients, masks and other unsupported operations. The harness checks the complete set of drawable names. A separate allowance applies to the optional private package only. The source archive includes the recipe and checksum index. It excludes all external team artwork. A source-only build can use the same dated network references, subject to availability.
 
@@ -100,6 +103,18 @@ Use a dedicated Android TV AVD for routine APK tests. Boot it with a D-pad, a 19
 adb -s "$ANDROID_SERIAL" install -r "$APK"
 python3 tools/emulator_smoke.py --serial "$ANDROID_SERIAL" --screens dist/emulator
 ```
+
+For private Beta regression, build the matching instrumentation with `--archive` and `--draws` pointing to the local snapshots. Use the same installed APK for these runs and give each emulator a separate output directory.
+
+| Arguments to the emulator suite | What to inspect |
+| --- | --- |
+| `--suite editions` | Include April 2016 in the draws and 2026/27 NBA steals in the rankings. Inspect six scoreboard headers plus eight bilingual, light and dark kickoff and season views. The April detail body is outside the fixture. |
+| `--suite remote --route Pedri,PedriZh,Hornets,HornetsZh` | Use the current Barcelona roster and historical 2006/07 NBA directory. Check the last national row, labels, season, transparency, both themes and return state. |
+| `--suite remote --route Jordan,JordanZh` | From the 1984/85 rookie award, inspect the single ten-year First Team entry in English dark and Chinese light. Visit 1987, select 1997 and return to the rookie row. |
+| `--suite remote --route Steals,awards` | Open the latest NBA steals picker, move to page two, cancel and check focus. Open the 2023/24 award list and return to the same season. |
+| `--suite crests` | Resolve every season in both themes and inspect the full set of sheets at header and list sizes. An asterisk identifies a separate night resource. This also checks Hornets transparency and renders the award pack. Check the final profile views for image cropping and theme selection. |
+| `--suite remote --route Blocks` | Follow the English player table through per-game and totals. The live roster can change. Keep the fixed long-name tests too. |
+| `--suite remote --route Compact,Search,center,Picks` | Check the four tabs, competition count, first frame of focus movement in Find, Game Center and Back. |
 
 The script checks the emulator and Leanback flags before restarting SportDeck. It reads Home control bounds, visits Overview and Updates & feedback, checks the installed version and presses Back twice. A wall or an empty board can skip the Home row. Use Spotlight with a live game to check delayed video. Pass `--check-update` to query the public channel once. The script never accepts an update. Use `--adb` for a platform-tools executable or a wrapper that sets a separate adb server port.
 

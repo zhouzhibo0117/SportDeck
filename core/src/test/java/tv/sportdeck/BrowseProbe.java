@@ -62,8 +62,8 @@ public final class BrowseProbe {
     long now = Dates.parse("2026-12-18T20:12Z");
     Deck deck = new Deck(new Boards());
     deck.input(Deck.Key.UP, now);
-    deck.input(Deck.Key.RIGHT, now);
-    deck.input(Deck.Key.OK, now);
+    deck.input(Deck.Key.DOWN, now);
+    deck.input(Deck.Key.DOWN, now); // Leave the time bar for the competition rail.
     for (int i = 0; i <= l.position(); i++) deck.input(Deck.Key.DOWN, now);
     if (deck.page != Deck.Page.SCHEDULE || deck.timeline.league() != l || !deck.filterFocus)
       throw new IOException("Wrong league in Games");

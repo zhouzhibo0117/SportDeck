@@ -71,7 +71,7 @@ final class DetailPainter extends Painter {
           279,
           465,
           23,
-          blue,
+          muted,
           first ? RIGHT : LEFT,
           true,
           false);
@@ -91,11 +91,15 @@ final class DetailPainter extends Painter {
           ink);
     badge(m.teamAt(1), 1274, 230, 146, 126);
     s.endMatch();
+    String story = d.tab == 0 && !d.tools ? MatchExtras.headline(d, m, detail) : "";
+    String qualification = d.tools ? "" : Qualification.forGame(d, m).line();
+    if (!story.isEmpty()) mid(story, 960, 303, 452, 23, muted);
+    if (!qualification.isEmpty()) left(qualification, 1367, 284, 463, 24, muted);
     centered(
         statusIcon(m),
         m.state == State.PRE ? m.status(en) : phase(m, false),
         960,
-        282,
+        story.isEmpty() ? 282 : 268,
         460,
         26,
         m.live() ? red : muted);
@@ -119,7 +123,10 @@ final class DetailPainter extends Painter {
     String foot = sync(m);
     Icon footIcon = syncIcon(m);
     Hint more = null, select = null;
-    if (detail == null) {
+    if (m.original != null) {
+      empty(m.status(en), t("按确认调整观赛设置", "Press OK for viewing options"), 960, 661, 1450);
+      select = hint(Icon.OK, "观赛设置", "Viewing options");
+    } else if (detail == null) {
       empty(
           d.boards.detailError.equals(m.key)
               ? t("详情加载失败", "Couldn’t load details")
@@ -135,7 +142,7 @@ final class DetailPainter extends Painter {
       if (d.tab == 4) {
         new BoxScore(s, d, now, m, detail).draw(index);
         if (index < 2) select = hint(Icon.OK, "球队与名单", "Teams / players");
-        if (index >= 2) select = hint(Icon.OK, "选择球员", "Pick player");
+        if (index >= 2) select = hint(Icon.OK, "选择球员", "Select player");
         if (total > 1)
           more = new Hint(Icon.UPDOWN, t("翻页  ", "Page  ") + (index + 1) + " / " + total);
         if (m.state != State.PRE) {
@@ -146,7 +153,7 @@ final class DetailPainter extends Painter {
                   : m.nba()
                       ? d.pick >= 0
                           ? (d.shooting ? t("投篮明细", "Shooting") : t("基础统计", "Basic stats"))
-                          : t("选择球员", "Pick a player")
+                          : t("选择球员", "Select player")
                       : t("已出场球员", "Players used");
         }
       } else if (d.tab == 3) {
@@ -154,7 +161,7 @@ final class DetailPainter extends Painter {
         if (index == 2) {
           footIcon = Icon.INSIGHTS;
           insights.difference();
-          foot = t("分差拆解", "Point differential");
+          foot = t("分差拆解", "Scoring breakdown");
           more = hint(Icon.UP, "球队荣誉", "Team honours");
         } else if (index == 0 && m.scored()) {
           footIcon = Icon.INSIGHTS;
@@ -172,7 +179,7 @@ final class DetailPainter extends Painter {
               m.nba()
                   ? t("NBA 历届冠军 · 按球队沿革统计", "NBA titles by franchise")
                   : t(
-                      "收录主要联赛及杯赛冠军   ·   按赛季结束年或届次",
+                      "主要联赛及杯赛冠军   ·   按赛季结束年或届次",
                       "Selected titles   ·   Season ending year or edition");
         }
       } else if (d.tab == 2) {
@@ -205,6 +212,7 @@ final class DetailPainter extends Painter {
               1400);
         else {
           if (m.nba()) {
+            more = hint(Icon.DOWN, "区域对比", "Compare zones");
             if (d.choices.filtered()) {
               panels.court(0);
               panels.court(1);
@@ -227,7 +235,7 @@ final class DetailPainter extends Painter {
           } else panels.tactics(index > 0);
           if (!m.nba()
               && (!detail.sides[0].starters.isEmpty() || !detail.sides[1].starters.isEmpty()))
-            select = hint(Icon.OK, "选择球员", "Pick player");
+            select = hint(Icon.OK, "选择球员", "Select player");
           if (!m.nba() && total > 1)
             more =
                 index == 0
@@ -237,14 +245,14 @@ final class DetailPainter extends Painter {
               && index == total - 1
               && (!detail.sides[0].verifiedLineup.isEmpty()
                   || !detail.sides[1].verifiedLineup.isEmpty()))
-            more = hint(Icon.DOWN, "当前在场", "On field");
+            more = hint(Icon.DOWN, "按分钟看名单", "Lineup by minute");
           footIcon = m.nba() ? Icon.RIM : index > 0 || total == 1 ? Icon.JERSEY : Icon.TACTICS;
           foot =
               m.nba()
                   ? t("不含罚球与超远出手", "Excludes free throws and heaves")
                   : index > 0 || total == 1
                       ? t("首发名单", "Starting XI")
-                      : t("首发 · 向右进攻", "Starting XI · Attacking right");
+                      : t("开场阵型 · 向右进攻", "Starting formation · Attacking right");
         }
       } else if (m.state == State.PRE) {
         panels.recent(0);
@@ -264,7 +272,7 @@ final class DetailPainter extends Painter {
           select =
               d.detailControls.focusEvents
                   ? hint(Icon.OK, "全部事件", "All events")
-                  : hint(Icon.OK, "进球与红牌", "Goals & reds");
+                  : hint(Icon.OK, "进球与红牌", "Goals & red cards");
         panels.moments(index);
         panels.stats();
       }
@@ -290,6 +298,11 @@ final class DetailPainter extends Painter {
           footIcon,
           foot,
           hint(Icon.LEFTRIGHT, "选择节次", "Period"),
+          detail != null
+                  && !ViewerPlayback.hidden(d, m)
+                  && d.detailControls.story(m, detail) != null
+              ? hint(Icon.OK, "转折点", "Turning points")
+              : null,
           hint(Icon.RETURN, "切换视图", "Tabs"));
     else if (d.tools)
       footer(
@@ -311,7 +324,7 @@ final class DetailPainter extends Painter {
       footer(
           footIcon,
           foot,
-          hint(Icon.UPDOWN, "选择球员", "Pick player"),
+          hint(Icon.UPDOWN, "选择球员", "Select player"),
           m.nba() ? hint(Icon.LEFTRIGHT, "基础 / 投篮", "Stats / Shooting") : null,
           hint(Icon.OK, "个人档案", "Open player"),
           hint(Icon.RETURN, "统计", "Stats"));
@@ -319,7 +332,7 @@ final class DetailPainter extends Painter {
       footer(
           footIcon,
           foot,
-          hint(Icon.LEFTRIGHT, "选择球员", "Choose player"),
+          hint(Icon.LEFTRIGHT, "选择球员", "Select player"),
           select,
           more,
           hint(Icon.RETURN, "对比", "Compare"));

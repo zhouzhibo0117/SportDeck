@@ -25,6 +25,57 @@ final class BracketView {
   private final List<Row> cached = new ArrayList<>();
   private Explorer.Data rendered;
   private boolean english;
+  private int savedMode = -1;
+
+  // Highlighting an advancing team also gives away its result. Show a list until it is revealed.
+  private boolean protectedDraw() {
+    if (savedMode < 0 && !d.library.playback.filtering()) return false;
+    Match hidden = null;
+    for (Match m : s.data.games)
+      if (ViewerPlayback.hidden(d, m)) {
+        hidden = m;
+        break;
+      }
+    if (hidden == null) {
+      if (savedMode >= 0) {
+        mode = savedMode;
+        savedMode = -1;
+        rendered = null;
+      }
+      return false;
+    }
+    if (savedMode < 0) savedMode = mode;
+    mode = SEASON;
+    Match target = hidden;
+    ui.title = t("防剧透 · 比赛列表", "Spoiler-free fixtures");
+    ui.action(
+        Icon.SHIELD,
+        t("隐藏晋级路线", "Advancement hidden"),
+        ui.pair(target),
+        () -> ViewerPlayback.menu(d, target));
+    ui.action(Icon.CALENDAR, t("选择赛季", "Select season"), season(), this::years);
+    List<Match> games = savedMode == GAMES && fixtures != null ? fixtures : s.data.games;
+    for (Match m : games) {
+      if (laterRound(m)) continue;
+      if (scoreOnly(m)) {
+        Match safe = ViewerPlayback.visible(d, m);
+        ui.row(Icon.CUP, ui.pair(safe), date(safe, d.english, false), safe.displayScore(), null)
+                .game =
+            safe;
+      } else ui.game(m);
+    }
+    return true;
+  }
+
+  private boolean laterRound(Match m) {
+    for (Match prior : s.data.games)
+      if (m.start > prior.start && ViewerPlayback.hidden(d, prior))
+        for (int i = 0; i < 2; i++) {
+          String id = m.team(i).id;
+          if (!id.isEmpty() && (prior.home.id.equals(id) || prior.away.id.equals(id))) return true;
+        }
+    return false;
+  }
 
   BracketView(Studio ui, Screen s) {
     this.ui = ui;
@@ -69,6 +120,10 @@ final class BracketView {
     detail.invalidate();
   }
 
+  static void recorded(Studio ui, Screen s, List<Match> games, String round) {
+    new BracketView(ui, s).games(games, round, "");
+  }
+
   private void openTie(Bracket.Tie tie) {
     String anchor = graph.byGame.get(focusKey) == tie ? focusKey : tie.game.key;
     games(tie.games, tie.stage, anchor);
@@ -102,6 +157,8 @@ final class BracketView {
     ui.tip = "";
     if (!incomplete() && header > 2) header = 2;
     if (s.data == null) return;
+    if (protectedDraw()) return;
+    ui.title = title();
     if (s.data.tree == null) s.data.tree = new Bracket(s.league, s.data.games, s.data.partial);
     if (rendered == s.data && english == d.english) {
       ui.rows.addAll(cached);
@@ -242,7 +299,9 @@ final class BracketView {
   }
 
   String seriesScore(Match m) {
-    return series == null || series.games.size() < 2 ? "" : series.result(d.english, m);
+    return savedMode >= 0 || series == null || series.games.size() < 2
+        ? ""
+        : series.result(d.english, m);
   }
 
   boolean finalGroup() {
@@ -251,7 +310,7 @@ final class BracketView {
 
   String emptyTitle() {
     if (s.year < BracketSeason.latest(s.league, System.currentTimeMillis()) && !finalGroup())
-      return season() + t(" 暂无可核实的对阵记录", " · No verified draw available");
+      return season() + t(" 暂无对阵记录", " · Draw unavailable");
     return finalGroup()
         ? t("本届采用决赛小组赛，请按轮次查看", "Final group format · See Rounds")
         : t("本赛季暂无淘汰赛对阵", "No knockout fixtures this season");

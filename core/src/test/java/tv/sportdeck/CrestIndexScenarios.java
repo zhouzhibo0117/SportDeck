@@ -22,6 +22,19 @@ final class CrestIndexScenarios {
       String[] parts = row.split("\t");
       base.put(parts[0], parts);
     }
+    Set<String> local = new HashSet<>();
+    for (String[] spec : base.values()) {
+      if (!spec[0].startsWith("nba_")) continue;
+      for (int y = Integer.parseInt(spec[0].substring(8)); y <= Integer.parseInt(spec[1]); y++)
+        check(local.add(spec[0].substring(0, 8) + y), "Overlapping season " + spec[0] + " " + y);
+    }
+    for (int id = 1; id <= 30; id++)
+      for (HistoricalTeams.Era era : HistoricalTeams.eras("" + id))
+        for (int year = era.first; year <= era.last; year++) {
+          String key = SeasonMarks.resource(season(id, year).logo);
+          check(local.remove(key), "No local artwork for " + key);
+        }
+    check(local.isEmpty(), "Artwork outside historical periods " + local);
     Set<String> names = new HashSet<>();
     for (String row : Files.readAllLines(TestData.root.resolve("tools/beta_night.tsv"))) {
       String[] parts = row.split("\t");
@@ -55,6 +68,20 @@ final class CrestIndexScenarios {
             Arrays.asList(
                 "nba_chi_1967", "nba_cha_2005", "nba_cha_2008", "nba_uta_2023", "club_363_2000")),
         "Night editions for dark wordmarks and monochrome silhouettes");
+    for (int id : new int[] {10, 12, 22, 4, 14}) {
+      String ref = season(id, 2016).logo;
+      String verified = SeasonMarks.preferred(ref);
+      check(verified != null && !verified.equals(ref), "transparent source for " + id);
+      check(
+          SeasonMarks.source(ref, false, s -> false).equals(verified), "no white thumbnail " + id);
+      check(
+          SeasonMarks.source(ref, true, s -> true).equals(verified),
+          "no downgrade on network failure " + id);
+      String night = SeasonMarks.night(ref);
+      check(
+          SeasonMarks.source(ref, true, s -> false).equals(night == null ? verified : night),
+          "dark priority " + id);
+    }
     List<String> requests = new ArrayList<>();
     CrestIndex index =
         new CrestIndex(

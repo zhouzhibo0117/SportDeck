@@ -73,13 +73,14 @@ public final class SummaryParser {
       if (m.nba()) plays(root, m, result);
       else {
         events(root, m, result);
-        if (m.live())
-          for (int i = 0; i < 2; i++)
-            FieldList.read(
-                find(root, "rosters", m.team(i).id),
-                list(root, "keyEvents"),
-                m.team(i).id,
-                result.sides[i]);
+        if (m.live() || m.state == State.FINAL) {
+          List<JSONObject> log = list(root, "keyEvents");
+          for (int i = 0; i < 2; i++) {
+            String id = m.team(i).id;
+            FieldList.read(find(root, "rosters", id), log, id, result.sides[i]);
+            result.sides[i].appearances.incidents(log, id);
+          }
+        }
       }
       result.analysis.parse(root, m, result);
       return result;
@@ -96,12 +97,17 @@ public final class SummaryParser {
 
   private Player player(Match m, JSONObject p, String[] stats) {
     JSONObject a = obj(p, "athlete");
-    return names.player(
+    return PlayerNames.at(
         m.league,
-        a,
-        p.optString("jersey", a.optString("jersey", "")),
-        obj(p, "position").optString("abbreviation", obj(a, "position").optString("abbreviation")),
-        stats);
+        names.player(
+            m.league,
+            a,
+            p.optString("jersey", a.optString("jersey", "")),
+            obj(p, "position")
+                .optString("abbreviation", obj(a, "position").optString("abbreviation")),
+            stats),
+        m.context.year,
+        m.start);
   }
 
   private void preview(JSONObject root, Match m, Side side, String id) {
@@ -152,11 +158,19 @@ public final class SummaryParser {
     for (JSONObject row : list(roster, "roster")) {
       Map<String, String> metrics = stats(row, "stats");
       boolean starter = row.optBoolean("starter");
-      if (!starter && num(metrics.get("appearances")) == 0 && !row.optBoolean("subbedIn")) continue;
+      boolean played = starter || num(metrics.get("appearances")) > 0 || row.optBoolean("subbedIn");
+      String minutes = metrics.get("minutesPlayed");
+      s.appearances.record(
+          row,
+          played,
+          row.optBoolean("didNotPlay") || row.has("subbedIn") && row.has("starter") && !played,
+          minutes == null ? metrics.get("minutes") : minutes);
+      if (!played) continue;
       Player p = player(m, row, values(metrics, FOOT));
       if (starter) s.starters.add(p);
       s.players.add(p);
     }
+    s.appearances.complete(roster, s.starters.size(), 11);
     Collections.sort(s.players, (a, b) -> Integer.compare(impact(b), impact(a)));
   }
 
@@ -166,15 +180,28 @@ public final class SummaryParser {
       if (keys == null) continue;
       for (JSONObject row : list(group, "athletes")) {
         JSONArray line = row.optJSONArray("stats");
-        if (line == null || line.length() == 0 || row.optBoolean("didNotPlay")) continue;
+        if (line == null || line.length() == 0 || row.optBoolean("didNotPlay")) {
+          s.appearances.record(row, false, row.optBoolean("didNotPlay"), null);
+          continue;
+        }
         Map<String, String> stats = new HashMap<>();
         for (int j = 0; j < keys.length(); j++)
           stats.put(keys.optString(j), line.optString(j, "–"));
+        String minutes = stats.get("minutes");
+        s.appearances.record(
+            row,
+            row.optBoolean("starter")
+                || minutes != null
+                    && minutes.matches("[0-9]{1,3}(:[0-5][0-9])?")
+                    && !minutes.matches("[0:]+"),
+            false,
+            minutes);
         Player p = player(m, row, values(stats, NBA));
         s.players.add(p);
         if (row.optBoolean("starter")) s.starters.add(p);
       }
     }
+    s.appearances.complete(roster, s.starters.size(), 5);
     Collections.sort(s.players, (a, b) -> Integer.compare(num(b.stats[0]), num(a.stats[0])));
   }
 
@@ -259,15 +286,17 @@ public final class SummaryParser {
               });
       }
       int side = side(m, p), attempt = p.optInt("pointsAttempted");
-      if (side < 0
-          || !p.optBoolean("shootingPlay")
-          || (attempt != 2 && attempt != 3)
-          || "Heave Jump Shot".equals(obj(p, "type").optString("text"))) continue;
+      if (side < 0 || !p.optBoolean("shootingPlay") || (attempt != 2 && attempt != 3)) continue;
+      if ("Heave Jump Shot".equals(obj(p, "type").optString("text"))) {
+        d.sides[side].heaves++;
+        continue;
+      }
       JSONObject xy = obj(p, "coordinate");
       double x = xy.optDouble("x", Double.NaN), y = xy.optDouble("y", Double.NaN);
       if (x >= 0 && x <= 50 && y >= -6 && y <= 90)
         d.sides[side].shots.add(
             new Shot(x, y, made, obj(first(p, "participants"), "athlete").optString("id"), period));
+      else d.sides[side].missingLocations++;
     }
     for (Side team : d.sides) verifyShots(team);
     Collections.sort(d.lead, (a, b) -> Integer.compare(a[0], b[0]));

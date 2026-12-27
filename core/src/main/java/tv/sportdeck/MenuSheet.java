@@ -123,16 +123,13 @@ final class MenuSheet extends Painter {
       HonourArt.draw(s, item.award, x, y, 68, dark);
     } else if (item.player != null) {
       disc(x, y, 33, blend(card, accent, .14f));
-      if (portrait(item.league, item.player, x, y, 66) != Portrait.READY) {
-        if (item.player.number.isEmpty()) Icon.JERSEY.draw(s, x, y, 35, accent);
-        else mid(item.player.number, x, y, 52, 27, accent);
-      }
+      ViewerType.player(this, item.league, item.player, x, y, 66);
     } else if (item.team != null) {
       badge(item.team, x, y, 62);
     } else if (competitionBadge(item.league, x, y, 55)) {
       return;
     } else if (item.league != null && Trophy.find(item.league.key) != null) {
-      Trophy.find(item.league.key).drawForYear(s, x, y, 62, dark, "");
+      Trophy.find(item.league.key).draw(s, x, y, 62, dark);
     } else {
       disc(x, y, 30, blend(card, accent, dark ? .18f : .093f));
       item.icon.draw(s, x, y, 34, accent);

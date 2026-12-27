@@ -1,6 +1,7 @@
 package tv.sportdeck;
 
 import java.util.*;
+import java.util.regex.Pattern;
 
 /** Player awards require a personal record in CHAMPIONS.md. */
 final class PlayerHonours {
@@ -46,88 +47,121 @@ final class PlayerHonours {
           String[] p = winner.split("~");
           if (p.length != 3 || !p[1].equals(id)) continue;
           Match.Team team = SeasonAwards.team(names, League.NBA, p[2], year);
-          if (team != null)
-            list.add(
-                new Archive.Award(
-                    type.text(true), "" + year, team.en, "", type.text(false), team.zh));
+          if (team != null) list.add(new Archive.Award(type, "" + year, team.en, team.zh, 1));
         }
       }
     }
   }
 
-  static AwardType nbaType(String title) {
-    switch (title) {
-      case "MVP":
-        return AwardType.MVP;
-      case "NBA Eastern Conference Finals MVP":
-        return AwardType.EAST;
-      case "NBA Western Conference Finals MVP":
-        return AwardType.WEST;
-      case "All-Star MVP":
-        return AwardType.STAR;
-      case "NBA Cup All-Tournament Team":
-        return AwardType.CUPTEAM;
-      case "All-NBA 1st Team":
-        return AwardType.ALL1;
-      case "All-NBA 2nd Team":
-        return AwardType.ALL2;
-      case "All-NBA 3rd Team":
-        return AwardType.ALL3;
-      case "All-Rookie 1st Team":
-        return AwardType.ROOK1;
-      case "All-Rookie 2nd Team":
-        return AwardType.ROOK2;
-      case "All-Defensive 1st Team":
-        return AwardType.STOP1;
-      case "All-Defensive 2nd Team":
-        return AwardType.STOP2;
-      case "Defensive Player of the Year":
-        return AwardType.DEF;
-      case "Sixth Man of the Year":
-        return AwardType.SIX;
-      case "Clutch Player of the Year":
-        return AwardType.CLUTCH;
-      case "Twyman-Stokes Teammate of the Year Award":
-        return AwardType.MATE;
-      case "NBA Sportsmanship Award":
-        return AwardType.SPORT;
-      default:
-        for (AwardType type : AwardType.TYPES) if (type.text(true).equals(title)) return type;
-        return null;
+  // Only recognise complete NBA award names. Never strip punctuation from arbitrary honours.
+  private static final Pattern SEPARATORS = Pattern.compile("[\\s\\p{Zs}\\p{Pd}]+");
+  private static final Map<String, AwardType> NBA = nbaNames();
+
+  private static Map<String, AwardType> nbaNames() {
+    Map<String, AwardType> names = new HashMap<>();
+    for (AwardType type :
+        new AwardType[] {
+          AwardType.MVP,
+          AwardType.FMVP,
+          AwardType.DEF,
+          AwardType.ROY,
+          AwardType.SIX,
+          AwardType.MIP,
+          AwardType.CLUTCH,
+          AwardType.EAST,
+          AwardType.WEST,
+          AwardType.STAR,
+          AwardType.CUP,
+          AwardType.ALL1,
+          AwardType.ALL2,
+          AwardType.ALL3,
+          AwardType.STOP1,
+          AwardType.STOP2,
+          AwardType.ROOK1,
+          AwardType.ROOK2,
+          AwardType.CUPTEAM,
+          AwardType.HUSTLE,
+          AwardType.MATE,
+          AwardType.SPORT,
+          AwardType.JWK,
+          AwardType.SOCIAL
+        }) {
+      String name = normalized(type.text(true));
+      names.put(name, type);
+      // NBA All-Defensive First Team, All Defensive 1st Team, etc.
+      if (!name.contains("nba")) names.put("nba " + name, type);
     }
+    names.put("mvp", AwardType.MVP);
+    names.put("nba mvp", AwardType.MVP);
+    names.put("nba finals most valuable player", AwardType.FMVP);
+    names.put("all star mvp", AwardType.STAR);
+    names.put("nba all star mvp", AwardType.STAR);
+    names.put("nba all star game most valuable player", AwardType.STAR);
+    names.put("twyman stokes teammate of the year award", AwardType.MATE);
+    return names;
+  }
+
+  private static String normalized(String title) {
+    return SEPARATORS
+        .matcher(title.toLowerCase(Locale.ROOT))
+        .replaceAll(" ")
+        .trim()
+        .replace(" 1st team", " first team")
+        .replace(" 2nd team", " second team")
+        .replace(" 3rd team", " third team");
+  }
+
+  static AwardType nbaType(String title) {
+    return NBA.get(normalized(title));
+  }
+
+  /** Resolve both feed spellings before grouping, counting, or translating the award. */
+  static Archive.Award canonical(League league, Archive.Award a) {
+    if (!league.basketball() || !a.competition.isEmpty() || a.nba != null) return a;
+    AwardType type = nbaType(a.title);
+    return type == null ? a : new Archive.Award(type, a.years, a.team, a.teamZh, a.count);
   }
 
   static void merge(Directory.Entry e, List<Archive.Award> items) {
     if (items.isEmpty()) return;
-    for (Archive.Award item : items) {
-      boolean known = false;
-      for (Archive.Award saved : e.awards)
-        if (HonourList.same(item, saved)) {
-          known = true;
-          break;
-        }
-      if (known) continue;
-      // A biography total may already include independently dated awards. The reply order
-      // must not affect the count. Retain only the undated balance once an edition is known.
-      int remaining = item.count;
-      String key = HonourList.key(item);
-      for (ListIterator<Archive.Award> it = e.awards.listIterator(); it.hasNext(); ) {
-        Archive.Award a = it.next();
-        if (!key.equals(HonourList.key(a))) continue;
-        if (item.years.isEmpty()) remaining -= a.count;
-        else if (a.years.isEmpty()) {
-          if (a.count == 1) it.remove();
-          else it.set(undated(a, a.count - 1));
-        }
-      }
-      if (remaining > 0) e.awards.add(remaining == item.count ? item : undated(item, remaining));
-    }
+    for (Archive.Award raw : items) add(e.awards, canonical(e.league, raw));
     Collections.sort(
         e.awards, (a, b) -> HonourList.year(b.years).compareTo(HonourList.year(a.years)));
     e.honours.refresh();
   }
 
+  // A biography total includes any independently dated wins. Keep only its undated balance.
+  private static void add(List<Archive.Award> records, Archive.Award item) {
+    String key = HonourList.key(item);
+    int known = 0, balance = -1;
+    for (int i = 0; i < records.size(); i++) {
+      Archive.Award saved = records.get(i);
+      if (!key.equals(HonourList.key(saved))) continue;
+      if (saved.years.isEmpty()) balance = i;
+      else if (HonourList.same(item, saved)) return;
+      known += saved.count;
+    }
+    if (item.years.isEmpty()) {
+      int missing = item.count - known;
+      if (missing <= 0) return;
+      if (balance < 0) records.add(undated(item, missing));
+      else {
+        Archive.Award old = records.get(balance);
+        records.set(balance, undated(old, old.count + missing));
+      }
+      return;
+    }
+    if (balance >= 0) {
+      Archive.Award old = records.get(balance);
+      if (old.count == 1) records.remove(balance);
+      else records.set(balance, undated(old, old.count - 1));
+    }
+    records.add(item);
+  }
+
   private static Archive.Award undated(Archive.Award a, int count) {
-    return new Archive.Award(a.title, "", a.team, a.competition, a.titleZh, a.teamZh, count);
+    if (a.count == count) return a;
+    return new Archive.Award(
+        a.title, "", a.team, a.competition, a.titleZh, a.teamZh, count, a.league, a.type);
   }
 }

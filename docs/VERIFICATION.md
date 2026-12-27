@@ -1,8 +1,21 @@
 # Release verification
 
-2026-12-27 · SportDeck 1.0.1 · version code 47 · `tv.sportdeck.live`
+## 1.1.0 checks
+
+2026-12-27 · SportDeck 1.1.0 · version code 48 · `tv.sportdeck.live`
+
+The 1,451,281-byte signed APK has SHA-256 `8b238d1f4fb1ea11fe0862ce03ff585759769fc76975ddaeee9f81c61a7968e9`. Its package and signing certificate match 1.0.1. A dedicated Android TV emulator received the first candidate over 1.0.1 and then the revised signed build in place. No physical TV was used for this release.
+
+- The clean SDK build passed 74,088 offline checks. All 18 payload entries matched the installed candidate. The portrait spacing test checks the loaded image and the centred placeholder code separately, even on hosts with no media cache.
+- Twelve emulator remote routes covered both languages, both themes, reduced motion, Back, Discover, Game Center, profiles and awards. The fixture run recorded 1,315 frames. Jordan’s ten All-NBA First Team selections appear once as a group. Pedri’s five labelled metrics remain visible when focusing the last national team.
+- The first build showed a team code for the 2006/07 Hornets after the PNG provider returned HTTP 403. The revised build verified the reviewed SVG and displayed the light and dark versions. The remote route now waits for a decoded badge. The 2008/09–2012/13 Hornets and New Orleans Jazz retain their previous sources. The former timed out during one network check.
+- The four-tab browse probe enters Games via the time bar. The English Premier League and NBA samples returned 11 and 51 results in the fixed week. Both selected finals opened with player and team statistics. Of 84 current table queries, 80 returned rows. Goals and assists were empty for the 2028 Euro qualifiers and the 2027 Asian Cup.
+- The [identity replay](IDENTITY_QA.md) covers 152,296 references with six unavailable historical queries. This measures saved records and layout constraints. It cannot establish complete translation or artwork coverage. [Award images](PRIZES.md) cover 1,294 of 3,753 recorded editions. A missing image uses a category symbol.
+- Release checks use the [source ZIP procedure](DEVELOPMENT.md#release-checklist) and the [emulator checklist](EMULATOR_QA.md). Private image packs and the instrumentation package are excluded from the release.
 
 ## 1.0.1 checks
+
+2026-12-27 · SportDeck 1.0.1 · version code 47 · `tv.sportdeck.live`
 
 The signed release candidate is 1,303,825 bytes with SHA-256 `841c606b7f20079875f7d80e704c70d977dfc5123ae36413c4c932a3c045b791`. Its Android certificate matches the 1.0.0 release. Version code 47 retains the stable package, update keys and Android TV launcher. The SDK harness passed 34,064 checks before packaging. No physical TV run is implied.
 
@@ -36,6 +49,81 @@ A query with records can still cover only the published leaders. Missing player 
 - No physical television was used for 1.0.0. Network probes and emulator runs do not measure real decoder latency, speaker sync, sustained TV frame rates or availability of every future game.
 
 ## Beta checks
+
+### Beta 6 emulator checks
+
+2026-12-27 · Private 1.1.0-beta.6 · build 19 · 29,482,129 bytes · SHA-256 `ca357b68a79eb785f771244ae640154cb5853298323ca168abb41426f6c3cd74`.
+
+- The SDK check passed 73,811 assertions, scenarios and transitions. All 631 APK entries match an independent build. Both builds use the certificate from build 17. These checks cover the private package only. The public release and physical TV were untouched.
+- The local identity replay covered 152,296 references, including 119,288 leaderboard entries. Six of the 2,331 recorded queries were unavailable. The same cached sources were used for this replay. An image decoding successfully does not establish its historical accuracy.
+- The [award inventory](PRIZES.md) contains 3,753 distinct competition, award and year combinations. It maps 1,294 to an edition and leaves 2,459 with a symbol. The source and artwork hashes, lookup by type, title versus individual distinctions, unknown years, malformed bytes and selected redesign boundaries are checked. The separate offline report was exercised in Chromium across all 142 years.
+- In profile fixtures, the same season summary is tested with zero to four career rows, both languages and both themes. Checks cover football outfield players, keepers, NBA percentages, combined or partial appearances, missing stats and historical isolation. All 30 classics have distinct team and athlete columns. Score protection applies to numbers and spoken focus labels. A previous roster test expected the literal GK in Chinese. It now requires 门将 in Chinese and GK in English and rejects the later position in either language.
+- On the dedicated Android TV emulator, package and hash matched the signed APK above. Twelve remote routes used 569 key events. Pedri and the 2006/07 Hornets were opened in English dark and Chinese light through the roster and team directory. Focus and Back returned to the original lists. The run visited all 30 Discover picks, In form, Game Center, NBA and Premier League awards, club and player titles and the Jordan and Salah profiles.
+- The installed resources resolved 3,374 NBA season and theme pairs. Four Hornets resources passed checks for actual transparent openings and retained ink in both themes. The gallery rendered 453 crest keys and 70 award images at two sizes in each theme, totalling 2,092 samples. The gallery shows base resources and includes alternates. The profile screens verify final compositing. The [media notes](MEDIA.md) explain period references and local corrections.
+- Android fixtures counted 1,315 frames and 52,555 labels, with 7,886 trophy and 361 player statistics checks. The input matrix covered 29 competitions, 640 season choices, 12,544 directional events, 1,076 virtual clicks, 127 secondary view clicks and 1,484 champion profile round trips. The offline recovery route passed with 9 key events. These are automated checks and sampled visual reviews. They do not establish that every historical image has an authoritative original.
+
+### Beta 5 emulator checks
+
+2026-12-27 · Private 1.1.0-beta.5 · build 18 · 26,546,818 bytes · SHA-256 `5655ec550a9ed0ec4747f7ddae4b9ded68d644925bf12be3eebbc67c25e96e18`.
+
+- Replayed the same catalog, ESPN biographies and TheSportsDB replies for Jordan, James, Bryant, Curry, Duncan, Johnson and Harden. Build 17 counted 35 duplicate selections across the seven samples. Build 18 counted zero duplicates. For Jordan, the five overlapping entries for 1987–1991 explain the change from 48 to 43 records, including six college records. The [ten NBA selections](CHAMPIONS.md#player-honours) are the stable reference. Live totals may vary with coverage.
+- Checked spelling variants across 2,659 NBA individual season records in 24 categories and replayed the 2,262 linked records on 669 player profiles. Unlinked rows stayed in the season list. The desktop harness passed 65,204 scenarios, assertions and transitions. The archive feed probe passed. The identity replay covered 152,296 references and retained six unavailable queries.
+- On a dedicated Android TV emulator, the installed hash matched the APK above. The two Jordan routes used 65 and 70 key events. Both checked the ten distinct years, scrolled to 1987, selected 1997 and returned to the 1984/85 award. ClubTitles, PlayerTitles, awards and Salah passed. The fixture run recorded 1,252 frames and 49,307 labels. See [the checklist](EMULATOR_QA.md).
+- All 555 APK entries matched the independent check build. The signing certificate matches build 17. The physical TV remained on build 17.
+
+### Beta 4 TV checks
+
+2026-12-27 · Private 1.1.0-beta.4 · build 17. The physical Android 14 TV upgraded the viewer from build 16 to 17 in place. Its installed SHA-256 matched the [emulator APK](#beta-4-emulator-checks). The stable package remained at 1.0.1 (47).
+
+- The viewer received a launch request and directional commands. The TV's screenshot endpoint refused connections. A separate test installation read its own window using PixelCopy and checked the viewer file hash. It kept the viewer's primary DEX and 549 asset and resource files byte for byte. Its application ID, test code and storage were separate.
+- The first pass reported 15 routes, 335 inputs and 160 state checks with zero failures. We checked the featured game, details and return, Star focus, the game rail, NBA steals in both languages, changing and canceling seasons, the award list, player profiles, filters, Find focus and the Minnesota team column. The pre-kickoff replay used a fixed local time of 18:55 for a 19:30 start in the test window. It left the TV clock unchanged.
+- All 12 destinations were correct during six rapid round trips across the four tabs. Android FrameMetrics reported 184 frames in a 1920 × 1080 window at 60 Hz. The median frame took 9.88 ms, p95 was 16.08 ms and the maximum was 29.78 ms. This sample measures frames rendered by the app. It does not measure the panel, remote latency or live video playback.
+- A brief receiver interruption affected the tab route's detailed log. A second TV pass covered six routes, 256 inputs and 51 checks with zero failures, including a repeat of the tab route. Each run confirmed eight transitions through the TV remote channel. Other inputs went through the foreground Activity. The counts include repeat visits.
+- The first pre-match frame used a temporary Palermo code while the image loaded. After allowing visible images to load, we confirmed both team crests in the Chinese dark and English light replays. We also navigated to the actual Modena–Palermo match, checked both crests in the live header and details, and returned to that match. A cold load can still show placeholders.
+- Canceling on page two kept the latest NBA steals table and the season button. From the empty 1961/62 table, OK opened 1973/74 and Back restored 1961/62. The same viewer APK also passed fresh emulator runs of Steals, Compact and Editions. Both temporary TV installations were removed. A final TV query confirmed build 17, stable build 47 and no remaining test package.
+
+### Beta 4 emulator checks
+
+2026-12-27 · Private 1.1.0-beta.4 · build 17 · 26,546,818 bytes · SHA-256 `ae085260e069787d75a5f665be87a6ecbc95020eaa6e54a5e6877f705cfd88cb`.
+
+- Installed the private viewer in two 1920 × 1080 API 36 Android TV emulators. Both installed packages matched that hash. All 555 unpacked entries matched the independent check build.
+- The desktop harness passed 61,155 scenarios, assertions and transitions. The same text rules flagged 40 source locations in 21 files on build 16 and zero on build 17. This counts literal call sites. The scan cannot classify every sentence assembled at runtime. The historical replay reused the existing 2,331 queries, 802 media probes and 1,790 team checks. [Known gaps](IDENTITY_QA.md) remain, including six unavailable queries.
+- [Reproduction steps](EMULATOR_QA.md) cover the 18:55 home screen with a 19:30 kickoff, plus NBA steals. The four bilingual light and dark home renders include the static focus outline. At 1080p, the high-contrast gap to the records was 24 px in Chinese and 25 px in English. The gap to the lower rail heading was 30 and 32 px respectively. The home action center moved from y=610 to y=644 in manual mode. Auto already used y=644.
+- The full season dialog shrank from 718 to 658 design pixels. The grid still holds five rows of four choices. Every sport, ranking type and season was checked in both languages, including the latest option. The matrix covered 640 season choices across 29 competitions and 2,420 combinations per language. Remote checks covered canceling on page two, the earliest steals season, the award list and offline retry. Actual panel scaling, decoding and live feed switching remain hardware checks.
+- The 40 standard remote routes passed with 1,418 key events. The live table walk used another 910 key events to inspect 89 queries, 621 pages and 4,264 rows. The 2027 Asian Cup and 2028 European qualifiers had no current goals or assists rows. Both previous editions opened. The offline table replay found 2,095 populated, 230 empty and six unavailable queries. Draws, crest sheets, network loss and recovery also passed. The host lost two early reports. Both passed on repeat runs with the same viewer. A separate connection timeout occurred while copying the final remote screenshots after the emulator had reported success. All remaining frames were retrieved from the same test folder and checked against the emulator files.
+
+### Beta 3 TV checks
+
+2026-12-27 · Private 1.1.0-beta.3 · build 16. The physical TV upgraded from build 13 through build 15 to build 16. The installed viewer file is 26,550,914 bytes. The TV and dedicated emulator both returned SHA-256 `698b10c24efbbd9e39e9c86073a441f97dd734d6ef1a5423cab3868f377fcfcf`. The stable installation remained on 1.0.1 (47).
+
+- The first TV run completed 21 routes and 225 state checks on build 15. Window inspection still found the white Liverpool crest disappearing over Salah’s portrait. The old position fails the new desktop regression. Build 16 keeps the badge and portrait separate on the profile, match player panel, comparison, in-form card and Game Center preview. Desktop checks passed 50,695 scenarios, assertions and navigation transitions. A second build produced the same bytes inside all 555 ZIP entries.
+- On Android TV API 36, the build 16 checks covered fixtures, the two April 2016 match headers, crest rendering, the interaction matrix, offline recovery, historical tables and draws. The eight online routes covered Home, Discover, James, Salah, Find, Picks, Compare and Blocks. The matrix recorded 12,544 directions, 1,076 clicks and 127 secondary actions. The historical replay counted 119,288 rows on 16,451 populated pages. Its inputs include 230 empty and six unavailable results.
+- On the Android 14 TV, the system declined instrumentation of the viewer and did not provide a usable system screenshot. A temporary isolated installation used the same primary DEX and 549 byte-identical asset and resource files, with a separate test entry point, package identity and storage. It read only its own window. The two April 2016 game selections came from an archive. The TV fetched the game details online.
+- The first build 16 pass reported 22 routes, 546 inputs and 231 state checks with zero failures. Eight directional inputs used the TV remote channel. Other inputs went through the foreground Activity. Six round trips across the four tabs recorded 188 frames at 1920 × 1080 and 60 Hz. Android FrameMetrics reported a median of 9.81 ms, p95 of 16.63 ms and maximum of 30.24 ms. Physical button latency, panel processing, live stream startup and sustained playback were outside this run.
+
+A capture interruption left incomplete per-route logs for Compare, score protection, European scorers and second divisions. All four passed a separate run, together with the player honours timeline and grouping route. Counting each route once gives **23 routes, 579 inputs and 243 state checks**. The temporary apps were removed. The TV confirmed build 16 and the unchanged stable package after cleanup. The viewer received a launch request and directional keys. The final panel image was unavailable.
+
+### 1.1.0-beta.3 local checks
+
+The private APK uses code 15 and is 26,550,914 bytes. Its SHA-256 is `8e9714b85a13ec8eec5e9d97a58743063c2ddcc9aadf03b80d21218d0f05c3bc`. The SDK harness passed 50,455 offline checks and verified the signature. The [identity and language inventory](IDENTITY_QA.md) covers 152,296 references. The paired team labels, size profiles, team directory and provider image evidence passed the recorded checks. The source archive excludes provider responses and private artwork.
+
+Two API 36 Android TV emulators at 1920 × 1080 installed the signed Beta. The four 2016 playoff teams were drawn in both themes and after switching back. The crest gallery checked 3,374 season/theme resolutions and rendered 1,808 slots. The NBA blocks leaderboard was checked in English for per-game and cumulative figures. Both score headers returned to the same dark-theme pixels. Every one of the 1,808 image regions contained foreground pixels. The original dark-on-dark and light-on-light variants need their paired theme resources, including the in-game white treatment for the Juventus wordmark.
+
+The Android matrix decoded 537 drawables, traversed 640 season options including Latest, recorded 12,544 direction inputs, exercised 1,076 virtual clicks and 127 secondary actions, and opened and returned from 1,484 champion profiles. The historical replay recorded 16,451 populated pages and 119,288 rows. The cached draws, simulated outage and recovery, and both app languages passed. Before the final run the fixtures exposed an incorrect flag assumption for local score-only matches and a club-only test for national flags. The NBA cumulative rebound route now checks the player ID and the accented name.
+
+The offline checks now run automatically before building. In a separate negative test they rejected duplicate keys, an empty name, mismatched club and country scope, an unreviewed team, overlapping artwork, an unverified URL, a changed action and a misaligned bilingual list. A rebuild with the new preflight had identical content in all 555 ZIP entries. Local ZIP timestamps changed. The APK retained here is the signed file used by both emulators.
+
+All 15 emulator groups passed on this APK. Its SHA-256 matched the installed base package on each emulator. The final smoke test checked the launcher, About, update isolation and Back. The online walk issued 89 current queries across 621 pages with 4,264 rows. The four empty responses covered goals and assists for the 2027 Asian Cup and 2028 European qualifiers. These counts are separate from the frozen historical archive. No physical television or public release was changed.
+
+### 1.1.0-beta.2 local checks
+
+The signed private Beta uses code 14 and is 25,842,825 bytes. Its SHA-256 is `89013516934a4afd3489ffd0e1fa31cd5401dc52d44caec41d2a0ec237df3f02`. Signing schemes v1, v2 and v3 verified. Both dedicated Android TV emulators reported that exact APK digest. A separate build from the 506-file source archive passed 39,840 desktop checks. Its 515 uncompressed entries all matched the installed package. The two containers have independent signatures and timestamps. [Emulator results and limits](EMULATOR_QA.md) cover navigation, the team column, season aliases and scoreboards. This build has no public tag or stable update.
+
+### 1.1.0-beta.1 local checks
+
+The local TV build uses version code 13 under `tv.sportdeck.live.beta` and a separate signing certificate. It is 25,419,806 bytes with SHA-256 `f77a2b1489fd6f253d0f8f0bdf0be67b58e18a3c3d649cd762de3553d7e26815`. The external artwork stays private. Both sets of 35,433 desktop checks passed and all 503 decoded package entries matched after rebuilding from the source archive. A second dedicated emulator installed 0.16.0-beta.12 and upgraded to this build. The main emulator retained stable 1.0.1. See the [66-item plan](BETA_110.md) and [emulator results](EMULATOR_QA.md) for the procedures, data limitations and timing samples. No physical TV was used.
+
+The 1.0.1 stable update check timed out on a direct emulator connection in this environment. A temporary local proxy returned a verified up-to-date response. The signed manifest and both package routes also passed an independent check. The proxy was removed after the test. Beta never uses that release channel for app updates.
 
 ### Beta 11
 
@@ -176,22 +264,22 @@ For Beta 1, a short launch, keyboard, search, game detail and playoff trace had 
 
 ## Release files
 
-Release links target `1.0.1`.
+Release links target `1.1.0`.
 
-[1.0.1 release](../../../releases/tag/v1.0.1) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[1.1.0 release](../../../releases/tag/v1.1.0) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-1.0.1.apk](../../../releases/download/v1.0.1/SportDeck-1.0.1.apk) · 1,303,825 bytes | [SHA-256](../../../releases/download/v1.0.1/SportDeck-1.0.1.apk.sha256) |
-| [SportDeck-1.0.1-source.zip](../../../releases/download/v1.0.1/SportDeck-1.0.1-source.zip) | [SHA-256](../../../releases/download/v1.0.1/SportDeck-1.0.1-source.zip.sha256) · generated from the tag |
+| [SportDeck-1.1.0.apk](../../../releases/download/v1.1.0/SportDeck-1.1.0.apk) · 1,451,281 bytes | [SHA-256](../../../releases/download/v1.1.0/SportDeck-1.1.0.apk.sha256) |
+| [SportDeck-1.1.0-source.zip](../../../releases/download/v1.1.0/SportDeck-1.1.0-source.zip) | [SHA-256](../../../releases/download/v1.1.0/SportDeck-1.1.0-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-1.0.1.apk.sha256
-sha256sum -c SportDeck-1.0.1-source.zip.sha256
-apksigner verify --print-certs SportDeck-1.0.1.apk
+sha256sum -c SportDeck-1.1.0.apk.sha256
+sha256sum -c SportDeck-1.1.0-source.zip.sha256
+apksigner verify --print-certs SportDeck-1.1.0.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-1.0.1.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-1.1.0.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
 

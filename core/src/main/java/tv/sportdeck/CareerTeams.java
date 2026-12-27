@@ -142,7 +142,7 @@ final class CareerTeams {
   }
 
   boolean available() {
-    return e.tab == 0 && e.person() && e.bio != null && e.bio.rows() > 0;
+    return e.tab == 0 && e.person() && e.shownBio() != null && e.shownBio().rows() > 0;
   }
 
   boolean active() {
@@ -150,13 +150,17 @@ final class CareerTeams {
   }
 
   Stint selected() {
-    return e.bio.spells(column).get(e.cursor[0]);
+    return e.shownBio().spells(column).get(e.cursor[0]);
   }
 
   Subject destination(Deck d) {
     Stint row = selected();
     String id = row.team.id;
     if (!row.valid) return null;
+    if (e.careerYear > 0
+        && e.team.id.equals(id)
+        && e.league.nationalTeams() == (column == NATIONAL))
+      return new Subject(e.league, e.team, null);
     if (row.team.former && row.route != null) return new Subject(row.route, row.team, null);
     for (Match m : d.boards.games()) {
       if (m.nba() != e.league.basketball() || m.league.nationalTeams() != (column == NATIONAL))
@@ -174,7 +178,7 @@ final class CareerTeams {
   private void moveColumn(int by) {
     int at = column == null ? -1 : column.ordinal();
     for (int i = at + by; i >= 0 && i < SIDES.length; i += by) {
-      List<Stint> items = e.bio.spells(SIDES[i]);
+      List<Stint> items = e.shownBio().spells(SIDES[i]);
       if (!items.isEmpty()) {
         column = SIDES[i];
         e.cursor[0] = Math.min(e.cursor[0], items.size() - 1);
@@ -194,11 +198,14 @@ final class CareerTeams {
     else if (key == LEFT || key == RIGHT) moveColumn(key == LEFT ? -1 : 1);
     else if (key == OK) {
       Subject destination = destination(d);
-      if (destination != null) d.visit(destination);
-      else d.message(d.tr("暂无球队档案", "Team profile unavailable"), now);
+      if (destination != null) {
+        if (e.careerYear > 0) TeamPeers.options(d, e, selected(), destination, now);
+        else TeamPeers.visit(d, e, destination, 0, false);
+      } else d.message(d.tr("暂无球队档案", "Team profile unavailable"), now);
     } else if (key == UP || key == DOWN || key == NEXT || key == PREV) {
       int delta = key == UP ? -1 : key == DOWN ? 1 : key == NEXT ? e.size() : -e.size();
-      e.cursor[0] = Math.max(0, Math.min(e.bio.spells(column).size() - 1, e.cursor[0] + delta));
+      e.cursor[0] =
+          Math.max(0, Math.min(e.shownBio().spells(column).size() - 1, e.cursor[0] + delta));
     } else return false;
     return true;
   }

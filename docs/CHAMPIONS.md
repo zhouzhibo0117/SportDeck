@@ -1,5 +1,7 @@
 # Champions by competition
 
+See the [award image inventory](PRIZES.md) for the exact competition, award and season combinations with or without an image. A title belongs to its team. Only explicit recipient records add player honours. Image availability never changes the result or the count.
+
 Each link identifies the title holder by edition or season end year. ESPN team IDs are scoped to the sport. The two qualifying competitions have no title. MLS entries refer to the MLS Cup. The 2023 Asian Cup final took place in February 2024.
 
 The [catalog](../app/src/main/assets/names.tsv) stores these results by team. Keep each competition and edition unique. Check the winner after penalties when a final ends level.
@@ -457,6 +459,8 @@ The [NBA register](https://www.nba.com/news/history-nba-champions), [UEFA list](
 ## Player honours
 
 The player index in [names.tsv](../app/src/main/assets/names.tsv) is separate from the team archive. Each key identifies a sport and an ESPN athlete. Each entry records the year the award was presented or the season ended, an award or competition key and, for team titles, a team ID. A roster entry alone cannot establish a title.
+
+Within an NBA player profile, the award type and season end year identify each selection. Recognised names from ESPN and TheSportsDB share the same type as the season register. For example, [NBA’s Chicago Bulls list](https://www.nba.com/news/all-nba-first-team-players-chicago-bulls) gives Michael Jordan ten First Team selections in 1987–1993 and 1996–1998. “All NBA First Team” for 1987–1991 repeats five of those selections. Defensive and rookie teams, award tiers, college honours and team titles retain distinct identities. An undated count contributes only its excess over known editions.
 
 The individual record `medals.soccer.231828` and the season index jointly cover [Rodri](https://site.api.espn.com/apis/common/v3/sports/soccer/athletes/231828). It includes seven individual honours and 18 senior team titles through December 20, 2026. Youth titles, shortlists and team-of-the-year selections fall outside this record.
 

@@ -9,9 +9,9 @@ import java.util.List;
 final class FocusLabels {
   private FocusLabels() {}
 
-  static final String[] NAV_ZH = {"赛场", "比赛", "发现", "数据", "关注", "中心", "设置"};
+  static final String[] NAV_ZH = {"比赛", "赛程", "发现", "数据", "关注", "观赛中心", "设置"};
   static final String[] NAV_EN = {
-    "Home", "Games", "Discover", "Data", "Following", "Center", "Settings"
+    "Games", "Schedule", "Discover", "Data", "Following", "Game Center", "Settings"
   };
 
   static String focusLabel(Deck d) {
@@ -40,10 +40,12 @@ final class FocusLabels {
     if (d.navigation) {
       if (d.nav == Deck.FILTER)
         return d.tr("筛选首页赛事", "Filter Home competitions") + "  " + d.home.count();
+      if (d.nav == TabNavigation.FIND) return d.tr("查找", "Search");
       if (d.nav == Deck.LAYOUT) return ViewerOptions.MODE.title(d);
+      if (d.nav == TabNavigation.RECAP) return d.tr("我错过了什么", "Catch up");
       if (d.nav == Deck.MANAGE_FOLLOWS) return d.tr("管理关注", "Manage follows");
       if (d.nav == Deck.ALERTS) return d.tr("比赛提醒", "Game alerts");
-      return (d.english ? NAV_EN : NAV_ZH)[d.nav];
+      return d.tabs.name(d.nav);
     }
     if (d.page == DISCOVER) return d.discover.focus();
     if (d.page == RANKINGS && d.data.special()) return d.data.focus();
@@ -56,6 +58,8 @@ final class FocusLabels {
           : d.tr("管理关注", "Manage follows");
     if (d.filteredEmpty()) return d.tr("调整首页赛事", "Edit home competitions");
     if (d.page == DETAIL) {
+      if (!d.tools && d.current().original != null)
+        return d.current().status(d.english) + d.tr("  确认打开观赛设置", "  OK for viewing options");
       Match.Detail detail = d.boards.details(d.current());
       if (!d.tools && detail != null) {
         if (d.profiles && d.choices.player(detail, d.playerSide, d.extra) != null)
@@ -78,7 +82,7 @@ final class FocusLabels {
             + tabLabel(d, d.tab);
       if (d.col == Deck.WATCH_TOOL) return d.tr("看直播", "Watch live");
       if (d.col == 0) return d.tr("返回", "Back");
-      if (d.col == 4) return d.tr("比赛中心", "Match center");
+      if (d.col == 4) return d.tr("比赛分析", "Match center");
     } else if (d.page == HOME && d.mode != 1 && !d.inRail()) {
       if (d.action == Deck.WATCH) return d.tr("看直播", "Watch live");
       if (d.action == 0) return d.tr("比赛详情", "Game details");
@@ -94,7 +98,7 @@ final class FocusLabels {
       return d.current().spoken(d.english);
     } else if (d.page == SCHEDULE && d.filterFocus) {
       return d.filter == 0
-          ? d.tr("全部赛事", "All Games")
+          ? d.tr("全部赛事", "All competitions")
           : League.ALL.get(d.filter - 1).label(d.english);
     } else return "";
     return d.favorite(d.current()) ? d.tr("取消关注", "Unfollow") : d.tr("关注比赛", "Follow game");

@@ -71,6 +71,22 @@ final class SquadScenarios {
   }
 
   private void paths() {
+    d.browse.enter(NBA);
+    d.data.enter();
+    // On the hub the league rail also marks the active competition as selected.
+    surface.labels.clear();
+    new DeckPainter(surface, d, f.now + 2500).draw();
+    check(
+        surface.focusCount == 1
+            && surface.balanced()
+            && new SpokenControls(d, f.now)
+                .items.stream()
+                    .anyMatch(i -> i.identity.equals("data/nba/" + DataHub.SEARCH) && i.selected),
+        "first action selected");
+    surface.textBounds.check(164, 954);
+    check(
+        surface.labels.contains(d.tr("球队 → 阵容 → 按号码", "Teams → Squad → Shirt number")),
+        "persistent first-screen route to a shirt number");
     start(NBA, 0, false);
     draw();
     book.accept(new SquadFeed.Clubs(Arrays.asList(b, a), false, 2027));
@@ -95,6 +111,14 @@ final class SquadScenarios {
         d.largeRankings(theme == 1);
         draw();
       }
+    press(RIGHT, RIGHT, RIGHT, OK);
+    check(d.menu.active() && d.menu.items.get(1).label.equals("#10"), "visible shirt selector");
+    press(RIGHT, OK, RIGHT, OK, RIGHT, OK, RIGHT, RIGHT, OK, DOWN, DOWN, DOWN, OK);
+    check(book.rows.isEmpty(), "all three filters");
+    press(OK);
+    check(book.rows.size() == 1 && book.letter == 1 && book.position == 0, "undo latest filter");
+    press(RIGHT, RIGHT, RIGHT, RIGHT, OK);
+    check(book.rows.size() == 2 && book.letter == 0, "clear all");
     press(BACK, BACK);
     check(d.data.cursor == DataHub.TEAM_BOOK, "return to Teams");
     press(RIGHT, OK, DOWN);
@@ -152,8 +176,10 @@ final class SquadScenarios {
       new DeckPainter(surface, d, f.now + 600).draw();
       check(
           surface.labels.stream()
-                  .noneMatch(text -> text.contains("Later Club") || text.equals("CM"))
-              && surface.labels.contains("GK"),
+                  .noneMatch(
+                      text ->
+                          text.contains("Later Club") || text.equals("CM") || text.equals("中前卫"))
+              && surface.labels.contains(english ? "GK" : "门将"),
           "historical header and position use the selected roster");
     }
     press(BACK, BACK);

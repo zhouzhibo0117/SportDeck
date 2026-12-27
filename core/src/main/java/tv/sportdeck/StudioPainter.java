@@ -45,19 +45,20 @@ final class StudioPainter extends Painter {
       parallel();
       return;
     }
-    playerLabel(ui.title, 88, 188, 655, 57, LEFT);
+    if (screen.view == View.FIND) heading(Icon.SEARCH, ui.title, 88, 188, 655, 54, ink);
+    else playerLabel(ui.title, 88, 188, 655, 57, LEFT);
     boolean filtered = screen.view == View.NBA && screen.matches >= 0;
     if (filtered) {
       String label =
           screen.option == 0
-              ? t("全部得分", "All plays")
+              ? t("全部得分", "All scoring plays")
               : screen.option == 1
                   ? t("关键回合", "Clutch")
                   : screen.option > Math.max(4, screen.game.period) + 1
                       ? t("连续得分", "Runs")
                       : LeadPlot.label(screen.option - 1);
       s.box(783, 137, 1048, 69, 22, blend(card, blue, .09f));
-      heading(Icon.LEFTRIGHT, label, 809, 172, 228, 25, blue);
+      heading(Icon.LEFTRIGHT, label, 809, 172, 228, 25, ink);
       mid(screen.option == 0 ? t("全场", "Full game") : ui.caption, 1343, 172, 561, 24, ink);
       right(
           screen.matches + t(" 条", screen.matches == 1 ? " play" : " plays"),
@@ -65,8 +66,17 @@ final class StudioPainter extends Painter {
           172,
           149,
           25,
-          blue);
-      heading(Icon.FILTER, t("左右切换 · 含全场", "Left / right · All plays"), 88, 278, 636, 26, muted);
+          muted);
+      heading(
+          Icon.FILTER,
+          t("左右切换 · 含全场", "Left / right · Includes full game"),
+          88,
+          278,
+          636,
+          26,
+          muted);
+    } else if (screen.view == View.FIND) {
+      left(t("球队、球员和比赛", "Teams, players and games"), 88, 269, 655, 29, muted);
     } else left(rows.caption(), 88, 278, 666, 29, muted);
     if (screen.view == View.UNITS)
       right(
@@ -121,6 +131,23 @@ final class StudioPainter extends Painter {
   }
 
   private void feature(Row row) {
+    if (screen.view == View.COMPARE && screen.query instanceof PlayerCompare.Pair) {
+      new ComparisonPanel(s, d, now).draw(screen);
+      return;
+    }
+    if (screen.view == View.TITLE_PATH
+        && screen.subject != null
+        && screen.subject.team != null
+        && row != null
+        && row.icon != Icon.SHIELD
+        && row.icon != Icon.SYNC) {
+      badge(screen.subject.team, 413, 548, 230, 218);
+      teamLabel(screen.subject.team.name(en), 413, 717, 552, 37, CENTER, ink);
+      centered(row.icon, row.name, 413, 814, 552, 29, ink);
+      mid(row.note, 413, 870, 558, 24, muted);
+      return;
+    }
+    if (screen.extra != null && screen.extra.preview(new ExtraPainter(s, d, now), row)) return;
     if (screen.view == View.TONIGHT && (row == null || row.game == null)) {
       Icon.CLOCK.draw(s, 413, 497, 93, blue);
       mid(ui.caption, 413, 643, 572, 34, ink);
@@ -150,7 +177,8 @@ final class StudioPainter extends Painter {
       return;
     }
     Match.Detail detail = d.boards.details(screen.game);
-    if (detail == null && screen.data != null) detail = screen.data.detail;
+    if (detail == null && screen.data != null)
+      detail = d.library.playback.detail(screen.game, screen.data.detail);
     if (screen.view == View.PREVIEW && detail != null) {
       for (int i = 0; i < 2; i++) {
         Match.Team team = screen.game.teamAt(i);
@@ -158,7 +186,7 @@ final class StudioPainter extends Painter {
         badge(team, x, 469, 104);
         teamLabel(team.name(en), x, 563, 286, 29, CENTER, ink);
         Integer rest = screen.data == null ? null : screen.data.rest.get(team.id);
-        mid(rest == null ? "—" : rest + t(" 天休息", " rest days"), x, 679, 260, 29, blue);
+        mid(rest == null ? "—" : rest + t(" 天休息", " rest days"), x, 679, 260, 29, ink);
         mid(
             detail.sides[screen.game.sideAt(i)].starters.size() == (screen.game.nba() ? 5 : 11)
                 ? t("首发已公布", "Starters listed")
@@ -245,15 +273,27 @@ final class StudioPainter extends Painter {
       if (p.kind.equals("Goal") || p.kind.equals("Penalty - Scored"))
         s.border(cx - 11, cy - 11, 22, 22, 11, 2, ink);
     }
-    left("●  " + screen.game.teamAt(0).abbr + "   " + count[0], 136, 859, 224, 26, orange);
-    right("■  " + screen.game.teamAt(1).abbr + "   " + count[1], 690, 859, 224, 26, blue);
-    mid(t("有坐标", "Located"), 413, 859, 160, 22, muted);
+    left(
+        "●  " + screen.game.teamAt(0).scoreLabel(en) + "   " + count[0], 136, 859, 224, 26, orange);
+    right("■  " + screen.game.teamAt(1).scoreLabel(en) + "   " + count[1], 690, 859, 224, 26, blue);
+    mid(t("有坐标", "Mapped"), 413, 859, 160, 22, muted);
   }
 
   private void parallel() {
     ParallelDay day = ui.replay;
-    left(t("历史模拟", "Historical simulation"), 88, 181, 730, 49, ink);
-    boolean projected = day.showPoints && day.canRank();
+    left(
+        day.demo
+            ? t("末轮争冠演示 · 仅四队", "Title race demo · 4 teams")
+            : t("历史模拟", "Historical simulation"),
+        88,
+        181,
+        730,
+        49,
+        ink);
+    boolean protectedGame = false;
+    for (ParallelDay.Track t : day.games)
+      if (ViewerPlayback.hidden(d, t.game)) protectedGame = true;
+    boolean projected = !protectedGame && day.showPoints && day.canRank();
     if (projected) {
       s.box(844, 147, 445, 67, 13, blend(card, orange, .16f));
       centered(
@@ -269,18 +309,23 @@ final class StudioPainter extends Painter {
         day.playing ? Icon.PLAY : Icon.PAUSE,
         projected
             ? (day.playing ? t("回放中", "Playing") : t("已暂停", "Paused"))
-            : t("历史模拟", "Historical simulation") + "    ·    " + (day.elapsed / 60000) + "′",
+            : (day.demo ? t("虚构数据", "Fictional data") : t("历史模拟", "Historical simulation"))
+                + "    ·    "
+                + (day.elapsed / 60000)
+                + "′",
         1831,
         181,
         1000,
         32,
-        blue,
+        muted,
         RIGHT,
         true,
         false);
-    if (day.showPoints && day.canRank()) {
+    if (projected) {
       left(
-          t("所选场次   ·   胜 3 平 1 负 0", "Selected games   ·   W 3, D 1, L 0"),
+          day.demo
+              ? t("模拟初始积分 · A、B 各 70，C、D 各 40", "Demo · A & B start on 70, C & D on 40")
+              : t("所选场次   ·   胜 3 平 1 负 0", "Selected games   ·   W 3, D 1, L 0"),
           90,
           258,
           1110,
@@ -308,17 +353,30 @@ final class StudioPainter extends Painter {
         int[] score = day.score(track);
         float x = 88 + i % 2 * 888, y = 258 + i / 2 * 318;
         panelBox(x, y, 852, 292, 32);
-        String clock = day.displayClock(track, en);
-        left(m.league.label(en) + "   ·   " + clock, x + 37, y + 44, 495, 26, muted);
-        right(Dates.full(m.start, en), x + 813, y + 44, 250, 25, muted);
+        boolean protectedScore = ViewerPlayback.hidden(d, m);
+        String clock = protectedScore ? t("防剧透", "Score hidden") : day.displayClock(track, en);
+        left(
+            (day.demo ? t("末轮", "Final day") : m.league.label(en)) + "   ·   " + clock,
+            x + 37,
+            y + 44,
+            495,
+            26,
+            muted);
+        right(
+            day.demo ? t("数据演示", "Demo") : Dates.full(m.start, en),
+            x + 813,
+            y + 44,
+            250,
+            25,
+            muted);
         for (int side = 0; side < 2; side++) {
           float cy = y + 123 + side * 99;
           badge(m.teamAt(side), x + 79, cy, 88, 72);
           left(m.teamAt(side).name(en), x + 149, cy, 487, 36, ink);
-          right("" + score[m.sideAt(side)], x + 807, cy, 135, 55, ink);
+          right(protectedScore ? "–" : "" + score[m.sideAt(side)], x + 807, cy, 135, 55, ink);
         }
       }
-    new ReplayTicks(s, d, now).draw(day);
+    if (!protectedGame) new ReplayTicks(s, d, now).draw(day);
     s.box(89, 913, 1740, 8, 4, soft);
     if (day.duration > 0) s.box(89, 913, 1740f * day.elapsed / day.duration, 8, 4, blue);
     footer(
@@ -327,7 +385,7 @@ final class StudioPainter extends Painter {
         hint(Icon.LEFTRIGHT, "得分节点", "Scoring play"),
         hint(Icon.OK, "播放或暂停", "Play / pause"),
         hint(Icon.UP, "从头开始", "Restart"),
-        day.canRank()
+        !protectedGame && day.canRank()
             ? hint(
                 Icon.UPDOWN,
                 day.showPoints ? "下键比分" : "下键积分",

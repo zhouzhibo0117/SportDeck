@@ -46,12 +46,20 @@ final class ArchiveTools {
       e.tab = 1;
       return true;
     }
+    if (e.tab == 3 && e.squadEdition > 0 && e.count() == 0 && k == Key.OK && !e.busy()) {
+      if (e.position != 0) e.position = e.cursor[3] = 0;
+      else {
+        e.loaded.remove("roster");
+        e.errors.remove("roster");
+      }
+      return true;
+    }
     if (e.tab == 3 && e.position != 0 && k == Key.BACK) {
       e.position = e.cursor[3] = 0;
       return true;
     }
     if (e.tab == 0 && k == Key.DOWN && e.roster != null && !e.roster.players.isEmpty()) {
-      d.menu.start(Icon.PEOPLE, t("选择位置", "Squad by position"));
+      d.menu.start(Icon.PEOPLE, t("球员位置与号码", "Position or shirt number"));
       Set<Integer> positions = new TreeSet<>();
       positions.add(0);
       for (Match.Player p : e.roster.players)
@@ -68,6 +76,10 @@ final class ArchiveTools {
                 })
             .value("" + squadCount(i))
             .current(e.position == i);
+      List<Match.Player> numbered = new ArrayList<>();
+      for (Match.Player p : e.roster.players) if (p.number.matches("[0-9]{1,3}")) numbered.add(p);
+      if (!numbered.isEmpty())
+        d.menu.add(Icon.SEARCH, t("按号码定位", "Jump to a shirt number"), () -> numbers(numbered));
       return true;
     }
     if (k == Key.OK && e.tab == 1 && !e.person()) {
@@ -82,7 +94,7 @@ final class ArchiveTools {
       return true;
     }
     if (k != Key.OK) return false;
-    if (e.tab == 1 && !e.history.isEmpty()) {
+    if (e.tab == 1 && !e.records().isEmpty()) {
       d.menu.start(Icon.HISTORY, t("历年数据", "Seasons"));
       basis();
       if (e.splitCareer()) {
@@ -101,6 +113,7 @@ final class ArchiveTools {
         }
       }
       d.menu.add(Icon.INSIGHTS, t("选择指标 · 历年走势", "Choose a stat · Career trend"), this::columns);
+      SeasonTotals.choices(d, e);
       if (e.failed()) d.menu.add(Icon.SYNC, t("重试", "Retry"), () -> d.directory.input(Key.OK));
       return true;
     }
@@ -115,6 +128,33 @@ final class ArchiveTools {
               e.totals ? t("切换到场均", "Show per game") : t("切换到赛季累计", "Show season totals"),
               () -> e.totals = !e.totals)
           .value(e.totals ? t("累计", "Totals") : t("场均", "Per game"));
+  }
+
+  private void numbers(List<Match.Player> players) {
+    Collections.sort(
+        players, (a, b) -> Integer.compare(Integer.parseInt(a.number), Integer.parseInt(b.number)));
+    d.menu.start(Icon.JERSEY, t("选择号码", "Choose a shirt"));
+    for (Match.Player p : players) {
+      d.menu
+          .add(
+              "#" + p.number + "    " + p.en,
+              () -> {
+                int old = e.position;
+                e.position = 0;
+                List<Match.Player> roster = e.squad();
+                for (int i = 0; i < roster.size(); i++)
+                  if (roster.get(i).id.equals(p.id)) {
+                    e.tab = 3;
+                    e.cursor[3] = i;
+                    return;
+                  }
+                e.position = old;
+                d.message(
+                    t("名单已更新，请重新选择", "Roster updated · choose again"), System.currentTimeMillis());
+              })
+          .detail(p.position)
+          .player(e.league, p);
+    }
   }
 
   private int squadCount(int index) {
@@ -164,6 +204,10 @@ final class ArchiveTools {
                         ? 1
                         : key == Key.DOWN || key == Key.RIGHT ? -1 : 0),
                 e.count());
+      return true;
+    }
+    if (key == Key.UP && e.tab == 0 && !e.career.active()) {
+      ProfilePeriod.tools(d, e, now);
       return true;
     }
     if (e.career.input(d, key, now) || handle(key)) return true;

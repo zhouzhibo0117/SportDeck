@@ -33,7 +33,7 @@ final class RecordPainter extends Painter {
         294,
         26,
         muted);
-    if (player) left(t("赛事", "League"), 636, 451, 190, 24, muted);
+    if (player) left(t("赛事", "Competition"), 636, 451, 190, 24, muted);
     for (int i = 0; i < labels.length; i++)
       mid(labels[i], start + (i + .5f) * step, 451, step - 7, 24, muted);
     for (int i = e.offset(); i < Math.min(rows.size(), e.offset() + e.size()); i++) {
@@ -56,18 +56,34 @@ final class RecordPainter extends Painter {
             27,
             j == (player && nba ? 2 : 1) ? blue : ink);
     }
+    if (player && e.careerYear > 0) {
+      boolean seen = false;
+      for (Archive.Season row : rows) if (e.highlighted(row)) seen = true;
+      if (!seen)
+        right(
+            t("该季暂无记录，以下为其他赛季", "No record this season · other years below"),
+            e.pages() > 1 ? 1657 : 1828,
+            327,
+            e.pages() > 1 ? 304 : 451,
+            21,
+            muted);
+    }
     if (!player && rows.size() <= 2) compare(start, step, nba, rows);
     String[] career = e.careerStats();
     if (career != null) {
       s.box(115, 870, 1687, 68, 16, blend(card, blue, .10f));
       heading(
           Icon.INSIGHTS,
-          e.totals && e.hasTotals() ? t("生涯累计", "Career totals") : t("生涯场均", "Career averages"),
+          e.through
+              ? t("累计至 ", "Totals through ") + e.careerYear
+              : e.totals && e.hasTotals()
+                  ? t("生涯累计", "Career totals")
+                  : t("生涯场均", "Career averages"),
           129,
           904,
           456,
           27,
-          blue);
+          ink);
       left(t("常规赛", "Regular season"), 581, 904, 244, 24, muted);
       for (int j = 0; j < career.length; j++)
         mid(career[j], start + (j + .5f) * step, 904, step - 9, 27, j == 2 ? blue : ink);
@@ -153,10 +169,10 @@ final class RecordPainter extends Painter {
         430,
         30,
         ink);
-    int entries = HonourList.count(e.awards);
+    int entries = list.total();
     String count = t("共 " + entries + " 项", entries + (entries == 1 ? " record" : " records"));
     if (e.busy()) count += t("   ·   正在补充", "   ·   Loading more");
-    else if (e.failed()) count += t("   ·   部分来源暂不可用", "   ·   Some sources unavailable");
+    else if (e.failed()) count += t("   ·   部分资料暂不可用", "   ·   Some records unavailable");
     left(count, 562, 451, 680, 25, muted);
     s.box(1298, 421, 494, 59, 30, soft);
     for (int k = 0; k < 2; k++) {
@@ -194,6 +210,38 @@ final class RecordPainter extends Painter {
               muted);
       }
       Icon.RIGHT.draw(s, 1774, y, 25, focus ? blue : muted);
+    }
+    if (e.count() <= 3) timeline(list.rows().get(e.cursor[2]));
+  }
+
+  private void timeline(java.util.List<Archive.Award> group) {
+    java.util.SortedSet<Integer> years = new java.util.TreeSet<>();
+    String key = HonourList.key(group.get(0));
+    for (java.util.List<Archive.Award> batch : e.honours.rows())
+      for (Archive.Award award : batch) {
+        String stamp = HonourList.year(award.years);
+        if (!stamp.isEmpty() && HonourList.key(award).equals(key))
+          years.add(Integer.parseInt(stamp));
+      }
+    if (years.isEmpty()) return;
+    int start = years.first(), end = years.last();
+    int span = Math.max(4, end - start);
+    int first = start - (span - (end - start)) / 2;
+    float step = 1450f / span;
+    float y = 832;
+    heading(Icon.HISTORY, awardName(group.get(0), en, true), 130, y - 86, 780, 27, ink);
+    right(t("年份按实际间隔排列", "Years shown to scale"), 1785, y - 86, 660, 24, muted);
+    s.line(226, y, 1676, y, 3, soft);
+    int stride = Math.max(1, (int) Math.ceil(90 / step));
+    for (int i = 0; i <= span; i++) {
+      float x = 226 + i * step;
+      int year = first + i;
+      boolean win = years.contains(year);
+      if (win && years.contains(year - 1)) s.line(x - step, y, x, y, 9, orange);
+      s.line(x, y - 9, x, y + 9, 2, muted);
+      if (win) disc(x, y, Math.min(14, Math.max(5, step / 3)), orange);
+      if (i % stride == 0 && (span - i >= stride || i == span) || i == span)
+        mid(String.valueOf(year), x, y + 50, 97, 25, win ? ink : muted);
     }
   }
 

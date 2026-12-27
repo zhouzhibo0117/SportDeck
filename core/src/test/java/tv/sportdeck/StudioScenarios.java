@@ -64,16 +64,14 @@ final class StudioScenarios {
     canvas.overlay = focus;
     try {
       deck.input(UP, data.now);
-      for (int i = 0; i <= Deck.SECTIONS.size(); i++) {
+      for (int i : new int[] {0, 2, 3, 4, 5, 6}) {
         focus.begin();
         new DeckPainter(canvas, deck, data.now).draw();
         focus.move(1764, 55, 68, 68, 34, 2, 0, true);
         int before = canvas.vectors;
         focus.draw(canvas, 30, true, true);
         check(
-            deck.navigation
-                && deck.nav == i
-                && canvas.vectors - before == Deck.SECTIONS.size() + (i == 0 ? 3 : 1),
+            deck.navigation && deck.nav == i && canvas.vectors - before == (i == 0 ? 8 : 6),
             "navigation includes sections, settings, layout and funnel");
         deck.input(RIGHT, data.now);
       }
@@ -121,8 +119,8 @@ final class StudioScenarios {
           canvas.labels.clear();
           new DeckPainter(canvas, deck, data.now).draw();
           check(
-              canvas.labels.contains(english ? "Search" : "搜索")
-                  && canvas.labels.contains(english ? "Center" : "中心"),
+              canvas.labels.contains(english ? "Search" : "查找")
+                  && canvas.labels.contains(english ? "Game Center" : "观赛中心"),
               "Localized center with top bar");
           check(
               canvas.labels.contains(english ? "Match center" : "比赛分析")
@@ -366,7 +364,7 @@ final class StudioScenarios {
         parser.parse(League.COUPE, GOALS, TestData.bytes("cup-unpublished")).pages.isEmpty(),
         "unpublished statistics");
     Deck deck = data.deck;
-    for (Deck.Key k : new Deck.Key[] {UP, RIGHT, OK}) deck.input(k, data.now);
+    for (Deck.Key k : new Deck.Key[] {UP, DOWN, OK}) deck.input(k, data.now);
     for (int i = 1; i <= League.ALL.size(); i++) {
       deck.input(DOWN, data.now);
       canvas.labels.clear();

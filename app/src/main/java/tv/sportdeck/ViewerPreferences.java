@@ -19,7 +19,8 @@ final class ViewerPreferences {
     int mode = context.getResources().getConfiguration().uiMode;
     deck.systemDark = (mode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     deck.reduceMotion =
-        Settings.Global.getFloat(context.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1)
+        Settings.Global.getFloat(
+                context.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1)
             == 0;
   }
 
@@ -37,6 +38,7 @@ final class ViewerPreferences {
     deck.english = prefs.getBoolean("english", !Locale.getDefault().getLanguage().equals("zh"));
     deck.favorites.addAll(prefs.getStringSet("stars", Collections.emptySet()));
     committed = requested = new LinkedHashSet<>(deck.favorites);
+    deck.desk.restore(prefs.getString("lastGame", ""), prefs.getLong("lastStart", 0));
     deck.home.restore(prefs.getStringSet("homeCompetitions", null));
     deck.library.restore(prefs.getString("library", ""), deck.catalog);
   }
@@ -56,6 +58,9 @@ final class ViewerPreferences {
         .putInt("theme", deck.appearance)
         .putInt("pace", deck.pace)
         .putBoolean("english", deck.english)
+        .remove("compactTabs")
+        .putString("lastGame", deck.desk.previous)
+        .putLong("lastStart", deck.desk.start)
         .putStringSet("homeCompetitions", deck.home.save())
         .putString("library", deck.library.save())
         .apply();

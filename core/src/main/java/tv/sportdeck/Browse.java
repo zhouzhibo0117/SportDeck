@@ -78,7 +78,10 @@ final class Browse {
       List<Rankings.Row> rows = ranking.pages.get(page).rows;
       if (deck.pick < rows.size()) anchor = rows.get(deck.pick);
     }
+    deck.data.ranks.capture(ranking, updated);
+    boolean initial = ranking == null;
     ranking = large ? updated.resize(6) : updated;
+    if (initial) more = startOnExtraColumns();
     received = at;
     page = Math.max(0, Math.min(page, pages() - 1));
     if (deck.page == Deck.Page.RANKINGS
@@ -87,6 +90,7 @@ final class Browse {
         && !nbaPlayers()
         && !hasGroups())
       deck.data.cursor = metric() == Rankings.Metric.TABLE ? DataHub.CLUBS : DataHub.PEOPLE;
+    if (deck.data.ranks.follow(at)) return;
     if (pages() == 0) {
       if (focus == Focus.RESULTS) focus = Focus.OPTIONS;
       deck.pick = -1;
@@ -126,7 +130,7 @@ final class Browse {
   }
 
   boolean hasExtraColumns() {
-    return large && pages() > 0 && (league.basketball() || metric() == Rankings.Metric.TABLE);
+    return large && pages() > 0 && ranking.compact.count() > 4;
   }
 
   int rowHeight() {
@@ -139,6 +143,8 @@ final class Browse {
   }
 
   boolean startOnExtraColumns() {
+    if (ranking != null && ranking.metric == metric() && ranking.league == league)
+      return large && ranking.compact.primary >= 4;
     return large
         && (nbaPlayers()
             ? metricIndex >= 4

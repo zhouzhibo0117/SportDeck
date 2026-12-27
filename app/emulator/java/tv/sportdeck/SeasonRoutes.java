@@ -6,6 +6,29 @@ import static tv.sportdeck.RemoteWalk.*;
 final class SeasonRoutes {
   private SeasonRoutes() {}
 
+  static int rebounds(RemoteWalk r) throws Exception {
+    r.competition(League.NBA);
+    r.season(2022);
+    r.key(D, R, R);
+    for (int i = 0; i < 2; i++) {
+      if (i == 1) r.key(OK);
+      r.ready();
+      String leader = i == 0 ? "Rudy Gobert" : "Nikola Jokić";
+      String playerId = i == 0 ? "3032976" : "3112335";
+      String value = i == 0 ? "14.7" : "1019";
+      r.expect(
+          "2022 " + leader,
+          d ->
+              d.browse.hasRows()
+                  && d.browse.ranking.edition == 2022
+                  && d.rankingRows().get(0).athlete.id.equals(playerId)
+                  && d.rankingRows().get(0).athlete.en.equals(leader)
+                  && value.equals(d.rankingRows().get(0).cells[2]));
+      r.shot("rebounds-" + i);
+    }
+    return r.presses;
+  }
+
   static int early(RemoteWalk r) throws Exception {
     r.competition(League.NBA);
     r.season(1962);
@@ -94,6 +117,18 @@ final class SeasonRoutes {
             !d.menu.active()
                 && !d.directory.current.honours.grouped
                 && d.directory.current.honours.active);
+    if (name.equals("bulls")) {
+      r.expect(
+          "1997 title",
+          d ->
+              d.studio.screen != null
+                  && d.studio.screen.view == Studio.View.TITLE_PATH
+                  && d.studio.screen.year == 1997);
+      r.await("title data", d -> d.studio.screen.data != null);
+      r.shot("beta-title");
+      r.key(BACK);
+      r.expect("same title", d -> d.studio.screen == null && d.directory.current.honours.active);
+    }
     r.key(BACK, BACK);
     r.expect("exit profile", d -> d.directory.current == null);
   }
@@ -273,6 +308,15 @@ final class SeasonRoutes {
     r.season(2024);
     r.key(R, R, R, OK);
     r.expect("2024 awards", d -> d.data.view == DataHub.AWARDS && d.data.awards.year == 2024);
+    r.key(U, R, R, R, OK);
+    r.expect(
+        "award categories",
+        d ->
+            d.menu.active()
+                && d.menu.items.stream()
+                    .allMatch(i -> i.detail.isEmpty() && i.value.matches("[0-9]+")));
+    r.shot("award-categories");
+    r.key(BACK, L, L, L, D);
     r.shot("nba-awards");
     r.key(D, OK);
     r.expect(

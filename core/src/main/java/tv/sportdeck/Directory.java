@@ -61,6 +61,10 @@ final class Directory {
 
     String[] careerStats() {
       if (!person() || !league.basketball() || history.isEmpty()) return null;
+      if (through) {
+        List<Archive.Season> sample = period(history);
+        return sample.isEmpty() ? null : SeasonTotals.sum(sample, true, totals && hasTotals());
+      }
       Archive.Season first = history.get(0);
       return totals && hasTotals() ? first.careerTotals : first.career;
     }
@@ -87,6 +91,40 @@ final class Directory {
 
     Archive.Club club;
     Archive.Bio bio;
+    String teammateOf = "";
+    boolean through;
+    private Archive.Bio dated, original;
+    private int datedYear;
+
+    Archive.Bio shownBio() {
+      if (!through || bio == null) return bio;
+      if (original != bio || datedYear != careerYear) {
+        dated = ProfilePeriod.until(bio, league, careerYear);
+        original = bio;
+        datedYear = careerYear;
+      }
+      return dated;
+    }
+
+    List<Archive.Season> period(List<Archive.Season> list) {
+      if (!through) return list;
+      List<Archive.Season> visible = new ArrayList<>();
+      for (Archive.Season item : list) {
+        League l = League.of(item.competition);
+        if (l != null && RankingSeason.edition(l, item.year) <= careerYear) visible.add(item);
+      }
+      return visible;
+    }
+
+    void changePeriod() {
+      through = !through;
+      honours.refresh();
+      honours.active = false;
+      career.column = null;
+      cursor[0] = cursor[1] = cursor[2] = point = 0;
+      highlightYear();
+    }
+
     int tab, position, trend = -1, point;
     Archive.Side scope;
     final CareerTeams career = new CareerTeams(this);
@@ -109,9 +147,7 @@ final class Directory {
             String[] missing = {
               row.values.length > 0 ? row.values[0] : "–", "–", "–", "–", "–", "–", "–", "–"
             };
-            cumulative.add(
-                new Archive.Season(
-                    row.year, row.label, row.team, row.zh, row.competition, missing));
+            cumulative.add(SeasonTotals.copy(row, missing));
           } else cumulative.add(row.cumulative);
         }
         if (!available) {
@@ -119,6 +155,10 @@ final class Directory {
           totals = false;
         }
       }
+      highlightYear();
+    }
+
+    private void highlightYear() {
       if (careerYear <= 0) return;
       List<Archive.Season> visible = records();
       for (int i = 0; i < visible.size(); i++)
@@ -157,14 +197,15 @@ final class Directory {
     }
 
     boolean includes(Archive.Side side) {
-      for (Archive.Season row : history) if (row.side == side) return true;
+      for (Archive.Season row : period(history)) if (row.side == side) return true;
       return false;
     }
 
     Archive.Side selectedSide() {
       if (scope != null && includes(scope)) return scope;
       Archive.Side preferred = league.nationalTeams() ? Archive.Side.NATIONAL : Archive.Side.CLUB;
-      return includes(preferred) || history.isEmpty() ? preferred : history.get(0).side;
+      List<Archive.Season> visible = period(history);
+      return includes(preferred) || visible.isEmpty() ? preferred : visible.get(0).side;
     }
 
     List<Archive.Season> records() {
@@ -176,21 +217,27 @@ final class Directory {
           if (inRange(row)) matches.add(points ? TeamScoring.view(row) : row);
         return matches;
       }
-      if (totals && hasTotals()) return cumulative;
-      if (!splitCareer()) return history;
+      if (totals && hasTotals()) return period(cumulative);
+      if (!splitCareer()) return period(history);
       List<Archive.Season> out = new ArrayList<>();
       Archive.Side selected = selectedSide();
-      for (Archive.Season s : history) if (s.side == selected) out.add(s);
+      for (Archive.Season s : period(history)) if (s.side == selected) out.add(s);
       return out;
     }
 
     List<Match.Player> squad() {
-      if (roster == null) return Collections.emptyList();
-      if (position == 0) return roster.players;
+      if (roster == null
+          || !teammateOf.isEmpty() && roster.year != RankingSeason.provider(league, squadEdition))
+        return Collections.emptyList();
+      if (position == 0 && teammateOf.isEmpty()) return roster.players;
       List<Match.Player> out = new ArrayList<>();
-      for (Match.Player p : roster.players)
-        if (ArchiveTools.position(league.basketball(), p.position) == position) out.add(p);
-      return out;
+      boolean verified = teammateOf.isEmpty();
+      for (Match.Player p : roster.players) {
+        if (!teammateOf.isEmpty() && p.id.equals(teammateOf)) verified = true;
+        else if (position == 0
+            || ArchiveTools.position(league.basketball(), p.position) == position) out.add(p);
+      }
+      return verified ? out : Collections.emptyList();
     }
 
     final int[] cursor = new int[4];
@@ -224,7 +271,7 @@ final class Directory {
     int count() {
       switch (tab) {
         case 0:
-          return bio == null ? 0 : bio.rows();
+          return shownBio() == null ? 0 : shownBio().rows();
         case 1:
           return records().size();
         case 2:
@@ -267,6 +314,7 @@ final class Directory {
 
     String focus(Deck d) {
       String label = name(d.english) + "  " + title(d, tab);
+      if (person() && careerYear > 0) label += "  " + ProfilePeriod.mode(d, this);
       if (career.active())
         label +=
             "  "

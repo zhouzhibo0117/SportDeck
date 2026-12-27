@@ -42,14 +42,14 @@ final class TypographyScenarios {
     data.deck.english = true;
     canvas.labels.clear();
     new DeckPainter(canvas, data.deck, data.now).draw();
-    for (int i = 0; i < Deck.SECTIONS.size(); i++) {
+    for (int i : new int[] {0, 2, 3, 4, 5}) {
       String tab = FocusLabels.NAV_EN[i];
       int j = canvas.textBounds.text.indexOf(tab);
       check(j >= 0, "full tab label " + tab);
       Rectangle2D box = canvas.textBounds.boxes.get(j);
       check(
-          box.getMinX() >= TabNavigation.edge(true, i) + 12 + 36
-              && box.getMaxX() <= TabNavigation.edge(true, i + 1) - 12,
+          box.getMinX() >= data.deck.tabs.x(i) + 12 + (i == 5 ? 29 : 36)
+              && box.getMaxX() <= data.deck.tabs.x(i) + data.deck.tabs.w(i) - 12,
           "tab padding " + tab);
     }
     kickoffCards(canvas, data);
@@ -116,8 +116,11 @@ final class TypographyScenarios {
   private void kickoffCards(DesktopSurface canvas, TestData data) {
     TimeZone previous = TimeZone.getDefault();
     try {
-      Match game = data.deck.others().get(3);
-      check(game.league == League.PREMIER, "fourth Home card fixture");
+      Match game = data.boards.games().get(4);
+      check(game.league == League.PREMIER, "Premier League kickoff fixture");
+      data.deck.input(Deck.Key.DOWN, data.now);
+      int page = data.deck.others().indexOf(game) / 4;
+      for (int i = 0; i < page; i++) data.deck.input(Deck.Key.NEXT, data.now);
       for (String zone :
           new String[] {"Asia/Shanghai", "UTC", "America/Los_Angeles", "Pacific/Kiritimati"}) {
         TimeZone.setDefault(TimeZone.getTimeZone(zone));
@@ -134,6 +137,7 @@ final class TypographyScenarios {
             "competition and kickoff gap in " + zone);
       }
     } finally {
+      data.deck.input(Deck.Key.UP, data.now);
       TimeZone.setDefault(previous);
     }
   }

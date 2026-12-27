@@ -7,9 +7,9 @@ import java.util.*;
 /** A local, shuffled collection. Only the companion game follows scoreboard updates. */
 final class Discover {
   static final int SHUFFLE = 0, LINKS = 1, FORM = 2, ALL = 3, FOOTBALL = 4, NBA = 5;
-  static final int FEATURE = 6, OTHER = 7, FIRST = 8, LAST = 11;
-  static final int[] X = {440, 676, 974, 1264, 1434, 1654, 88, 1152, 88, 530, 972, 1414};
-  static final int[] WIDTH = {212, 274, 226, 146, 196, 178, 1040, 680, 418, 418, 418, 418};
+  static final int PICKS = 6, FEATURE = 7, OTHER = 8, FIRST = 9, LAST = 12;
+  static final int[] X = {356, 548, 799, 1003, 1141, 1330, 1500, 88, 1152, 88, 530, 972, 1414};
+  static final int[] WIDTH = {175, 234, 187, 121, 172, 151, 332, 1040, 680, 418, 418, 418, 418};
 
   static int top(int i) {
     return i < FEATURE ? 177 : i < FIRST ? 270 : 690;
@@ -23,6 +23,7 @@ final class Discover {
   private final Random random = new Random();
   InForm form;
   private Classics index;
+  private ClassicPicks picks;
   private final List<Classics.Entry> bag = new ArrayList<>();
   private int position;
   int filter = ALL, cursor = FEATURE;
@@ -39,6 +40,7 @@ final class Discover {
   void enter(long now) {
     if (index == null) {
       index = new Classics(d.catalog);
+      picks = new ClassicPicks(d, index);
       mix(now);
     } else refresh(now);
   }
@@ -54,8 +56,7 @@ final class Discover {
   /** Finish a cycle before repeating an item. Explicit jumps can revisit earlier games. */
   private void mix(long now) {
     bag.clear();
-    for (Classics.Entry entry : index.entries)
-      if (accepts(entry.game)) bag.add(entry);
+    for (Classics.Entry entry : index.entries) if (accepts(entry.game)) bag.add(entry);
     Collections.shuffle(bag, random);
     if (bag.get(0) == feature) Collections.swap(bag, 0, 1);
     show(0, now);
@@ -68,7 +69,18 @@ final class Discover {
     chooseOther(now);
   }
 
+  void pick(Classics.Entry entry, long now) {
+    int at = bag.indexOf(entry);
+    if (at < 0) return;
+    cursor = FEATURE;
+    show(at, now);
+  }
+
   private void next(long now) {
+    if (picks.active()) {
+      if (!picks.pick(now)) MatchExtras.open(d, picks, 0);
+      return;
+    }
     if (position + 1 < bag.size()) show(position + 1, now);
     else mix(now);
   }
@@ -83,7 +95,9 @@ final class Discover {
   }
 
   private boolean close(Match game) {
-    return game.scored() && Math.abs(game.home.score - game.away.score) <= (game.nba() ? 5 : 1);
+    return !ViewerPlayback.hidden(d, game)
+        && game.scored()
+        && Math.abs(game.home.score - game.away.score) <= (game.nba() ? 5 : 1);
   }
 
   private boolean tracked(Match game) {
@@ -92,7 +106,9 @@ final class Discover {
 
   /** Rank by game state and local interests. No external popularity is inferred. */
   private int priority(Match game, long now) {
-    if (game == null || !accepts(game) || game.key.equals(feature.game.key)
+    if (game == null
+        || !accepts(game)
+        || game.key.equals(feature.game.key)
         || d.boards.stale(game, now)) return -1;
     long day = 86400000L, until = game.start - now;
     int score;
@@ -114,7 +130,7 @@ final class Discover {
     missing = false;
     Match best = null, previous = other;
     int top = -1, ties = 0;
-    for (Match game : d.boards.games()) {
+    for (Match game : ViewerPlayback.games(d)) {
       int score = priority(game, now);
       if (score < 0) continue;
       if (previous != null && previous.key.equals(game.key)) score -= 12;
@@ -133,13 +149,13 @@ final class Discover {
     checked = now;
     boolean locked = cursor == OTHER && !d.navigation;
     if (other != fallback.game) {
-      Match update = d.boards.match(other.key);
+      Match update = ViewerPlayback.visible(d, d.boards.match(other.key));
       missing = update == null;
       if (update != null) other = update;
       if (locked) return;
       int rank = priority(update, now);
       if (rank >= 0) {
-        for (Match game : d.boards.games())
+        for (Match game : ViewerPlayback.games(d))
           if (priority(game, now) > rank) {
             chooseOther(now);
             return;
@@ -159,11 +175,13 @@ final class Discover {
   }
 
   String reason(long now) {
+    if (ViewerPlayback.hidden(d, other)) return d.tr("比分已隐藏", "Score hidden");
     if (archivedOther()) return d.tr("更多经典", "Another classic");
     if (unavailable(now)) return d.tr("赛况已变 · 确定刷新", "Game changed · OK to refresh");
     if (tracked(other)) return d.tr("来自关注", "Following");
     if (sharedTeam(other)) return d.tr("同队比赛", "Same team");
-    if (close(other)) return other.live() ? d.tr("比分胶着", "Close game") : d.tr("比分接近", "Close finish");
+    if (close(other))
+      return other.live() ? d.tr("比分胶着", "Close game") : d.tr("比分接近", "Close finish");
     if (BracketSeason.supports(other.league) && BracketSeason.knockout(other))
       return d.tr("淘汰赛", "Knockout");
     if (other.live()) return d.tr("正在进行", "Live now");
@@ -172,41 +190,48 @@ final class Discover {
 
   String control(int i) {
     switch (i) {
-      case SHUFFLE: return d.tr("换一批", "Shuffle");
-      case LINKS: return d.tr("关联比赛", "Related games");
-      case FORM: return d.tr("近期焦点", "In form");
-      case ALL: return d.tr("全部", "All");
-      case FOOTBALL: return d.tr("足球", "Football");
-      default: return "NBA";
+      case SHUFFLE:
+        return d.tr("换一批", "Shuffle");
+      case LINKS:
+        return d.tr("关联比赛", "Related games");
+      case FORM:
+        return d.tr("近期焦点", "In form");
+      case ALL:
+        return d.tr("全部", "All");
+      case FOOTBALL:
+        return d.tr("足球", "Football");
+      case PICKS:
+        return d.tr("抽选与专题", "Picks & stories");
+      default:
+        return "NBA";
     }
   }
 
-  String stats(Subject card) {
-    boolean nba = card.league.basketball();
-    if (card.player == null) {
-      Map<String, String> values = card.team.stats;
-      if (nba)
-        return values.get("assists") + d.tr(" 助攻   ·   ", " AST   ·   ")
-            + values.get("threePointFieldGoalsMade") + d.tr(" 记三分", " 3PM");
-      return values.get("totalShots") + d.tr(" 射门   ·   ", " shots   ·   ")
-          + values.get("shotsOnTarget") + d.tr(" 射正", " on target");
-    }
-    String[] stats = card.player.stats;
-    if (nba) return stats[0] + d.tr(" 分   ", " PTS   ") + stats[1] + d.tr(" 篮板   ", " REB   ")
-        + stats[2] + d.tr(" 助攻", " AST");
-    String first = !stats[0].equals("0")
-        ? stats[0] + d.tr(" 进球", stats[0].equals("1") ? " goal" : " goals")
-        : stats[2] + d.tr(" 射门", stats[2].equals("1") ? " shot" : " shots");
-    return first + "   ·   " + stats[1] + d.tr(" 助攻", stats[1].equals("1") ? " assist" : " assists");
+  String headline() {
+    return ViewerPlayback.hidden(d, feature.game)
+        ? d.tr("比分已隐藏", "Score hidden")
+        : feature.headline(d.english);
+  }
+
+  List<ProfileLabels.Metric> cardStats(Subject card) {
+    return ViewerPlayback.hidden(d, feature.game)
+        ? Collections.emptyList()
+        : ProfileLabels.box(card);
   }
 
   private String label(int i) {
     if (i < FEATURE) return control(i);
-    if (i == FEATURE) return feature.headline(d.english) + "  " + feature.game.spoken(d.english);
+    if (i == FEATURE)
+      return headline() + "  " + ViewerPlayback.visible(d, feature.game).spoken(d.english);
     if (i == OTHER)
-      return reason(checked) + (unavailable(checked) ? "" : "  " + other.spoken(d.english));
+      return reason(checked)
+          + (unavailable(checked) ? "" : "  " + ViewerPlayback.visible(d, other).spoken(d.english));
     Subject s = feature.cards[i - FIRST];
-    return s.name(d.english) + "  " + s.meta(d.english) + "  " + stats(s);
+    String note =
+        ViewerPlayback.hidden(d, feature.game)
+            ? d.tr("已隐藏", "Hidden")
+            : ProfileLabels.spoken(cardStats(s), d.english);
+    return s.name(d.english) + "  " + s.meta(d.english) + "  " + note;
   }
 
   String focus() {
@@ -220,10 +245,17 @@ final class Discover {
     }
     for (int i = 0; i <= LAST; i++) {
       final int target = i;
-      c.button(label(i), X[i], top(i), WIDTH[i], height(i), !d.navigation && i == cursor, () -> {
-        d.navigation = false;
-        cursor = target;
-      });
+      c.button(
+          label(i),
+          X[i],
+          top(i),
+          WIDTH[i],
+          height(i),
+          !d.navigation && i == cursor,
+          () -> {
+            d.navigation = false;
+            cursor = target;
+          });
       String id = i < FEATURE ? "control/" + i : i == OTHER ? other.key : feature.game.key;
       if (i >= FIRST) id += "/" + feature.cards[i - FIRST].key;
       c.identify("discover/" + id);
@@ -238,13 +270,21 @@ final class Discover {
       if (who == null) continue;
       Match game = entry.game;
       QuickMenu.Choice choice =
-          d.menu.add(Icon.HISTORY, game.teamAt(0).name(en) + "  ·  " + game.teamAt(1).name(en), () -> {
-            cursor = FEATURE;
-            show(bag.indexOf(entry), now);
-          }).detail(who.name(en) + "   ·   " + game.league.label(en)).value(Dates.full(game.start, en));
+          d.menu
+              .add(
+                  Icon.HISTORY,
+                  game.teamAt(0).name(en) + "  ·  " + game.teamAt(1).name(en),
+                  () -> {
+                    cursor = FEATURE;
+                    show(bag.indexOf(entry), now);
+                  })
+              .detail(who.name(en) + "   ·   " + game.league.label(en))
+              .value(Dates.full(game.start, en));
       if (who.player != null) choice.player(who.league, who.player);
       else choice.team(who.team);
     }
+    d.menu.add(
+        Icon.PEOPLE, d.tr("三至五场短专题", "Stories in 3–5 games"), () -> ClassicStories.show(d, index));
   }
 
   boolean input(Deck.Key key, long now) {
@@ -263,18 +303,19 @@ final class Discover {
     else if (key == LEFT || key == RIGHT) {
       int by = key == LEFT ? -1 : 1;
       int low = cursor < FEATURE ? 0 : cursor < FIRST ? FEATURE : FIRST;
-      int high = cursor < FEATURE ? NBA : cursor < FIRST ? OTHER : LAST;
+      int high = cursor < FEATURE ? PICKS : cursor < FIRST ? OTHER : LAST;
       cursor = Math.max(low, Math.min(high, cursor + by));
     } else if (key == UP)
-      cursor = cursor == FEATURE ? SHUFFLE : cursor == OTHER ? filter
-          : cursor < LAST ? FEATURE : OTHER;
+      cursor =
+          cursor == FEATURE ? SHUFFLE : cursor == OTHER ? filter : cursor < LAST ? FEATURE : OTHER;
     else if (key == DOWN) {
-      if (cursor < FEATURE) cursor = cursor < ALL ? FEATURE : OTHER;
+      if (cursor < FEATURE) cursor = cursor < ALL || cursor == PICKS ? FEATURE : OTHER;
       else if (cursor < FIRST) cursor = cursor == FEATURE ? FIRST : LAST;
     } else if (key == OK) {
       if (cursor == SHUFFLE) next(now);
       else if (cursor == LINKS) links(now);
       else if (cursor == FORM) form = new InForm(d, index, now);
+      else if (cursor == PICKS) MatchExtras.open(d, picks, 0);
       else if (cursor < FEATURE) {
         if (filter != cursor) {
           filter = cursor;

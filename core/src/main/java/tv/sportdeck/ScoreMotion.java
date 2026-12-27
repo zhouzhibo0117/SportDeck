@@ -23,6 +23,7 @@ final class ScoreMotion {
   }
 
   void reset() {
+    delta[0] = delta[1] = 0;
     key = "";
     attached = false;
     at = 0;
@@ -90,6 +91,7 @@ final class ScoreMotion {
   }
 
   void draw(Surface s, long time, boolean animate) {
+    if (!visible()) return;
     long age = Math.max(0, time - at);
     for (int i = 0; i < 2; i++) {
       if (delta[i] == 0) continue;

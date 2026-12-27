@@ -66,6 +66,7 @@ final class VideoScenarios {
     check(!VideoSelection.steady(4000, 10000), "discontinuous clock is not stable playback");
     check(VideoSelection.steady(3800, 3500), "moving feed permits the quality check");
     count += new PlaylistScenarios().run();
+    count += new PlaybackScenarios().run(canvas);
     count += new RuleScenarios().run(canvas);
     Match game = game(League.PREMIER, Match.State.LIVE, team("364", "利物浦"), team("367", "托特纳姆热刺"));
     JSONArray row = row("英超", "利物浦", "热刺");
@@ -235,11 +236,11 @@ final class VideoScenarios {
         "Retry label when the timer clears");
     choices.remember(1, media, retry);
     check(
-        cooldown.rowStatus(choices, 1, 0, false, true, retry, true).equals("Verified")
+        cooldown.rowStatus(choices, 1, 0, false, true, retry, true).equals("Available")
             && cooldown.quality(1).isEmpty(),
         "Playlist validation never implies a measured resolution");
     check(
-        cooldown.rowStatus(choices, 2, 0, false, false, retry, false).equals("待检查"),
+        cooldown.rowStatus(choices, 2, 0, false, false, retry, false).isEmpty(),
         "Unchecked and verified feeds have different labels");
     VideoSelection auto = new VideoSelection(labels);
     check(auto.quality(0).isEmpty(), "No inferred resolution");

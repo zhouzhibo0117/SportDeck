@@ -49,6 +49,11 @@ final class DesktopSurface implements Surface {
   }
 
   static final class Bounds {
+    void clear() {
+      boxes.clear();
+      text.clear();
+    }
+
     final List<Rect> boxes = new ArrayList<>();
     final List<String> text = new ArrayList<>();
 

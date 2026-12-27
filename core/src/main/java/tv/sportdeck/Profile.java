@@ -13,6 +13,7 @@ final class Profile {
   final String position, origin, originZh, height, weight, draft, college, season, photo;
   private final String bornZh, bornEn;
   String games = "";
+  final List<ProfileLabels.Metric> columns;
   final List<String[]> metrics = new ArrayList<>();
   private static final Pattern HEIGHT = Pattern.compile("(\\d+)'\\s*(\\d+)\\x22");
   private static final Pattern KG = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*lbs?");
@@ -52,16 +53,24 @@ final class Profile {
   }
 
   private Profile(JSONObject a, Catalog names) {
-    name = PlayerNames.full(a);
     team = obj(a, "team").optString("displayName");
     String sport = a.optString("uid").startsWith("s:40~") ? "nba" : "soccer";
+    name =
+        names.normalizePlayer(
+                sport.equals("nba") ? League.NBA : League.PREMIER,
+                new Match.Player(
+                    a.optString("id"), PlayerNames.full(a), "", "", "", "", new String[0]))
+            .en;
     teamZh = names.get(sport + "." + obj(a, "team").optString("id"), 1, team);
     jersey = a.optString("jersey");
     birthday = isoDate(a.optString("displayDOB"));
     position = obj(a, "position").optString("abbreviation");
     origin = a.optString("citizenship", a.optString("displayBirthPlace"));
+    String code = obj(a, "citizenshipCountry").optString("abbreviation");
     originZh =
-        names.get("country." + obj(a, "citizenshipCountry").optString("abbreviation"), 1, origin);
+        code.equals("GUA") && origin.equalsIgnoreCase("Guam")
+            ? "关岛"
+            : names.get("country." + code, 1, origin);
     Matcher y = YEAR.matcher(a.optString("displayDOB"));
     String year = y.find() ? y.group() : "";
     String birth = birthday.replace("-", "");
@@ -85,7 +94,7 @@ final class Profile {
     JSONObject summary = obj(a, "statsSummary");
     season = summary.optString("displayName");
     for (JSONObject stat : list(summary, "statistics")) {
-      String value = stat.optString("displayValue");
+      String value = Archive.field(stat, "displayValue").trim();
       if (stat.optString("name").equals("gamesPlayed")
           || stat.optString("abbreviation").equals("GP")) games = value;
       if (value.isEmpty() || metrics.size() >= 4) continue;
@@ -96,6 +105,7 @@ final class Profile {
             value
           });
     }
+    columns = ProfileLabels.columns(this);
   }
 
   String sample(java.util.List<Archive.Season> history) {

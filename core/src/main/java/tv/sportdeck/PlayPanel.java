@@ -11,14 +11,15 @@ final class PlayPanel extends Painter {
   void play(Match m, Studio.Row row) {
     Analysis.Play p = row.play;
     Match.Detail detail = d.boards.details(m);
-    if (detail == null && d.studio.screen.data != null) detail = d.studio.screen.data.detail;
+    if (detail == null && d.studio.screen.data != null)
+      detail = d.library.playback.detail(m, d.studio.screen.data.detail);
     if (row.first != null && detail != null && run(m, detail.analysis, row)) return;
     if (detail != null && sameClock(m, detail.analysis.plays, p)) return;
     centered(Icon.TIMER, LeadPlot.label(p.period) + "    " + p.clock, 413, 416, 560, 32, blue);
     for (int i = 0; i < 2; i++) {
       float x = 256 + 314 * i;
       badge(m.teamAt(i), x, 536, 150, 115);
-      mid(m.teamAt(i).abbr, x, 633, 240, 30, i == 0 ? orange : blue);
+      mid(m.teamAt(i).scoreLabel(en), x, 633, 240, 30, i == 0 ? orange : blue);
     }
     mid(m.displayScore(p), 413, 722, 580, 83, ink);
     mid(m.status(en) + "     " + m.displayScore(), 413, 853, 570, 32, muted);
@@ -57,7 +58,7 @@ final class PlayPanel extends Painter {
       if (i == index) s.box(203, y - 32, 475, 64, 19, blend(card, blue, .18f));
       disc(174, y, 7, muted);
       left(
-          (i - first + 1) + "/" + (last - first + 1) + "   " + m.team(entry.side).abbr,
+          (i - first + 1) + "/" + (last - first + 1) + "   " + m.team(entry.side).scoreLabel(en),
           228,
           y,
           184,
@@ -105,7 +106,7 @@ final class PlayPanel extends Painter {
     int first = Math.max(0, Math.min(length - 10, selected / 2 - 4));
     for (int i = 0; i < 2; i++) {
       float y = 535 + i * 99;
-      left(m.teamAt(i).abbr, 127, y, 103, 30, ink);
+      left(m.teamAt(i).scoreLabel(en), 127, y, 103, 30, ink);
       int j = 0;
       for (Analysis.Play p : kicks)
         if (p.side == i) {
@@ -169,7 +170,7 @@ final class PlayPanel extends Painter {
       if (highlight && segment >= 1) disc(x, y, 6, color);
       if (j == end && trace >= 1) {
         int diff = play.away - play.home;
-        mid(m.away.abbr + "  " + (diff > 0 ? "+" : "") + diff, 413, 782, 435, 25, blue);
+        mid(m.away.scoreLabel(en) + "  " + (diff > 0 ? "+" : "") + diff, 413, 782, 435, 25, blue);
       }
     }
     mid(

@@ -5,16 +5,16 @@ import static tv.sportdeck.Deck.Page.*;
 /** A remote row and its choices share an owner with the screen that uses them. */
 enum ViewerOptions {
   MODE(Icon.LAYOUT, "首页布局", "Home layout", 3),
-  WALL(Icon.GRID, "编辑同屏", "Customize multiview", 1),
+  WALL(Icon.GRID, "编辑同屏", "Edit multiview", 1),
   PACE(Icon.TIMER, "轮播间隔", "Rotation interval", 3),
   SMART(Icon.DIRECTOR, "智能导播", "Smart rotation", 2),
   LANGUAGE(Icon.LANGUAGE, "界面语言", "Language", 2),
   THEME(Icon.CONTRAST, "外观", "Appearance", 3),
   EFFECTS(Icon.SPARK, "视觉效果", "Visual effects", 3),
   CACHE(Icon.PHOTO, "图片缓存", "Image cache", 1),
-  TEXT(Icon.PEOPLE, "榜单字号", "Ranking text", 2),
+  TEXT(Icon.PEOPLE, "界面字号", "Text size", 2),
   SERVICE(Icon.WATCH, "直播服务", "Live TV", 1),
-  ABOUT(Icon.INFO, "关于 SportDeck", "About SportDeck", 1),
+  ABOUT(Icon.INFO, "关于 SportDeck", "About SportDeck", 2),
   CHECK(Icon.SYNC, "检查规则更新", "Check for rule updates", 1),
   AUTO(Icon.CLOCK, "自动更新", "Automatic updates", 2),
   RESET(Icon.HISTORY, "恢复内置规则", "Restore built-in rules", 1);
@@ -100,7 +100,8 @@ enum ViewerOptions {
         service.confirm = !service.confirm;
         return;
       case ABOUT:
-        d.about.open();
+        if (d.col == 1) d.about.check();
+        else d.about.open();
         return;
       case CACHE:
         d.cache.open(d);
@@ -168,7 +169,11 @@ enum ViewerOptions {
           return d.tr("已恢复", "Restored");
         return d.video.service.confirm ? d.tr("确认恢复", "Confirm") : d.tr("恢复", "Restore");
       case ABOUT:
-        return d.tr("查看", "View");
+        return i == 0
+            ? d.tr("查看", "View")
+            : d.about.update.isolated
+                ? d.tr("更新方式", "How to update")
+                : d.tr("检查更新", "Check updates");
       case CACHE:
         return d.tr("清理缓存", "Clear cache");
       default:
@@ -193,7 +198,7 @@ enum ViewerOptions {
       case SERVICE:
         return d.tr("直播规则", "Live rules");
       case TEXT:
-        return d.tr("标准 8 行 · 大字 6 行", "Regular 8 rows · Large 6 rows");
+        return d.tr("比赛、榜单、档案与查找", "Games, tables, profiles and search");
       case AUTO:
         return d.tr("前台每 6 小时检查", "Every 6 hours while open");
       case CHECK:
@@ -205,7 +210,9 @@ enum ViewerOptions {
                 : d.tr("自动更新 · 关闭", "Automatic updates · Off"))
             : d.tr("恢复后关闭自动更新", "Turns off automatic updates");
       case ABOUT:
-        return d.about.build(d);
+        return d.about.update.isolated
+            ? d.about.update.title(d)
+            : d.about.build(d) + "   ·   " + d.about.update.title(d);
       case CACHE:
         return d.cache.summary(d);
       default:
