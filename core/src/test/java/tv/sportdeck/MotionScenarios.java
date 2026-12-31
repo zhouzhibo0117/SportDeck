@@ -360,12 +360,38 @@ final class MotionScenarios {
             && PlayerMotion.strip(2999, false) == 1
             && PlayerMotion.strip(3000, false) == 0,
         "Reduced motion duration");
-    check(PlayerMotion.scale(0) == 1 && PlayerMotion.scale(1) == .7f, "Single-surface shrink");
+    for (int w : new int[] {960, 1280, 1366, 1920, 3840}) {
+      int h = Math.round(w * 9f / 16);
+      for (int[] source : new int[][] {{0, 0}, {1280, 720}, {640, 480}, {1920, 800}, {720, 1280}}) {
+        for (boolean split : new boolean[] {true, false}) {
+          PlayerLayout p = new PlayerLayout(w, h, source[0], source[1], split);
+          check(
+              p.x >= 0 && p.y >= 0 && p.x + p.width <= p.column && p.y + p.height <= h,
+              "Bounded playback surface");
+          check(
+              split ? p.column < w - p.inset - p.panelWidth : p.column == w,
+              "Disjoint scores or full-screen playback");
+          check(
+              Math.abs(p.width * source[1] - p.height * source[0])
+                  <= Math.max(source[0], source[1]),
+              "Decoded aspect ratio");
+        }
+      }
+    }
+    for (int count = 8; count <= 40; count++) {
+      int end = 0;
+      for (int i = 0; i < count; i++) {
+        int y = PlayerLayout.barTop(574, 120, VideoSelection.firstVisible(i, count), count);
+        check(y >= end && y <= 454 && (i != 0 || y == 0), "Scrollbar stays on its track");
+        end = y;
+      }
+      check(end == 454, "Last feed reaches the bottom");
+    }
     check(
         PlayerMotion.dockAlpha(.5f) == 0
-            && PlayerMotion.offset(.25f, true) < 0
-            && PlayerMotion.offset(.75f, false) > 0,
-        "Dock at outer edges");
+            && PlayerMotion.dockAlpha(0) == 1
+            && PlayerMotion.dockAlpha(1) == 1,
+        "Dock changes sides at zero opacity");
     check(PlayerMotion.fraction(1100, 1000, 200) == .5f, "First frame handoff");
   }
 

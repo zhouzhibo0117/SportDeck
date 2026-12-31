@@ -121,10 +121,14 @@ adb -s "$ANDROID_SERIAL" install -r "$APK"
 python3 tools/emulator_smoke.py --serial "$ANDROID_SERIAL" --screens dist/emulator
 ```
 
-For regression, build the matching instrumentation with `--archive` and `--draws` pointing to the local snapshots. Use the same installed APK for these runs and give each emulator a separate output directory.
+For archive regression, build the matching instrumentation with `--archive` and `--draws` pointing to the local snapshots. Use the same installed APK for these runs and give each emulator a separate output directory.
+
+For [player regression](EMULATOR_QA.md#live-player-panels), run the two opt-in suites separately on one 16:9 AVD. The panel suite works with a standard instrumentation build. For both suites, build once with `python3 tools/emulator_suite.py --build "$QA/player.apk" --player-ffmpeg ffmpeg`. Supply the FFmpeg executable name or path at build time. Its `lavfi` color source and `libx264` encoder generate a 35-second silent 1280 × 720 clip inside the private test APK. Keep the installed app unchanged between runs.
 
 | Arguments to the emulator suite | What to inspect |
 | --- | --- |
+| `--suite player-panels --screens "$QA/panels"` | Inspect both edges of each card and the feed picker over a solid color drawn on a real SurfaceView. Check both languages, both themes, motion, score and pause overlays. |
+| `--suite native-player` | Use the FFmpeg-enabled test APK. Check actual video bounds, media clock, focus, pause, resume and Back in the secure player. Keep screen capture off. |
 | `--suite offline-crests` | Build instrumentation with `--media` pointing to the replay’s media.csv. Disconnect SportDeck on the AVD first. Run cold profile, resource and Discover checks. |
 | `--suite editions` | Include April 2016 in the draws and 2026/27 NBA steals in the rankings. Inspect six scoreboard headers plus eight bilingual, light and dark kickoff and season views. The April detail body is outside the fixture. |
 | `--suite remote --route Pedri,PedriZh,Hornets,HornetsZh` | Use the current Barcelona roster and historical 2006/07 NBA directory. Check the last national row, labels, season, transparency, both themes and return state. |

@@ -1,5 +1,16 @@
 # Release verification
 
+## 1.1.4 checks
+
+2027-01-01 · Android TV · version code 52 · [Files and signature](#release-files)
+
+- The signed APK has SHA-256 `e35c22b948d1b4ee7fcd6b0408e844914d0898b02e6510e588e1e2ef922ae575`. The API 36 emulator upgraded in place from the published 1.1.3 APK. Both installed hashes matched. The SDK harness passed 81,614 checks.
+- The 1.1.3 baseline reproduced two different missing edges over a video surface. At 1920 × 1080 a companion card lost 192 pixels on its left, and a left-docked feed picker cut off the ends of the status labels. The [player regression](EMULATOR_QA.md#live-player-panels) samples the composite after layout, docking, rapid reversal, a change to 4:3, compact pause and rollback. The test now checks each fixture crest separately after a warm-color test missed the blue and white Clippers badge.
+- At 1920 × 1080 and 1280 × 720, English and Chinese panels passed in dark and light mode, including reduced motion. At each resolution the suite checked 152 edge pixels across multiple states, plus four team crests, text bounds and control hints. Each secure native playback run passed 18 remote keys. Opening and closing the panel kept the same decoder and advancing playback clock.
+- The Android fixture suite recorded 1,396 frames and 57,219 labels. The viewing preferences and hidden-score route passed 48 key events, and the simulated outage and recovery route passed nine. The matrix ran 2,420 season and metric queries, 12,544 directional inputs and 1,076 virtual clicks. Six historical headers passed.
+- The [seven checks](IDENTITY_QA.md) replayed 2,331 queries, 152,296 references and 418,273 layout checks. The nine comparison files matched the 1.1.3 baseline. Six unavailable queries and 602 missing artwork entries remain in that historical inventory. The live scoreboard probe through a host proxy returned all 29 competitions and an NBA score change on refresh.
+- The player tests use synthetic frames and a silent local H.264 clip. They do not establish hardware decoder, audio sync or live stream performance on a physical TV.
+
 ## 1.1.3 checks
 
 2027-01-01 · Android TV · version code 51 · [Files and signature](#release-files)
@@ -166,22 +177,22 @@ The working tree keeps the 1.1.2 release configuration. A separate build directo
 
 ## Release files
 
-Release links target `1.1.3`.
+Release links target `1.1.4`.
 
-[1.1.3 release](../../../releases/tag/v1.1.3) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[1.1.4 release](../../../releases/tag/v1.1.4) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-1.1.3.apk](../../../releases/download/v1.1.3/SportDeck-1.1.3.apk) · 61,669,245 bytes | [SHA-256](../../../releases/download/v1.1.3/SportDeck-1.1.3.apk.sha256) |
-| [SportDeck-1.1.3-source.zip](../../../releases/download/v1.1.3/SportDeck-1.1.3-source.zip) | [SHA-256](../../../releases/download/v1.1.3/SportDeck-1.1.3-source.zip.sha256) · generated from the tag |
+| [SportDeck-1.1.4.apk](../../../releases/download/v1.1.4/SportDeck-1.1.4.apk) · 61,673,341 bytes | [SHA-256](../../../releases/download/v1.1.4/SportDeck-1.1.4.apk.sha256) |
+| [SportDeck-1.1.4-source.zip](../../../releases/download/v1.1.4/SportDeck-1.1.4-source.zip) | [SHA-256](../../../releases/download/v1.1.4/SportDeck-1.1.4-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-1.1.3.apk.sha256
-sha256sum -c SportDeck-1.1.3-source.zip.sha256
-apksigner verify --print-certs SportDeck-1.1.3.apk
+sha256sum -c SportDeck-1.1.4.apk.sha256
+sha256sum -c SportDeck-1.1.4-source.zip.sha256
+apksigner verify --print-certs SportDeck-1.1.4.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-1.1.3.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-1.1.4.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
 

@@ -4,24 +4,22 @@
 六场比分同屏，追踪淘汰赛晋级路线，切换多路直播。</p>
 
 <p align="center">
-  <a href="../../releases/tag/v1.1.3"><kbd>v1.1.3</kbd></a>
+  <a href="../../releases/tag/v1.1.4"><kbd>v1.1.4</kbd></a>
   <a href="#安装"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="../../releases/download/v1.1.3/SportDeck-1.1.3.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
+  <a href="README.md">English</a> · <a href="../../releases/download/v1.1.4/SportDeck-1.1.4.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
 </p>
 
-## 1.1.3 更新
+## 1.1.4 更新
 
-- **顶栏**　放大镜固定在标志右侧。从「比赛」向左依次选中筛选、布局和查找。在任一页签按**上**可直接查找。
-- **关注**　按**确认**进入比赛列表。列表为空时，尚未关注任何项目会打开「查找」，已有关注则打开「管理关注」。按**返回**回到原处。
-- **球员对比**　在 NBA 球员榜选中人名，按**右 → 右 → 确认**，再选第二人。翻页时保留首选球员。按**返回**可重新筛选。
-- **主赛场**　[球馆与球场照片](docs/SOURCES.md#venue-photos-and-maps)覆盖 30 座 NBA 球馆和 64 座足球场。大多数照片保留全宽，加载期间显示插画。投篮图用圆点和叉号区分命中与未中。
+- **旁场比分**　修复直播时右侧两张卡片左半边被截断的问题。旁场现在独占一栏，卡片展示双方队徽、队名和比分，未开赛时显示开赛时间。
+- **播放控件**　切换停靠侧时，滚动条跟随线路列表一起移动。比分条原地淡入淡出，暂停和缓冲提示留在视频一侧。
 
-[完整更新记录](CHANGELOG.md) · [遥控器速查](#遥控器速查)
+[完整更新记录](CHANGELOG.md) · [直播按键](#视频直播)
 
 ## 探索球队、球员和赛季
 
@@ -39,14 +37,14 @@
 
 ## 安装
 
-**SportDeck 1.1.3（51）** · Android TV 6.0 及以上 · [测试记录](docs/VERIFICATION.md#113-checks)
+**SportDeck 1.1.4（52）** · Android TV 6.0 及以上 · [测试记录](docs/VERIFICATION.md#114-checks)
 
 适用于支持安装 APK 的 Android TV 和 Google TV 设备。直播需要系统 WebView 和相应的音视频解码能力。
 
 从 0.13.0 起可在应用内[检查更新](#检查更新)。手动升级时直接覆盖安装，保留关注、布局和设置。独立测试版和正式版各自保存数据。
 
-1. 下载[正式版 APK](../../releases/download/v1.1.3/SportDeck-1.1.3.apk) 和 [SHA-256 校验文件](../../releases/download/v1.1.3/SportDeck-1.1.3.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
-2. 通过局域网或 U 盘将 `SportDeck-1.1.3.apk` 传到设备，打开文件并确认安装。
+1. 下载[正式版 APK](../../releases/download/v1.1.4/SportDeck-1.1.4.apk) 和 [SHA-256 校验文件](../../releases/download/v1.1.4/SportDeck-1.1.4.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
+2. 通过局域网或 U 盘将 `SportDeck-1.1.4.apk` 传到设备，打开文件并确认安装。
 3. 联网后打开 **SportDeck**。从右上角齿轮进入设置，调整语言、主题、[动态效果与对比度](docs/ACCESSIBILITY.md#adjust-the-display)。
 
 正式版内置[篮球和足球队徽](docs/MEDIA.md#offline-team-crests)。实时比分、未缓存的档案和头像需要联网。
@@ -54,7 +52,7 @@
 <details>
 <summary>备用下载与 ADB 安装</summary>
 
-[更新分支](../../tree/app-updates)提供备用下载。电视已授权 ADB 时，运行 `adb install -r SportDeck-1.1.3.apk`。
+[更新分支](../../tree/app-updates)提供备用下载。电视已授权 ADB 时，运行 `adb install -r SportDeck-1.1.4.apk`。
 
 自 0.5.0 起，正式版使用同一份[签名证书](docs/VERIFICATION.md#release-files)。调试版使用独立签名。卸载会清除本机数据。
 
@@ -141,13 +139,14 @@
 
 「比赛详情」旁出现「看直播」时，按**右 → 确认**即可播放。电视会优先选择中文解说，并尝试匹配 1080p 线路。
 
-| 按键 | 操作 |
+| 直播时 | 操作 |
 | --- | --- |
-| 上 | 打开线路列表。按确认切换，按返回收起。倒计时期间可选择其他线路。 |
-| 左或右 | 列表打开时切换停靠侧，收起时显示最多两场旁场比分。 |
-| 下 | 显示三秒比分条。数据时间可能领先视频。 |
-| 确认 | 列表收起时暂停或继续。 |
-| 返回 | 取消换源或关闭浮层。没有浮层时回到比分页。 |
+| 全屏按左或右 | 查看另外一到两场比赛。再按一次收起。 |
+| 旁场打开时 | 按上或下选场。出现确认键提示后，按确认检查直播线路。按返回取消检查或收起旁场。 |
+| 全屏按上 | 打开线路列表。按左或右切换停靠侧，按确认切换线路，按返回收起。 |
+| 全屏按下 | 显示三秒本场比分。出现延迟调节提示时，每按一次左或右可将比分延迟减少或增加一秒。 |
+| 全屏按确认 | 暂停或继续。旁场打开时，可使用遥控器上的播放暂停键。 |
+| 全屏按返回 | 回到比分页。 |
 
 「正在播放」表示电视已出画，「已验证」表示播放列表通过检查。线路和分辨率随场次变化，以播放器显示为准。
 
@@ -220,7 +219,7 @@
 
 [Android TV 模拟器回归测试](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[1.1.3 源码 ZIP](../../releases/download/v1.1.3/SportDeck-1.1.3-source.zip) · [SHA-256 校验文件](../../releases/download/v1.1.3/SportDeck-1.1.3-source.zip.sha256)
+[1.1.4 源码 ZIP](../../releases/download/v1.1.4/SportDeck-1.1.4-source.zip) · [SHA-256 校验文件](../../releases/download/v1.1.4/SportDeck-1.1.4-source.zip.sha256)
 
 源码包提供[构建说明和文件校验清单](docs/DEVELOPMENT.md#local-crest-library)。复现正式版的离线队徽功能时，需另行提供已核验的图稿。
 

@@ -28,6 +28,7 @@ final class PlaybackScenarios {
     alerts();
     feeds();
     companion();
+    checks += new CompanionScenarios(this).run(canvas);
     return checks;
   }
 

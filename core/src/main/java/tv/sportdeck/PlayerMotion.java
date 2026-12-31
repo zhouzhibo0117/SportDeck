@@ -49,15 +49,7 @@ final class PlayerMotion {
     return animate ? MotionTimeline.smooth(Math.min(elapsed, STRIP - elapsed) / (float) EDGE) : 1;
   }
 
-  static float scale(float progress) {
-    return 1 - .30f * progress;
-  }
-
   static float dockAlpha(float part) {
     return Math.abs(1 - 2 * part);
-  }
-
-  static float offset(float part, boolean left) {
-    return (left ? -1 : 1) * .12f * (1 - dockAlpha(part));
   }
 }

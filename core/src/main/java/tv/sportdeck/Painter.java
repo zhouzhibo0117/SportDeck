@@ -301,56 +301,31 @@ abstract class Painter {
   }
 
   void badge(Match.Team team, float x, float y, float widthLimit, float size) {
-    String url = dark ? ClubMarks.forDark(team.id, team.logo) : team.logo;
-    if (!url.equals(team.logo) && s.failed(url)) url = team.logo;
-    if (url.contains("/teamlogos/soccer/") && d.catalog != null && s.failed(url)) {
-      String alternate = d.catalog.footballBadge(team.id);
-      if (!alternate.isEmpty()) url = alternate;
+    if (BadgePainter.crest(s, d.catalog, dark, team, x, y, widthLimit, size)) return;
+    if (team.former) {
+      disc(x, y, size * .48f, blend(ink, team.color, .65f));
+      disc(x, y, size * .43f, card);
+      disc(x, y, size * .39f, team.color);
+    } else disc(x, y, size * .46f, blend(card, team.color, .21f));
+    float width = size * .79f, font = size * .31f;
+    String abbr = team.abbr;
+    if (abbr.isEmpty() || abbr.equals("–") || abbr.codePointCount(0, abbr.length()) > 5) {
+      Icon.JERSEY.draw(s, x, y, size * .59f, team.former ? WHITE : ink);
+      return;
     }
-    // The 2017–20 Juventus artwork is solid black with a wordmark. Retain the period
-    // silhouette on dark surfaces as well, without borrowing today's standalone J.
-    Surface.ImageFit fit =
-        dark && team.id.equals("111") && url.equals(ClubMarks.season("111", 2018))
-            ? Surface.ImageFit.WHITE_CREST
-            : dark ? Surface.ImageFit.DARK_CREST : Surface.ImageFit.CREST;
-    if (url.isEmpty() || !s.image(url, x - widthLimit / 2, y - size / 2, widthLimit, size, fit)) {
-      if (team.former) {
-        disc(x, y, size * .48f, blend(ink, team.color, .65f));
-        disc(x, y, size * .43f, card);
-        disc(x, y, size * .39f, team.color);
-      } else disc(x, y, size * .46f, blend(card, team.color, .21f));
-      float width = size * .79f, font = size * .31f;
-      String abbr = team.abbr;
-      if (abbr.isEmpty() || abbr.equals("–") || abbr.codePointCount(0, abbr.length()) > 5) {
-        Icon.JERSEY.draw(s, x, y, size * .59f, team.former ? WHITE : ink);
-        return;
-      }
-      float measured = s.measure(abbr, font, true);
-      if (measured > width) font *= .95f * width / measured;
-      mid(abbr, x, y, width, font, team.former ? WHITE : ink);
-    }
+    float measured = s.measure(abbr, font, true);
+    if (measured > width) font *= .95f * width / measured;
+    mid(abbr, x, y, width, font, team.former ? WHITE : ink);
   }
 
   boolean competitionBadge(League l, float x, float y, float size) {
     if (l == null) return false;
     Match game = d.boards.games(l).isEmpty() ? null : d.boards.games(l).get(0);
-    return leagueImage(l, game, x, y, size);
-  }
-
-  private boolean leagueImage(League l, Match game, float x, float y, float size) {
-    String url = CompetitionMarks.select(l, game, s, dark);
-    return !url.isEmpty()
-        && s.image(
-            url,
-            x - size * .45f,
-            y - size * .45f,
-            size * .9f,
-            size * .9f,
-            Surface.ImageFit.CONTAIN);
+    return BadgePainter.leagueImage(s, dark, l, game, x, y, size);
   }
 
   void league(Match m, float x, float y, float size) {
-    if (!leagueImage(m.league, m, x, y, size))
+    if (!BadgePainter.leagueImage(s, dark, m.league, m, x, y, size))
       (m.nba() ? Icon.BASKETBALL : Icon.BALL).draw(s, x, y, size * .82f, ink);
   }
 

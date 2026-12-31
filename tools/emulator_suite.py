@@ -19,7 +19,7 @@ if TARGET not in ("tv.sportdeck.live", "tv.sportdeck.live.beta"):
     raise SystemExit("Unknown emulator target")
 PREFIX = "SPORTDECK_BETA_" if TARGET.endswith(".beta") else "SPORTDECK_"
 ENTRY = "tv.sportdeck.EmulatorSuite"
-SCENARIOS = """Viewer MatchExtras Interest Playback Cutoff ArchiveHistory ArchiveBeta Navigation Home Season FootballHistory Experience Tab Center Bracket NbaPlayoff Motion
+SCENARIOS = """Viewer MatchExtras Interest Playback Companion Cutoff ArchiveHistory ArchiveBeta Navigation Home Season FootballHistory Experience Tab Center Bracket NbaPlayoff Motion
 LiveMotion Design Video Playlist Rule DirectoryRoute Browse Calendar RankingSeason NbaTotals NbaPortrait
 HistoricalTeam FootballCrest Discover Data DataBar Award Squad ArchiveSearch StatScope Studio Directory CrestIndex Prize ProfileMetric Identity"""
 
@@ -72,7 +72,7 @@ def snapshots(assets, group, folder):
         shutil.copyfile(file, target / file.name)
 
 
-def build(work, dest, archive, draws, media=None, venues=None):
+def build(work, dest, archive, draws, media=None, venues=None, player_ffmpeg=None):
     key, password = (
         Path(os.environ[PREFIX + k]).resolve() for k in ("KEYSTORE", "PASSWORD_FILE")
     )
@@ -106,6 +106,12 @@ def build(work, dest, archive, draws, media=None, venues=None):
         snapshots(assets, "draws", draws)
     if venues:
         h.venue_assets(venues, assets, gallery=True)
+    if player_ffmpeg:
+        # Synthetic silent video only. Never capture or package a broadcast.
+        h.run(player_ffmpeg, "-loglevel", "error", "-f", "lavfi", "-i",
+              "color=0x1e4345:size=1280x720:rate=24", "-t", "35", "-an",
+              "-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "ultrafast",
+              "-movflags", "+faststart", assets / "test-frame.mp4")
     for name in ("prod", "tests", "dex"):
         (work / name).mkdir()
     # Resolve the production types, but do not include them in the instrumentation APK.
@@ -292,6 +298,7 @@ if __name__ == "__main__":
     )
     parser.add_argument("--media", type=Path, help="media.csv from identity_audit.py for offline-crests")
     parser.add_argument("--venues", type=Path, help="External reviewed originals for the private gallery test only")
+    parser.add_argument("--player-ffmpeg", help="FFmpeg executable to build a silent fixture for native-player")
     parser.add_argument("--adb", default="adb")
     parser.add_argument(
         "--windows-adb", action="store_true", help="Translate the test APK path from WSL"
@@ -299,7 +306,7 @@ if __name__ == "__main__":
     parser.add_argument("--serial", default="")
     parser.add_argument(
         "--suite",
-        choices=("fixtures", "crests", "offline-crests", "editions", "arenas", "venues", "venue-sources", "remote", "tables", "matrix", "history", "draws", "outage", "all"),
+        choices=("fixtures", "crests", "offline-crests", "editions", "arenas", "venues", "venue-sources", "remote", "tables", "matrix", "history", "draws", "outage", "player-panels", "native-player", "all"),
         default="fixtures",
     )
     parser.add_argument("--route", default="", help="Optional comma-separated remote route IDs")
@@ -311,6 +318,7 @@ if __name__ == "__main__":
             capture(Path(tmp), options.kind, options.capture.resolve())
     elif options.build:
         with tempfile.TemporaryDirectory(prefix="sportdeck-qa-") as tmp:
-            build(Path(tmp), options.build.resolve(), options.archive, options.draws, options.media, options.venues)
+            build(Path(tmp), options.build.resolve(), options.archive, options.draws, options.media,
+                  options.venues, options.player_ffmpeg)
     else:
         run(options)

@@ -44,7 +44,9 @@ final class WatchSession {
 
   Score display(Score s, long now) {
     if (viewer.protectedScore(s.match)) return null;
-    return delay == 0 ? s : history.snapshot(s.match, now - delay * 1000L);
+    // Kickoff is already public. Only a score needs to wait for an eligible observation.
+    if (delay == 0 || s.match.state == Match.State.PRE) return s;
+    return history.snapshot(s.match, now - delay * 1000L);
   }
 
   void adjust(int step, long now) {
@@ -75,15 +77,19 @@ final class WatchSession {
     return checking != null;
   }
 
+  boolean canSwitch(Score next) {
+    return !closed
+        && !busy()
+        && next != null
+        && next.match.live()
+        && next.accepts(next.match)
+        && !next.match.home.id.equals(next.match.away.id)
+        && !current.match.key.equals(next.match.key)
+        && others.contains(next);
+  }
+
   int confirm(Score next) {
-    if (closed
-        || busy()
-        || next == null
-        || !next.match.live()
-        || !next.accepts(next.match)
-        || next.match.home.id.equals(next.match.away.id)
-        || current.match.key.equals(next.match.key)
-        || !others.contains(next)) return -1;
+    if (!canSwitch(next)) return -1;
     checking = next;
     return ++request;
   }

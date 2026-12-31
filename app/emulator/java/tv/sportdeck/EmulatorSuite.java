@@ -126,6 +126,20 @@ public final class EmulatorSuite extends Instrumentation {
           record("live venue sources", gallery::sources);
         }
         if (suite.equals("crests")) record("crest slots", new CrestGallery(this, folder)::run);
+        if (suite.equals("player-panels") || suite.equals("native-player")) {
+          try (EmulatorPreferences saved = new EmulatorPreferences(getTargetContext())) {
+            viewer = saved;
+            RemoteWalk walk = new RemoteWalk(this, folder);
+            try {
+              walk.launch();
+              if (suite.equals("native-player"))
+                record("native player keys", new WatchPlaybackReplay(walk)::run);
+              else new PlayerOverlayReplay(walk).run();
+            } finally {
+              walk.close();
+            }
+          }
+        }
         if (selected("tables") || selected("remote") || suite.equals("outage"))
           try (EmulatorPreferences saved = new EmulatorPreferences(getTargetContext())) {
             viewer = saved;

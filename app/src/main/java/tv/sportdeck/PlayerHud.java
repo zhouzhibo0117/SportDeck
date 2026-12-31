@@ -19,6 +19,7 @@ final class PlayerHud {
   private final WatchSession session;
   private final boolean en, dark;
   private final int w, h;
+  private int videoWidth, videoHeight;
   private final LinearLayout card, picker;
   private final TextView heading, subtitle, title, hint;
   private LiveTuning tuning;
@@ -48,14 +49,23 @@ final class PlayerHud {
     this.selection = selection;
     en = english;
     this.dark = dark;
-    screen = new FrameLayout(activity);
+    // SurfaceView reserves a transparent region at layout time. All overlays must occupy
+    // their real measured positions, including during rapid D-pad reversals.
+    screen =
+        new FrameLayout(activity) {
+          @Override
+          protected void onMeasure(int widthSpec, int heightSpec) {
+            fit(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec));
+            super.onMeasure(widthSpec, heightSpec);
+          }
+        };
     w = activity.getResources().getDisplayMetrics().widthPixels;
     h = activity.getResources().getDisplayMetrics().heightPixels;
     screen.setBackgroundColor(Color.BLACK);
     surface = new SurfaceView(activity);
-    screen.addView(surface, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+    screen.addView(surface, new FrameLayout.LayoutParams(-1, -1, Gravity.TOP | Gravity.LEFT));
     boolean animated = activity.getIntent().getBooleanExtra("motion", false);
-    scores = new SideScores(activity, screen, surface, en, dark, animated, session);
+    scores = new SideScores(activity, screen, en, dark, animated, session);
     card = column();
     card.setPadding(w / 21, h / 36, w / 24, h / 24);
     GradientDrawable fade =
@@ -86,6 +96,12 @@ final class PlayerHud {
     active = new GradientDrawable[rows.length];
     bar = new View(activity);
     bar.setBackground(round(dark ? 0xffa2bbd8 : 0xff536982, h * .002f));
+    FrameLayout list = new FrameLayout(activity);
+    LinearLayout entries = column();
+    FrameLayout.LayoutParams rowsBox = new FrameLayout.LayoutParams(-1, -2);
+    rowsBox.rightMargin = w / 120;
+    list.addView(entries, rowsBox);
+    picker.addView(list, new LinearLayout.LayoutParams(-1, -2));
     for (int i = 0; i < rows.length; i++) {
       normal[i] = round(dark ? 0xff24344a : 0xffe5ebf3, h * .016f);
       active[i] = round(dark ? 0xfff7faff : 0xff142843, h * .016f);
@@ -104,11 +120,11 @@ final class PlayerHud {
       detail.setPadding(0, 0, w / 76, 0);
       line.addView(detail, new LinearLayout.LayoutParams(-2, -1));
       details[i] = detail;
-      picker.addView(line, box);
+      entries.addView(line, box);
       rows[i] = row;
     }
     hint = text(.0205f, dark ? 0xffc3d3eb : 0xff42546b, false);
-    motion = new FeedMotion(this, picker, bar, marks, details, hint, animated);
+    motion = new FeedMotion(this, picker, marks, details, hint, animated);
     hint.setMaxLines(2);
     hint.setPadding(w / 95, h / 64, 0, 0);
     picker.addView(hint);
@@ -124,10 +140,9 @@ final class PlayerHud {
           new FrameLayout.LayoutParams(
               Math.max(3, w / 410),
               Math.max(h / 27, track * 7 / selection.labels.size()),
-              Gravity.END | Gravity.CENTER_VERTICAL);
-      scroll.rightMargin = box.rightMargin + w / 145;
+              Gravity.RIGHT | Gravity.TOP);
       bar.setVisibility(View.GONE);
-      screen.addView(bar, scroll);
+      list.addView(bar, scroll);
     }
   }
 
@@ -166,12 +181,24 @@ final class PlayerHud {
   }
 
   void size(int width, int height) {
-    if (width <= 0 || height <= 0 || screen.getWidth() <= 0 || screen.getHeight() <= 0) return;
-    double scale =
-        Math.min((double) screen.getWidth() / width, (double) screen.getHeight() / height);
-    surface.setLayoutParams(
-        new FrameLayout.LayoutParams(
-            (int) Math.round(width * scale), (int) Math.round(height * scale), Gravity.CENTER));
+    if (width <= 0 || height <= 0 || (width == videoWidth && height == videoHeight)) return;
+    videoWidth = width;
+    videoHeight = height;
+    screen.requestLayout();
+  }
+
+  private void fit(int width, int height) {
+    if (width <= 0 || height <= 0) return;
+    PlayerLayout p = new PlayerLayout(width, height, videoWidth, videoHeight, scores.open);
+    FrameLayout.LayoutParams frame = (FrameLayout.LayoutParams) surface.getLayoutParams();
+    frame.width = p.width;
+    frame.height = p.height;
+    frame.leftMargin = p.x;
+    frame.topMargin = p.y;
+    scores.fit(p);
+    // Buffering and the pause clock can return while the other games are open.
+    FrameLayout.LayoutParams info = (FrameLayout.LayoutParams) card.getLayoutParams();
+    info.rightMargin = width - p.column;
   }
 
   boolean choosing() {
@@ -311,10 +338,12 @@ final class PlayerHud {
             + (count > 7 ? "    " + (selected + 1) + " / " + count : "")
             + suffix);
     if (count > 7) {
-      int travel = (h / 15 + 2 * (h / 210)) * 7 - bar.getLayoutParams().height;
-      bar.setTranslationY(h * .007f + travel * ((float) offset / (count - 7) - .5f));
+      int track = (h / 15 + 2 * (h / 210)) * 7;
+      FrameLayout.LayoutParams thumb = (FrameLayout.LayoutParams) bar.getLayoutParams();
+      thumb.topMargin = PlayerLayout.barTop(track, thumb.height, offset, count);
+      bar.requestLayout();
       bar.setVisibility(View.VISIBLE);
-    }
+    } else bar.setVisibility(View.GONE);
     for (int i = 0; i < rows.length; i++) {
       ((View) rows[i].getParent()).setVisibility(i < count ? View.VISIBLE : View.GONE);
       if (i >= count) continue;
@@ -348,15 +377,9 @@ final class PlayerHud {
 
   void place(boolean left) {
     FrameLayout.LayoutParams box = (FrameLayout.LayoutParams) picker.getLayoutParams();
-    box.gravity = (left ? Gravity.START : Gravity.END) | Gravity.CENTER_VERTICAL;
+    box.gravity = (left ? Gravity.LEFT : Gravity.RIGHT) | Gravity.CENTER_VERTICAL;
     box.leftMargin = box.rightMargin = w / 24;
     picker.setLayoutParams(box);
-    if (bar.getParent() != null) {
-      FrameLayout.LayoutParams scroll = (FrameLayout.LayoutParams) bar.getLayoutParams();
-      scroll.gravity = box.gravity;
-      scroll.leftMargin = box.leftMargin + box.width - w / 145;
-      bar.setLayoutParams(scroll);
-    }
   }
 
   long expanded;

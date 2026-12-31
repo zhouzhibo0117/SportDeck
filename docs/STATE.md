@@ -1,14 +1,14 @@
 # Project state
 
-## SportDeck 1.1.3 · version code 51 · `tv.sportdeck.live`
+## SportDeck 1.1.4 · version code 52 · `tv.sportdeck.live`
 
-2027-01-01 · [Release](../../../releases/tag/v1.1.3) · [Verification](VERIFICATION.md#113-checks) · [Updates](APP_UPDATES.md)
+2027-01-01 · [Release](../../../releases/tag/v1.1.4) · [Verification](VERIFICATION.md#114-checks) · [Updates](APP_UPDATES.md)
 
 Search stays beside the logo. On Games, Layout and Filter sit between Search and the selected tab. Up opens Search. Back restores the original selection. The [remote guide](REMOTE.md#navigation-and-focus) covers focus, chart legends and comparisons.
 
 The public APK includes 11,670 crest assets and three [venue photos](SOURCES.md#venue-photos-and-maps). The other 91 reviewed interiors load on demand. The viewer draws the visible area at 1920 × 816. A failed request or a digest mismatch leaves the illustration in place. Award images use the public artwork service.
 
-The TV retained [Beta 9 (28)](VERIFICATION.md#113-beta-9--build-28) and stable 1.1.2 (50). The [release history](../CHANGELOG.md) covers earlier versions and private builds.
+The [1.1.4 player checks](VERIFICATION.md#114-checks) use the TV emulator. The previous [Beta 9 hardware run](VERIFICATION.md#113-beta-9--build-28) covered a different build. The [release history](../CHANGELOG.md) covers earlier versions and private builds.
 
 ## Tournament draws
 
@@ -48,7 +48,7 @@ Games groups fixtures and results by local calendar day. A new page repeats the 
 
 ## Live video
 
-The TV reads the schedule, checks eligible feeds and plays HLS natively. Down shows the score for three seconds. The score and video use independent clocks. The companion panel uses two timestamped scoreboard records, prioritizing pinned and live games. It reuses the player surface and requests scores only while open. Android versions below 10 use an overlay.
+The TV reads the schedule, checks eligible feeds and plays HLS natively. Down shows the score for three seconds. The score and video use independent clocks. The companion panel prioritizes pinned and live games. Up to two cards show the competition, team crests, status and local start or score. The player measures a separate column next to the same video surface. Docking the feed picker moves its layout bounds and fades its contents. Only an eligible live game offers a switch. The current game stays in place during the check.
 
 [Live rules](LIVE_RULES.md) use a numeric repository ID. The public key, rule format and revision checks are unchanged. The TV retains the last accepted rules after a failed check.
 

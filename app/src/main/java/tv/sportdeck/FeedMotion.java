@@ -8,7 +8,7 @@ import android.widget.*;
 /** The decoder owns the playing state. This class only moves visible labels. */
 final class FeedMotion {
   final boolean animate;
-  private final View picker, bar;
+  private final View picker;
   private final TextView[] marks, details;
   private final TextView hint;
   private boolean left, destination;
@@ -23,14 +23,12 @@ final class FeedMotion {
   FeedMotion(
       PlayerHud hud,
       View picker,
-      View bar,
       TextView[] marks,
       TextView[] details,
       TextView hint,
       boolean animate) {
     this.hud = hud;
     this.picker = picker;
-    this.bar = bar;
     this.marks = marks;
     this.details = details;
     this.hint = hint;
@@ -49,19 +47,13 @@ final class FeedMotion {
     float t =
         animate ? PlayerMotion.fraction(SystemClock.uptimeMillis(), dockAt, PlayerMotion.DOCK) : 1;
     if (t >= .5f && left != destination) hud.place(left = destination);
-    float dx = picker.getWidth() * PlayerMotion.offset(t, left);
-    bar.setTranslationX(dx);
-    picker.setTranslationX(dx);
-    bar.setAlpha(PlayerMotion.dockAlpha(t));
-    picker.setAlpha(bar.getAlpha());
+    // Fade between measured edges. Translating a sibling over SurfaceView clips its far edge.
+    picker.setAlpha(PlayerMotion.dockAlpha(t));
     if (t < 1) picker.postOnAnimation(move);
   }
 
   private void cancelDock() {
     picker.removeCallbacks(move);
-    bar.setTranslationX(0);
-    picker.setTranslationX(0);
-    bar.setAlpha(1);
     picker.setAlpha(1);
   }
 

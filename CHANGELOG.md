@@ -1,5 +1,13 @@
 # Release history
 
+## 1.1.4
+
+2027-01-01 · Android TV 6.0+ · version code 52 · [Release](../../releases/tag/v1.1.4) · [Verification](docs/VERIFICATION.md#114-checks)
+
+- **Live video** · Fixed clipping along the left edge of the other games panel. The video keeps its aspect ratio beside the cards, even when the feed changes resolution.
+- **Other games** · Cards show both teams and their crests, with the score or start time between them. Upcoming games keep their start time when score delay is on. The panel offers a switch only for eligible live games.
+- **Playback controls** · Kept the scrollbar inside the feed list when switching sides. The three-second score strip fades in place. Pause and buffering messages stay clear of the cards, and closing the panel while paused restores the pause timer.
+
 ## 1.1.3
 
 2027-01-01 · Android TV 6.0+ · version code 51 · [Release](../../releases/tag/v1.1.3) · [Verification](docs/VERIFICATION.md#113-checks)

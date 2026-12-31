@@ -155,9 +155,11 @@ final class WatchRemote {
     }
     if (key == Key.UP || key == Key.DOWN) panel.move(key == Key.UP ? -1 : 1);
     else if (key == Key.OK) check.start(panel.selected(), p.game.rules);
-    else if (key == Key.BACK || repeat == 0 && (key == Key.LEFT || key == Key.RIGHT))
+    else if (key == Key.BACK || repeat == 0 && (key == Key.LEFT || key == Key.RIGHT)) {
       panel.toggle();
-    else if (key == Key.PAUSE) p.toggle();
+      if (p.paused) p.status();
+      else if (p.player == null && p.pending < 0) unavailable();
+    } else if (key == Key.PAUSE) p.toggle();
   }
 
   boolean input(KeyEvent event) {

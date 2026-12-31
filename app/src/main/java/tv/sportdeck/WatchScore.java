@@ -37,8 +37,6 @@ final class WatchScore {
     }
     float part = PlayerMotion.strip(at - start, animate);
     strip.setAlpha(part);
-    strip.setScaleX(.90f + .10f * part);
-    strip.setTranslationY(-strip.getHeight() * .22f * (1 - part));
     if (!animate) return;
     if (at - start < PlayerMotion.EDGE || until - at <= PlayerMotion.EDGE)
       strip.postOnAnimation(frame);
@@ -109,8 +107,6 @@ final class WatchScore {
     paint();
     if (repeat) {
       strip.setAlpha(1);
-      strip.setScaleX(1);
-      strip.setTranslationY(0);
       if (animate) ui.postDelayed(frame, PlayerMotion.STRIP - PlayerMotion.EDGE);
     } else frame();
     poll();
@@ -172,22 +168,14 @@ final class WatchScore {
   void paint() {
     if (stopped || SystemClock.elapsedRealtime() >= until) return;
     ui.removeCallbacks(refresh);
-    PlayerMotion.Score sample = session.display(session.current, System.currentTimeMillis());
+    CompanionScore row =
+        new CompanionScore(session, session.current, System.currentTimeMillis(), en);
     boolean hidden = session.viewer.protectedScore(match);
-    Match visible = sample == null ? null : sample.match;
-    String prefix = match.teamAt(0).abbr + "   ";
-    String score =
-        hidden
-            ? (en ? "Score hidden" : "防剧透")
-            : visible == null ? (en ? "Waiting for delay" : "等待延迟比分") : visible.displayScore();
-    String detail =
-        visible == null
-            ? ""
-            : "    "
-                + visible.status(en)
-                + "    "
-                + (en ? "Data  " : "数据  ")
-                + (sample.at > 0 ? Dates.format(sample.at, "HH:mm:ss") : "—");
+    int nameWidth = strip.getMaxWidth() / 6;
+    String prefix = team(row.left, nameWidth) + "   ";
+    String score = row.revealed ? row.center : row.status;
+    String detail = row.revealed ? "    " + row.status : "";
+    if (!row.updated.isEmpty()) detail += (en ? "    Data  " : "    数据  ") + row.updated;
     String calibration =
         hidden
             ? ""
@@ -197,8 +185,9 @@ final class WatchScore {
                 + " s    ← −1 s    → +1 s"
                 + (en ? "    ·    Check sync" : "    ·    请核对画面");
     SpannableString text =
-        new SpannableString(prefix + score + "   " + match.teamAt(1).abbr + detail + calibration);
-    if (visible != null && visible.scored())
+        new SpannableString(
+            prefix + score + "   " + team(row.right, nameWidth) + detail + calibration);
+    if (row.revealed && row.game.scored())
       text.setSpan(
           scoreFace,
           prefix.length(),
@@ -207,6 +196,11 @@ final class WatchScore {
     if (session.delay > 0 && !hidden) ui.postDelayed(refresh, 500);
     strip.setText(text);
     strip.setVisibility(View.VISIBLE);
+  }
+
+  private CharSequence team(String label, int width) {
+    return TextUtils.ellipsize(
+        TextFit.clean(label), strip.getPaint(), width, TextUtils.TruncateAt.END);
   }
 
   void hide() {

@@ -41,6 +41,13 @@ final class CompetitionMarks {
     return url;
   }
 
+  // Some scoreboards provide only the monochrome purple Premier League wordmark.
+  static Surface.ImageFit fit(League league, String url, boolean dark) {
+    return dark && league == League.PREMIER && url.equals(BASE + "/23.png")
+        ? Surface.ImageFit.WHITE_CREST
+        : Surface.ImageFit.CONTAIN;
+  }
+
   static String resource(String url) {
     if (url == null || !url.startsWith(BASE)) return null;
     if (url.equals(BASE + "-dark/96.png")) return "league_96_dark";

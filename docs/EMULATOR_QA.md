@@ -27,6 +27,8 @@ If the host connection drops, mark the route incomplete. Wait for instrumentatio
 | `fixtures` | Replay match, archive and playback failures inside Android. Require an assertion in every group and no exceptions. |
 | `matrix` | Enumerate seasons, metrics, champions and assets. Check seeded navigation, virtual clicks, identity, clipping, focus and profile returns. |
 | `outage` | Interrupt competition requests in the test process. Check offline classics, stale rows, retry messaging and reload of the same competition after recovery. |
+| [`player-panels`](#live-player-panels) | Inspect composited pixels and overlay text on a solid test frame in a regular window. |
+| [`native-player`](#live-player-panels) | Decode the local test clip in the protected player and verify layout, playback and key events without capturing the screen. |
 | `remote` | Send Android KeyEvents to the Activity. Verify selected objects on the main thread, page, metric, dialog contents, accessible labels and return positions. |
 | `tables` | Browse each current competition and metric, including NBA totals. Verify every page and linked row. Record empty tables separately. |
 | `history` | Compare desktop and Android query results. Render each page in Chinese/dark/normal and English/light/large. Check counts, selection, pagination and retry. |
@@ -77,6 +79,28 @@ Run `fixtures` and `editions` first. For `editions`, build instrumentation with 
 - In `editions` inspect `kickoff-*` for Modena vs Palermo at 18:55 before a 19:30 kickoff, records 12-3-3 and 12-5-1. Check one status line, button center y=644, favorite and playback states, rotation, reduced motion and overdue unconfirmed starts. Compare `seasons-*` at both sizes. In `Steals` press Up, Select, Right. Focus the first named season with Latest still checked. Down five times reaches page two. Back keeps the original season. Check cancellation, reselection and the 1961/62 → 1973/74 shortcut.
 - Recheck 29 competitions, 611 named seasons, 29 Latest entries and 2,420 season/metric combinations per language. Verify headings, menu footer, first and last pages, accessible labels, focus coordinates, knockout links and retry.
 
+## Live player panels
+
+Use the [emulator setup](DEVELOPMENT.md#android-tv-emulator) and the same verified app APK for both suites. Request each suite explicitly. The `remote` route named `Playback` exercises board actions and viewing preferences. Neither that route nor `--suite all` runs these two checks.
+
+```sh
+python3 tools/emulator_suite.py --build "$QA/player.apk" --player-ffmpeg ffmpeg
+python3 tools/emulator_suite.py --run "$QA/player.apk" --serial "$ANDROID_SERIAL" \
+  --suite player-panels --screens "$QA/panels"
+python3 tools/emulator_suite.py --run "$QA/player.apk" --serial "$ANDROID_SERIAL" \
+  --suite native-player
+```
+
+**Panel images.** `player-panels` draws a solid color directly into the player’s SurfaceView on the emulator. It samples the combined image, including the video layer. Inspect the saved images at 1920 × 1080 and repeat at 1280 × 720 with a separate output folder.
+
+1. In `en-dark-scores`, check the two 04:00 NBA fixtures with the lower card selected. Read Milwaukee at Atlanta and the Clippers at Cleveland in that order. Check both rounded left edges, both teams, tipoff time and date, and the full focus outline. The footer should offer Select and Close without a switch prompt for upcoming games. Compare Chinese and English in both themes. Dark runs animate and light runs use reduced motion.
+2. Check the panel during buffering and after a 16:9 to 4:3 source change. Keep the picture proportional and its right edge left of the cards. In `*-live`, verify football home first, NBA visitor first, the score and its data timestamp. Compare the English `*-delay` and `*-empty` views for one or zero other games. Check the score strip and pause message for clipped text or interference with other controls.
+3. Compare `*-feeds-left`, `*-feeds-right` and `*-feeds-list`. Inspect the last row of the 14-feed list, the scrollbar and retry text. After a failed switch the picker must remain usable. Rapid left and right docking must settle at the last requested edge.
+
+**Native playback.** `native-player` opens the generated clip in WatchActivity. Keep `FLAG_SECURE` enabled and omit `--screens`. Record the instrumentation result, including the first failing key and surface bounds on a timeout. From full screen, Right opens other games. Down selects the second game. OK on an upcoming game must keep the same game and advancing MediaPlayer. Up selects the first game and Left closes the panel. Repeat with rapid Left, Right, Left and close with Back. On a 16:9 display the open surface must end at or before 70.5% of screen width. Closing restores the full picture. Verify pause and resume, Down for the score strip, Right for delay, Up for feeds, both docking directions, Back to video and Back to Home.
+
+Keep image evidence and decoder results separate. These emulator runs leave live feed discovery, network buffering, audio sync and physical TV composition unverified.
+
 ## Direct and LAN updates
 
 1. Use a dedicated AVD without HTTP, global host or PAC proxy settings. Record version, installed SHA-256 and free space. Separate public network, LAN, fixture and hardware results.
@@ -107,6 +131,7 @@ Run `fixtures` and `editions` first. For `editions`, build instrumentation with 
 - [ ] Run `following,Picks,Demo,center`. Test management, feed, read state, paging, expiry, undo, unfollow, summaries, preferences and replay with two to four games. Play, pause, reset, seek and exit. Verify reminders inside the app.
 - [ ] Run `settings,Compact`. Test languages, system and explicit themes, all three effects levels, disabled animations, sizes, caches, live rules and every About page. Check cancellation for clearing, reset, install and update. Use disposable environments for destructive tests.
 - [ ] Run `Playback` and `outage`. Cover absent, pending, available and failed sources. Check timeouts, stale cache, cross-page callbacks and recovery. Distinguish empty results, unverified years and network errors. Check hidden scores in details, charts, alerts, history, side games and announcements. Scores embedded in video remain visible.
+- [ ] Run [`player-panels` and `native-player`](#live-player-panels) separately. Check both card edges on the synthetic frame and verify the video returns to full screen after rapid input on the secure player.
 - [ ] Cross-check Chinese and English, dark and light, normal and large text and reduced motion. Capture 720p and 1080p samples of long names, missing portraits, old crests, first and last pages and repeated theme switches. Check clipping, spacing, focus, contrast and wrong-season cache hits before and after loading.
 
 ## Historical coverage
