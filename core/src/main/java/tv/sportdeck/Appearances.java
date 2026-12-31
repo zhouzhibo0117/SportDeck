@@ -88,22 +88,44 @@ final class Appearances {
     }
   }
 
-  String contribution(String id, FieldList f, boolean en) {
-    List<String> items = new ArrayList<>();
-    if (minutes.containsKey(id)) items.add(minutes.get(id) + (en ? " min" : " 分钟"));
-    if (f != null && f.out.containsKey(id))
-      items.add((en ? "Off " : "离场 ") + FieldList.minute(f.out.get(id)));
+  static final class Fact {
+    final String text, kind;
+    final Icon icon;
+
+    Fact(String text, String kind, Icon icon) {
+      this.text = text;
+      this.kind = kind;
+      this.icon = icon;
+    }
+  }
+
+  List<Fact> contribution(String id, FieldList f, boolean en) {
+    List<Fact> items = new ArrayList<>();
     List<Event> list = events.get(id);
+    boolean red = f != null && f.dismissed.contains(id);
+    if (f != null && f.out.containsKey(id) && !red) {
+      String label = en ? "Subbed off" : "被换下";
+      items.add(new Fact(FieldList.minute(f.out.get(id)) + " " + label, "Substitution", Icon.DOWN));
+    }
+    if (f != null && f.in.containsKey(id) && f.in.get(id) > 0)
+      items.add(new Fact(FieldList.minute(f.in.get(id)) + (en ? " Subbed on" : " 替补登场"),
+          "Substitution", Icon.UP));
     if (list != null) {
-      for (Event e : list)
-        if (!e.type.startsWith("Shot") || list.size() == 1)
-          items.add(e.time + " " + EventNames.event(e.type, en));
+      for (Event e : list) {
+        if (e.type.startsWith("Shot") && list.size() > 1) continue;
+        boolean dismissed = e.type.contains("Red Card") || e.type.contains("Second Yellow");
+        Fact fact = new Fact(e.time + " " + EventNames.compact(e.type, en), e.type,
+            EventNames.mark(e.type));
+        if (dismissed) {
+          items.add(0, fact);
+          red = false;
+        } else items.add(fact);
+      }
     }
-    StringBuilder text = new StringBuilder();
-    for (String item : items) {
-      if (text.length() > 0) text.append("   ·   ");
-      text.append(item);
-    }
-    return text.toString();
+    if (red) items.add(0, new Fact(FieldList.minute(f.out.get(id)) +
+        (en ? " Sent off" : " 罚下"), "Red Card", Icon.CARD));
+    if (minutes.containsKey(id))
+      items.add(new Fact(minutes.get(id) + (en ? " min" : " 分钟"), "", Icon.TIMER));
+    return items;
   }
 }

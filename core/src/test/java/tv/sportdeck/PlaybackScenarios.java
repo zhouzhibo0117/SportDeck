@@ -29,6 +29,7 @@ final class PlaybackScenarios {
     feeds();
     companion();
     checks += new CompanionScenarios(this).run(canvas);
+    checks += new ViewingScenarios(this, canvas).run();
     return checks;
   }
 
@@ -220,6 +221,12 @@ final class PlaybackScenarios {
     d.studio.replay.elapsed = 200;
     d.studio.open(Studio.View.PLAY);
     clean(d, "hidden replay");
+    d.studio.replay.duration = 900000;
+    d.input(LEFT,at);
+    check(d.studio.replay.elapsed==0,"hidden replay avoids the event at 100 ms");
+    d.input(RIGHT,at);
+    check(d.studio.replay.elapsed==60000,"hidden replay moves by time, never by goal");
+    check(!d.studio.replay.canAdd(d,a), "never re-add an existing private track");
     d.studio.close();
     d.go(Deck.SECTIONS.indexOf(Deck.Page.DISCOVER), at);
     Match feature = d.discover.feature.game;

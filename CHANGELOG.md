@@ -1,5 +1,14 @@
 # Release history
 
+## 1.2.0-beta.1
+
+Private preview · version code 29 · [Implementation and verification](docs/BETA.md)
+
+- Live video shows team crests, a separate delay adjustment row and aligned feed identifiers. Multiview shows destination slots. Parallel replays hide scoring cues for protected games.
+- The date picker follows weekdays. Search separates shortcuts from results. Following shows the scope of temporary selections and the type of each alert.
+- Match analysis highlights qualification, substitutions, shots, scoring runs and lineups. Rankings label visible groups. Profiles distinguish full seasons, team splits and award years.
+- Settings show cache limits, service states and the effects of rule changes. In-app highlights and the notes command use the same bilingual text. The stable update channel stays disabled in the Beta.
+
 ## 1.1.4
 
 2027-01-01 · Android TV 6.0+ · version code 52 · [Release](../../releases/tag/v1.1.4) · [Verification](docs/VERIFICATION.md#114-checks)

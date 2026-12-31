@@ -6,6 +6,14 @@ The directional pad, **OK** and **Back** cover every main task. The highlight sh
 
 Lower-right captions show for one second and fade over 250 ms. The remote guide stays at the lower left. The page count appears beside profile tabs, the playback icon beside the replay clock and **Stats delayed** beside the game tabs when an earlier snapshot is still on screen.
 
+## Private preview 1.2.0-beta.1
+
+- In **Games**, the day grid starts on Monday. Select **Full month** separately. Counts and stars reflect loaded games. When placing a game in multiview, the miniature highlights the destination and any slot being swapped.
+- During video playback, **Up** opens the feed chooser. The left column keeps source identifiers in place. Focus a feed for measured start time, if available. The score strip expands during delay adjustment. A delayed score can stay blank until a suitable sample arrives.
+- In **Parallel matchday**, the preview distinguishes the fictional demo from games you choose. With a protected game, scoring marks and the next scorer disappear. **Left/Right** move one minute instead of seeking a scoring event.
+- In **Following**, use the filter controls above saved items. In **Discover**, the watched action can be undone. On a player’s season table, check the grouping and the per-game or totals heading before comparing splits.
+- In a match, open **Insights** and press **OK** for definitions. The lineup time picker can jump to the previous or next recorded change.
+
 ## Navigation and focus
 
 - The outline follows the next keypress. A tinted tab and a short line mark the current page when focus is elsewhere. The line follows tab changes unless motion is reduced.

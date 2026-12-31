@@ -38,6 +38,12 @@ final class StatGaps {
     return new StatGaps(p.metric, delta, index);
   }
 
+  String delta(int index) {
+    BigDecimal amount = deltas[index];
+    if (amount.signum() == 0) return "=";
+    return (amount.signum() > 0 ? "← " : "→ ") + amount.abs().stripTrailingZeros().toPlainString();
+  }
+
   String note(boolean left, boolean en) {
     boolean nba = deltas.length == 6;
     String[] names =

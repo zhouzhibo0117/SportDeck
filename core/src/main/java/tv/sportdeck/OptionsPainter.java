@@ -111,7 +111,7 @@ final class OptionsPainter extends Painter {
       String note = item.note(d);
       heading(
           confirm ? Icon.BACK : item.icon,
-          confirm ? service.version(d) + t(" → 内置规则", " → Built-in rules") : item.title(d),
+          item.title(d),
           139,
           note.isEmpty() ? y : y - 20,
           720,
@@ -121,7 +121,8 @@ final class OptionsPainter extends Painter {
           !layout
               && !service.open
               && (item == ViewerOptions.THEME || item == ViewerOptions.EFFECTS);
-      if (!note.isEmpty())
+      if (item == ViewerOptions.CACHE) d.cache.bars(this, 139, y + 22, 1100);
+      else if (!note.isEmpty())
         text(
             note,
             139,

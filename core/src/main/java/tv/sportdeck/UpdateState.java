@@ -48,6 +48,7 @@ final class UpdateState {
   private long speed;
   private int eta;
   private boolean delta;
+  private long expires;
   private String address = "", pin = "";
 
   boolean canReceive() {
@@ -67,9 +68,19 @@ final class UpdateState {
 
   void address(int id, String host, String key) {
     if (active(id) && phase == LISTENING) {
+      expires = System.nanoTime() + UpdateLan.WINDOW_SECONDS * 1_000_000_000L;
       address = host;
       pin = key;
     }
+  }
+
+  int secondsLeft() {
+    if (phase != LISTENING || pin.isEmpty()) return 0;
+    return (int) Math.max(0, (expires - System.nanoTime() + 999_999_999L) / 1_000_000_000L);
+  }
+
+  String pairingCode() {
+    return secondsLeft() > 0 ? pin : "";
   }
 
   void receiving(int id, AppRelease next) {
@@ -300,9 +311,13 @@ final class UpdateState {
     if (isolated) return d.tr("仅通过 Beta 安装包更新", "Update using a Beta APK");
     if (phase == AVAILABLE) return d.tr(release.zh, release.en);
     if (phase == LISTENING)
-      return pin.isEmpty()
+      return pairingCode().isEmpty()
           ? ""
-          : d.tr("配对码  ", "Code  ") + pin + d.tr("   ·   2 分钟有效", "   ·   2 min");
+          : d.tr("配对码  ", "Code  ")
+              + pin
+              + d.tr("   ·   剩余 ", "   ·   ")
+              + secondsLeft()
+              + d.tr(" 秒", " s left");
     if (phase == LAN_RETRY) return d.tr("按返回键退出", "Press Back to exit");
     if (phase == PAUSED) return d.tr("可继续下载", "Resume when ready");
     if (phase == READY) return d.tr("请在电视上确认安装", "Confirm the installation on TV");

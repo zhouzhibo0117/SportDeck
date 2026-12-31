@@ -1,11 +1,7 @@
 package tv.sportdeck;
 
 import android.app.Activity;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.os.*;
-import android.text.*;
-import android.text.style.MetricAffectingSpan;
 import android.view.*;
 import android.widget.*;
 import java.io.*;
@@ -13,8 +9,8 @@ import java.util.concurrent.*;
 
 /** Score overlay with the provider clock. */
 final class WatchScore {
-  private final TextView strip;
-  private final MetricAffectingSpan scoreFace;
+  private final StripView strip;
+  private boolean adjusting;
   private final Activity owner;
   private final boolean en;
   private final Handler ui = new Handler(Looper.getMainLooper());
@@ -50,27 +46,11 @@ final class WatchScore {
     fetched = session.current.at;
     owner = context;
     en = english;
-    strip = new TextView(context);
-    BoardFonts fonts = BoardFonts.get(context.getAssets());
-    fonts.apply(strip, TypeStyle.BODY);
-    scoreFace = fonts.span(TypeStyle.STAT);
+    strip = new StripView(context);
     int h = context.getResources().getDisplayMetrics().heightPixels;
-    int w = context.getResources().getDisplayMetrics().widthPixels;
-    strip.setTextColor(Color.WHITE);
-    strip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, h * .026f);
-    strip.setGravity(Gravity.CENTER);
-    strip.setMaxLines(3);
-    strip.setEllipsize(TextUtils.TruncateAt.END);
-    strip.setPadding(h / 24, h / 60, h / 24, h / 60);
-    strip.setMaxWidth((int) (w * .82f));
-    GradientDrawable background = new GradientDrawable();
-    background.setColor(0xe6172436);
-    background.setCornerRadius(h / 44);
-    strip.setBackground(background);
     FrameLayout.LayoutParams box =
         new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
     box.topMargin = h / 14;
-    strip.setVisibility(View.GONE);
     root.addView(strip, box);
     schedule();
   }
@@ -91,10 +71,15 @@ final class WatchScore {
 
   void adjust(int step) {
     session.adjust(step, System.currentTimeMillis());
-    show();
+    open(true);
   }
 
   void show() {
+    open(false);
+  }
+
+  private void open(boolean editing) {
+    adjusting = editing;
     if (match == null || stopped) return;
     long now = SystemClock.elapsedRealtime();
     boolean repeat = until > now;
@@ -168,39 +153,8 @@ final class WatchScore {
   void paint() {
     if (stopped || SystemClock.elapsedRealtime() >= until) return;
     ui.removeCallbacks(refresh);
-    CompanionScore row =
-        new CompanionScore(session, session.current, System.currentTimeMillis(), en);
-    boolean hidden = session.viewer.protectedScore(match);
-    int nameWidth = strip.getMaxWidth() / 6;
-    String prefix = team(row.left, nameWidth) + "   ";
-    String score = row.revealed ? row.center : row.status;
-    String detail = row.revealed ? "    " + row.status : "";
-    if (!row.updated.isEmpty()) detail += (en ? "    Data  " : "    数据  ") + row.updated;
-    String calibration =
-        hidden
-            ? ""
-            : "\n"
-                + (en ? "Delay  " : "比分延迟  ")
-                + session.delay
-                + " s    ← −1 s    → +1 s"
-                + (en ? "    ·    Check sync" : "    ·    请核对画面");
-    SpannableString text =
-        new SpannableString(
-            prefix + score + "   " + team(row.right, nameWidth) + detail + calibration);
-    if (row.revealed && row.game.scored())
-      text.setSpan(
-          scoreFace,
-          prefix.length(),
-          prefix.length() + score.length(),
-          Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-    if (session.delay > 0 && !hidden) ui.postDelayed(refresh, 500);
-    strip.setText(text);
-    strip.setVisibility(View.VISIBLE);
-  }
-
-  private CharSequence team(String label, int width) {
-    return TextUtils.ellipsize(
-        TextFit.clean(label), strip.getPaint(), width, TextUtils.TruncateAt.END);
+    strip.show(new ScoreStrip(session, en, System.currentTimeMillis(), adjusting));
+    if (session.delay > 0 && !session.viewer.protectedScore(match)) ui.postDelayed(refresh, 500);
   }
 
   void hide() {
@@ -209,7 +163,7 @@ final class WatchScore {
     ui.removeCallbacks(hide);
     ui.removeCallbacks(frame);
     strip.removeCallbacks(frame);
-    strip.setVisibility(View.GONE);
+    strip.hide();
   }
 
   void stop() {
@@ -218,5 +172,6 @@ final class WatchScore {
     ui.removeCallbacks(hide);
     worker.shutdownNow();
     hide();
+    strip.release();
   }
 }

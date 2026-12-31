@@ -79,11 +79,11 @@ final class MatchExtras {
       }
       Qualification q = Qualification.forGame(d, m);
       if (!q.line().isEmpty())
-        u.info(
+        u.row(
             Icon.BRACKET,
             q.line(),
             q.reason.isEmpty() ? m.context.label(d.english) : q.reason,
-            m.displayScore());
+            m.displayScore(), null).aside = MatchVisuals.qualification(q);
       Match.Detail v = d.boards.details(m);
       if (v == null && s.data != null) v = d.library.playback.detail(m, s.data.detail);
       if (v == null && s.data != null && s.data.detail != null && !s.error)

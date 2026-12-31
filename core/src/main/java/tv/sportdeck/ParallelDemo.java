@@ -102,16 +102,20 @@ final class ParallelDemo {
 
   static void options(Studio u) {
     u.action(
-        Icon.PLAY,
-        u.t("一键演示 · 末轮争冠", "Play demo · Final-day title race"),
-        u.t("模拟四队，从第 82 分钟开始", "4 fictional teams · Starts at 82′"),
-        () -> launch(u, sample()));
+                Icon.PLAY,
+                u.t("一键演示 · 末轮争冠", "Play demo · Final-day title race"),
+                u.t("模拟四队，从第 82 分钟开始", "4 fictional teams · Starts at 82′"),
+                () -> launch(u, sample()))
+            .aside =
+        ReplayPanels::demo;
     ParallelDay auto = loaded(u.d);
     if (auto != null)
       u.action(
-          Icon.HISTORY,
-          u.t("自动同步同日比赛", "Replay two games from one day"),
-          u.t("同一赛事的两场比赛", "Two games from the same competition"),
-          () -> launch(u, auto));
+                  Icon.HISTORY,
+                  u.t("自动同步同日比赛", "Replay two games from one day"),
+                  u.t("同一赛事的两场比赛", "Two games from the same competition"),
+                  () -> launch(u, auto))
+              .aside =
+          p -> ReplayPanels.slots(p, auto, true);
   }
 }

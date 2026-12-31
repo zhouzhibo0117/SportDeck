@@ -183,6 +183,7 @@ public final class EmulatorSuite extends Instrumentation {
   private void fixtures() {
     DesktopSurface canvas = new DesktopSurface();
     record("Match insights", () -> new MatchExtrasScenarios().run(canvas));
+    record("Season and profile visuals", () -> new DataVisualScenarios().run(canvas));
     record("viewer", () -> new ViewerScenarios().run());
     record("navigation", () -> new NavigationScenarios().run());
     record("home", () -> new HomeScenarios().run(canvas));

@@ -51,6 +51,7 @@ final class AwardsPainter extends Painter {
     int total = a.rows.size();
     if (total == 0)
       empty(
+          Icon.CUP,
           t("该赛季暂无奖项记录", "No awards available for this season"),
           t("确定选择其他赛季", "OK to choose another season"),
           960,
@@ -93,7 +94,8 @@ final class AwardsPainter extends Painter {
       if (title) badge(who.team, 719, cy, dim);
       else {
         ViewerType.player(this, who.league, who.player, 719, cy, dim);
-        right(who.team.name(en), 1715, cy, 458, size - 3, muted);
+        badge(who.team, 1293, cy, dim - 5);
+        teamLabel(who.team.name(en), 1340, cy, 377, size - 3, muted);
       }
     }
     boolean archive = !row.local.isEmpty();

@@ -45,8 +45,7 @@ final class CareerPlot extends Painter {
         selected.label
             + "    "
             + (e.person() ? (en ? selected.team : selected.zh) : e.name(en))
-            + "   ·   "
-            + selected.competition,
+            + CareerVisuals.suffix(selected.competition, en),
         1781,
         472,
         1071,

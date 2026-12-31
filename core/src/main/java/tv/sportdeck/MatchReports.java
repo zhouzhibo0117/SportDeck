@@ -92,17 +92,18 @@ final class MatchReports {
             t("淘汰赛对阵", "Knockout bracket"),
             (m.context.label(d.english) + "   " + m.context.seriesLabel(m, d.english)).trim(),
             () -> ui.competitions.bracket(m.league, m));
+      int standings = ui.rows.size();
       if (!m.league.knockoutOnly())
         for (int i = 0; i < 2; i++) {
           Subject club = new Subject(m.league, m.teamAt(i), null);
-          action(
+          ui.action(
               Icon.PODIUM,
               t("晋级形势  ·  ", "Standings  ·  ") + club.name(d.english),
               t("当前赛季 · 关联场次", "Current season · Related games"),
-              () -> ui.competitions.race(club));
+              () -> ui.competitions.race(club)).visual = MatchVisuals.race(m.teamAt(i));
         }
       int manage = ui.rows.size();
-      if (s.opening == Match.State.FINAL)
+      if (s.opening == Match.State.FINAL && (ui.replay.index(m.key)>=0 || ui.replay.canAdd(d,m)))
         action(
             Icon.HISTORY,
             ui.replay.index(m.key) >= 0
@@ -146,6 +147,8 @@ final class MatchReports {
             j < format
                 ? (s.opening == Match.State.FINAL ? t("复盘", "Recap") : t("本场", "Game"))
                 : j < manage ? t("赛制", "Format") : t("管理", "Manage");
+      for (int j = standings; j < manage; j++)
+        ui.rows.get(j).section = t("晋级形势", "Standings");
       return;
     }
     if (detail == null) {
@@ -170,12 +173,7 @@ final class MatchReports {
                 ui.rebuild();
               });
         }
-        for (Analysis.Record r : a.meetings)
-          info(
-              Icon.HISTORY,
-              r.title,
-              Dates.full(r.date, d.english),
-              d.library.playback.hideMeeting(r) ? t("已隐藏", "Hidden") : r.detail);
+        for (Analysis.Record r : a.meetings) MatchVisuals.meeting(ui, m, r);
         if (a.meetings.isEmpty())
           info(Icon.INFO, t("暂无交锋记录", "No head-to-head record"), "ESPN", "");
         if (!a.availability.isEmpty()) {
@@ -229,11 +227,17 @@ final class MatchReports {
         break;
       case UNITS:
         ui.title = t("五人组", "Five-player lineups");
-        ui.caption = t("按共同上场时间排序", "Sorted by time together");
+        if (a.units.isEmpty()) {
+          ui.tip = "";
+          info(Icon.INFO, t("暂无轮换数据", "No rotation data"), "", "");
+          break;
+        }
+        ui.caption = t("按共同时间排序 · 标出同队上一组的变化", "By time · Changes vs previous unit for team");
         ui.tip = t("左右切换五人组和个人", "Left / right · Units or players");
-        if (!a.units.isEmpty() && s.option == 1) {
-          ui.title = t("个人在场表现", "On / off court");
-          ui.caption = t("左为在场净胜分，右为离场净胜分", "Point differential · On / off court");
+        if (s.option == 1) {
+          ui.title = t("在场与离场", "On / off court");
+          ui.caption = t("球员在场和离场时的球队净胜分", "Team point differential with and without player");
+          int[] span = {1};
           for (int slot = 0; slot < 2; slot++) {
             int side = m.sideAt(slot);
             Match.Team team = m.team(side);
@@ -248,25 +252,22 @@ final class MatchReports {
               Subject subject = new Subject(m.league, team, player);
               String minutes =
                   String.format(Locale.US, "%d:%02d", millis / 60000, millis / 1000 % 60);
-              String values =
-                  String.format(
-                      Locale.US,
-                      t("在 %+d   离 %+d", "On %+d  Off %+d"),
-                      net,
-                      team.score - m.team(1 - side).score - net);
-              ui.row(
+              String values = String.format(
+                  Locale.US, t("在 %+d   离 %+d", "On %+d  Off %+d"),
+                  net, team.score - m.team(1 - side).score - net);
+              Row row = ui.row(
                           Icon.JERSEY,
                           player.en,
                           team.name(d.english) + "   ·   " + minutes,
                           values,
-                          () -> ui.person(subject))
-                      .subject =
-                  subject;
+                          () -> ui.person(subject));
+              row.subject = subject;
+              row.visual = MatchVisuals.onOff(m, player, side, minutes, net, span);
             }
           }
           break;
         }
-        if (a.units.isEmpty()) info(Icon.INFO, t("暂无轮换数据", "No rotation data"), "", "");
+        ReportEffects.Lineup[] prior = new ReportEffects.Lineup[2];
         for (Rotation.Unit u : a.units) {
           StringBuilder first = new StringBuilder(), last = new StringBuilder();
           for (int i = 0; i < 5; i++) {
@@ -274,7 +275,7 @@ final class MatchReports {
             if (line.length() > 0) line.append("  ·  ");
             line.append(a.names.get(u.ids[i]));
           }
-          ui.row(
+          Row row = ui.row(
                       Icon.PEOPLE,
                       m.team(u.side).scoreLabel(d.english) + "   " + first,
                       last.toString(),
@@ -284,9 +285,10 @@ final class MatchReports {
                           u.millis / 60000,
                           u.millis / 1000 % 60,
                           u.net),
-                      null)
-                  .unit =
-              u;
+                      null);
+          row.unit = u;
+          prior[u.side] = new ReportEffects.Lineup(u, prior[u.side]);
+          row.visual = MatchVisuals.unit(m, detail, prior[u.side]);
         }
         break;
       default:
@@ -316,7 +318,7 @@ final class MatchReports {
         if (shot.bucket == s.interval) {
           Row entry =
               ui.row(
-                  Icon.TARGET,
+                  EventNames.mark(shot.kind),
                   shot.player.isEmpty() ? m.team(shot.side).name(d.english) : shot.player,
                   shot.minute + "′   " + EventNames.event(shot.kind, d.english),
                   a.attempts.contains(shot)
@@ -331,11 +333,14 @@ final class MatchReports {
     if (s.option == 1) {
       ui.caption = t("点球大战", "Shootout");
       boolean steps = PlayPanel.ordered(a.shootout);
+      if (a.shootout.isEmpty())
+        info(Icon.BALL, t("暂无点球大战记录", "No shootout kicks recorded"), "", "");
       for (int k = 0; k < a.shootout.size(); k++) {
         Analysis.Play p = a.shootout.get(k);
         String team = m.team(p.side).name(d.english);
         if (steps && k > s.cursor) {
           info(Icon.BALL, team, t("第 " + (k + 1) + " 罚", "Kick " + (k + 1)), "—");
+          MatchVisuals.kick(ui, m, p, k, true, false);
           continue;
         }
         info(
@@ -343,6 +348,7 @@ final class MatchReports {
             p.player.isEmpty() ? team : p.player,
             team + "  ·  " + (p.points > 0 ? t("命中", "Scored") : t("未进", "Missed")),
             steps ? m.displayScore(p) : "");
+        MatchVisuals.kick(ui, m, p, k, steps, true);
       }
       return;
     }
@@ -364,7 +370,7 @@ final class MatchReports {
       int[] sh = a.shots[i], co = a.corners[i];
       if (sh[0] + sh[1] + co[0] + co[1] == 0) continue;
       final int bucket = i;
-      ui.row(
+      Row row = ui.row(
                   Icon.CLOCK,
                   (i * 5)
                       + "′ – "
@@ -380,9 +386,9 @@ final class MatchReports {
                         s.option = s.cursor;
                         s.cursor = 0;
                         ui.rebuild();
-                      })
-              .bucket =
-          i;
+                      });
+      row.bucket = i;
+      row.visual = MatchVisuals.interval(m, a, row);
     }
   }
 
@@ -391,6 +397,7 @@ final class MatchReports {
     ui.tip = t("左右切换节次和攻势", "Left / right · Period or run");
     if (s.option == Math.max(4, m.period) + 2) {
       ui.caption = t("单节内连续得分  ·  至少 6 分", "Unanswered runs of 6+ in one period");
+      int[] peak = {1};
       for (int end = a.plays.size() - 1; end >= 0; ) {
         int begin = end;
         Analysis.Play last = a.plays.get(end);
@@ -409,8 +416,10 @@ final class MatchReports {
               m.team(last.side).name(d.english) + "   " + points + "–0",
               period + "   " + first.clock + "  –  " + last.clock,
               m.displayScore(last));
-          ui.rows.get(ui.rows.size() - 1).play = last;
-          ui.rows.get(ui.rows.size() - 1).first = first;
+          Row row = ui.rows.get(ui.rows.size() - 1);
+          row.play = last;
+          row.first = first;
+          row.visual = MatchVisuals.run(m, row, points, peak);
         }
         end = begin - 1;
       }
@@ -434,7 +443,7 @@ final class MatchReports {
               + "  ·  "
               + (p.points == 0 ? t("比分调整", "Correction") : "+" + p.points),
           m.displayScore(p));
-      ui.rows.get(ui.rows.size() - 1).play = p;
+      MatchVisuals.score(ui.rows.get(ui.rows.size() - 1), m, p, clock, false);
     }
   }
 

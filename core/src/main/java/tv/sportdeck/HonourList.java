@@ -127,7 +127,7 @@ final class HonourList {
     Archive.Award a = group.get(0);
     String value = RecordPainter.awardName(a, d.english, grouped);
     if (grouped) return value + " × " + count(group);
-    return date(a, d.english) + "  " + value + "  " + a.side(d.english);
+    return date(a, d.english) + "  " + value + "  " + CareerVisuals.side(d, e, a);
   }
 
   boolean input(Deck d, Deck.Key key) {
@@ -178,6 +178,8 @@ final class HonourList {
         grouped
             ? RecordPainter.awardName(first, d.english, true)
             : target.isEmpty() ? d.tr("未标年份", "Undated") : target;
+    if (grouped && e.person()) title += first.competition.isEmpty()
+        ? d.tr(" · 个人奖项", " · Individual") : d.tr(" · 球队冠军", " · Team title");
     d.menu.start(Icon.CUP, title + "   ·   " + count(records));
     d.menu.yearAwards = true;
     for (Archive.Award a : records) {
@@ -196,11 +198,15 @@ final class HonourList {
                     if (!e.person()) Championship.open(d, e, a);
                   })
               .award(a);
-      String side = a.side(d.english);
+      String side = CareerVisuals.side(d, e, a);
       item.detail(side.isEmpty() ? (grouped ? name : date) : side);
       if (!e.person() && Championship.subject(d, e, a) != null)
         item.value(d.tr("夺冠回顾", "Title history"));
-      if (e.person())
+      if (grouped && e.person()) {
+        Match.Team team = CareerVisuals.honourTeam(d.catalog, e, a);
+        item.team(team);
+        item.visual = CareerVisuals.awardYear(date, side, team);
+      } else if (e.person())
         item.value(personal ? d.tr("个人奖项", "Individual") : d.tr("球队冠军", "Team title"));
       if (a == (grouped && chosen.contains(selectedEdition) ? selectedEdition : first))
         d.menu.cursor = d.menu.items.size() - 1;

@@ -12,6 +12,7 @@ final class DesktopSurface implements Surface {
   static int frames, labelsDrawn;
   final AndroidSurface out = new AndroidSurface(null, fonts);
   private final Picture picture = new Picture();
+  final java.util.List<String> crests = new ArrayList<>();
   final Set<String> labels = new HashSet<>(),
       requested = new HashSet<>(),
       unavailable = new HashSet<>();
@@ -84,6 +85,7 @@ final class DesktopSurface implements Surface {
     picture.endRecording();
     out.start(picture.beginRecording(1920, 1080), null, false);
     textBounds.text.clear();
+    crests.clear();
     textBounds.boxes.clear();
     menuOpen = menu;
     focusCount = 0;
@@ -184,6 +186,7 @@ final class DesktopSurface implements Surface {
   }
 
   public boolean image(String url, float x, float y, float w, float h, ImageFit fit) {
+    if (fit.crest()) crests.add(url);
     if (!url.isEmpty()) requested.add(url);
     return false;
   }

@@ -2,6 +2,17 @@
 
 Use a dedicated Android TV emulator. Keep one input driver per AVD. Record the installed APK hash, version, resolution, language, theme, text size, animation settings and data timestamp. Save the first failure and screenshots in a separate directory for each build and route. See [verification records](VERIFICATION.md), the [remote guide](REMOTE.md) and [seven identity checks](IDENTITY_QA.md).
 
+## 1.2.0 Beta 1 review
+
+Use the [69 items](BETA.md) as a route index. For this preview, set both `SPORTDECK_CRESTS` and `SPORTDECK_BETA_PRIZES` to the verified packs before building. The `crests` suite expects all 70 prize resources. Retain each installer digest alongside its own screenshots. Repeat the following on the final build.
+
+- **Video and multiview** · In `player-panels`, open the four-feed picker with Q⑤ and M⑥. Rebind to 14 feeds, scroll to M13, change sides, check both edges, text layout and current feed. Inspect the score strip before and after delay adjustment. Run `native-player` with the silent clip. Check filled, empty and swapped slots, director pause and Back.
+- **Dates and replay** · Check months beginning Sunday and Monday, February in a leap year, full month, unloaded dates and week boundaries. Add two and then three completed matches, try an ineligible live game, and enable spoiler protection. Check the timeline, preview, temporary standings, focus names and one-minute steps.
+- **Match detail** · Reverse home and away. Inspect the advancing team, penalty misses, an untaken attempt, substitutions and cards. Compare no attempts with no makes, missing positions, identical clocks, plus/minus signs, first lineup, empty rotation and partial opponent history.
+- **Search and following** · Send Left 32 ms after entering Find, before any screenshot delay. Require an unchanged destination and selection, no header focus or reversal and an exact final outline. Repeat at All competitions. Check shortcuts versus results, no match, failed request and recovery. Mark a classic watched and undo. Check competition and round scopes, hidden scores, player filters, alerts over the bottom row and Back.
+- **Stats and profiles** · Include mixed groups, the last page of a conference, large type, a transferred player with splits, unknown IDs, missing portrait, a partial comparison and a title with no opponent data. Check both languages and themes with reduced motion.
+- **Settings** · Inspect network states, independent cache limits and rule reset with and without changes. Match the in-app changelog to `python3 tools/harness.py notes`. Exercise LAN countdown only with test data in the renderer. Verify Beta has no install permission.
+
 ## Running the suites
 
 Follow [development setup](DEVELOPMENT.md#android-tv-emulator) for SDK, JSON dependencies and signing. Start a dedicated API 29+ Android TV AVD, preferably API 36. Set `ANDROID_SERIAL` to that emulator, `APK` to the signed build matching the checkout and `QA` to a fresh private output directory. Keep signing files, caches, screenshots, responses and test packages outside the source tree. Never point the emulator scripts at a household TV.

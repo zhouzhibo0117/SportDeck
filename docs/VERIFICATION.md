@@ -1,5 +1,17 @@
 # Release verification
 
+## 1.2.0 Beta 1
+
+This private Android TV build implements [69 review items](BETA.md). The 64,407,383-byte signed APK has SHA-256 `8e83e4185c3b5a864a2e45af956e97442ba1a428fc20412cc85834aad7b18e82`. Four dedicated TV emulators read back that digest from the installed Beta. The stable package on the primary AVD retained its original digest.
+
+- The desktop harness passed 87,680 checks. The [identity replay](IDENTITY_QA.md) matched nine 1.1.4 baselines across 152,296 references and 418,273 width checks. Some labels still use an ellipsis. The comparison does not validate every historical or linguistic choice.
+- The emulator exercised 29 competitions, 640 season choices including Latest, 2,420 season and metric combinations and 1,484 title-to-profile round trips. The history replay returned 119,288 rows across 2,331 queries, with 230 empty and six unavailable. The draw replay included 4,678 Champions League games. The online run made 89 queries across 621 pages. Four empty tables covered goals and assists for the 2027 Asian Cup and 2028 European qualifiers.
+- All 53 standard remote paths passed with 1,945 key events across three groups, including the repeated 16-route segment. A 32 ms Find test exposed a false alarm from comparing an in-flight outline with a settled frame. The corrected test checks the destination, selected row, visible outline and movement before and after each key. It then requires an exact final rectangle.
+- The focus checks passed with normal motion, reduced motion and system animations disabled. Three rapid-navigation runs per mode gave median run p95 dispatch times of 2.92, 2.51 and 2.53 ms and frame times of 19.63, 19.49 and 19.09 ms respectively. Frames over 16.67 ms numbered 208/214, 181/183 and 181/183. No missing frame callbacks were reported. The slowest run reached a frame p95 of 50.6 ms. Concurrent emulators and host load affect these timings. They cannot establish physical TV frame rates.
+- The four language and theme pairs passed player overlays, feed changes, both docks, score delay and list-edge checks. A local silent clip covered 18 native playback key events. Live source reliability, audio sync and physical TV decoders remain untested.
+- An early build omitted the optional award images. The final offline run checked all 70 reviewed assets in two sizes and both themes, 3,374 NBA season and theme combinations and Hornets transparency. Cold-cache badge tests covered 12,812 loads and all 30 Discover classics without app image requests. The 602 season references without a verified badge remain a data limitation. Remote portraits still depend on the provider.
+- The local review pairs 122 before-and-after examples across 69 items, including explicitly simulated pairing and live video states. Screenshots and private APKs stay outside the source archive. No public release or physical TV installation was made.
+
 ## 1.1.4 checks
 
 2027-01-01 · Android TV · version code 52 · [Files and signature](#release-files)

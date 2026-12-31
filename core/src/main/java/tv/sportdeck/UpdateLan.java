@@ -10,6 +10,8 @@ import java.util.*;
  * the pinned update key and Android signer.
  */
 final class UpdateLan {
+  static final int WINDOW_SECONDS = 120;
+
   interface Receiver {
     void listening(String address, String code);
 
@@ -64,7 +66,7 @@ final class UpdateLan {
       server = socket;
       if (stopped) throw new InterruptedIOException();
       receiver.listening(address.getHostAddress() + ":" + socket.getLocalPort(), pin);
-      long end = System.nanoTime() + 120000000000L;
+      long end = System.nanoTime() + WINDOW_SECONDS * 1_000_000_000L;
       int attempts = 0;
       while (!stopped && attempts < 5 && System.nanoTime() < end) {
         job.check();

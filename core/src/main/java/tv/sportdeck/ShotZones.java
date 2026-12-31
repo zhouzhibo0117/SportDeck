@@ -95,6 +95,7 @@ final class ShotZones implements MatchExtras.Page {
   String stat(int side, int zone, boolean en) {
     int n = shots[side][zone];
     if (n == 0) {
+      if (mapped[side] > 0 && missing[side] > 0) return en ? "0 mapped" : "有坐标 0 次";
       if (mapped[side] > 0 || total[side] == 0 && missing[side] == 0)
         return en ? "0 shots" : "0 次出手";
       return missing[side] > 0 ? (en ? "Unmapped" : "无坐标") : (en ? "Unknown" : "未知");
@@ -123,7 +124,9 @@ final class ShotZones implements MatchExtras.Page {
               + game.team(b).scoreLabel(en)
               + "   "
               + stat(b, z, en);
-      u.row(Icon.TARGET, name(z, en), text, "", null).bucket = z;
+      Studio.Row row = u.row(Icon.TARGET, name(z, en), text, "", null);
+      row.bucket = z;
+      row.visual = MatchVisuals.zone(this, z, row.name);
     }
     for (int slot = 0; slot < 2; slot++) {
       int i = game.sideAt(slot);
@@ -134,8 +137,31 @@ final class ShotZones implements MatchExtras.Page {
               + (mapped[i] + missing[i] == 0 && total[i] < 0 ? "—" : missing[i]);
       if (outside[i] > 0)
         text += u.t("   ·   图外或超远 ", "   ·   Outside chart / heaves ") + outside[i];
-      u.info(Icon.INFO, game.team(i).name(en), text, "");
+      u.row(Icon.INFO, game.team(i).name(en), text, "", null).visual = coverage(i);
     }
+  }
+
+  private SemanticRow coverage(int side) {
+    return (p, x, y, w, h, active) -> {
+      float cy = y + h / 2;
+      p.badge(game.team(side), x + 59, cy, 58);
+      p.teamLabel(game.team(side).name(p.en), x + 107, cy, w - 720, 28, p.ink);
+      boolean known = mapped[side] + missing[side] + outside[side] > 0 || total[side] >= 0;
+      int columns = game.nba() ? 3 : 2;
+      float step = 597f / columns;
+      for (int col = 0; col < columns; col++) {
+        float border = x + w - 609 + col * step;
+        float cx = border + step / 2;
+        p.s.line(border, y + 20, border, y + h - 20, 2, p.soft);
+        String label = col == 0 ? p.t("有坐标", "Mapped")
+            : col == 1 ? p.t("无坐标", "Unmapped") : p.t("图外或超远", "Outside / heaves");
+        int count = col == 0 ? mapped[side] : col == 1 ? missing[side] : outside[side];
+        p.mid(label, cx, cy - 18, 183, 22, p.muted);
+        p.mid(known ? Integer.toString(count) : "—", cx, cy + 17, 160, 28,
+            count == 0 ? p.muted : col == 0 ? p.ink : p.orange);
+      }
+      return true;
+    };
   }
 
   public boolean preview(ExtraPainter painter, Studio.Row row) {

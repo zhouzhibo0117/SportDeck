@@ -41,7 +41,6 @@ final class Studio {
     REPLAY,
     PLAY
   }
-
   static final class Screen {
     final View view;
     Screen parent;
@@ -66,11 +65,12 @@ final class Studio {
       this.view = view;
     }
   }
-
   static final class Row {
     final Icon icon;
     final String name, note, value;
     String spokenNote;
+    SemanticRow visual;
+    SemanticAside aside;
     final Runnable select;
     Match game;
     Subject subject;
@@ -299,10 +299,10 @@ final class Studio {
     }
     if (atRoot() && tools.moveOnHome(key, now)) return;
     if (replaying()) {
-      if (key == LEFT || key == RIGHT) replay.step(key == LEFT ? -1 : 1);
+      if (key == LEFT || key == RIGHT) replay.move(d, key == LEFT ? -1 : 1);
       if (key == OK || key == PAUSE) replay.play(now);
       if (key == UP) replay.reset();
-      if (key == DOWN && replay.canRank()) replay.showPoints = !replay.showPoints;
+      if (key == DOWN && replay.canRank() && !replay.masked(d)) replay.showPoints = !replay.showPoints;
       return;
     }
     int dx = key == RIGHT ? 1 : key == LEFT ? -1 : 0;
@@ -315,6 +315,11 @@ final class Studio {
     if (dx != 0 && screen.view == View.FIND && screen.cursor == 0 && !personal.shelf.isEmpty()) {
       if (personal.shelf.size() == 1) return;
       screen.option = Deck.wrap(screen.option + dx, personal.shelf.size());
+      rebuild();
+      return;
+    }
+    if (dx != 0 && screen.view == View.FOLLOW && screen.cursor == 0) {
+      personal.tool = Deck.wrap(personal.tool + dx, 3);
       rebuild();
       return;
     }
@@ -455,6 +460,7 @@ final class Studio {
     else if (s.query != null && s.data == null) info(Icon.SYNC, t("正在读取", "Loading"), "ESPN", "");
     if (rows.isEmpty() && !replaying())
       info(Icon.INFO, t("暂无记录", "No records"), t("返回选择其他内容", "Go back to choose another view"), "");
+    if (s.view == View.SEARCH && s.error && s.query != null && rows.size() > 2) rows.add(1, rows.remove(rows.size() - 1));
     if (prior != null && s.view == View.SEARCH) directory.restore(prior);
     if (prior != null && s.view == View.UPDATES && prior.game != null) {
       for (int i = 0; i < rows.size(); i++) {
@@ -474,16 +480,7 @@ final class Studio {
   }
 
   void addReplay(Match m) {
-    boolean removed = replay.index(m.key) >= 0;
-    boolean success = replay.toggle(m, d.boards.details(m));
-    d.message(
-        success
-            ? (removed ? t("已移除", "Removed") : t("已加入平行比赛日", "Added to parallel matchday"))
-            : replay.games.size() == 4
-                ? t("最多四场", "Four-game limit")
-                : t("得分记录不完整", "Incomplete scoring record"),
-        System.currentTimeMillis());
-    rebuild();
+    tools.addReplay(m);
   }
 
   void team(Subject item, int year) {

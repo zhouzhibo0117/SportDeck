@@ -117,6 +117,19 @@ final class ParallelDay {
     return -1;
   }
 
+  boolean canAdd(Deck d, Match m) {
+    return m != null
+        && m.state == Match.State.FINAL
+        && index(m.key) < 0
+        && games.size() < 4
+        && !ViewerPlayback.hidden(d, m);
+  }
+
+  boolean masked(Deck d) {
+    for (Track track : games) if (ViewerPlayback.hidden(d, track.game)) return true;
+    return false;
+  }
+
   boolean toggle(Match m, Match.Detail detail) {
     int i = index(m.key);
     if (i >= 0) games.remove(i);
@@ -159,6 +172,16 @@ final class ParallelDay {
       moments.add(duration);
       owners.add(null);
     }
+  }
+
+  void move(Deck d, int direction) {
+    if (!masked(d)) {
+      step(direction);
+      return;
+    }
+    playing = false;
+    cursor = -1;
+    elapsed = Math.max(0, Math.min(duration, elapsed + direction * 60000));
   }
 
   void step(int direction) {

@@ -98,7 +98,8 @@ final class SquadPainter extends Painter {
         s.box(624, y, 1196, h - 10, 18, soft);
         if (list) ring(624, y, 1196, h - 10, 18);
       } else if (i % book.size() != 0) s.line(644, y - 5, 1800, y - 5, 1, soft);
-      playerPortrait(book.league, p, 671, cy, h == 75 ? 55 : 71);
+      if (history) playerPortrait(book.league, p, 671, cy, h == 75 ? 55 : 71);
+      else PlayerVisuals.roster(this, book.league, p, 671, cy, h == 75 ? 55 : 71);
       playerLabel(p.en, 729, cy, all ? (history ? 440 : 355) : 500, h == 75 ? 29 : 34, LEFT);
       if (!history) mid(p.number.isEmpty() ? "–" : p.number, all ? 1140 : 1280, cy, 78, 27, muted);
       String pos = p.position;

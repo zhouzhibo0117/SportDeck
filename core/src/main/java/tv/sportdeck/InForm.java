@@ -283,7 +283,12 @@ final class InForm {
   String label(int i) {
     if (i < 0) return d.tr("刷新推荐", "Refresh picks");
     Pick p = picks[i];
-    if (p == null || ViewerPlayback.hidden(d, p.game)) return d.tr("防剧透 · 已隐藏", "Spoilers hidden");
+    if (p == null || ViewerPlayback.hidden(d, p.game)) {
+      String hidden = d.tr("防剧透 · 已隐藏", "Spoilers hidden");
+      return p != null && p.who.player == null
+          ? hidden + "  " + Dates.full(p.game.start, d.english) + "  " + d.studio.pair(p.game)
+          : hidden;
+    }
     return p.who.name(d.english)
         + "  "
         + p.who.meta(d.english)

@@ -49,11 +49,11 @@ final class ExtraPainter extends Painter {
       int i = zones.game.sideAt(slot);
       String name = (slot == 0 ? "●  " : "■  ") + zones.game.team(i).scoreLabel(en);
       String stat = z < 0 ? "" + zones.mapped[i] : zones.stat(i, z, en);
-      mid(name + "   " + stat, 413, 815 + 58 * slot, 530, 28, GameChart.team(this, slot));
+      mid(name + "   " + stat, 413, 798 + 46 * slot, 530, 28, GameChart.team(this, slot));
     }
     if (!zones.dots.isEmpty()) {
       String label = nba ? t("外圈表示命中", "Ring = made") : t("外圈表示进球", "Ring = goal");
-      mid(label, 413, 925, 520, 23, muted);
+      mid(label, 413, 892, 520, 23, muted);
     } else {
       s.box(208, 572, 410, 63, 19, card);
       mid(t("暂无有效坐标", "No mapped attempts"), 413, 604, 393, 28, ink);

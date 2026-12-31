@@ -219,14 +219,15 @@ final class BracketView {
                       ? game.context.seriesLabel(game, english)
                       : game.status(english);
           if (only) detail = resultLabel(game, english);
-          ui.row(
+          Row row = ui.row(
                       game.nba() ? Icon.BASKETBALL : Icon.BALL,
                       ui.pair(game),
                       round + "   ·   " + date + "   ·   " + detail,
                       game.scored() ? game.displayScore() : Dates.format(game.start, "HH:mm"),
-                      only ? null : () -> d.visit(game))
-                  .game =
-              game;
+                      only ? null : () -> d.visit(game));
+          row.game = game;
+          row.visual = KnockoutVisuals.result(game, graph.byGame.get(game.key), date, round,
+              row.value, !only);
         }
       }
       if (ui.rows.size() == 2 && mode != GAMES && !incomplete())

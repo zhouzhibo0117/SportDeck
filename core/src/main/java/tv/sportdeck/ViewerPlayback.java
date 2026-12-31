@@ -250,28 +250,36 @@ final class ViewerPlayback {
     d.menu.start(Icon.SCREEN, d.tr("观赛设置", "Viewing options"));
     if (m != null) {
       boolean hidden = p.protectedScore(m);
-      d.menu
-          .add(
-              Icon.SHIELD,
-              hidden ? d.tr("只揭晓这场", "Reveal this game") : d.tr("本场防剧透", "Hide this game’s score"),
-              () -> {
-                p.protect(m);
-                p.apply(d);
-              })
-          .detail(m.teamAt(0).name(d.english) + " · " + m.teamAt(1).name(d.english));
+      QuickMenu.Choice shield =
+          d.menu
+              .add(
+                  Icon.SHIELD,
+                  d.tr("本场防剧透", "Hide this game’s score"),
+                  () -> {
+                    p.protect(m);
+                    p.apply(d);
+                  })
+              .detail(
+                  hidden
+                      ? d.tr("关闭后只揭晓这场比分", "Turn off to reveal this game only")
+                      : m.teamAt(0).name(d.english) + " · " + m.teamAt(1).name(d.english))
+              .value(d.studio.on(hidden));
+      ViewingRows.toggle(shield, hidden);
     }
     long at = System.currentTimeMillis();
     boolean active = p.eveningStart == Studio.evening(at)[0];
-    d.menu
-        .add(
-            Icon.CLOCK,
-            d.tr("今晚防剧透", "Hide tonight’s scores"),
-            () -> {
-              p.tonight(at);
-              p.apply(d);
-            })
-        .detail(d.tr("当地开赛时间 18:00 至次日 12:00", "Local starts from 6 pm to noon the next day"))
-        .value(d.studio.on(active));
+    QuickMenu.Choice tonight =
+        d.menu
+            .add(
+                Icon.SHIELD,
+                d.tr("今晚防剧透", "Hide tonight’s scores"),
+                () -> {
+                  p.tonight(at);
+                  p.apply(d);
+                })
+            .detail(d.tr("当地开赛时间 18:00 至次日 12:00", "Local starts from 6 pm to noon the next day"))
+            .value(d.studio.on(active));
+    ViewingRows.toggle(tonight, active);
     d.menu
         .add(Icon.TIMER, d.tr("比分延迟", "Score delay"), () -> p.delayMenu(d, 0))
         .detail(d.tr("同步延后比分、动态和提醒", "Also delays the activity log and alerts"))
@@ -309,17 +317,19 @@ final class ViewerPlayback {
           fine
               ? (value < 0 ? "−1 s" : "+1 s")
               : value == 0 ? d.tr("不延迟", "No delay") : value + " s";
-      d.menu
-          .add(
-              Icon.TIMER,
-              title,
-              () -> {
-                delay = Deck.clamp(fine ? delay + value : value, 121);
-                apply(d);
-                if (fine) delayMenu(d, index);
-              })
-          .current(!fine && delay == value)
-          .detail(fine ? d.tr("微调 · 0 到 120 秒", "Fine tune · 0 to 120 seconds") : "");
+      QuickMenu.Choice preset =
+          d.menu
+              .add(
+                  Icon.TIMER,
+                  title,
+                  () -> {
+                    delay = Deck.clamp(fine ? delay + value : value, 121);
+                    apply(d);
+                    if (fine) delayMenu(d, index);
+                  })
+              .current(!fine && delay == value)
+              .detail(fine ? d.tr("微调 · 0 到 120 秒", "Fine tune · 0–120 s") : "");
+      ViewingRows.delay(preset, fine ? Deck.clamp(delay + value, 121) : value);
     }
     d.menu.cursor = cursor;
   }
@@ -336,7 +346,7 @@ final class ViewerPlayback {
       final int n = i;
       d.menu
           .add(
-              Icon.LIVE,
+              n == QUALITY ? Icon.SCREEN : n == STABLE ? Icon.PULSE : Icon.TIMER,
               strategyName(d, n),
               () -> {
                 mode = n;
@@ -369,18 +379,19 @@ final class ViewerPlayback {
     for (int i = 0; i < labels.length; i++) {
       final int n = i;
       boolean active = i == 6 ? quiet : (alerts & (1 << i)) != 0;
-      d.menu
-          .add(
-              Icon.BELL,
-              labels[i],
-              () -> {
-                if (n == 6) quiet = !quiet;
-                else alerts ^= 1 << n;
-                d.changed = true;
-                alertMenu(d, n);
-              })
-          .value(d.studio.on(active))
-          .current(active);
+      QuickMenu.Choice event =
+          d.menu
+              .add(
+                  i == 6 ? Icon.PAUSE : MomentBanner.icon(1 << i),
+                  labels[i],
+                  () -> {
+                    if (n == 6) quiet = !quiet;
+                    else alerts ^= 1 << n;
+                    d.changed = true;
+                    alertMenu(d, n);
+                  })
+              .value(d.studio.on(active));
+      ViewingRows.toggle(event, active);
     }
     d.menu.cursor = cursor;
   }

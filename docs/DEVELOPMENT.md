@@ -12,7 +12,7 @@ Run `./gradlew --configure-on-demand :core:check` for core tests or `./gradlew :
 
 ### SDK harness
 
-This branch builds **SportDeck** (`tv.sportdeck.live`). The application budget is 1,664 KiB plus the offline crest allowance. Signed stable builds require the complete pack and stay within the 64 MiB update limit. See [signing and release](#release-checklist) for the release workflow.
+This branch builds **SportDeck Beta** (`tv.sportdeck.live.beta`) in `dist/beta/`. Keep its signing key separate from the stable one. Run `python3 tools/harness.py notes` to print the bilingual highlights shared with the About page. The application budget is 1,664 KiB plus the offline crest allowance. Signed stable builds require the complete pack and stay within the 64 MiB update limit. See [signing and release](#release-checklist) for the release workflow.
 
 The harness runs without a Gradle download. Install Python 3.9 or newer. The desktop suite uses JSON-java 20250107, which the commands below fetch and verify. Run them from the repository root on Linux or WSL.
 

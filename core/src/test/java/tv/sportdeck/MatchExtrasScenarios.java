@@ -200,8 +200,8 @@ final class MatchExtrasScenarios {
       new DeckPainter(canvas, d, System.currentTimeMillis() + 1000).draw();
       check(
           canvas.labels.contains("Luis Díaz")
-              && canvas.labels.stream()
-                  .anyMatch(x -> x.contains("41") && x.contains(en ? "Goal" : "进球")),
+              && canvas.labels.contains(en ? "41 min" : "41 分钟")
+              && canvas.labels.contains(en ? "13′ Goal" : "13′ 进球"),
           "shirt presents minutes and goal after dwell " + canvas.labels);
       canvas.textBounds.check(445, 538);
     }
@@ -217,6 +217,17 @@ final class MatchExtrasScenarios {
     check(d.studio.rows.size() == rows + 1 && d.studio.caption.contains("17′"), "17th minute");
     press(d, RIGHT);
     check(d.studio.caption.contains("18′"), "step one minute");
+    FieldView timeline = (FieldView) d.studio.screen.extra;
+    check(timeline.changes.size() == 2 && !timeline.changes.contains(0), "changes skip kickoff");
+    check(d.studio.selected().aside != null, "timeline preview");
+    press(d, DOWN, OK);
+    check(d.studio.caption.contains("37′") && d.studio.screen.cursor == 0, "jump to dismissal");
+    press(d, DOWN, OK);
+    check(d.studio.caption.contains("18′"), "jump to substitution");
+    press(d, OK);
+    check(d.menu.items.get(18).icon == Icon.SWAP && d.menu.items.get(37).icon == Icon.CARD,
+        "time picker marks substitutions and red cards");
+    press(d, BACK);
     press(d, BACK);
     events.getJSONObject(2).getJSONObject("clock").remove("displayValue");
     Match.Detail invalid =
@@ -266,6 +277,8 @@ final class MatchExtrasScenarios {
             && blank.stat(1, 0, true).equals("Unmapped")
             && blank.missing[1] == 4,
         "zero vs unmapped");
+    blank.mapped[1] = 1;
+    check(blank.stat(1, 0, true).equals("0 mapped"), "partial locations cannot rule out attempts");
   }
 
   private void qualification() throws Exception {
@@ -275,10 +288,12 @@ final class MatchExtrasScenarios {
     CenterScenarios source = new CenterScenarios(t);
     Match pens = source.game("ucl", League.CHAMPIONS);
     Qualification q = Qualification.forGame(d, pens);
-    check(q.winner.equals(pens.home.id) && q.score.contains("4–3"), "deciding shootout");
+    check(q.winner.equals(pens.home.id) && q.score.contains("4–3") && q.beneficiary == pens.sideAt(0),
+        "deciding shootout beside home team");
     Match nba = source.game("playoffs", League.NBA);
     q = Qualification.forGame(d, nba);
-    check(q.line().contains("Series 3–2") && q.line().contains("match point"), "NBA away first");
+    check(q.seriesTarget == 4 && q.line().contains("Series 3–2") && q.line().contains("match point")
+        && q.beneficiary == nba.sideAt(0), "NBA away first");
     Match oldNba =
         game(
             League.NBA,
@@ -288,7 +303,9 @@ final class MatchExtrasScenarios {
             team("1", 4),
             team("2", 5),
             new GameInfo(1999, "east-first-round", 0, 2, 2, "", ""));
-    check(Qualification.forGame(d, oldNba).outlook.contains("Both"), "historical best of five");
+    check(Qualification.forGame(d, oldNba).outlook.contains("Both")
+        && Qualification.forGame(d, oldNba).beneficiary == -1
+        && Qualification.forGame(d, oldNba).seriesTarget == 3, "historical best of five");
     for (int year : new int[] {2020, 2021, 0}) {
       Match first =
           game(
@@ -325,7 +342,82 @@ final class MatchExtrasScenarios {
     }
   }
 
+  private void meetings(DesktopSurface canvas) throws Exception {
+    TestData t = new TestData();
+    Deck d = t.deck;
+    d.english = true;
+    for (String id : new String[] {"401910132", "401884700"}) {
+      t.choose(id);
+      Match m = d.hero();
+      // Feed order and historical home team both change. Keep the same team on the left.
+      for (int host = 0; host < 2; host++) {
+        JSONArray competitors = new JSONArray();
+        for (int side : new int[] {1, 0})
+          competitors.put(new JSONObject()
+              .put("team", new JSONObject().put("id", m.team(side).id))
+              .put("homeAway", side == host ? "home" : "away").put("score", 3 - side));
+        JSONObject prior = new JSONObject()
+            .put("date", "2023-11-12T06:00:00Z")
+            .put("id", "987654321").put("competitors", competitors)
+            .put("statusType", new JSONObject().put("completed", true));
+        JSONArray series = new JSONArray().put(new JSONObject()
+            .put("events", new JSONArray().put(prior).put(prior)));
+        Match.Detail detail = new Match.Detail(m.key, t.now);
+        detail.analysis.parse(new JSONObject().put("seasonseries", series), m, detail);
+        check(detail.analysis.meetings.size() == 1, "one meeting per previous event");
+        Analysis.Record meeting = detail.analysis.meetings.get(0);
+        check(meeting.side == host, "home team joined by ID");
+        d.studio.rows.clear();
+        MatchVisuals.meeting(d.studio, m, meeting);
+        Studio.Row row = d.studio.rows.get(0);
+        canvas.beginFrame(false);
+        canvas.labels.clear();
+        row.visual.draw(new ExtraPainter(canvas, d, t.now), 784, 145, 1046, 99, true);
+        canvas.textBounds.check(145, 245);
+        check(canvas.labels.contains(m.nba() ? "2 – 3" : "3 – 2")
+            && canvas.labels.contains(m.nba() ? "Loss" : "Win")
+            && canvas.labels.contains(host == m.sideAt(0) ? "Home" : "Away"),
+            "stable meeting perspective " + canvas.labels);
+      }
+    }
+    d.library.playback.tonight(t.now);
+    d.studio.rows.clear();
+    MatchVisuals.meeting(d.studio, d.hero(), new Analysis.Record(0, t.now, "Title", "3 – 2"));
+    Studio.Row hidden = d.studio.rows.get(0);
+    check(hidden.value.equals("Hidden") && hidden.name.equals(Dates.full(t.now, true)),
+        "protected encounter contains only its date");
+  }
+
+  private void rateMenu(DesktopSurface canvas) throws Exception {
+    for (String id : new String[] {"401910132", "401884700"}) {
+      TestData t = new TestData();
+      t.choose(id);
+      Deck d = t.deck;
+      press(d, OK, RIGHT, RIGHT, RIGHT);
+      for (boolean en : new boolean[] {true, false}) {
+        d.english = en;
+        d.browse.large = true;
+        new DeckPainter(canvas, d, t.now).draw();
+        canvas.textBounds.check(443, 955);
+        check(!canvas.textBounds.text.toString().contains("0.44"), "formulas stay in definitions");
+        press(d, OK);
+        check(d.menu.readOnly && d.menu.items.size() == 6, "definitions for all metrics");
+        if (d.current().nba())
+          check(d.menu.items.get(4).detail.contains("0.44"), "estimated possessions definition");
+        press(d, BACK);
+        check(d.tab == 3 && d.extra == 0 && !d.menu.active(), "Back returns to comparisons");
+        canvas.beginFrame(false);
+        new DetailPainter(canvas, d, t.now).draw(new Match(d.current(), false));
+        check(Collections.frequency(canvas.textBounds.text, en ? "Score hidden" : "比分已隐藏") == 1
+            && Collections.frequency(canvas.textBounds.text, en ? "Reveal options" : "揭晓选项") == 1,
+            "one concealed score and one guarded reveal action");
+      }
+    }
+  }
+
   int run(DesktopSurface canvas) throws Exception {
+    meetings(canvas);
+    rateMenu(canvas);
     plot(canvas);
     overtime();
     field(canvas);

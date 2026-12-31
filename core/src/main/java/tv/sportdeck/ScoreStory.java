@@ -170,7 +170,9 @@ final class ScoreStory {
             String who = p.player.isEmpty() ? game.team(p.side).name(d.english) : p.player;
             String detail = game.team(p.side).scoreLabel(d.english) + "   +" + p.points;
             if (!game.nba()) detail += "   ·   " + EventNames.event(p.label, d.english);
-            u.row(Icon.PULSE, clock(p) + "   " + who, detail, game.displayScore(p), null).play = p;
+            Studio.Row row =
+                u.row(Icon.PULSE, clock(p) + "   " + who, detail, game.displayScore(p), null);
+            MatchVisuals.score(row, game, p, clock(p), true);
           }
         },
         selected - first);

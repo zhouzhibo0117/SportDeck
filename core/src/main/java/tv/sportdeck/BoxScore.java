@@ -223,21 +223,28 @@ final class BoxScore extends Painter {
         s.box(110, y - 31, 1700, 62, 17, blend(card, blue, .14f));
         ring(110, y - 29, 1700, 58, 15);
       }
-      mid(p.number, 144, y, 62, 23, muted);
-      playerLabel(p.en, 192, y, first - 214, d.pick == i % PLAYER_ROWS ? 30 : 27, LEFT);
+      boolean selected = d.pick == i % PLAYER_ROWS;
+      int tone = GameChart.bySide(this, game, side);
+      if (nba && !p.number.isEmpty())
+        s.box(121, y - 20, 52, 40, 12, blend(card, team.color, dark ? .32f : .14f));
+      mid(p.number, 147, y, 48, 23, nba ? ink : muted);
+      float start = 192;
+      if (nba && selected && s.measure(p.en, ViewerType.size(d, 30), true) < first - 280
+          && portrait(game.league, p, 216, y, 49) == Portrait.READY) start += 64;
+      playerLabel(p.en, start, y, first - 22 - start, selected ? 30 : 27, LEFT);
       for (int j = 0; j < headers.length; j++) {
         if (missing(p, order[j])) {
           mid("—", first + (j + .5f) * step, y, step - 8, 24, blend(card, muted, .68f));
           continue;
         }
         String value = shooting ? made(p.stats[order[j]]) : p.stats[order[j]];
-        mid(
-            value,
-            first + (j + .5f) * step,
-            y,
-            step - 8,
-            26,
-            order[j] == 0 ? GameChart.bySide(this, game, side) : ink);
+        int column = order[j];
+        float cx = first + (j + .5f) * step;
+        boolean key = !nba && (column == 0 || column == 6 || column == 7);
+        if (key && value.matches("[1-9][0-9]*")) {
+          int color = column == 0 ? tone : EventNames.tint(this, column == 6 ? "Yellow" : "Red");
+          centered(column == 0 ? Icon.BALL : Icon.CARD, value, cx, y, step - 8, 26, color);
+        } else mid(value, cx, y, step - 8, 26, key ? muted : column == 0 ? tone : ink);
       }
     }
   }

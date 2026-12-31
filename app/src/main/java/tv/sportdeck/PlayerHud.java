@@ -16,6 +16,7 @@ final class PlayerHud {
   final FeedMotion motion;
   private final BoardFonts fonts;
   private VideoSelection selection;
+  private String[] identifiers;
   private final WatchSession session;
   private final boolean en, dark;
   private final int w, h;
@@ -28,7 +29,7 @@ final class PlayerHud {
   private final Runnable timer = this::clock;
   private boolean showClock;
   private final GradientDrawable[] normal, active;
-  private final TextView[] rows, details, marks;
+  private final TextView[] rows, details, marks, numbers;
   private int highlighted, playing;
   private final Runnable refresh =
       () -> {
@@ -92,6 +93,7 @@ final class PlayerHud {
     rows = new TextView[7];
     details = new TextView[rows.length];
     marks = new TextView[rows.length];
+    numbers = new TextView[rows.length];
     normal = new GradientDrawable[rows.length];
     active = new GradientDrawable[rows.length];
     bar = new View(activity);
@@ -114,7 +116,11 @@ final class PlayerHud {
       line.setOrientation(LinearLayout.HORIZONTAL);
       TextView marker = marks[i] = text(.023f, ink, true);
       marker.setGravity(Gravity.CENTER);
-      line.addView(marker, new LinearLayout.LayoutParams(w / 41, -1));
+      line.addView(marker, new LinearLayout.LayoutParams(w / 47, -1));
+      TextView number = numbers[i] = text(.026f, ink, true);
+      number.setGravity(Gravity.CENTER);
+      number.setPadding(0, 0, w / 145, 0);
+      line.addView(number, new LinearLayout.LayoutParams(w / 25, -1));
       line.addView(row, new LinearLayout.LayoutParams(0, -1, 1f));
       TextView detail = text(.023f, ink, false);
       detail.setPadding(0, 0, w / 76, 0);
@@ -123,6 +129,7 @@ final class PlayerHud {
       entries.addView(line, box);
       rows[i] = row;
     }
+    measureIdentifiers();
     hint = text(.0205f, dark ? 0xffc3d3eb : 0xff42546b, false);
     motion = new FeedMotion(this, picker, marks, details, hint, animated);
     hint.setMaxLines(2);
@@ -146,10 +153,28 @@ final class PlayerHud {
     }
   }
 
+  // Circled digits often use a wider fallback font on TVs. Keep one aligned column even
+  // when scrolling past the widest identifier, or rebinding the chooser to another game.
+  private void measureIdentifiers() {
+    identifiers = new String[selection.labels.size()];
+    TextView number = numbers[0];
+    int width = w / 25;
+    for (int i = 0; i < identifiers.length; i++) {
+      String id = identifiers[i] = FeedExperience.identifier(selection.labels.get(i), i);
+      float length = android.text.Layout.getDesiredWidth(id, number.getPaint());
+      width = Math.max(width, (int) Math.ceil(length) + number.getPaddingRight() + w / 160);
+    }
+    for (TextView cell : numbers) {
+      cell.getLayoutParams().width = width;
+      cell.requestLayout();
+    }
+  }
+
   void bind(VideoSelection feeds, LiveTuning urls) {
     close();
     hide();
     selection = feeds;
+    measureIdentifiers();
     tuning = urls;
     int track = (h / 15 + 2 * (h / 210)) * rows.length;
     bar.getLayoutParams().height = Math.max(h / 27, track * 7 / feeds.labels.size());
@@ -332,7 +357,7 @@ final class PlayerHud {
     int count = selection.labels.size();
     int offset = VideoSelection.firstVisible(selected, count);
     boolean outside = current >= 0 && (current < offset || current >= offset + rows.length);
-    String suffix = outside ? "     ✓  " + selection.name(current, en) : "";
+    String suffix = outside ? "     ▶  " + identifiers[current] : "";
     title.setText(
         (en ? "Live feeds" : "切换信号")
             + (count > 7 ? "    " + (selected + 1) + " / " + count : "")
@@ -350,10 +375,11 @@ final class PlayerHud {
       int index = i + offset;
       TextView row = rows[i];
       boolean focus = selected == index;
-      String name =
-          session.viewer.feeds.name(
-              session.current.match.key, selection.labels.get(index), en, now);
-      row.setText(name);
+      String label = selection.labels.get(index);
+      String game = session.current.match.key;
+      numbers[i].setText(identifiers[index]);
+      row.setText(session.viewer.feeds.summary(game, label, en, now, focus));
+      row.setContentDescription(session.viewer.feeds.name(game, label, en, now));
       marks[i].setText(current == index ? (pauseStart >= 0 ? "Ⅱ" : "▶") : "");
       boolean missing = selection.unavailable(index, now);
       details[i].setText(
@@ -366,6 +392,7 @@ final class PlayerHud {
       row.setTextColor(focus == dark ? 0xff101c2e : 0xfff7faff);
       details[i].setTextColor(row.getCurrentTextColor());
       marks[i].setTextColor(row.getCurrentTextColor());
+      numbers[i].setTextColor(focus == dark ? 0xff0c568b : 0xffa2deff);
       row.setAlpha(missing && !focus ? .72f : 1f);
       View box = (View) row.getParent();
       boolean edge = i == 0 && offset > 0 || i == rows.length - 1 && offset + rows.length < count;

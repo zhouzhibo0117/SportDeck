@@ -77,15 +77,10 @@ final class StudioPainter extends Painter {
           muted);
     } else if (screen.view == View.FIND) {
       left(t("球队、球员和比赛", "Teams, players and games"), 88, 269, 655, 29, muted);
+    } else if (screen.view == View.SEARCH) {
+      FindPanels.filters(this, ui.personal.searchCounts, screen.option, screen.error);
     } else left(rows.caption(), 88, 278, 666, 29, muted);
-    if (screen.view == View.UNITS)
-      right(
-          screen.option == 1 ? t("在场 / 离场", "On / Off") : t("时间    净胜", "Time    +/-"),
-          1810,
-          121,
-          456,
-          20,
-          muted);
+    if (screen.view == View.UNITS) MatchVisuals.unitHeader(this, screen.option == 1);
     int begin = screen.cursor / 7 * 7;
     right(
         (begin / 7 + 1) + "  /  " + Math.max(1, (ui.rows.size() + 6) / 7),
@@ -99,7 +94,9 @@ final class StudioPainter extends Painter {
     rows.draw(begin, filtered);
     footer(
         ui.tip.isEmpty() ? Icon.INFO : Icon.LEFTRIGHT,
-        ui.tip.isEmpty() ? "" : filtered ? t("切换节次", "Change period") : ui.tip,
+        ui.tip.isEmpty() || screen.view == View.FOLLOW && screen.cursor == 0
+            ? ""
+            : filtered ? t("切换节次", "Change period") : ui.tip,
         ui.rows.size() > 1 ? hint(Icon.UPDOWN, "选择", "Select") : null,
         horizontalHint(),
         screen.bracket != null && screen.bracket.mode != BracketView.GAMES && ui.rows.size() > 7
@@ -110,6 +107,8 @@ final class StudioPainter extends Painter {
   }
 
   private Hint horizontalHint() {
+    if (screen.view == View.FOLLOW && screen.cursor == 0)
+      return hint(Icon.LEFTRIGHT, "选择操作", "Choose tool");
     if (screen.view == View.FIND && screen.cursor == 0 && !ui.personal.shelf.isEmpty())
       return ui.personal.shelf.size() > 1 ? hint(Icon.LEFTRIGHT, "最近浏览", "Recent") : null;
     if (screen.bracket != null && screen.bracket.mode != BracketView.GAMES)
@@ -131,6 +130,7 @@ final class StudioPainter extends Painter {
   }
 
   private void feature(Row row) {
+    if (row != null && row.aside != null && row.aside.draw(this)) return;
     if (screen.view == View.COMPARE && screen.query instanceof PlayerCompare.Pair) {
       new ComparisonPanel(s, d, now).draw(screen);
       return;
@@ -149,9 +149,7 @@ final class StudioPainter extends Painter {
     }
     if (screen.extra != null && screen.extra.preview(new ExtraPainter(s, d, now), row)) return;
     if (screen.view == View.TONIGHT && (row == null || row.game == null)) {
-      Icon.CLOCK.draw(s, 413, 497, 93, blue);
-      mid(ui.caption, 413, 643, 572, 34, ink);
-      mid(ui.coverage(), 413, 737, 558, 27, muted);
+      FindPanels.evening(this, screen.window);
       return;
     }
 
@@ -276,19 +274,19 @@ final class StudioPainter extends Painter {
     left(
         "●  " + screen.game.teamAt(0).scoreLabel(en) + "   " + count[0],
         136,
-        859,
+        843,
         224,
         26,
         GameChart.team(this, 0));
     right(
         "■  " + screen.game.teamAt(1).scoreLabel(en) + "   " + count[1],
         690,
-        859,
+        843,
         224,
         26,
         GameChart.team(this, 1));
-    mid(t("有坐标", "Mapped"), 413, 859, 160, 22, muted);
-    mid(t("外圈表示进球", "Ring = goal"), 413, 910, 520, 23, muted);
+    mid(t("有坐标", "Mapped"), 413, 843, 160, 22, muted);
+    mid(t("外圈表示进球", "Ring = goal"), 413, 883, 520, 23, muted);
   }
 
   private void parallel() {
@@ -302,9 +300,7 @@ final class StudioPainter extends Painter {
         730,
         49,
         ink);
-    boolean protectedGame = false;
-    for (ParallelDay.Track t : day.games)
-      if (ViewerPlayback.hidden(d, t.game)) protectedGame = true;
+    boolean protectedGame = day.masked(d);
     boolean projected = !protectedGame && day.showPoints && day.canRank();
     if (projected) {
       s.box(844, 147, 445, 67, 13, blend(card, orange, .16f));
@@ -351,7 +347,7 @@ final class StudioPainter extends Painter {
       for (ParallelDay.Points p : ranking) {
         s.box(88, cy - 32, 1742, 65, 16, card);
         badge(p.team, 146, cy, 48);
-        left(p.team.name(en), 223, cy, 705, 30, ink);
+        ReplayTicks.teamTracks(this, day, p.team, cy);
         right(day.change(ranking, before, p.team.id, en), 1042, cy, 115, 27, blue);
         right(p.scored + " / " + p.allowed, 1350, cy, 235, 30, ink);
         right(String.format(Locale.US, "%+d", p.differential()), 1555, cy, 140, 30, ink);
@@ -363,15 +359,16 @@ final class StudioPainter extends Painter {
         ParallelDay.Track track = day.games.get(i);
         Match m = track.game;
         int[] score = day.score(track);
-        float x = 88 + i % 2 * 888, y = 258 + i / 2 * 318;
+        float x = 88 + i % 2 * 888, y = (day.games.size() <= 2 ? 412 : 258) + i / 2 * 318;
         panelBox(x, y, 852, 292, 32);
+        ReplayTicks.marker(this, i, x + 50, y + 44);
         boolean protectedScore = ViewerPlayback.hidden(d, m);
         String clock = protectedScore ? t("防剧透", "Score hidden") : day.displayClock(track, en);
         left(
             (day.demo ? t("末轮", "Final day") : m.league.label(en)) + "   ·   " + clock,
-            x + 37,
+            x + 90,
             y + 44,
-            495,
+            455,
             26,
             muted);
         right(
@@ -388,13 +385,11 @@ final class StudioPainter extends Painter {
           right(protectedScore ? "–" : "" + score[m.sideAt(side)], x + 807, cy, 135, 55, ink);
         }
       }
-    if (!protectedGame) new ReplayTicks(s, d, now).draw(day);
-    s.box(89, 913, 1740, 8, 4, soft);
-    if (day.duration > 0) s.box(89, 913, 1740f * day.elapsed / day.duration, 8, 4, blue);
+    new ReplayTicks(s, d, now).draw(day, protectedGame);
     footer(
         day.playing ? Icon.PLAY : Icon.PAUSE,
         day.playing ? t("播放中", "Playing") : t("已暂停", "Paused"),
-        hint(Icon.LEFTRIGHT, "得分节点", "Scoring play"),
+        protectedGame ? hint(Icon.LEFTRIGHT, "前后一分钟", "Skip 1 min") : hint(Icon.LEFTRIGHT, "得分节点", "Scoring play"),
         hint(Icon.OK, "播放或暂停", "Play / pause"),
         hint(Icon.UP, "从头开始", "Restart"),
         !protectedGame && day.canRank()

@@ -96,9 +96,16 @@ final class DiscoverScenarios {
     canvas.requested.clear();
     new DeckPainter(canvas, d, now).draw();
     check(canvas.focusCount == 1 && canvas.balanced(), "one clear focus target");
-    check(
-        canvas.requested.size() <= (d.discover.form == null ? 9 : 12),
-        "media confined to visible profiles and crests");
+    // Each form card can show a player and crest, or two opponents. A table rank has no rival.
+    int limit = 9;
+    if (d.discover.form != null) {
+      limit = 0;
+      for (InForm.Pick pick : d.discover.form.picks) {
+        if (pick == null) continue;
+        limit += pick.who.player != null || pick.game != null ? 2 : 1;
+      }
+    }
+    check(canvas.requested.size() <= limit, "media confined to visible profiles and crests");
     canvas.textBounds.check(145, 955);
   }
 

@@ -99,22 +99,76 @@ final class ShortFollow {
     return new ShortFollow(l, year, stage, id, a.optLong(4), a.optBoolean(5));
   }
 
-  private String label(Deck d) {
+  private Match.Team badge(Deck d) {
+    if (team.isEmpty()) return null;
+    for (Match m : d.boards.games(league))
+      if (includes(m)) for (int i = 0; i < 2; i++) if (m.team(i).id.equals(team)) return m.team(i);
+    return null;
+  }
+
+  private Icon icon() {
+    return !team.isEmpty() ? Icon.SHIELD : !round.isEmpty() ? Icon.BRACKET : Icon.CUP;
+  }
+
+  private String scope(Deck d) {
     if (!team.isEmpty()) {
-      String name = "";
-      for (Match m : d.boards.games(league))
-        for (int side = 0; side < 2; side++)
-          if (m.team(side).id.equals(team)) name = m.team(side).name(d.english);
-      if (name.isEmpty() && d.catalog != null)
-        name = d.catalog.get(league.sport() + "." + team, d.english ? 2 : 1, "");
-      return d.tr("追到本队出局", "Until eliminated") + "   ·   " + (name.isEmpty() ? "#" + team : name);
+      Match.Team source = badge(d);
+      if (source != null) return source.name(d.english);
+      String name =
+          d.catalog == null
+              ? ""
+              : d.catalog.get(league.sport() + "." + team, d.english ? 2 : 1, "");
+      return name.isEmpty() ? "#" + team : name;
     }
+    if (round.isEmpty()) return league.label(d.english);
+    return round.startsWith("week-")
+        ? d.tr("第 " + round.substring(5) + " 轮", "Week " + round.substring(5))
+        : RoundName.name(round, d.english);
+  }
+
+  private String duration(Deck d) {
+    if (!team.isEmpty()) return d.tr("追到本队出局", "Until eliminated");
     if (round.isEmpty()) return d.tr("追到决赛", "Through the final");
-    String text =
-        round.startsWith("week-")
-            ? d.tr("第 " + round.substring(5) + " 轮", "Week " + round.substring(5))
-            : RoundName.name(round, d.english);
-    return d.tr("只追本轮", "This round only") + "   ·   " + text;
+    return d.tr("只追本轮", "This round only");
+  }
+
+  private String label(Deck d) {
+    return duration(d) + "   ·   " + scope(d);
+  }
+
+  private void stamp(Painter p, Match.Team club, float x, float y, float size) {
+    if (club != null) p.badge(club, x, y, size);
+    else if (icon() == Icon.CUP && Trophy.find(league.key) != null) {
+      int edition = BracketSeason.split(league) ? year + 1 : year;
+      Trophy.find(league.key).drawForYear(p.s, x, y, size, p.dark, "" + edition);
+    } else icon().draw(p.s, x, y, size * .77f, p.blue);
+  }
+
+  private void decorate(Studio u, Studio.Row r, boolean ended) {
+    Match.Team club = badge(u.d);
+    String title = scope(u.d), limit = duration(u.d);
+    r.visual =
+        (p, x, y, w, h, active) -> {
+          float cy = y + h / 2;
+          stamp(p, club, x + 60, cy, 65);
+          p.left(title, x + 118, cy - 18, 411, 28, p.ink);
+          p.left(r.note, x + 118, cy + 20, 411, 22, p.muted);
+          p.heading(Icon.CLOCK, limit, x + 551, cy, 283, 23, p.muted);
+          if (!r.value.isEmpty()) {
+            int accent = ended ? p.muted : p.blue;
+            p.s.box(x + w - 177, cy - 24, 151, 48, 24, Painter.alpha(accent, 27));
+            p.mid(r.value, x + w - 101, cy, 135, 24, accent);
+          }
+          return true;
+        };
+    r.aside =
+        p -> {
+          stamp(p, club, 413, 506, 194);
+          p.playerLabel(title, 413, 666, 534, 36, Surface.CENTER);
+          p.centered(Icon.CLOCK, limit, 413, 767, 540, 29, ended ? p.muted : p.blue);
+          p.mid(r.note, 413, 847, 547, 25, p.muted);
+          return true;
+        };
   }
 
   private static boolean cup(Match m) {
@@ -163,26 +217,29 @@ final class ShortFollow {
     Map<String, ShortFollow> items = u.d.library.extras.follows;
     ShortFollow current = items.get(candidate.key());
     boolean active = current != null && !current.expired;
+    boolean ended = !active && candidate.finished(u.d);
     String help =
         active
             ? u.t("取消这一项", "Cancel this subscription")
-            : candidate.finished(u.d)
-                ? u.t("已到期 · 选择下一场续订", "Ended · Choose another game to renew")
+            : ended
+                ? u.t("选择后续比赛续订", "Choose another game to renew")
                 : !candidate.team.isEmpty()
                     ? u.t("淘汰赛出局或决赛结束时到期", "Ends on knockout elimination or final")
                     : u.t("确认订阅 · 仅在赛果明确后自动到期", "OK to follow · Ends on confirmed results");
-    u.row(
-        Icon.CLOCK,
-        candidate.label(u.d),
-        help,
-        active ? u.t("已订阅", "Following") : "",
-        () -> {
-          if (active) {
-            items.remove(candidate.key());
-            change(u);
-          } else if (candidate.finished(u.d)) renew(u, candidate);
-          else add(u, candidate);
-        });
+    Studio.Row row =
+        u.row(
+            candidate.icon(),
+            candidate.label(u.d),
+            help,
+            active ? u.t("已订阅", "Following") : ended ? u.t("已到期", "Ended") : "",
+            () -> {
+              if (active) {
+                items.remove(candidate.key());
+                change(u);
+              } else if (candidate.finished(u.d)) renew(u, candidate);
+              else add(u, candidate);
+            });
+    candidate.decorate(u, row, ended);
   }
 
   private static void change(Studio u) {
@@ -229,28 +286,41 @@ final class ShortFollow {
         (u, s) -> {
           u.title = u.t("临时关注", "Temporary follows");
           u.caption = u.t("只影响本次订阅", "Separate from permanent follows");
-          for (ShortFollow f : d.library.extras.follows.values()) {
+          List<ShortFollow> subscriptions = new ArrayList<>(d.library.extras.follows.values());
+          Collections.sort(subscriptions, (a, b) -> Boolean.compare(a.expired, b.expired));
+          int ended = 0;
+          for (ShortFollow f : subscriptions) if (f.expired) ended++;
+          if (ended > 0)
+            u.caption =
+                u.t("生效中 ", "Active ")
+                    + (subscriptions.size() - ended)
+                    + u.t("    已到期 ", "    Ended ")
+                    + ended;
+          for (ShortFollow f : subscriptions) {
             String edition =
                 BracketSeason.split(f.league)
                     ? BracketSeason.label(f.league, f.year + 1)
                     : f.league == League.NBA ? BracketSeason.label(f.league, f.year) : "" + f.year;
-            String note = f.league.label(d.english) + "   ·   " + edition;
-            u.row(
-                Icon.CLOCK,
-                f.label(d),
-                note,
-                f.expired ? u.t("已到期", "Ended") : u.t("生效中", "Active"),
-                () -> {
-                  d.menu.start(Icon.CLOCK, f.label(d));
-                  if (f.expired) d.menu.add(Icon.SYNC, u.t("续订", "Renew"), () -> renew(u, f));
-                  d.menu.add(
-                      Icon.DELETE,
-                      u.t("移除临时关注", "Remove subscription"),
-                      () -> {
-                        d.library.extras.follows.remove(f.key());
-                        change(u);
-                      });
-                });
+            String note =
+                f.icon() == Icon.CUP ? edition : f.league.label(d.english) + "   ·   " + edition;
+            Studio.Row row =
+                u.row(
+                    f.icon(),
+                    f.label(d),
+                    note,
+                    f.expired ? u.t("已到期", "Ended") : u.t("生效中", "Active"),
+                    () -> {
+                      d.menu.start(Icon.CLOCK, f.label(d));
+                      if (f.expired) d.menu.add(Icon.SYNC, u.t("续订", "Renew"), () -> renew(u, f));
+                      d.menu.add(
+                          Icon.DELETE,
+                          u.t("移除临时关注", "Remove subscription"),
+                          () -> {
+                            d.library.extras.follows.remove(f.key());
+                            change(u);
+                          });
+                    });
+            f.decorate(u, row, f.expired);
           }
           if (u.rows.isEmpty())
             u.info(

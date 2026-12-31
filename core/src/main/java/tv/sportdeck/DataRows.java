@@ -136,8 +136,10 @@ final class DataRows extends Painter {
     if (players) {
       playerPortrait(who.league, who.player, 240, y, large ? 78 : 62);
       playerLabel(who.name(en), 290, y, teamX - 338, nameSize, LEFT);
-      badge(who.team, teamX, y, large ? 57 : 46);
-      left(who.team.name(en), teamX + 39, y, start - teamX - 50, large ? 32 : 26, muted);
+      if (!RankVisuals.shared(this, who.team, teamX - 22, y, start - teamX + 9)) {
+        badge(who.team, teamX, y, large ? 57 : 46);
+        left(who.team.name(en), teamX + 39, y, start - teamX - 50, large ? 32 : 26, muted);
+      }
     } else {
       badge(who.team, 240, y, badgeSize);
       left(who.name(en), 290, y, (grouped ? 715 : start - 15) - 290, nameSize, ink);

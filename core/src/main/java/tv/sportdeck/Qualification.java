@@ -6,6 +6,7 @@ final class Qualification {
   final boolean en;
   String score = "", outlook = "", reason = "", winner = "";
   private final boolean done;
+  int beneficiary = -1, seriesTarget;
 
   private Qualification(Match m, boolean en) {
     game = m;
@@ -35,6 +36,7 @@ final class Qualification {
   }
 
   private void advance(int side) {
+    beneficiary = side;
     Match.Team team = game.team(side);
     if (done) winner = team.id;
     boolean title = titleRound(game.context.stage);
@@ -57,6 +59,7 @@ final class Qualification {
         || !c.stage.matches("((east|west)-)?(first-round|semifinals|finals)|nba-finals")) return;
     int target = NbaPlayoffs.toWin(c.year, c.stage);
     if (c.home > target || c.away > target || c.home == target && c.away == target) return;
+    seriesTarget = target;
     reason = t("先赢 " + target + " 场", "First to " + target + " wins");
     if (Math.max(c.home, c.away) == target) {
       int side = c.home > c.away ? 0 : 1;
@@ -65,6 +68,7 @@ final class Qualification {
           && game.team(side).score > game.team(1 - side).score
           && c.advancing.equals(game.team(side).id)) advance(side);
     } else if (Math.max(c.home, c.away) == target - 1) {
+      if (c.home != c.away) beneficiary = c.home > c.away ? 0 : 1;
       outlook =
           c.home == c.away
               ? t("双方赛点", "Both at match point")

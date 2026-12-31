@@ -262,7 +262,7 @@ final class SeasonAwards {
           Subject personRef = linked(d.catalog, league, y, parts);
           String person = personRef == null ? parts[0] : personRef.player.en;
           if (year == y && rows.get(at).name.equals(person)) m.cursor = m.items.size();
-          m.add(
+          QuickMenu.Choice item = m.add(
                   person,
                   () -> {
                     group = 0;
@@ -273,6 +273,8 @@ final class SeasonAwards {
               .award(Archive.Award.season(league, type, y))
               .value(RankingSeason.label(league, y))
               .current(y == year);
+          PlayerVisuals.winner(item, personRef);
+          if (personRef != null) item.detail(personRef.team.name(d.english));
         }
       }
   }

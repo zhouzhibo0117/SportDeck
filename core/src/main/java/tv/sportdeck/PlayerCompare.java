@@ -291,11 +291,12 @@ final class PlayerCompare {
         StringBuilder values = new StringBuilder();
         for (int i = 0; i < labels.length; i++)
           values.append(labels[i]).append(" ").append(row.value(i, false)).append("    ");
-        note = values.toString().trim();
-        if (!difference.isEmpty()) {
-          spoken = scope + "    " + note + d.tr("    差值 ", "    Difference ") + difference;
-          note = d.tr("出场 ", "GP ") + row.value(0, false) + "    " + difference;
-        }
+        spoken = scope + "    " + values.toString().trim();
+        if (!difference.isEmpty()) spoken += d.tr("    差值 ", "    Difference ") + difference;
+        note = d.tr("出场 ", "GP ") + row.value(0, false) + "   ·   ";
+        note += gaps != null ? (who == p.a ? d.tr("左侧", "Left") : d.tr("右侧", "Right"))
+            : s.data.partial || s.error ? d.tr("部分数据读取失败", "Partial load failure")
+            : d.tr("缺少同口径数据", "Incomplete comparison");
       }
       Subject entry = row == null ? who : new Subject(l, row.team, row.athlete);
       Studio.Row item = ui.row(

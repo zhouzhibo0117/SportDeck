@@ -104,6 +104,8 @@ final class PlayPanel extends Painter {
     int length = Math.max(5, Math.max(count[0], count[1]));
     float step = 414f / Math.min(10, length);
     int first = Math.max(0, Math.min(length - 10, selected / 2 - 4));
+    for (int j = first; j < Math.min(first + 10, length); j++)
+      mid(Integer.toString(j + 1), 266 + (j - first) * step, 477, step - 4, 22, muted);
     for (int i = 0; i < 2; i++) {
       float y = 535 + i * 99;
       left(m.teamAt(i).scoreLabel(en), 127, y, 103, 30, ink);
@@ -124,8 +126,8 @@ final class PlayPanel extends Painter {
           }
           j++;
         }
-      for (; j < Math.min(first + 10, length); j++)
-        s.border(254 + (j - first) * step, y - 12, 24, 24, 12, 2, muted);
+      for (j = Math.max(j, first); j < Math.min(first + 10, length); j++)
+        mid("–", 266 + (j - first) * step, y, step - 3, 27, muted);
     }
     if (!kicks.isEmpty())
       mid(t("点球  ", "Pens  ") + kicks.get(selected).score(), 413, 745, 550, 50, ink);

@@ -16,6 +16,7 @@ final class QuickMenu {
     League league;
     Match.Player player;
     Archive.Award award;
+    SemanticRow visual;
 
     Choice(Icon icon, String label, Runnable action) {
       this.icon = icon;
@@ -77,7 +78,8 @@ final class QuickMenu {
   String title = "";
   Icon symbol = Icon.GRID;
   int cursor, revision, columns = 1;
-  boolean yearAwards;
+  boolean yearAwards, readOnly;
+  int weekday = -1, firstDay = 1;
 
   void start(Icon icon, String name) {
     close();
@@ -98,7 +100,9 @@ final class QuickMenu {
 
   void close() {
     columns = 1;
-    yearAwards = false;
+    weekday = -1;
+    firstDay = 1;
+    yearAwards = readOnly = false;
     cursor = 0;
     items.clear();
   }
@@ -115,6 +119,20 @@ final class QuickMenu {
   }
 
   void input(Key key) {
+    if (weekday >= 0 && (key == Key.DOWN || key == Key.UP)) {
+      if (key == Key.DOWN) {
+        if (cursor == 0) cursor = firstDay;
+        else if (cursor + 7 < items.size()) cursor += 7;
+        else if ((weekday + cursor - 1) / 7 < (weekday + items.size() - 2) / 7)
+          cursor = items.size() - 1;
+      } else if (cursor > 7) cursor -= 7;
+      else if (weekday + cursor > 7) cursor = 1;
+      else if (cursor > 0) {
+        firstDay = cursor;
+        cursor = 0;
+      }
+      return;
+    }
     if (columns > 1) {
       int delta =
           key == Key.UP

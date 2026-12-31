@@ -23,6 +23,7 @@ final class FieldList {
     return time / 100 + (time % 100 > 0 ? "+" + time % 100 : "") + "′";
   }
 
+  final Set<String> dismissed = new HashSet<>();
   final TreeMap<Integer, List<Match.Player>> at = new TreeMap<>();
   final Map<String, Integer> in = new HashMap<>(), out = new HashMap<>();
   private final Map<String, Match.Player> known = new LinkedHashMap<>();
@@ -81,6 +82,7 @@ final class FieldList {
       String a = obj(ids.get(0), "athlete").optString("id");
       if (card) {
         if (!playing.remove(a)) return false;
+        dismissed.add(a);
         reds++;
       } else {
         String b = obj(ids.get(1), "athlete").optString("id");

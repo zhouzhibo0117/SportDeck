@@ -232,5 +232,16 @@ final class ClassicPicks implements MatchExtras.Page {
         u.t("撤销或重置偏好", "Undo or reset"),
         u.t("包含看过的比赛和少推的球队", "Watched games and teams shown less"),
         () -> undo(u));
+    SemanticAside summary =
+        ClassicPanels.picks(
+            entry.game,
+            n,
+            u.caption + (prefs.rare ? u.t(" · 少见球队", " · Rare teams") : ""),
+            watched);
+    int seen = 0;
+    for (Classics.Entry classic : index.entries)
+      if (prefs.watched.contains(classic.game.key)) seen++;
+    u.caption = u.t("已看过 ", "Watched ") + seen + " / " + index.entries.size();
+    for (Studio.Row row : u.rows) if (row.subject == null) row.aside = summary;
   }
 }

@@ -164,7 +164,7 @@ final class MatchCards extends Painter {
 
   void noGames(float x, float y) {
     if (d.filteredEmpty()) {
-      empty(
+      empty(Icon.FILTER,
           d.home.count() == 0
               ? t("尚未选择首页赛事", "No competitions selected")
               : t("所选赛事暂无比赛", "No games in your selection"),
@@ -186,7 +186,7 @@ final class MatchCards extends Painter {
       failed = d.timeline.failed > 0;
     }
     if (d.page == SCHEDULE && d.timeline.followingOnly && !waiting && !failed) {
-      empty(
+      empty(Icon.STAR,
           t("这段时间没有关注的比赛", "No followed games in this period"),
           t("在筛选中关闭只看关注", "Turn off Only following in Filter"),
           x,
@@ -197,7 +197,7 @@ final class MatchCards extends Painter {
     if (d.page == SCHEDULE && d.timeline.archiveYear() > 0) {
       String year = BracketSeason.label(league, d.timeline.archiveYear());
       String open = t("查看 " + year + " 各轮赛果", "View " + year + " results by round");
-      empty(
+      empty(Icon.CALENDAR,
           t("当前日期暂无开球记录", "No timed games for these dates"),
           d.timeline.bar >= 0
               ? t("向下选择赛事，再按确认", "Down to competition, then OK")
@@ -208,7 +208,7 @@ final class MatchCards extends Painter {
       return;
     }
     Match adjacent = d.page == SCHEDULE ? d.timeline.nearby() : null;
-    empty(
+    empty(waiting ? Icon.SYNC : failed ? Icon.WARNING : Icon.CALENDAR,
         waiting
             ? t("正在读取赛程", "Loading games")
             : failed ? t("更新失败", "Update failed") : t("暂无比赛", "No games available"),
@@ -218,7 +218,7 @@ final class MatchCards extends Painter {
                 ? t("确定 · 跳至 ", "OK · Go to ") + Dates.full(adjacent.start, en)
                 : !failed && d.page == SCHEDULE
                     ? t("切换日期或赛事", "Try another date or competition")
-                    : t("确定 · 重试", "OK · Retry"),
+                    : failed ? t("确定 · 重试", "OK · Retry") : t("确定 · 查看赛程", "OK · View schedule"),
         x,
         y,
         990);
@@ -246,7 +246,7 @@ final class MatchCards extends Painter {
     }
     if (list.isEmpty() && d.page == FOLLOWING) {
       boolean known = !d.library.following.isEmpty();
-      empty(
+      empty(Icon.STARRED,
           known
               ? d.library.following.values().iterator().next().name(en)
                   + "   ·   "
@@ -299,7 +299,7 @@ final class MatchCards extends Painter {
               ? d.library.following.isEmpty()
                   ? hint(Icon.OK, "搜索", "Search")
                   : hint(Icon.OK, "管理关注", "Manage follows")
-              : d.filteredEmpty() ? hint(Icon.OK, "筛选", "Filter") : hint(Icon.OK, "重试", "Retry"));
+              : d.filteredEmpty() ? hint(Icon.OK, "筛选", "Filter") : updatePending() ? null : updateFailed() ? hint(Icon.OK, "重试", "Retry") : hint(Icon.OK, "赛程", "Schedule"));
     } else {
       footer(
           syncIcon(d.current()),

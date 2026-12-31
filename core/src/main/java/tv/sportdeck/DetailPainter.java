@@ -80,7 +80,10 @@ final class DetailPainter extends Painter {
     s.beginMatch(m);
     new BoardEffects(s, d, now).net(m, true);
     badge(m.teamAt(0), 646, 230, 146, 126);
-    if (m.scored() && m.state != State.PRE) s.scoreboard(m, 208, 88, 446, ink);
+    boolean concealed = m.original != null;
+    boolean waiting = concealed && m.phase.equals("WAIT");
+    if (concealed) (waiting ? Icon.TIMER : Icon.SHIELD).draw(s, 960, 230, 77, blue);
+    else if (m.scored() && m.state != State.PRE) s.scoreboard(m, 208, 88, 446, ink);
     else
       mid(
           m.state == State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore(),
@@ -91,15 +94,34 @@ final class DetailPainter extends Painter {
           ink);
     badge(m.teamAt(1), 1274, 230, 146, 126);
     s.endMatch();
-    String story = d.tab == 0 && !d.tools ? MatchExtras.headline(d, m, detail) : "";
-    String qualification = d.tools ? "" : Qualification.forGame(d, m).line();
-    if (!story.isEmpty()) mid(story, 960, 303, 452, 23, muted);
-    if (!qualification.isEmpty()) left(qualification, 1367, 284, 463, 24, muted);
     String status = m.state == State.PRE ? m.status(en) : phase(m, false);
+    String story = "";
+    if (!d.tools && !concealed) {
+      Qualification q = Qualification.forGame(d, m);
+      if (q.beneficiary >= 0) {
+        boolean first = q.beneficiary == m.sideAt(0);
+        boolean title = !q.winner.isEmpty() && Qualification.titleRound(m.context.stage);
+        caption(title ? Icon.CUP : Icon.BRACKET, q.outlook, first ? 553 : 1367, 283,
+            461, 24, title ? orange : blue, first ? RIGHT : LEFT, true, false);
+      }
+      if (q.line().isEmpty()) {
+        if (d.tab == 0) story = MatchExtras.headline(d, m, detail);
+      } else {
+        story = q.score;
+        if (story.equals(status)) story = "";
+        else if (story.endsWith(" · " + status))
+          story = story.substring(0, story.length() - status.length() - 3);
+        if (q.beneficiary < 0 && !q.outlook.isEmpty())
+          story += (story.isEmpty() ? "" : "   ·   ") + q.outlook;
+      }
+    }
+    if (!story.isEmpty()) mid(story, 960, 303, 452, 23, muted);
     int y = story.isEmpty() ? 282 : 268;
-    centered(statusIcon(m), status, 960, y, 460, 26, m.live() ? red : muted);
-    float statusWidth = Math.min(380, s.measure(status, ViewerType.size(d, 26), true) + 44);
-    if (statusWidth < 380) MatchAccent.forGame(d, m, now).trim(this, m, y, statusWidth, true);
+    if (!concealed) {
+      centered(statusIcon(m), status, 960, y, 460, 26, m.live() ? red : muted);
+      float statusWidth = Math.min(380, s.measure(status, ViewerType.size(d, 26), true) + 44);
+      if (statusWidth < 380) MatchAccent.forGame(d, m, now).trim(this, m, y, statusWidth, true);
+    }
 
     teamLabel(m.teamAt(1).name(en), 1367, 230, 463, 42, ink);
     control(389, 327, 1142, 78, 39, false);
@@ -121,9 +143,13 @@ final class DetailPainter extends Painter {
     String foot = sync(m);
     Icon footIcon = syncIcon(m);
     Hint more = null, select = null;
-    if (m.original != null) {
-      empty(m.status(en), t("按确认调整观赛设置", "Press OK for viewing options"), 960, 661, 1450);
-      select = hint(Icon.OK, "观赛设置", "Viewing options");
+    if (concealed) {
+      mid(waiting ? m.status(en) : t("比分已隐藏", "Score hidden"), 960, 617, 1024, 48, ink);
+      if (!d.tools) {
+        s.box(763, 682, 394, 74, 37, blend(card, blue, .15f));
+        centered(Icon.OK, waiting ? t("观赛设置", "Viewing options") : t("揭晓选项", "Reveal options"),
+            960, 719, 348, 29, blue);
+      }
     } else if (detail == null) {
       empty(
           d.boards.detailError.equals(m.key)
@@ -166,6 +192,7 @@ final class DetailPainter extends Painter {
           reusable(PanelStamp.Slot.RATES, m, detail, insights::rates);
           more = hint(Icon.DOWN, "球队荣誉", "Team honours");
           foot = t("本场数据", "This game");
+          select = hint(Icon.OK, "指标说明", "Definitions");
         } else {
           footIcon = Icon.CUP;
           insights.honors();

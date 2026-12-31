@@ -7,6 +7,8 @@ final class AboutContent {
   static final class Row {
     final Icon icon;
     final String name, value;
+    String status, stamp;
+    League league;
 
     Row(Icon icon, String name, String value) {
       this.icon = icon;
@@ -18,13 +20,14 @@ final class AboutContent {
   final String title;
   final List<Row> rows = new ArrayList<>();
   AboutLink link;
+  int[] counts;
   String[] licence;
 
-  private AboutContent(String title) {
+  AboutContent(String title) {
     this.title = title;
   }
 
-  private AboutContent add(Icon icon, String name, String value) {
+  AboutContent add(Icon icon, String name, String value) {
     rows.add(new Row(icon, name, value));
     return this;
   }
@@ -46,20 +49,7 @@ final class AboutContent {
               .add(Icon.PACKAGE, d.tr("应用版本", "App version"), d.about.version())
               .add(Icon.SCREEN, d.tr("电视系统", "TV software"), d.about.platform)
               .add(Icon.SHIELD, d.tr("直播规则", "Live rules"), d.video.service.version(d));
-        return new AboutContent(d.tr("本版更新", "What’s new"))
-            .add(
-                Icon.ARENA,
-                d.tr("主赛场", "Spotlight"),
-                d.tr("球馆背景保留更宽的看台和场地视野", "Wider views of the court and stands"))
-            .add(
-                Icon.STAR,
-                d.tr("关注", "Following"),
-                d.tr("暂无比赛时，按确定查找或管理关注", "With no games, press OK to find or manage follows"))
-            .add(
-                Icon.SEARCH,
-                d.tr("查找", "Search"),
-                d.tr(
-                    "选择左上角的放大镜，或在页签上按上键", "Select the magnifying glass or press Up on a tab"));
+        return ReleaseHighlights.page(d);
       case STATUS:
         return status(d, page);
       case REMOTE:
@@ -75,13 +65,18 @@ final class AboutContent {
     }
   }
 
+  private static int order(Boards b, League l) {
+    return b.failed(l) ? 0 : (b.pending(l) || b.fetched(l) <= 0) ? 1 : 2;
+  }
+
   private static AboutContent status(Deck d, int page) {
     Boards b = d.boards;
     if (page == 0) {
       int pending = 0, success = 0;
       for (League league : League.ALL) {
-        if (b.pending(league)) pending++;
-        else if (!b.failed(league) && b.fetched(league) > 0) success++;
+        if (b.failed(league)) continue;
+        if (b.pending(league) || b.fetched(league) <= 0) pending++;
+        else success++;
       }
       LiveSettings live = d.video.service;
       String summary =
@@ -92,7 +87,9 @@ final class AboutContent {
               + pending
               + d.tr("   ·   失败 ", "   ·   Failed ")
               + b.failures();
-      return new AboutContent(d.tr("服务状态", "Service status"))
+      AboutContent status = new AboutContent(d.tr("服务状态", "Service status"));
+      status.counts = new int[] {b.failures(), pending, success};
+      return status
           .add(
               b.failures() > 0 ? Icon.WARNING : Icon.SYNC,
               summary,
@@ -111,9 +108,11 @@ final class AboutContent {
           .add(Icon.PHOTO, d.tr("图片缓存", "Image cache"), d.cache.summary(d));
     }
     AboutContent result = new AboutContent(d.tr("比分同步", "Score updates"));
+    List<League> ordered = new ArrayList<>(League.ALL);
+    Collections.sort(ordered, (a, z) -> Integer.compare(order(b, a), order(b, z)));
     int start = (page - 1) * 8;
     for (int i = start; i < Math.min(start + 8, League.ALL.size()); i++) {
-      League league = League.ALL.get(i);
+      League league = ordered.get(i);
       long fetched = b.fetched(league);
       boolean failed = b.failed(league), waiting = b.pending(league) || fetched <= 0;
       String status =
@@ -129,6 +128,10 @@ final class AboutContent {
           failed ? Icon.WARNING : waiting ? Icon.CLOCK : Icon.CHECK,
           league.label(d.english),
           status + "    ·    " + stamp);
+      Row row = result.rows.get(result.rows.size() - 1);
+      row.league = league;
+      row.status = status;
+      row.stamp = stamp;
     }
     return result;
   }
@@ -140,16 +143,12 @@ final class AboutContent {
             .add(
                 Icon.LEFTRIGHT,
                 d.tr("切换页签", "Switch tabs"),
-                d.tr(
-                    "上 → 左右选择。比赛栏按下看赛程，按确定回主赛场", "Games tab · Down for schedule, OK for spotlight"))
+                d.tr("上 → 左右 → 选择页签", "Up → Left / Right → Select tab"))
             .add(
                 Icon.SEARCH,
                 d.tr("查找", "Search"),
                 d.tr("连按两次上，或上 → 左 → 左 → 左 → 确定", "Up twice, or Up → Left → Left → Left → OK"))
-            .add(
-                Icon.FILTER,
-                d.tr("赛事筛选", "Competitions"),
-                d.tr("上 → 左 → 确定", "Up → Left → OK"))
+            .add(Icon.FILTER, d.tr("赛事筛选", "Competitions"), d.tr("上 → 左 → 确定", "Up → Left → OK"))
             .add(
                 Icon.LAYOUT,
                 d.tr("首页布局", "Home layout"),
@@ -165,8 +164,8 @@ final class AboutContent {
                 Icon.PAUSE,
                 d.tr("播放控制", "Playback"),
                 d.tr(
-                    "确定 暂停或继续　·　下 比分　·　左右 旁场",
-                    "OK Pause or resume   ·   Down Score   ·   Left or Right Other scores"));
+                    "确定 → 暂停或继续  ·  下 → 比分  ·  左右 → 旁场",
+                    "OK → Pause or resume  ·  Down → Score  ·  Left / Right → Other games"));
       case 2:
         return new AboutContent(d.tr("比赛与发现", "Games and Discover"))
             .add(
@@ -234,14 +233,23 @@ final class AboutContent {
   private static AboutContent credits(Deck d, int page) {
     if (page == 3)
       return new AboutContent(d.tr("场馆摄影", "Venue photography"))
-          .add(Icon.ARENA, "ESPN  ·  The Stadium Guide  ·  StadiumDB  ·  UEFA",
-              d.tr("另有俱乐部供图。以下照片来自维基共享资源，画面经取景裁切。",
+          .add(
+              Icon.ARENA,
+              "ESPN  ·  The Stadium Guide  ·  StadiumDB  ·  UEFA",
+              d.tr(
+                  "另有俱乐部供图。以下照片来自维基共享资源，画面经取景裁切。",
                   "Also via clubs. The Wikimedia Commons photos below are cropped."))
-          .add(Icon.PHOTO, "Toronto Raptors Court.jpg  ·  Aarondavis.01",
+          .add(
+              Icon.PHOTO,
+              "Toronto Raptors Court.jpg  ·  Aarondavis.01",
               "CC BY 4.0   creativecommons.org/licenses/by/4.0/")
-          .add(Icon.PHOTO, "San Francisco - Chase Center 002.jpg  ·  Américo Toledano",
+          .add(
+              Icon.PHOTO,
+              "San Francisco - Chase Center 002.jpg  ·  Américo Toledano",
               "CC BY-SA 4.0   creativecommons.org/licenses/by-sa/4.0/")
-          .add(Icon.PHOTO, "SCOHAC.JPG  ·  M. Mouchoir",
+          .add(
+              Icon.PHOTO,
+              "SCOHAC.JPG  ·  M. Mouchoir",
               "CC BY-SA 3.0   creativecommons.org/licenses/by-sa/3.0/");
     if (page > 0) {
       AboutContent result =
@@ -274,8 +282,12 @@ final class AboutContent {
 
   private static AboutContent help(Deck d) {
     AboutContent info = new AboutContent(d.tr("更新与反馈", "Updates & feedback"));
-    info.link = AboutLink.CODE;
     UpdateState update = d.about.update;
+    if (update.phase() == UpdateState.Phase.LISTENING
+        || update.phase() == UpdateState.Phase.RECEIVING)
+      return info.add(update.icon(), update.title(d), update.detail(d))
+          .add(Icon.TIMER, update.note(d), d.tr("返回取消", "Back to cancel"));
+    info.link = AboutLink.CODE;
     return info.add(update.icon(), update.title(d), update.detail(d))
         .add(Icon.INFO, update.note(d), update.command(d))
         .add(

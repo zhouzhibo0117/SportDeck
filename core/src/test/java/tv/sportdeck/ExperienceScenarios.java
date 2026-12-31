@@ -443,7 +443,9 @@ final class ExperienceScenarios {
     d.menu.choose(1);
     check(d.menu.items.size() == 30 && d.menu.columns == 7, "Leap year with full month option");
     d.input(DOWN, n);
-    check(d.menu.cursor == 7, "One week down");
+    check(d.menu.cursor == 1 && d.menu.weekday == 3, "Leap February begins on Thursday");
+    d.input(DOWN, n);
+    check(d.menu.cursor == 8, "One week down");
     d.input(BACK, n);
     check(!d.menu.active() && d.menu.columns == 1, "Cancel resets menu geometry");
   }

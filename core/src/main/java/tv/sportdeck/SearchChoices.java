@@ -106,7 +106,9 @@ final class SearchChoices {
   static void arrange(Studio ui, Screen screen) {
     List<Row> hits = new ArrayList<>(ui.rows.subList(1, ui.rows.size()));
     ui.rows.subList(1, ui.rows.size()).clear();
-    int[] count = new int[5];
+    int[] count = ui.personal.searchCounts;
+    Arrays.fill(count, 0);
+    count[0] = hits.size();
     List<Row> games = new ArrayList<>();
     for (Row r : hits) {
       int group = type(r);
@@ -125,10 +127,7 @@ final class SearchChoices {
           return a1 < 2 ? Long.compare(x.start, y.start) : Long.compare(y.start, x.start);
         });
     ui.rows.addAll(games);
-    String[] categories =
-        ui.d.english
-            ? new String[] {"All", "Teams", "Players", "Games", "Editions"}
-            : new String[] {"全部", "球队", "球员", "比赛", "赛事"};
+    String[] categories = categories(ui.d.english);
     StringBuilder label = new StringBuilder();
     for (int i = 0; i < count.length; i++) {
       if (i > 0 && count[i] == 0 && i != screen.option) continue;
@@ -140,6 +139,30 @@ final class SearchChoices {
     }
     ui.caption = label.toString();
     ui.tip = ui.t("左右切换分类", "Filter results");
+    // Suggestions are actions, never hits. Keep the original query on the Back stack.
+    if (count[0] == 0 && (screen.query == null || screen.data != null || screen.error)) {
+      ui.action(
+          Icon.CALENDAR,
+          ui.t("选择日期", "Choose date"),
+          ui.t("今天、最近七天或其他日期", "Today, past week or another date"),
+          ui.personal::recent);
+      ui.action(
+          Icon.BASKETBALL,
+          "NBA 2016",
+          ui.t("试试搜索历史赛季", "Try a season search"),
+          () -> {
+            ui.open(View.SEARCH);
+            ui.screen.text = "NBA 2016";
+            ui.rebuild();
+          });
+    }
+  }
+
+  static String[] categories(boolean en) {
+    // This group contains links to tables, brackets and calendar months, not unique leagues.
+    return en
+        ? new String[] {"All", "Teams", "Players", "Games", "Browse"}
+        : new String[] {"全部", "球队", "球员", "比赛", "入口"};
   }
 
   private static int phase(Match m) {

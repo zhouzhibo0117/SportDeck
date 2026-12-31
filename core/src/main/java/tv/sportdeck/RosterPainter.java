@@ -33,19 +33,18 @@ final class RosterPainter extends Painter {
         s.box(111, y - 32, 1698, 64, 18, blend(card, blue, .14f));
         ring(113, y - 29, 1694, 58, 16);
       }
+      boolean nba = e.league.basketball();
+      int group = ArchiveTools.position(nba, a.position);
+      boolean change = i == e.offset()
+          || group != ArchiveTools.position(nba, e.squad().get(i - 1).position);
+      if (change && i != e.offset()) s.line(125, y - 37, 1784, y - 37, 2, soft);
+      if (change) s.box(127, y - 18, 5, 36, 2, blue);
       mid(a.number.isEmpty() ? "–" : a.number, 173, y, 83, 26, muted);
-      disc(264, y, 29, soft);
-      ViewerType.player(this, e.league, a, 264, y, 58);
+      PlayerVisuals.roster(this, e.league, a, 264, y, 58);
       playerLabel(a.en, 330, y, 975, 30, LEFT);
       left(a.position.isEmpty() ? "–" : a.position, 1340, y, 114, 27, muted);
-      left(
-          ArchiveTools.group(
-              d, e.league.basketball(), ArchiveTools.position(e.league.basketball(), a.position)),
-          1460,
-          y,
-          233,
-          26,
-          ink);
+      if (change || hot)
+        left(ArchiveTools.group(d, nba, group), 1460, y, 233, 26, change ? blue : ink);
       if (hot) s.movable(Icon.RIGHT, 1751, y, 30, blue);
       else Icon.RIGHT.draw(s, 1751, y, 30, muted);
     }

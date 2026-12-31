@@ -445,7 +445,23 @@ abstract class Painter {
   }
 
   void empty(String title, String subtitle, float x, float y, float w) {
-    Icon.INFO.draw(s, x, y - 85, 56, muted);
+    empty(Icon.INFO, title, subtitle, x, y, w);
+  }
+
+  void empty(Icon kind, String title, String subtitle, float x, float y, float w) {
+    int accent=kind==Icon.WARNING?orange:blue;
+    if (kind==Icon.SYNC) {
+      for (int i=0; i<3; i++) {
+        float cx=x+(i-1)*142;
+        s.box(cx-64,y-132,128,88,16,alpha(ink,24));
+        disc(cx-35,y-89,17,alpha(ink,51));
+        s.box(cx-8,y-104,55,10,5,alpha(ink,69));
+        s.box(cx-8,y-81,38,8,4,alpha(ink,42));
+      }
+    } else {
+      disc(x,y-91,54,alpha(accent,33));
+      kind.draw(s,x,y-91,59,accent);
+    }
     mid(title, x, y, w, 40, ink);
     text(subtitle, x, y + 65, w, 27, false, CENTER, muted);
   }

@@ -221,8 +221,7 @@ final class PlayerOverlayReplay {
     List<String> missing = new ArrayList<>();
     do {
       missing.clear();
-      Bitmap b = w.suite.getUiAutomation().takeScreenshot();
-      if (b == null) throw new AssertionError("No composite");
+      Bitmap b = w.capture("player composite");
       try {
         int[] pos =
             w.read(
@@ -274,13 +273,18 @@ final class PlayerOverlayReplay {
       SystemClock.sleep(260);
       w.shot(id + "-strip");
       checkEdges(view);
+      int collapsed = w.read(d -> view.getHeight());
       ui(() -> board.adjust(120));
       SystemClock.sleep(250);
       checkEdges(view);
+      w.shot(id + "-calibration");
+      w.expect("calibration opens a second row", d -> view.getHeight() > collapsed);
       w.expect(
           "delay hides new score",
           d ->
-              ((TextView) view).getText().toString().contains(en ? "Waiting for delay" : "等待延迟比分"));
+              view.getContentDescription()
+                  .toString()
+                  .contains(en ? "Waiting for delay" : "等待延迟比分"));
     } finally {
       ui(board::stop);
     }
@@ -344,7 +348,7 @@ final class PlayerOverlayReplay {
     ui(
         () -> {
           List<String> names = new ArrayList<>(feeds.labels);
-          for (int i = 5; i <= 14; i++) names.add("原声" + i);
+          for (int i = 5; i <= 14; i++) names.add(i == 13 ? "中文高清M13" : "原声" + i);
           feeds = new VideoSelection(names);
           feeds.missing(13, SystemClock.elapsedRealtime());
           hud.bind(feeds, new LiveTuning(names.size()));
@@ -389,8 +393,7 @@ final class PlayerOverlayReplay {
   }
 
   private void checkEdges(View... boxes) {
-    Bitmap pixels = w.suite.getUiAutomation().takeScreenshot();
-    if (pixels == null) throw new AssertionError("No composite");
+    Bitmap pixels = w.capture("player composite");
     try {
       for (View box : boxes) {
         Rect rect =

@@ -73,20 +73,24 @@ final class ClassicStories {
                     + m.context.suffix(d.english);
             if (subject.player != null)
               for (Subject card : e.cards)
-                if (card.key.equals(subject.key)) {
+                if (card.key.equals(subject.key) && card.team != null) {
                   caption += "   ·   " + u.t("代表 ", "Played for ") + card.team.name(d.english);
                   break;
                 }
-            u.row(
-                Icon.HISTORY,
-                (i + 1) + "   " + relation(e, d.english),
-                caption,
-                current == i ? u.t("上次阅读", "Last read") : "",
-                () -> {
-                  d.library.extras.chapter.put(subject.key, m.key);
-                  d.changed = true;
-                  d.visit(m);
-                });
+            Studio.Row row =
+                u.row(
+                    Icon.HISTORY,
+                    (i + 1) + "   " + relation(e, d.english),
+                    caption,
+                    current == i ? u.t("上次阅读", "Last read") : "",
+                    () -> {
+                      d.library.extras.chapter.put(subject.key, m.key);
+                      d.changed = true;
+                      d.visit(m);
+                    });
+            Subject hero = subject;
+            for (Subject card : e.cards) if (card.key.equals(subject.key)) hero = card;
+            ClassicPanels.chapter(row, hero, m, i + 1, chapters.size());
           }
         },
         Math.max(0, current(d)));

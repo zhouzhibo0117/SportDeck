@@ -65,7 +65,7 @@ final class SpokenControls {
             q.items.get(i).spoken(d.english),
             layout.x(j),
             layout.y(j),
-            layout.width,
+            layout.width(j),
             layout.height,
             i == q.cursor,
             () -> q.cursor = i);

@@ -163,7 +163,7 @@ final class BrowseActions {
       if (Math.abs(j - at) > 1 && !lines.boundary(all, j)) continue;
       String diff = lines.distance(row);
       if (row == ref) menu.cursor = menu.items.size();
-      menu.add(
+      QuickMenu.Choice option = menu.add(
               Icon.SHIELD,
               row.team.name(d.english),
               () -> {
@@ -183,6 +183,11 @@ final class BrowseActions {
           .current(row == ref)
           .detail(lines.context(row, zone(row.zone)))
           .value(diff.trim());
+      if (b.league.basketball()) {
+        String line = StandingsVisuals.line(d, row, StandingsVisuals.playIn(b.ranking));
+        option.visual = StandingsVisuals.team(row, row == ref, line, option.detail, option.value, true);
+        if (!line.isEmpty()) option.detail(line + " " + option.detail);
+      }
     }
     menu.add(Icon.EXPAND, t("查看完整榜单", "Full ranking"), () -> d.data.ranks.expand(ref));
     lines.actions();

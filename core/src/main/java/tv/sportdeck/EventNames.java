@@ -1,6 +1,36 @@
 package tv.sportdeck;
 
 final class EventNames {
+  static Icon mark(String type) {
+    if (type.contains("Card")) return Icon.CARD;
+    if (type.equals("Substitution")) return Icon.SWAP;
+    if (type.contains("Goal") || type.equals("Penalty - Scored")) return Icon.BALL;
+    if (type.contains("Blocked") || type.contains("Saved")) return Icon.SHIELD;
+    if (type.contains("Off Target") || type.contains("Missed")) return Icon.PASS;
+    return Icon.TARGET;
+  }
+
+  static int tint(Painter p, String type) {
+    if (type.contains("Red") || type.contains("Second Yellow")) return p.red;
+    if (type.contains("Yellow")) return p.dark ? 0xffffd666 : 0xff885709;
+    return mark(type) == Icon.BALL || type.equals("Shot On Target") ? p.blue : p.muted;
+  }
+
+  static String compact(String type, boolean en) {
+    if (!en) return event(type, false);
+    switch (type) {
+      case "Shot Off Target": return "Off target";
+      case "Shot On Target": return "On target";
+      case "Shot Blocked": return "Blocked";
+      case "Shot Hit Woodwork": return "Woodwork";
+      case "Substitution": return "Sub";
+      case "Penalty - Missed": return "PK missed";
+      case "Penalty - Saved": return "PK saved";
+      case "Second Yellow Card": return "2nd yellow";
+      default: return type.startsWith("Goal - ") ? "Goal" : type;
+    }
+  }
+
   static String event(String type, boolean en) {
     if (en) return type;
     switch (type) {

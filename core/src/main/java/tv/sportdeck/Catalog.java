@@ -19,6 +19,7 @@ public final class Catalog {
   }
 
   private final Map<String, String[]> rows = new HashMap<>();
+  private final Map<String, String> nbaNames = new HashMap<>();
   private final Map<League, List<Integer>> editions = new EnumMap<>(League.class);
   private final Map<String, List<FootballAward>> footballAwards = new HashMap<>();
 
@@ -234,6 +235,19 @@ public final class Catalog {
           continue;
         }
         if (fields.length > 1) rows.put(fields[0], fields);
+        // An NBA subtitle can supply a full team label without an ID. Translate only the
+        // label, and retain the original if two checked translations disagree.
+        if (fields.length >= 3
+            && fields[0].startsWith("nba.")
+            && fields[0].matches("nba[.][0-9]+")
+            && !fields[1].trim().isEmpty()
+            && !fields[1].equals("-")
+            && !fields[2].trim().isEmpty()
+            && !fields[2].equals("-")) {
+          String key = fields[2].trim().toLowerCase(Locale.ROOT);
+          String prior = nbaNames.get(key);
+          nbaNames.put(key, prior == null || prior.equals(fields[1]) ? fields[1] : "");
+        }
         if (fields[0].startsWith("honors.")) honours.add(fields);
         if (fields[0].startsWith("season.")) {
           int split = fields[0].lastIndexOf('.');
@@ -412,6 +426,10 @@ public final class Catalog {
   }
 
   public String get(String key, int column, String fallback) {
+    if (column == 1 && "nba.".equals(key) && fallback != null) {
+      String name = nbaNames.get(fallback.trim().toLowerCase(Locale.ROOT));
+      return name == null || name.isEmpty() ? fallback : name;
+    }
     if (column == 1 && "soccer.".equals(key) && fallback != null && !fallback.isEmpty())
       return translateFootballName(fallback);
     String[] row = rows.get(key);

@@ -196,7 +196,11 @@ final class BoardCursor {
       else if (ok) {
         if (d.page == Page.FOLLOWING) d.tabs.openEmptyFollowing();
         else if (d.filteredEmpty()) d.options(Page.HOME_FILTER);
-        else d.retry = true;
+        else if (d.page == Page.HOME) {
+          if (d.home.pending(d.boards)) return;
+          if (d.home.failed(d.boards)) d.retry = true;
+          else d.go(1, now);
+        } else if (scheduleFailed(d)) d.retry = true;
       }
       if (dx < 0 && d.page == Page.SCHEDULE) d.filterFocus = true;
     } else if (d.page == Page.SCHEDULE || d.page == Page.FOLLOWING || d.mode == 1) {
@@ -212,18 +216,20 @@ final class BoardCursor {
               second.teamAt(0).name(d.english) + "  ·  " + second.teamAt(1).name(d.english));
           d.menu.add(Icon.INSIGHTS, d.tr("比赛详情", "Game details"), () -> d.openMatch(second));
           d.menu.add(
-              Icon.SWAP,
-              d.tr("交换主画面", "Swap with main game"),
-              () -> {
-                List<Match> latest = homeList();
-                if (i >= latest.size()
-                    || !latest.get(i).key.equals(second.key)
-                    || !latest.get(i - slot).key.equals(main.key)) return;
-                d.motion.swap(main.key, second.key);
-                swaps.add(new String[] {main.key, second.key});
-                if (swaps.size() > 24) swaps.remove(0);
-                heroKey = second.key;
-              });
+                      Icon.SWAP,
+                      d.tr("交换主画面", "Swap with main game"),
+                      () -> {
+                        List<Match> latest = homeList();
+                        if (i >= latest.size()
+                            || !latest.get(i).key.equals(second.key)
+                            || !latest.get(i - slot).key.equals(main.key)) return;
+                        d.motion.swap(main.key, second.key);
+                        swaps.add(new String[] {main.key, second.key});
+                        if (swaps.size() > 24) swaps.remove(0);
+                        heroKey = second.key;
+                      })
+                  .visual =
+              ViewingRows.slot(slot, 0, main, d.tr("交换主画面", "Swap with main"), false);
         } else if (ok) d.openMatch(all.get(i));
         else if (dy < 0 && (size == 2 || slot < 2)) d.top(now);
         else {

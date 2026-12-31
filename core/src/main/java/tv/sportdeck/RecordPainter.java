@@ -12,8 +12,7 @@ final class RecordPainter extends Painter {
   }
 
   private String scope(Archive.Season row) {
-    for (League l : League.ALL) if (row.competition.equals(l.key)) return l.compact(en);
-    return row.competition;
+    return CareerVisuals.competition(row.competition, en);
   }
 
   void seasons() {
@@ -44,7 +43,11 @@ final class RecordPainter extends Painter {
       if (selectedSeason) s.box(115, y - 31, 1687, 62, 14, alpha(blue, dark ? 50 : 26));
       left(row.label.split(" ", 2)[0], 128, y, 192, 27, selectedSeason ? blue : ink);
       if (player) {
-        teamLabel(en ? row.team : row.zh, 329, y, 288, 26, ink);
+        boolean changed = i == e.offset() || CareerVisuals.change(rows.get(i - 1), row);
+        if (changed && i != e.offset()) s.line(126, y - 33, 818, y - 33, 2, blue);
+        Match.Team team = changed ? CareerVisuals.club(d.catalog, e, row) : null;
+        if (team != null) badge(team, 347, y, 43);
+        left(en ? row.team : row.zh, 381, y, 242, 26, ink);
         left(scope(row), 636, y, 196, 24, muted);
       } else left(scope(row), 329, y, 302, 27, ink);
       for (int j = 0; j < row.values.length; j++)
@@ -202,7 +205,7 @@ final class RecordPainter extends Painter {
           right(
               item.team.isEmpty()
                   ? (item.competition.isEmpty() ? t("个人奖项", "Individual") : t("球队冠军", "Team title"))
-                  : item.side(en),
+                  : CareerVisuals.side(d, e, item),
               1745,
               y,
               497,

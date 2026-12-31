@@ -26,15 +26,25 @@ final class MenuSheet extends Painter {
       s.border(401, y + 1, 1118, h - 2, 47, 2, alpha(WHITE, dark ? 56 : 211));
     } else s.box(400, y, 1120, h, 48, card);
     disc(476, y + 61, 33, blend(card, accent, dark ? .21f : .12f));
-    menu.symbol.draw(s, 476, y + 61, 38, accent);
+    QuickMenu.Choice first = menu.items.get(0);
+    if (menu.symbol == Icon.HISTORY && first.award != null && first.visual != null)
+      HonourArt.draw(s, first.award, 476, y + 61, 62, dark);
+    else menu.symbol.draw(s, 476, y + 61, 38, accent);
     left(menu.title, 531, y + 61, 784, 36, ink);
-    counter(y + 61);
+    if (bounds.weekday >= 0) {
+      String[] names =
+          en
+              ? new String[] {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
+              : new String[] {"一", "二", "三", "四", "五", "六", "日"};
+      for (int day = 0; day < 7; day++)
+        mid(names[day], 960 + (day - 3) * bounds.step, y + 217, 122, 25, day < 5 ? muted : blue);
+    } else counter(y + 61);
     MotionTimeline.Step reveal = menu.yearAwards ? d.motion.awards(menu.revision) : null;
     for (int k = 0; k < bounds.count; k++) {
       int index = bounds.first + k;
       QuickMenu.Choice item = menu.items.get(index);
       boolean active = index == menu.cursor;
-      float x = bounds.x(k), top = bounds.y(k), w = bounds.width, height = bounds.height;
+      float x = bounds.x(k), top = bounds.y(k), w = bounds.width(k), height = bounds.height;
       float r = bounds.grid ? 20 : 25, cy = top + height / 2;
       int c = color(item.icon);
       if (active) {
@@ -43,6 +53,7 @@ final class MenuSheet extends Painter {
         else s.box(x, top, w, height, r, soft);
         focusRing(x, top, w, height, r);
       } else s.box(x, top, w, height, r, alpha(dark ? WHITE : BLACK, dark ? 10 : 9));
+      if (item.visual != null && item.visual.draw(this, x, top, w, height, active)) continue;
       if (bounds.grid) {
         mid(item.label, x + w / 2, cy, w - (item.current ? 68 : 22), 31, active ? blue : ink);
         if (item.current) Icon.CHECK.draw(s, x + w - 23, cy, 22, green);
@@ -64,6 +75,7 @@ final class MenuSheet extends Painter {
       case BASKETBALL:
       case PODIUM:
         return orange;
+      case CARD:
       case WARNING:
       case DELETE:
         return red;
@@ -141,7 +153,7 @@ final class MenuSheet extends Painter {
     key(bounds.grid ? Icon.DPAD : Icon.UPDOWN, t("选择", "Select"), 454, y);
     if (!bounds.grid && menu.items.size() > MenuLayout.ROWS)
       key(Icon.LEFTRIGHT, t("上一项 / 下一项", "Previous / next"), 661, y);
-    key(Icon.OK, t("确定", "Choose"), 1082, y);
+    key(Icon.OK, menu.readOnly ? t("关闭", "Close") : t("确定", "Choose"), 1082, y);
     key(Icon.RETURN, t("返回", "Back"), 1301, y);
   }
 

@@ -17,6 +17,7 @@ final class StandingLines {
   boolean boundary(List<Rankings.Row> all, int j) {
     Rankings.Row row = all.get(j);
     if (d.browse.league.basketball()) {
+      if (StandingsVisuals.playIn(d.browse.ranking) && StandingsVisuals.boundary(row.rank)) return true;
       String a = row.note;
       return !a.isEmpty()
           && (j == 0
@@ -29,8 +30,12 @@ final class StandingLines {
   }
 
   String distance(Rankings.Row row) {
+    return distance(d, ref, row, d.browse.league.basketball());
+  }
+
+  static String distance(Deck d, Rankings.Row ref, Rankings.Row row, boolean nba) {
     try {
-      if (d.browse.league.basketball()) {
+      if (nba) {
         int wins = Integer.parseInt(row.cells[0]) - Integer.parseInt(ref.cells[0]);
         int losses = Integer.parseInt(row.cells[1]) - Integer.parseInt(ref.cells[1]);
         return String.format(Locale.US, "%+.1f", (wins - losses) * .5) + d.tr(" 胜场", " games");

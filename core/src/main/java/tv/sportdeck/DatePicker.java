@@ -68,7 +68,9 @@ final class DatePicker {
 
   void days() {
     q.start(Icon.CALENDAR, Dates.pretty(Dates.format(date.getTimeInMillis(), "yyyyMM"), d.english));
+    date.set(Calendar.DATE, 1);
     q.columns = 7;
+    q.weekday = (date.get(Calendar.DAY_OF_WEEK) + 5) % 7;
     q.add(d.tr("整月", "Full month"), () -> open(Dates.format(date.getTimeInMillis(), "yyyyMM")));
     int[] marks = new int[32];
     int[] counts = new int[32];
@@ -87,12 +89,32 @@ final class DatePicker {
     q.title += d.tr("   · 已载场次   ★ 关注", "   · Loaded   ★ Following");
     for (int i = 1; i <= date.getActualMaximum(Calendar.DAY_OF_MONTH); i++) {
       int day = i;
-      q.add(
-          day + (marks[i] == 0 ? "" : (marks[i] == 2 ? " ★" : " · ") + counts[i]),
-          () -> {
-            date.set(Calendar.DATE, day);
-            open(Dates.format(date.getTimeInMillis(), "yyyyMMdd"));
-          });
+      QuickMenu.Choice choice =
+          q.add(
+              day + (marks[i] == 0 ? "" : (marks[i] == 2 ? " ★" : " · ") + counts[i]),
+              () -> {
+                date.set(Calendar.DATE, day);
+                open(Dates.format(date.getTimeInMillis(), "yyyyMMdd"));
+              });
+      choice.visual =
+          (p, x, y, w, h, active) -> {
+            float cy = y + h / 2;
+            int count = counts[day];
+            p.mid(
+                String.valueOf(day),
+                x + (count == 0 ? w / 2 : 37),
+                cy,
+                54,
+                31,
+                active ? p.blue : p.ink);
+            if (count > 0) {
+              int hue = marks[day] == 2 ? p.orange : p.blue;
+              p.s.box(x + w - 62, cy - 19, 55, 38, 13, Painter.blend(p.card, hue, .13f));
+              p.mid(String.valueOf(count), x + w - 35, cy, 49, 22, hue);
+              if (marks[day] == 2) Icon.STARRED.draw(p.s, x + 14, y + 14, 19, p.orange);
+            }
+            return true;
+          };
     }
   }
 }

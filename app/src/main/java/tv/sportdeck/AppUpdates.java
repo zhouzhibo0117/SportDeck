@@ -127,7 +127,18 @@ final class AppUpdates implements TvInstaller.Result {
     worker.shutdownNow();
   }
 
+  private final Runnable pairingTick =
+      new Runnable() {
+        @Override
+        public void run() {
+          if (!visible() || state.phase() != LISTENING) return;
+          refresh.run();
+          if (state.secondsLeft() > 0) main.postDelayed(this, 1000);
+        }
+      };
+
   private void stop() {
+    main.removeCallbacks(pairingTick);
     main.removeCallbacks(watch);
     if (request != null) request.cancel();
     request = null;
@@ -232,7 +243,7 @@ final class AppUpdates implements TvInstaller.Result {
                 () -> {
                   if (visible(id)) {
                     state.address(id, host, key);
-                    refresh.run();
+                    pairingTick.run();
                   }
                 });
           }

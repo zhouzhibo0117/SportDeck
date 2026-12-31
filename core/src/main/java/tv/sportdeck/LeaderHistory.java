@@ -116,7 +116,12 @@ final class LeaderHistory {
   }
 
   static boolean open(Deck d, Subject who, Row row, boolean star, long now) {
-    if (row == null || !local(who)) return false;
+    if (row == null) return false;
+    if (!star && row.athlete != null && row.team.id.contains("+") && d.browse.season > 0) {
+      RankVisuals.membership(d, who, row, now);
+      return true;
+    }
+    if (!local(who)) return false;
     if (EarlyBasketball.card(d, who.player, d.browse.season, star, now)) return true;
     Browse b = d.browse;
     if (star) {
@@ -126,6 +131,7 @@ final class LeaderHistory {
     d.menu.start(Icon.HISTORY, who.name(d.english));
     String heading = b.ranking.season + " · " + b.metric().title(d.english, b.league);
     if (row.athlete == null) {
+      d.menu.readOnly = true;
       d.menu
           .add(Icon.TABLE, heading, () -> {})
           .value(row.cells[0] + "–" + row.cells[1])

@@ -20,22 +20,12 @@ final class DetailPanels extends Painter {
   private void panel(int side, String title, String subtitle, boolean team) {
     int x = xs[side];
     panelBox(x, 443, 855, 512, 30);
-    if (team && !(game.nba() && d.tab == 1)) badge(game.teamAt(side), x + 52, 496, 45);
+    boolean player = d.tab == 1 && !game.nba() && d.pick >= 0
+        && d.playerSide == side && now >= d.detailControls.revealAt;
+    int top = player ? 477 : 496;
+    if (team && !(game.nba() && d.tab == 1)) badge(game.teamAt(side), x + 52, top, 45);
     float w = Math.min(370, s.measure(subtitle, 24, false));
-    if (team)
-      left(
-          title,
-          x + 90,
-          496,
-          d.tab == 1
-                  && !game.nba()
-                  && d.pick >= 0
-                  && d.playerSide == side
-                  && now >= d.detailControls.revealAt
-              ? 88
-              : 700 - w,
-          31,
-          ink);
+    if (team) left(title, x + 90, top, player ? 88 : 700 - w, 31, ink);
     else
       heading(
           side == 0
@@ -48,7 +38,7 @@ final class DetailPanels extends Painter {
           31,
           ink);
 
-    text(subtitle, x + 820, 496, 376, 24, false, RIGHT, muted);
+    text(subtitle, x + 820, top, player ? 174 : 376, 24, false, RIGHT, muted);
   }
 
   static boolean delayed(Deck deck, Match match, Detail detail, long time) {
@@ -83,25 +73,17 @@ final class DetailPanels extends Painter {
     for (int i = first; i < Math.min(first + 5, shown.size()); i++) {
       Moment e = shown.get(i);
       float y = events.time(game, shown, i, first);
-      badge(game.team(e.side), 266, y, 38);
-      playerLabel(e.en.isEmpty() ? game.team(e.side).name(en) : e.en, 306, y, 366, 27, LEFT);
-      int color = e.kind.contains("Red") ? red : e.kind.contains("Yellow") ? orange : muted;
-      Icon mark =
-          e.kind.contains("Card")
-              ? Icon.CARD
-              : e.kind.equals("Substitution")
-                  ? Icon.SWAP
-                  : e.scoring
-                      ? Icon.BALL
-                      : e.kind.contains("Saved") || e.kind.contains("Blocked")
-                          ? Icon.SHIELD
-                          : Icon.TARGET;
-      String score = mark == Icon.BALL ? goalScore(e) : "";
-      if (score.isEmpty())
-        caption(mark, eventName(e.kind), 906, y, 222, 24, color, RIGHT, false, false);
-      else {
-        s.box(726, y - 25, 180, 50, 18, blend(card, blue, .13f));
-        centered(Icon.BALL, score, 816, y, 166, 27, blue);
+      boolean goal = e.scoring;
+      String score = goal ? goalScore(e) : "";
+      int tint = goal ? blue : EventNames.tint(this, e.kind);
+      heading(goal ? Icon.BALL : EventNames.mark(e.kind), EventNames.compact(e.kind, en),
+          248, y, 193, 24, tint);
+      badge(game.team(e.side), 476, y, 40);
+      String who = e.en.isEmpty() ? game.team(e.side).name(en) : e.en;
+      playerLabel(who, 516, y, score.isEmpty() ? 389 : 262, 26, LEFT);
+      if (!score.isEmpty()) {
+        s.box(790, y - 24, 117, 48, 16, blend(card, blue, .13f));
+        mid(score, 848, y, 106, 28, blue);
       }
     }
   }
@@ -131,8 +113,21 @@ final class DetailPanels extends Painter {
     return home == 0 && away == 0 ? score : "";
   }
 
-  private String eventName(String type) {
-    return EventNames.event(type, en);
+  private void incidents(List<Appearances.Fact> facts, float x) {
+    if (facts.isEmpty()) return;
+    int count = Math.min(3, facts.size());
+    float available = 738 - (facts.size() > count ? 74 : 0);
+    for (int j = 0; j < count; j++) {
+      Appearances.Fact fact = facts.get(j);
+      int tone = fact.kind.isEmpty() ? muted : EventNames.tint(this, fact.kind);
+      float width = Math.min(available / (count - j), s.measure(fact.text, 23, true) + 64);
+      float left = x + 88;
+      s.box(left, 500, width - 9, 34, 10, alpha(tone, 25));
+      heading(fact.icon, fact.text, left + 9, 517, width - 26, 21, tone);
+      available -= width;
+      x += width;
+    }
+    if (facts.size() > count) left("+" + (facts.size() - count), x + 90, 517, 65, 22, muted);
   }
 
   private String stat(int side, String key) {
@@ -292,11 +287,9 @@ final class DetailPanels extends Painter {
         reveal ? Formation.role(chosen, en) : a.formation,
         true);
     if (reveal) {
-      playerLabel(chosen.en, x + 189, 496, 447, 30, LEFT);
-      if (!ViewerPlayback.hidden(d, game)) {
-        String facts = a.appearances.contribution(chosen.id, a.field, en);
-        if (!facts.isEmpty()) left(facts, x + 90, 526, 723, 22, blue);
-      }
+      left(chosen.en, x + 189, 477, 438, 30, ink);
+      if (!ViewerPlayback.hidden(d, game))
+        incidents(a.appearances.contribution(chosen.id, a.field, en), x);
     }
     int[][] formation = Formation.positions(a);
     if (a.starters.isEmpty()) {

@@ -182,26 +182,30 @@ final class SeasonTotals {
           for (Season row : e.records()) {
             if (!row.combined) continue;
             d.menu
-                .add(row.label + "  ·  " + row.competition, () -> splits(d, e, row))
+                .add(row.label + CareerVisuals.suffix(row.competition, d.english), () -> splits(d, e, row))
                 .value(
                     row.parts.isEmpty()
-                        ? d.tr("仅有合计", "Totals only")
+                        ? d.tr("仅全季", "Season only")
                         : row.parts.size() + d.tr(" 队", " teams"));
           }
         });
   }
 
   private static void splits(Deck d, Directory.Entry e, Season row) {
-    d.menu.start(Icon.TABLE, row.label + d.tr(" · 只计一次合计", " · Counted once"));
+    String season = e.league.basketball() && row.year > 0
+        ? RankingSeason.label(e.league, row.year) : row.label;
+    d.menu.start(Icon.TABLE, season + d.tr(" · 分队明细 · ", " · Team splits · ")
+        + CareerVisuals.basis(d, e));
+    d.menu.readOnly = true;
     addRow(d, e, row, true);
     for (Season part : row.parts) addRow(d, e, part, false);
     if (row.parts.isEmpty()) d.menu.add(d.tr("暂无分队统计", "No team splits available"), () -> {});
   }
 
   private static void addRow(Deck d, Directory.Entry e, Season row, boolean summary) {
-    String name = summary ? d.tr("赛季合计", "Season total") : (d.english ? row.team : row.zh);
-    if (!summary)
-      name += "   " + (row.period.isEmpty() ? d.tr("日期未提供", "Dates unreported") : row.period);
+    String name = summary ? d.tr("全季", "Full season") : (d.english ? row.team : row.zh);
+    String detail = summary ? CareerVisuals.basis(d, e)
+        : row.period.isEmpty() ? d.tr("日期未提供", "Dates unreported") : row.period;
     Season source = e.totals && e.hasTotals() && !summary ? row.cumulative : row;
     String[] labels = RecordPainter.labels(d, e);
     StringBuilder values = new StringBuilder();
@@ -211,6 +215,8 @@ final class SeasonTotals {
           .append(" ")
           .append(source == null || i >= source.values.length ? "–" : source.values[i])
           .append("   ");
-    d.menu.add(name, () -> {}).detail(values.toString().trim());
+    QuickMenu.Choice item = d.menu.add(name + " · " + detail, () -> {}).detail(values.toString().trim());
+    item.visual = CareerVisuals.split(name, detail, CareerVisuals.club(d.catalog, e, row),
+        labels, source, summary);
   }
 }

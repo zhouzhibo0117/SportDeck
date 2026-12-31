@@ -1,5 +1,9 @@
 # Project state
 
+## SportDeck 1.2.0-beta.1 · version code 29 · `tv.sportdeck.live.beta`
+
+This private build implements the [69-item visual review](BETA.md). It has a separate launcher, signing identity, settings and cache. It cannot request package installs or join the public update channel. The latest public release remains 1.1.4. See the [emulator checklist](EMULATOR_QA.md) for regression cases and the plan for evidence and coverage limits.
+
 ## SportDeck 1.1.4 · version code 52 · `tv.sportdeck.live`
 
 2027-01-01 · [Release](../../../releases/tag/v1.1.4) · [Verification](VERIFICATION.md#114-checks) · [Updates](APP_UPDATES.md)

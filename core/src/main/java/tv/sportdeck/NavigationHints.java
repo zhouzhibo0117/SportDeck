@@ -14,16 +14,23 @@ final class NavigationHints {
     hints = ViewerType.shortcuts(p, hints);
     float hintSize = d.browse.large ? 27 : 24;
     PlayerCompare pair = d.data.comparison;
-    boolean progress = pair.showProgress() && icon != Icon.WARNING;
-    FooterNote caption = progress || note.isEmpty() ? null : new FooterNote(s, d, icon, note, p.muted);
+    boolean event = MomentBanner.visible(p);
+    boolean progress = !event && pair.showProgress() && icon != Icon.WARNING;
+    FooterNote caption =
+        event || progress || note.isEmpty() ? null : new FooterNote(s, d, icon, note, p.muted);
     float x = 88;
     float limit = 1828 - (caption == null ? 0 : caption.width) - 64;
+    if (event) limit = 1132;
     if (progress) limit = comparison(p, pair) - 42;
     float requested = 0;
     for (Painter.Hint hint : hints)
       if (hint != null)
-        requested += s.measure(hint.label, hintSize, false)
-            + KEY_WIDTH + STEP * (hint.presses - 1) + LABEL_GAP + GAP;
+        requested +=
+            s.measure(hint.label, hintSize, false)
+                + KEY_WIDTH
+                + STEP * (hint.presses - 1)
+                + LABEL_GAP
+                + GAP;
     float scale = Math.min(1, (limit - x + GAP) / Math.max(requested, 1));
     for (Painter.Hint hint : hints) {
       if (hint == null) continue;
@@ -87,7 +94,9 @@ final class NavigationHints {
           Icon.LEFTRIGHT, following ? d.tr("切换操作", "Switch action") : d.tr("切换页签", "Switch tabs")),
       new Painter.Hint(Icon.OK, enter),
       enter.equals(down) ? null : new Painter.Hint(Icon.DOWN, down),
-      following || d.nav == TabNavigation.FIND ? null : new Painter.Hint(Icon.UP, d.tr("查找", "Search")),
+      following || d.nav == TabNavigation.FIND
+          ? null
+          : new Painter.Hint(Icon.UP, d.tr("查找", "Search")),
       new Painter.Hint(Icon.RETURN, action ? d.tr("页签", "Tabs") : d.tr("赛场", "Home"))
     };
   }

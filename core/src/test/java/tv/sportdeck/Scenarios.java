@@ -474,7 +474,7 @@ public final class Scenarios {
             new AtlasScenarios().run(t.canvas)
                 + new NoteScenarios().run(t.canvas)
                 + new TypographyScenarios().run(t.canvas)
-                + new VisualUpgradeScenarios().run(t.canvas)
+                + new DataVisualScenarios().run(t.canvas) + new VisualUpgradeScenarios().run(t.canvas)
                 + new AboutScenarios().run()
                 + new UpdateScenarios().run()
                 + new ExperienceScenarios().run());

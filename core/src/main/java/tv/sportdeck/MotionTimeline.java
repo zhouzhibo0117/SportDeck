@@ -67,9 +67,9 @@ final class MotionTimeline {
     if (key == Deck.Key.OK && d.menu.columns == 7 && d.menu.symbol == Icon.CALENDAR) {
       MenuLayout box = new MenuLayout(d.menu);
       int i = d.menu.cursor - box.first;
-      day = d.menu.items.get(d.menu.cursor).label;
+      day = d.menu.cursor>0 && box.weekday>=0 ? String.valueOf(d.menu.cursor) : d.menu.items.get(d.menu.cursor).label;
       if (day.matches("[0-9]{1,2}")) {
-        dayX = box.x(i) + box.width / 2f;
+        dayX = box.x(i) + box.width(i) / 2f;
         dayY = box.y(i) + box.height / 2f;
         dateAt = now;
       }

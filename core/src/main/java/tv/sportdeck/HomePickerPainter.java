@@ -19,6 +19,28 @@ final class HomePickerPainter extends Painter {
         520,
         30,
         muted);
+    for (int i = 0; i < 3; i++) {
+      int selected = 0, total = 0;
+      for (League l : League.ALL)
+        if (group(l) == i) {
+          total++;
+          if (home.includes(l)) selected++;
+        }
+      int x = 658 + 266 * i;
+      int hue = i == 0 ? blue : i == 1 ? orange : dark ? 0xff79dfbd : 0xff016551;
+      s.box(x, 174, 7, 44, 4, hue);
+      left(
+          (i == 0 ? t("联赛", "Leagues") : i == 1 ? t("杯赛", "Cups") : t("国家队", "National"))
+              + "  "
+              + selected
+              + "/"
+              + total,
+          x + 20,
+          196,
+          222,
+          25,
+          ink);
+    }
     for (int i = 0; i < ACTIONS.length; i++) {
       float cx = 372 + i * 588;
       boolean hot = home.cursor == i;
@@ -43,6 +65,14 @@ final class HomePickerPainter extends Painter {
       boolean checked = home.includes(l);
       float x = 88 + i % COLUMNS * 441, y = 347 + i / COLUMNS * 79;
       s.box(x, y, 420, 68, 19, checked ? blend(card, blue, dark ? .115f : .075f) : card);
+      int type = group(l);
+      s.box(
+          x + 6,
+          y + 15,
+          5,
+          38,
+          2,
+          type == 0 ? blue : type == 1 ? orange : dark ? 0xff79dfbd : 0xff016551);
       if (home.cursor == i + FIRST) ring(x, y, 420, 68, 19);
       if (!competitionBadge(l, x + 43, y + 34, 45)) {
         Trophy trophy = Trophy.find(l.key);
@@ -61,5 +91,16 @@ final class HomePickerPainter extends Painter {
         hint(Icon.DPAD, "移动", "Move"),
         hint(Icon.OK, "选择", "Select"),
         hint(Icon.RETURN, "完成", "Done"));
+  }
+
+  private static int group(League league) {
+    if (league.nationalTeams()) return 2;
+    return league.knockoutOnly()
+            || league == League.CHAMPIONS
+            || league == League.CONFERENCE
+            || league == League.EUROPA
+            || league == League.CLUB_WORLD
+        ? 1
+        : 0;
   }
 }

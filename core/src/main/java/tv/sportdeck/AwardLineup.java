@@ -109,12 +109,20 @@ final class AwardLineup {
         p.s.box(x, y, width(), 88, 20, p.soft);
         p.ring(x, y, width(), 88, 20);
       }
-      if (row.subject == null
-          || p.portrait(a.league, row.subject.player, x + 52, cy, 64) != Painter.Portrait.READY)
-        Icon.JERSEY.draw(p.s, x + 52, cy, 42, p.muted);
-      String note = role(index);
-      p.left(row.name(d), x + 113, note.isEmpty() ? cy : cy - 14, width() - 166, 31, p.ink);
-      if (!note.isEmpty()) p.left(note, x + 113, cy + 20, width() - 166, 23, p.blue);
+      Subject who = row.subject;
+      if (who != null) p.playerPortrait(a.league, who.player, x + 52, cy, 64);
+      String note = who != null && !byPosition ? "" : role(index);
+      float start = who == null ? 35 : 104;
+      float divider = who == null ? width() - 42 : width() * .56f;
+      if (note.isEmpty())
+        p.playerLabel(row.name(d), x + start, cy, divider - start - 18, 30, Surface.LEFT);
+      else p.left(row.name(d), x + start, cy - 14, divider - start - 18, 31, p.ink);
+      if (!note.isEmpty()) p.left(note, x + start, cy + 20, divider - start - 18, 23, p.blue);
+      if (who != null) {
+        p.badge(who.team, x + divider + 35, cy, 57);
+        p.teamLabel(who.team.name(d.english), x + divider + 85, cy,
+            width() - divider - 145, 27, p.muted);
+      }
       Icon.RIGHT.draw(p.s, x + width() - 31, cy, 26, hot ? p.blue : p.muted);
     }
     SeasonAwards.Row row = a.rows.get(a.at);

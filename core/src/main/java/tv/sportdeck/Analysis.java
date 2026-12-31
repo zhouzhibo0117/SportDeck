@@ -65,12 +65,20 @@ final class Analysis {
     final int side;
     final long date;
     final String title, detail, eventKey;
+    final int homeClubScore, awayClubScore;
 
     Record(int side, long date, String title, String detail) {
       this(side, date, title, detail, "");
     }
 
     Record(int side, long date, String title, String detail, String eventKey) {
+      this(side, date, title, detail, eventKey, -1, -1);
+    }
+
+    // Indexed by the teams in the current match, even for the reverse fixture.
+    Record(int side, long date, String title, String detail, String eventKey, int home, int away) {
+      this.homeClubScore = home;
+      this.awayClubScore = away;
       this.eventKey = eventKey;
       this.side = side;
       this.date = date;
@@ -124,28 +132,35 @@ final class Analysis {
       }
     }
     availability.addAll(latest.values());
+    Set<String> previousGames = new HashSet<>();
     for (JSONObject series : list(root, "seasonseries")) {
       for (JSONObject e : list(series, "events")) {
         if (!obj(e, "statusType").optBoolean("completed") || m.id.equals(e.optString("id")))
           continue;
         long at = Dates.parse(e.optString("date"));
         if (at <= 0 || at >= m.start) continue;
+        List<JSONObject> competitors = list(e, "competitors");
+        if (competitors.size() != 2) continue;
         int[] score = {-1, -1};
         int host = -1;
-        for (JSONObject c : list(e, "competitors")) {
+        for (JSONObject c : competitors) {
+          String id = obj(c, "team").optString("id");
           int side = SummaryParser.side(m, c);
-          if (side < 0) continue;
+          if (id.isEmpty() || side < 0) continue;
           score[side] = c.optInt("score", -1);
-          if (c.optString("homeAway").equals("home")) host = side;
+          if (c.optString("homeAway").equals("home")) host = host == -1 ? side : -2;
         }
-        if (host >= 0 && score[0] >= 0 && score[1] >= 0)
-          meetings.add(
-              new Record(
-                  host,
-                  at,
-                  m.teamAt(host).scoreLabel(true) + "  –  " + m.teamAt(1 - host).scoreLabel(true),
-                  score[m.sideAt(host)] + " – " + score[m.sideAt(1 - host)],
-                  e.optString("id").isEmpty() ? "" : m.league.key + ":" + e.optString("id")));
+        String id = e.optString("id");
+        if (host < 0 || score[0] < 0 || score[1] < 0 || !id.isEmpty() && !previousGames.add(id))
+          continue;
+        meetings.add(
+            new Record(
+                host,
+                at,
+                m.teamAt(0).scoreLabel(true) + "  –  " + m.teamAt(1).scoreLabel(true),
+                score[m.sideAt(0)] + " – " + score[m.sideAt(1)],
+                id.isEmpty() ? "" : m.league.key + ":" + id,
+                score[0], score[1]));
       }
     }
     Collections.sort(meetings, (a, b) -> Long.compare(b.date, a.date));
@@ -244,6 +259,7 @@ final class Analysis {
       if (!name.isEmpty() && !id.isEmpty()) names.put(id, name);
       boolean goal =
           kind.equals("Goal")
+              || kind.startsWith("Goal - ")
               || kind.equals("Own Goal")
               || kind.equals("Penalty - Scored")
               || row.optBoolean("scoringPlay");

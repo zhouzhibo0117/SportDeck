@@ -110,6 +110,26 @@ final class FollowRecap implements MatchExtras.Page {
     return Appearances.Status.UNKNOWN;
   }
 
+  private final Map<String, Integer> pages = new HashMap<>();
+
+  public boolean move(Studio u, Studio.Screen s, int dx) {
+    Studio.Row row = u.selected();
+    if (row == null
+        || row.game == null
+        || row.aside == null
+        || ViewerPlayback.hidden(u.d, row.game)) return false;
+    int total = (players(u.d, row.game).size() + 5) / 6;
+    if (total < 2) return false;
+    String key = row.game.key;
+    pages.put(key, Deck.wrap(page(key) + dx, total));
+    return true;
+  }
+
+  private int page(String key) {
+    Integer page = pages.get(key);
+    return page == null ? 0 : page;
+  }
+
   public void build(Studio u, Studio.Screen s) {
     Deck d = u.d;
     ExtraPreferences history = d.library.extras;
@@ -125,12 +145,14 @@ final class FollowRecap implements MatchExtras.Page {
       if (m.state == Match.State.FINAL && !m.scored()) continue;
       Match current = m;
       boolean next = future.contains(m.key), hidden = ViewerPlayback.hidden(d, m);
+      List<Subject> people = hidden || next ? Collections.emptyList() : players(d, m);
+      Match.Detail v = null;
       StringBuilder note = new StringBuilder();
       if (hidden) note.append(u.t("揭晓后查看", "Reveal to view"));
       else if (!next) {
-        Match.Detail v = d.boards.details(m);
+        v = d.boards.details(m);
         if (v == null && s.data != null) v = d.library.playback.detail(m, s.data.recap.get(m.key));
-        for (Subject player : players(d, m)) {
+        for (Subject player : people) {
           if (note.length() > 0) note.append("   ·   ");
           note.append(player.name(d.english))
               .append("  ")
@@ -151,6 +173,7 @@ final class FollowRecap implements MatchExtras.Page {
                   : next ? Dates.format(m.start, "HH:mm") : m.displayScore(),
               () -> d.visit(current));
       if (!hidden) r.game = m;
+      FollowPanels.recap(r, m, people, v, pages);
     }
     if (u.rows.isEmpty())
       u.info(

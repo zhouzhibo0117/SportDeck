@@ -38,7 +38,8 @@ final class BrowsePainter extends Painter {
                   : d.data.emptyAction()
                       ? d.data.guide.next()
                       : t("可切换赛季、赛事或榜单", "Try another season, competition or category");
-      empty(title, sub, 1166, 566, 1220);
+      empty(b.pending > 0 ? Icon.SYNC : b.failed > 0 ? Icon.WARNING : Icon.TABLE,
+          title, sub, 1166, 566, 1220);
     }
     if (d.data.view == HUB && d.data.cursor >= 0) {
       int item = d.data.cursor;
@@ -210,7 +211,16 @@ final class BrowsePainter extends Painter {
         24,
         muted);
     if (page.group.startsWith("archive.")) right(page.title(en), 1085, 385, 340, 22, muted);
-    if (!table) heading(Icon.JERSEY, t("球队", "Team"), teamX + 4, 385, 178, 24, muted);
+    if (table && sliding) {
+      String scope = b.more
+          ? nba && fields.count() == 8 ? t("攻防与近况", "Scoring & form") : t("攻防", "Scoring")
+          : t("战绩", "Record");
+      right(scope + (b.more ? "   2/2" : "   1/2"), first - 24, 385, first - 739, 23, blue);
+    }
+    if (!table) {
+      String set = !sliding ? "" : b.more ? "  2/2" : "  1/2";
+      heading(Icon.JERSEY, t("球队", "Team") + set, teamX + 4, 385, 178, 24, muted);
+    }
     if (active && d.data.ranks.canCompare()) {
       s.box(header.x, RankColumns.Header.Y, header.width, RankColumns.Header.HEIGHT, 20,
           blend(card, blue, dark ? .22f : .10f));
@@ -258,10 +268,12 @@ final class BrowsePainter extends Painter {
       } else {
         playerPortrait(b.league, row.athlete, 619, y, b.large ? 64 : 50);
         playerLabel(row.player, 662, y, teamX - 692, b.large ? 33 : 27, LEFT);
-        boolean single = !row.team.id.contains("+") && !row.team.id.startsWith("@");
-        if (single) badge(row.team, teamX + 20, y, 40);
-        float start = teamX + (single ? 54 : 8);
-        left(row.team.name(en), start, y, first - start - 13, b.large ? 29 : 24, muted);
+        if (!RankVisuals.shared(this, row.team, teamX, y, first - teamX - 13)) {
+          boolean single = !row.team.id.startsWith("@");
+          if (single) badge(row.team, teamX + 20, y, 40);
+          float start = teamX + (single ? 54 : 8);
+          left(row.team.name(en), start, y, first - start - 13, b.large ? 29 : 24, muted);
+        }
       }
       if (sliding) fx.data(row, y, h);
       else

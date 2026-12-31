@@ -11,6 +11,12 @@ final class LiveMoments {
     final long at;
     final String zh, en;
     final int type;
+    int scoreRaised = -1;
+    private Icon mark;
+
+    Icon icon() {
+      return mark == null ? MomentBanner.icon(type) : mark;
+    }
 
     Notice(Match game, long at, String zh, String en, int type) {
       this.type = type;
@@ -74,7 +80,16 @@ final class LiveMoments {
   private final Map<String, Long> warned = new HashMap<>();
   private final Map<String, Integer> leaders = new HashMap<>();
   private final Map<String, long[]> details = new HashMap<>();
-  private long lastToast;
+  private long lastToast, bannerUntil;
+  private Notice latest;
+  private String bannerText;
+
+  Notice banner() {
+    return latest != null && bannerUntil == deck.toastUntil && bannerText.equals(deck.toast)
+        ? latest
+        : null;
+  }
+
   private final Deck deck;
 
   LiveMoments(Deck d) {
@@ -172,17 +187,20 @@ final class LiveMoments {
                 correction
                     ? "Correction"
                     : lead ? "Lead change" : scoredGoal ? "Goal" : "Score update",
-                scoredGoal ? GOAL : SCORE);
+                scoredGoal ? GOAL : SCORE,
+                before,
+                correction ? Icon.SYNC : null);
         }
         if (!m.context.cards.isEmpty() && !m.context.cards.equals(before.context.cards))
           red(m, now);
-        if (finalScore) add(m, now, "完场", "Final", FINAL | (scoredGoal && !repeated ? GOAL : 0));
+        if (finalScore)
+          add(m, now, "完场", "Final", FINAL | (scoredGoal && !repeated ? GOAL : 0), before, null);
         else if (m.phase.contains("PENALT") && !before.phase.contains("PENALT"))
-          add(m, now, "点球大战", "Shootout", EVENT);
+          add(m, now, "点球大战", "Shootout", EVENT, null, Icon.TARGET);
         else if (close && !repeated)
-          add(m, now, "决胜时刻", "Close finish", CLOSE | (scoredGoal ? GOAL : 0));
+          add(m, now, "决胜时刻", "Close finish", CLOSE | (scoredGoal ? GOAL : 0), before, null);
         else if (before.halftime() && m.live() && !m.halftime())
-          add(m, now, "比赛恢复", "Play resumed", EVENT);
+          add(m, now, "比赛恢复", "Play resumed", EVENT, null, Icon.PLAY);
         else if (m.live() && !before.live()) add(m, now, "开赛", "Game started", START);
       }
     }
@@ -207,7 +225,7 @@ final class LiveMoments {
     details.put(m.key, new long[] {a.redCards, a.penalties, info.fetched});
     if (prior != null) {
       if (a.redCards > prior[0]) red(m, now);
-      if (a.penalties > prior[1]) add(m, now, "点球事件", "Penalty update", EVENT);
+      if (a.penalties > prior[1]) add(m, now, "点球事件", "Penalty update", EVENT, null, Icon.TARGET);
     }
     for (Match.Side side : info.sides)
       for (Match.Player p : side.players) {
@@ -224,7 +242,7 @@ final class LiveMoments {
             && reached
             && prior != null
             && info.fetched - prior[2] < 90000)
-          add(m, now, p.en + " 达成目标", p.en + " · Target reached", EVENT);
+          add(m, now, p.en + " 达成目标", p.en + " · Target reached", EVENT, null, Icon.MEDAL);
       }
   }
 
@@ -246,7 +264,24 @@ final class LiveMoments {
   }
 
   private void add(Match m, long now, String zh, String en, int type) {
+    add(m, now, zh, en, type, null, null);
+  }
+
+  private void add(Match m, long now, String zh, String en, int type, Match before, Icon mark) {
     Notice n = new Notice(m, now, zh, en, type);
+    n.mark = mark;
+    if (before != null && before.scored() && m.scored()) {
+      Change c = new Change(before, m, now);
+      // Highlight the score that increased, even if scorer details have not arrived.
+      // The separate, stricter Change.goal() gate still governs confirmed goal effects.
+      if (!m.home.id.isEmpty()
+          && !m.away.id.isEmpty()
+          && !m.home.id.equals(m.away.id)
+          && (m.nba() || (type & GOAL) != 0)) {
+        if (c.delta(0) > 0 && c.delta(1) == 0) n.scoreRaised = 0;
+        else if (c.delta(1) > 0 && c.delta(0) == 0) n.scoreRaised = 1;
+      }
+    }
     if (deck.library.playback.delay == 0) announce(n, now);
     else {
       if (pending.size() >= 256) pending.removeFirst();
@@ -319,6 +354,9 @@ final class LiveMoments {
             + "  ·  "
             + n.title(deck.english),
         now);
+    latest = n;
+    bannerUntil = deck.toastUntil;
+    bannerText = deck.toast;
   }
 
   Match next(long now) {

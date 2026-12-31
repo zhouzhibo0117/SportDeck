@@ -311,10 +311,11 @@ final class BetaRoutes {
   }
 
   int search() throws Exception {
-    w.key(U, U);
+    w.key(U);
+    w.rapidKey(U);
     w.expect("search", d -> d.studio.screen != null && d.studio.screen.view == Studio.View.FIND);
-    w.shot("beta-find");
     w.checkListArrows(L, R);
+    w.shot("beta-find");
     w.key(D, D, D);
     w.expect("competitions", d -> d.studio.selected().icon == Icon.CUP);
     w.shot("find-all");

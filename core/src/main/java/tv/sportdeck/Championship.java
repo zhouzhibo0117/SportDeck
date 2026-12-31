@@ -101,24 +101,27 @@ final class Championship implements Studio.Load {
           && BracketSeason.forGame(game) == request.year
           && (team.equals(game.home.id) || team.equals(game.away.id))) route.add(game);
     Collections.sort(route, (a, b) -> Long.compare(a.start, b.start));
+    String loaded = ui.t("已载入 " + route.size() + " 场",
+        route.size() + (route.size() == 1 ? " game loaded" : " games loaded"));
     for (Bracket.Tie tie : s.data.tree.ties) {
       if (!tie.has(team)
           || !championship(tie.stage)
           || tie.edition != request.year
           || !route.containsAll(tie.games)
           || !tie.winner.isEmpty() && !team.equals(tie.winner)) continue;
-      ui.row(
+      Studio.Row row = ui.row(
           Icon.CUP,
           ui.t("决赛", "Final"),
           ui.pair(tie.game),
           tie.result(ui.d.english),
           () -> BracketView.recorded(ui, s, tie.games, tie.stage));
+      KnockoutVisuals.title(row, tie, loaded);
     }
     if (!route.isEmpty())
       ui.action(
           Icon.BRACKET,
           ui.t("晋级之路", "Route to the title"),
-          route.size() + ui.t(" 场", route.size() == 1 ? " game" : " games"),
+          loaded,
           () -> BracketView.recorded(ui, s, route, ""));
     if (!s.data.people.isEmpty())
       ui.action(

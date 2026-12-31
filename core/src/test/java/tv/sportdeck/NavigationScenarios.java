@@ -89,8 +89,8 @@ final class NavigationScenarios {
     check(studio.rows.stream().anyMatch(r -> r.game == first), "Local games before the response");
     studio.screen.error = true;
     studio.rebuild();
-    check(studio.rows.get(studio.rows.size() - 1).icon == Icon.SYNC, "Retry after failure");
-    studio.rows.get(studio.rows.size() - 1).select.run();
+    check(studio.rows.get(1).icon == Icon.SYNC, "Retry immediately below search after failure");
+    studio.rows.get(1).select.run();
     check(!studio.screen.error && studio.screen.due == 0, "Retry keeps the same query");
     return count;
   }

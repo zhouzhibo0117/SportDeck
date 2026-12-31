@@ -141,6 +141,14 @@ class RemoteWalk {
   }
 
   void hold(int code, int steps, long intervalMs, Runnable beforeRelease) {
+    press(code, steps, intervalMs, beforeRelease, 80);
+  }
+
+  void rapidKey(int code) {
+    press(code, 1, 0, null, 32);
+  }
+
+  private void press(int code, int steps, long intervalMs, Runnable beforeRelease, long settleMs) {
     long down = SystemClock.uptimeMillis();
     for (int i = 0; i < steps; i++) {
       if (i > 0) SystemClock.sleep(intervalMs);
@@ -151,7 +159,7 @@ class RemoteWalk {
     }
     if (beforeRelease != null) beforeRelease.run();
     dispatch(down, code, KeyEvent.ACTION_UP, 0);
-    SystemClock.sleep(80);
+    SystemClock.sleep(settleMs);
   }
 
   private void dispatch(long down, int code, int action, int repeat) {
@@ -184,35 +192,61 @@ class RemoteWalk {
     return main(activity::changingTab);
   }
 
-  /** Observe the transient cursor before the delayed list repaint. */
+  /**
+   * A press can arrive during the 58–160 ms entry animation. The destination must never change, and
+   * the visible outline may only finish the movement already in progress.
+   */
   void checkListArrows(int... keys) throws Exception {
     FocusMotion cursor = cursor();
+    Field field = FocusMotion.class.getDeclaredField("to");
+    field.setAccessible(true);
+    float[] goal = (float[]) field.get(cursor);
     int selected = read(d -> d.studio.screen.cursor);
-    float[] row = main(() -> cursor.bounds.clone());
-    if (row[0] < 750 || row[2] < 1000) throw new AssertionError("Expected Find list outline");
+    await("Find list drawn", d -> cursor.visible && goal[0] >= 750 && goal[2] >= 1000);
+    float[] row = main(goal::clone);
+    float[] prior = main(() -> cursor.bounds.clone());
+    Predicate<Deck> stays =
+        d -> {
+          if (!cursor.visible
+              || d.tabs.focused()
+              || d.studio.screen.cursor != selected
+              || !Arrays.equals(row, goal)
+              || cursor.bounds[0] < 750
+              || cursor.bounds[2] < 1000) return false;
+          for (int i = 0; i < row.length; i++) {
+            float v = cursor.bounds[i];
+            if (v < Math.min(prior[i], row[i]) || v > Math.max(prior[i], row[i])) return false;
+            prior[i] = v;
+          }
+          return true;
+        };
     for (int code : keys) {
       long down = SystemClock.uptimeMillis();
       dispatch(down, code, KeyEvent.ACTION_DOWN, 0);
       presses++;
-      expect(
-          "no header flash on key down",
-          d ->
-              cursor.visible
-                  && Arrays.equals(row, cursor.bounds)
-                  && !d.tabs.focused()
-                  && d.studio.screen.cursor == selected);
+      expect("no header flash on key down", stays);
       dispatch(down, code, KeyEvent.ACTION_UP, 0);
       SystemClock.sleep(42);
-      expect("outline stays in list", d -> cursor.visible && Arrays.equals(row, cursor.bounds));
+      expect("outline stays in list", stays);
     }
+    await("outline reached selected row", d -> stays.test(d) && Arrays.equals(row, cursor.bounds));
+  }
+
+  Bitmap capture(String name) {
+    // UiAutomation can return null while the compositor swaps surfaces. Never retry a bad frame.
+    for (int i = 0; i < 3; i++) {
+      if (i != 0) SystemClock.sleep(80);
+      Bitmap frame = suite.getUiAutomation().takeScreenshot();
+      if (frame != null) return frame;
+    }
+    throw new AssertionError("No screenshot " + name);
   }
 
   void shot(String name) throws Exception {
     if (folder.isEmpty()) return;
     SystemClock.sleep(600);
     if (!main(() -> activity.hasWindowFocus())) throw new AssertionError("Lost window " + name);
-    Bitmap b = suite.getUiAutomation().takeScreenshot();
-    if (b == null) throw new AssertionError("No screenshot " + name);
+    Bitmap b = capture(name);
     File dir = new File(activity.getExternalCacheDir(), folder);
     if (!dir.isDirectory() && !dir.mkdir()) throw new IOException("Screenshot directory");
     try (OutputStream out = new FileOutputStream(new File(dir, name + ".png"))) {

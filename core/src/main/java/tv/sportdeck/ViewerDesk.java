@@ -100,23 +100,32 @@ final class ViewerDesk {
   private void group(String title, List<Match> games, long now) {
     d.menu.start(Icon.GRID, title);
     for (Match m : games) {
-      d.menu
-          .add(
-              pair(m),
-              () -> {
-                Match selected = d.boards.match(m.key);
-                if (selected == null || !d.home.includes(m.league)) {
-                  d.message(t("赛程已更新，请重新选择", "Schedule changed · select again"), now);
-                  return;
-                }
-                d.cursor.selectHero(m.key);
-                d.cursor.leaveRail();
-                d.navigation = false;
-                d.action = 0;
-                d.resetTime(now);
-              })
-          .detail(Dates.stamp(m.start, d.english) + "   ·   " + m.league.compact(d.english))
-          .current(d.current() != null && d.current().key.equals(m.key));
+      String status =
+          ViewerPlayback.hidden(d, m)
+              ? m.status(d.english)
+              : m.state == Match.State.PRE && !overdue(m, now)
+                  ? Dates.format(m.start, "HH:mm")
+                  : m.status(d.english) + (m.scored() ? "  " + m.displayScore() : "");
+      QuickMenu.Choice choice =
+          d.menu
+              .add(
+                  pair(m),
+                  () -> {
+                    Match selected = d.boards.match(m.key);
+                    if (selected == null || !d.home.includes(m.league)) {
+                      d.message(t("赛程已更新，请重新选择", "Schedule changed · select again"), now);
+                      return;
+                    }
+                    d.cursor.selectHero(m.key);
+                    d.cursor.leaveRail();
+                    d.navigation = false;
+                    d.action = 0;
+                    d.resetTime(now);
+                  })
+              .detail(Dates.stamp(m.start, d.english) + "   ·   " + m.league.compact(d.english))
+              .value(status)
+              .current(d.current() != null && d.current().key.equals(m.key));
+      ViewingRows.game(choice, m, status);
     }
     if (d.homeGames().size() > 8)
       d.menu.add(Icon.RETURN, t("重新选择日期或赛事", "Other days and competitions"), () -> all(now));
@@ -146,7 +155,7 @@ final class ViewerDesk {
           Icon.INSIGHTS,
           t("比赛解读与关注", "Game insights and follows"),
           () -> MatchExtras.menu(d, target));
-      if (!ViewerPlayback.hidden(d, target) && target.state != Match.State.PRE)
+      if (d.studio.replay.index(target.key) >= 0 || d.studio.replay.canAdd(d, target))
         d.menu.add(
             Icon.TIMER,
             d.studio.replay.index(target.key) < 0
@@ -200,26 +209,39 @@ final class ViewerDesk {
       String key = i < pins.size() ? pins.get(i) : "";
       Match old = d.boards.match(key);
       d.menu
-          .add(
+              .add(
+                  (i + 1)
+                      + "   "
+                      + (key.isEmpty()
+                          ? t("空位", "Empty")
+                          : old == null ? t("原场次已离开赛程", "Off board") : pair(old)),
+                  () -> {
+                    if (d.boards.match(m.key) == null || !d.home.includes(m.league)) {
+                      d.message(t("比赛不在当前首页", "Game no longer on Home"), now);
+                      return;
+                    }
+                    priorPins = new ArrayList<>(pins);
+                    d.library.assign(slot, m.key);
+                    savedPins = new ArrayList<>(pins);
+                    d.changed = true;
+                    d.menu.start(Icon.CHECK, t("已加入同屏", "Pinned in multiview"));
+                    d.menu.add(Icon.CHECK, t("完成", "Done"), () -> {});
+                    d.menu.add(Icon.RETURN, t("撤销", "Undo"), this::undo);
+                  })
+              .current(m.key.equals(key))
+              .visual =
+          ViewingRows.slot(
+              pins.indexOf(m.key),
+              i,
+              old,
               (i + 1)
                   + "   "
                   + (key.isEmpty()
                       ? t("空位", "Empty")
-                      : old == null ? t("原场次已离开赛程", "Off board") : pair(old)),
-              () -> {
-                if (d.boards.match(m.key) == null || !d.home.includes(m.league)) {
-                  d.message(t("比赛不在当前首页", "Game no longer on Home"), now);
-                  return;
-                }
-                priorPins = new ArrayList<>(pins);
-                d.library.assign(slot, m.key);
-                savedPins = new ArrayList<>(pins);
-                d.changed = true;
-                d.menu.start(Icon.CHECK, t("已加入同屏", "Pinned in multiview"));
-                d.menu.add(Icon.CHECK, t("完成", "Done"), () -> {});
-                d.menu.add(Icon.RETURN, t("撤销", "Undo"), this::undo);
-              })
-          .current(m.key.equals(key));
+                      : old == null
+                          ? t("已离开赛程", "Off board")
+                          : m.key.equals(key) ? t("当前", "Current") : t("已固定", "Pinned")),
+              key.isEmpty());
     }
     if (priorPins != null && pins.equals(savedPins))
       d.menu.add(Icon.RETURN, t("撤销上次调整", "Undo last pin"), this::undo);

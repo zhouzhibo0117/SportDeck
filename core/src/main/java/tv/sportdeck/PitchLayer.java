@@ -30,11 +30,11 @@ final class PitchLayer extends Painter {
       for (int j = 0; j < shape[k].length; j++)
         if (shape[k][j] == d.pick) {
           ring(
-              horizontal(d.playerSide, k, shape.length) - 23,
-              vertical(j, shape[k].length) - 23,
-              46,
-              46,
-              23);
+              horizontal(d.playerSide, k, shape.length) - 21,
+              vertical(j, shape[k].length) - 21,
+              42,
+              42,
+              21);
           return;
         }
   }
@@ -44,7 +44,7 @@ final class PitchLayer extends Painter {
   }
 
   private float vertical(int index, int size) {
-    return 722 + (index - (size - 1) * .5f) * Math.min(108, 373f / size);
+    return 721 + (index - (size - 1) * .5f) * Math.min(108, 380f / size);
   }
 
   void transfer(
@@ -75,8 +75,11 @@ final class PitchLayer extends Painter {
         disc(cx, cy, 22, blend(green, i == 0 ? 0xffa91d39 : 0xff13598a, amount));
         mid(p.number, cx, cy, 42, 25, blend(green, WHITE, amount));
         float slot = Math.min(181, 617f / (formation.length - 1) - 4);
-        s.box(cx - slot / 2, cy + 25, slot, 27, 7, green);
-        mid(p.shortEn, cx, cy + 38, slot, 24, blend(green, ink, amount));
+        // Allow for the focus stroke around either this shirt or the one below.
+        boolean tight = line.length >= 5;
+        float label = cy + (tight ? 38 : 44);
+        s.box(cx - slot / 2, label - 13, slot, 27, 7, green);
+        mid(p.shortEn, cx, label, slot, tight ? 21 : 24, blend(green, ink, amount));
       }
     }
   }
@@ -123,7 +126,16 @@ final class PitchLayer extends Painter {
       }
       if (j != moving) mid(p.number, left + 19, y, 42, 23, muted);
       else s.clip(left + 50, y - 29, 340 * view.portion(.48f, 1), 58);
-      playerLabel(p.en, left + 53, y, 331, 26, Surface.LEFT);
+      String line = line(p.position);
+      if (!line.isEmpty()) {
+        boolean boundary = j % 6 == 0 || !line.equals(line(side.starters.get(j - 1).position));
+        if (boundary && j % 6 != 0)
+          s.line(left, y - 31, left + 366, y - 31, 1.5f, alpha(muted, 70));
+        int tone = GameChart.bySide(this, game, i);
+        s.box(left + 314, y - 18, 59, 36, 11, alpha(tone, 24));
+        mid(line, left + 343, y, 54, 20, tone);
+      }
+      playerLabel(p.en, left + 53, y, line.isEmpty() ? 322 : 250, 25, Surface.LEFT);
       if (j == moving) s.restoreClip();
     }
     if (moving >= 0)
@@ -135,5 +147,18 @@ final class PitchLayer extends Painter {
           x + 53 + (moving / 6) * 405,
           573 + (moving % 6) * 63,
           view.ease());
+  }
+
+  private String line(String role) {
+    switch (role) {
+      case "G": case "GK": return t("门将", "GK");
+      case "D": case "LB": case "RB": case "CB": case "CD":
+      case "CD-L": case "CD-R": case "SW": return t("后卫", "DF");
+      case "M": case "DM": case "CM": case "CM-L": case "CM-R": case "AM":
+      case "AM-L": case "AM-R": case "LM": case "RM": return t("中场", "MF");
+      case "F": case "CF": case "RCF": case "CF-L": case "CF-R":
+      case "LF": case "RF": return t("前锋", "FW");
+      default: return "";
+    }
   }
 }

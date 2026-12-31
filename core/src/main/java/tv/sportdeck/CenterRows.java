@@ -72,6 +72,7 @@ final class CenterRows extends Painter {
       } else {
         s.box(x, y, w, 99, 26, card);
       }
+      if (row.visual != null && row.visual.draw(this, x, y, w, 99, active)) continue;
       int inset = mark(row, i, x, y + 50, active, accent);
       float valueW = row.value.isEmpty() ? 0 : Math.min(294, s.measure(row.value, 31, true) + 10);
       float textW = w - inset - (valueW == 0 ? 65 : valueW + 61);
@@ -92,6 +93,7 @@ final class CenterRows extends Painter {
     switch (row.icon) {
       case PULSE:
       case LIVE:
+      case CARD:
       case WARNING:
       case DELETE:
         return red;

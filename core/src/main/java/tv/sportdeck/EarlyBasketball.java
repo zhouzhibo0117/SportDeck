@@ -169,14 +169,19 @@ final class EarlyBasketball {
       String[] totals = player.display(true), rates = player.display(false);
       String[] labels =
           d.tr("出场|得分|篮板|助攻|抢断|盖帽", "Games|Points|Rebounds|Assists|Steals|Blocks").split("[|]");
-      String team = LeaderHistory.club(d.catalog, League.NBA, year, a[1]).name(d.english);
-      d.menu.add(Icon.JERSEY, team, () -> {}).detail(labels[0] + " · " + totals[0]).value(a[9]);
-      for (int i = 1; i < 6; i++)
-        if (!totals[i].equals("–"))
-          d.menu
-              .add(Icon.INSIGHTS, labels[i], () -> {})
-              .detail(d.tr("场均  ", "Per game  ") + rates[i])
-              .value(d.tr("累计  ", "Totals  ") + totals[i]);
+      d.menu.readOnly = true;
+      Match.Team team = LeaderHistory.club(d.catalog, League.NBA, year, a[1]);
+      d.menu.add(Icon.JERSEY, team.name(d.english), () -> {})
+          .detail(labels[0] + " · " + totals[0]).value(a[9]).visual =
+          PlayerVisuals.archiveTeam(team, totals[0], a[9], year);
+      for (int i = 1; i < 6; i++) {
+        boolean missing = totals[i].equals("–");
+        d.menu.add(Icon.INSIGHTS, labels[i], () -> {})
+            .detail(missing ? d.tr("该赛季未记录", "Not recorded for this season")
+                : d.tr("场均  ", "Per game  ") + rates[i])
+            .value(missing ? "" : d.tr("累计  ", "Totals  ") + totals[i]).visual =
+            PlayerVisuals.archiveStat(labels[i], rates[i], totals[i]);
+      }
       break;
     }
     return true;

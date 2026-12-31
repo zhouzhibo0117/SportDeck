@@ -81,7 +81,7 @@ public final class DeckPainter extends Painter {
         && d.studio.screen == null
         && d.timeline.period != null
         && d.timeline.period.unit == GamePeriod.Unit.DAY) new BoardEffects(s, d, now).calendar();
-    if (d.toastUntil > now) {
+    if (d.toastUntil > now && !MomentBanner.draw(this)) {
       s.box(642, 918, 636, 78, 39, ink);
       mid(d.toast, 960, 957, 588, 29, bg);
     }
@@ -220,7 +220,9 @@ public final class DeckPainter extends Painter {
     float contrast = dark ? s.stadiumLight() : 1 - s.stadiumLight();
     for (int i = 0; i < shades.length; i++) {
       int shade = shades[i];
-      if (i > 0 && i < 5) shade += Math.round((255 - shade) * (dark ? .10f + .37f * contrast : .06f + .31f * contrast));
+      if (i > 0 && i < 5)
+        shade +=
+            Math.round((255 - shade) * (dark ? .10f + .37f * contrast : .06f + .31f * contrast));
       colors[i] = alpha(bg, shade);
     }
     s.gradient(0, 0, 1920, height, false, colors, stops);
@@ -359,9 +361,9 @@ public final class DeckPainter extends Painter {
     heading(
         d.paused || label.equals(timerLabel(-1)) ? Icon.PAUSE : Icon.TIMER,
         label,
-        90,
-        961,
-        360,
+        1280,
+        953,
+        545,
         24,
         muted);
   }
@@ -371,39 +373,61 @@ public final class DeckPainter extends Painter {
     heading(Icon.DIRECTOR, mode(2), 90, 825, 445, 29, muted);
     left(
         t("每 " + d.seconds() + " 秒切换", "Every " + d.seconds() + " Seconds"), 90, 894, 440, 40, ink);
-    for (int i = 0; i < 2; i++) {
-      badge(m.teamAt(i), 644, 831 + i * 65, 45);
-      left(stat(m, m.teamAt(i)), 686, 831 + i * 65, 590, 28, ink);
-    }
+    boolean pre = m.state == Match.State.PRE;
+    if (pre || m.scored()) {
+      for (int i = 0; i < 2; i++) badge(m.teamAt(i), 604 + i * 517, 866, 75);
+      if (pre) {
+        mid(t("赛季战绩", "Record"), 862, 867, 143, 24, muted);
+        for (int i = 0; i < 2; i++) {
+          String record = m.teamAt(i).record;
+          mid(record.isEmpty() ? "–" : record, 714 + i * 293, 867, 136, 27, ink);
+        }
+      } else {
+        metric(
+            m,
+            m.nba() ? "fieldGoalPct" : "possessionPct",
+            m.nba() ? t("命中率", "FG %") : t("控球率", "Possession"),
+            828);
+        metric(
+            m,
+            m.nba() ? "rebounds" : "totalShots",
+            m.nba() ? t("篮板", "Rebounds") : t("射门", "Shots"),
+            907);
+      }
+    } else centered(Icon.SHIELD, m.status(en), 862, 867, 482, 31, muted);
     if (!others.isEmpty()) {
       Match n = d.moments.next(now);
-      caption(
+      heading(
           Icon.NEXT,
-          n.key.equals(m.key) ? t("留在本场", "Holding") : t("下一场", "Up Next"),
-          1830,
-          825,
-          480,
+          n.key.equals(m.key) ? t("留在本场", "Holding") : t("下一场", "Up next"),
+          1280,
+          802,
+          530,
           26,
-          muted,
-          RIGHT,
-          true,
-          false);
-      right(
-          d.paused
-              ? t("已暂停", "Paused")
-              : n.key.equals(m.key)
-                  ? GameClock.close(m) ? t("比分胶着", "Close finish") : t("仅此一场直播", "Only live game")
-                  : n.teamAt(0).name(en) + "  vs  " + n.teamAt(1).name(en),
-          1830,
-          894,
-          520,
-          33,
-          ink);
-    }
+          muted);
+      for (int i = 0; i < 2; i++) {
+        int cx = 1308 + i * 282;
+        badge(n.teamAt(i), cx, 877, 64);
+        teamLabel(n.teamAt(i).name(en), cx + 44, 877, 191, 27, ink);
+      }
+    } else heading(Icon.ARENA, t("暂无其他比赛", "No other games"), 1280, 872, 535, 28, muted);
     boolean hold = d.motion.holding(d, now);
     if (!separateProgress) countdown(timerLabel(hold ? -1 : remaining(d, now)));
     s.box(90, 996, 1740, 8, 4, soft);
     if (!separateProgress)
       s.box(90, 996, (float) (1740 * (hold ? d.motion.heldProgress : d.progress(now))), 8, 4, ink);
+  }
+
+  private void metric(Match m, String key, String label, int y) {
+    String a = value(m.teamAt(0), key), b = value(m.teamAt(1), key);
+    mid(a, 711, y, 103, 31, ink);
+    mid(b, 1013, y, 103, 31, ink);
+    mid(label, 862, y, 177, 25, muted);
+    if (!a.matches("[0-9]+(?:[.][0-9]+)?%?") || !b.matches("[0-9]+(?:[.][0-9]+)?%?")) return;
+    double l = Double.parseDouble(a.replace("%", "")), r = Double.parseDouble(b.replace("%", ""));
+    if (!(l + r > 0 && l + r < Double.MAX_VALUE)) return;
+    float split = (float) (382 * l / (l + r));
+    if (split > 0) s.box(669, y + 25, split, 8, 4, blue);
+    if (split < 382) s.box(673 + split, y + 25, 382 - split, 8, 4, orange);
   }
 }

@@ -424,7 +424,8 @@ final class EditionReplay {
     // The Activity draws its atlas on a second layer. Include it in software captures too.
     AtlasPainter map = AtlasPainter.forScreen(surface, d, now);
     if (map != null && surface.separateAtlas()) surface.map(map);
-    new DeckPainter(surface, d, now, true).draw();
+    // This capture has no MotionView to paint the separate director clock.
+    new DeckPainter(surface, d, now, false).draw();
     long uptime = SystemClock.uptimeMillis();
     if (d.animated()) surface.pulses.draw(surface, uptime);
     surface.cursor.sample(uptime);

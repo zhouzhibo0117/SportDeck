@@ -24,32 +24,49 @@ final class InsightsPainter extends Painter {
   };
   private static final Icon[] PROFILE = {Icon.JERSEY, Icon.CALENDAR, Icon.HEIGHT, Icon.WEIGHT};
 
-  void rates() {
-    Advanced a = new Advanced(m, detail);
-    String[] names =
-        (m.nba()
-                ? t(
+  private static String[] metrics(Deck d, Match m) {
+    return (m.nba()
+                ? d.tr(
                     "有效命中率|真实命中率|进攻篮板率|罚球出手率|估算回合|百回合得分 · 估算",
                     "Effective FG %|True shooting %|Off. rebound %|Free throw rate|Est."
                         + " possessions|Est. points / 100")
-                : t(
+                : d.tr(
                     "射正率|进球转化率|传球成功率|长传成功率|传中成功率|抢断成功率",
                     "Shot accuracy|Goal conversion|Pass completion|Long ball accuracy|Cross"
                         + " accuracy|Tackle success"))
             .split("[|]");
-    String[] note =
+  }
+
+  static void definitions(Deck d, Match m) {
+    String[] names = metrics(d, m);
+    String[] formulas =
         (m.nba()
-                ? t(
+                ? d.tr(
                     "(命中 + 0.5 × 三分命中) / 出手|得分 / [2 × (出手 + 0.44 × 罚球出手)]|进攻篮板 / (进攻篮板 +"
                         + " 对手防守篮板)|罚球出手 / 投篮出手|投篮出手 + 0.44 × 罚球出手 − 前场篮板 + 失误|本场得分 / 估算回合 × 100",
                     "(FGM + 0.5 × 3PM) / FGA|PTS / [2 × (FGA + 0.44 × FTA)]|OREB / (OREB"
                         + " + opp. DREB)|FTA / FGA|FGA + 0.44 × FTA − OREB + TO|Points /"
                         + " estimated possessions × 100")
-                : t(
+                : d.tr(
                     "射正 / 射门|进球 / 射门|成功传球 / 总传球|成功长传 / 总长传|成功传中 / 总传中|成功抢断 / 抢断尝试",
                     "On target / shots|Goals / shots|Completed / attempted|Accurate /"
                         + " attempted|Accurate / attempted|Successful / attempted"))
             .split("[|]");
+    d.menu.start(Icon.INSIGHTS, d.tr("指标与计算方式", "Metric definitions"));
+    d.menu.readOnly = true;
+    for (int i = 0; i < names.length; i++)
+      d.menu.add((m.nba() ? BASKET : FOOTBALL)[i], names[i], () -> {}).detail(formulas[i]);
+  }
+
+  void rates() {
+    Advanced a = new Advanced(m, detail);
+    String[] names = metrics(d, m);
+    String[] note = (m.nba()
+        ? t("三分按 1.5 倍计|计入罚球|前场篮板 / 机会|罚球 / 投篮出手|进攻回合数|每 100 回合",
+            "3PM weighted × 1.5|Includes free throws|Boards / chances|FTA / FGA|Team possessions|Per 100 possessions")
+        : t("射正 / 射门|进球 / 射门|成功 / 总传球|成功 / 总长传|成功 / 总传中|成功 / 尝试",
+            "On target / shots|Goals / shots|Completed / total|Accurate / total|Accurate / total|Won / attempts"))
+        .split("[|]");
     int firstColor = GameChart.team(this, 0), secondColor = GameChart.team(this, 1);
     for (int i = 0; i < 6; i++) {
       float x = 88 + i % 3 * 587, y = 444 + i / 3 * 258f;
@@ -77,15 +94,15 @@ final class InsightsPainter extends Painter {
               side == 0 ? firstColor : secondColor);
       }
       String first = a.samples[m.sideAt(0)][i], second = a.samples[m.sideAt(1)][i];
-      float room = 532;
+      float room = 506;
       if (first != null) {
         float edge =
-            Math.min(125, Math.max(s.measure(first, 23, true), s.measure(second, 23, true)));
+            Math.min(125, Math.max(s.measure(first, 26, true), s.measure(second, 26, true)));
         left(first, x + 31, y + 202, edge, 23, firstColor);
         right(second, x + 538, y + 202, edge, 23, secondColor);
         room = 506 - 2 * (edge + 12);
       }
-      text(note[i], x + 284, y + 202, room, 22, false, CENTER, muted);
+      text(note[i], x + 284, y + 202, room, 24, false, CENTER, muted);
     }
   }
 

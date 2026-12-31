@@ -24,8 +24,10 @@ final class FocusLabels {
     String label = focusLabel(d);
     if (focusedPlayer(d)) {
       Rankings.Row row = d.rankingRows().get(d.pick);
-      label = row.player + (row.rank < 1 ? "" : d.english ? ", rank " + row.rank : "，第 " + row.rank + " 名")
-          + (d.pickTeam ? "  ·  " + label : "");
+      label =
+          row.player
+              + (row.rank < 1 ? "" : d.english ? ", rank " + row.rank : "，第 " + row.rank + " 名")
+              + (d.pickTeam ? "  ·  " + label : "");
     }
     if (!d.navigation && !d.menu.active() && d.data.comparison.showProgress())
       label += "  ·  " + d.data.comparison.progress();
@@ -43,9 +45,13 @@ final class FocusLabels {
   }
 
   private static boolean focusedPlayer(Deck d) {
-    return !d.navigation && !d.menu.active() && d.page == RANKINGS
-        && d.data.view == DataHub.TABLE && d.directory.current == null
-        && d.studio.screen == null && d.data.ranks.canCompare();
+    return !d.navigation
+        && !d.menu.active()
+        && d.page == RANKINGS
+        && d.data.view == DataHub.TABLE
+        && d.directory.current == null
+        && d.studio.screen == null
+        && d.data.ranks.canCompare();
   }
 
   static String focusLabel(Deck d) {
@@ -88,6 +94,10 @@ final class FocusLabels {
           + (d.timeline.period == null ? "" : "  " + d.timeline.period.label(d.english));
     if (d.page == FOLLOWING && d.list().isEmpty()) return emptyFollowing(d);
     if (d.filteredEmpty()) return d.tr("调整首页赛事", "Edit home competitions");
+    if (d.page == HOME && d.list().isEmpty())
+      return d.home.pending(d.boards)
+          ? d.tr("正在读取赛程", "Loading games")
+          : d.home.failed(d.boards) ? d.tr("重试", "Retry") : d.tr("查看赛程", "View schedule");
     if (d.page == DETAIL) {
       if (!d.tools && d.current().original != null)
         return d.current().status(d.english) + d.tr("  确认打开观赛设置", "  OK for viewing options");

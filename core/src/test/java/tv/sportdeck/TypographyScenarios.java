@@ -59,8 +59,16 @@ final class TypographyScenarios {
     data.deck.input(Deck.Key.LEFT, data.now);
     canvas.labels.clear();
     new DeckPainter(canvas, data.deck, data.now).draw();
-    check(canvas.labels.contains("OREB / (OREB + opp. DREB)"), "complete rebound formula");
+    check(canvas.labels.contains("Boards / chances"), "concise rebound context");
     canvas.textBounds.check(436, 952);
+    data.deck.input(Deck.Key.OK, data.now);
+    check(data.deck.menu.active() && data.deck.menu.readOnly, "open metric definitions");
+    canvas.labels.clear();
+    canvas.beginFrame(true);
+    new MenuSheet(canvas, data.deck, data.now).draw();
+    check(canvas.labels.contains("OREB / (OREB + opp. DREB)"), "complete rebound formula");
+    canvas.textBounds.check(132, 948);
+    data.deck.input(Deck.Key.BACK, data.now);
     Painter painter = new DeckPainter(canvas, new Deck(new Boards()), 0);
     for (int align : new int[] {LEFT, CENTER, RIGHT}) {
       for (String value :

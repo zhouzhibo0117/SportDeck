@@ -58,13 +58,14 @@ final class CompetitionReports {
     }
     League l = table.league;
     String rank = chosen.rank > 0 ? "#" + chosen.rank : "–";
+    boolean modern = StandingsVisuals.playIn(table);
     if (l.basketball()) {
       ui.info(
           Icon.PODIUM,
           s.subject.name(d.english),
           ui.t("当前东部或西部排名", "Current conference rank"),
           rank);
-      ui.info(
+      if (modern) ui.info(
           Icon.INFO,
           ui.t("前六直接晋级，第 7–10 名参加附加赛", "Top six qualify · 7–10 enter the Play-In"),
           ui.t("当前排名", "Current standings"),
@@ -91,60 +92,30 @@ final class CompetitionReports {
       if (base < 0) return;
       for (Match game : d.boards.games(l)) {
         if (game.state == Match.State.PRE && (game.home.id.equals(id) || game.away.id.equals(id))) {
-          ui.info(
-              Icon.CALENDAR,
+          ui.row(Icon.CALENDAR,
               ui.t("本队赛后积分", "Points after this game"),
               ui.t("若胜 / 平 / 负", "Win / draw / loss"),
-              (base + 3) + " / " + (base + 1) + " / " + base);
+              (base + 3) + " / " + (base + 1) + " / " + base, null).visual =
+              StandingsVisuals.own(chosen.team, base);
           break;
         }
       }
-      for (Match game : d.boards.games(l)) {
-        if (game.state != Match.State.PRE && !game.live()) continue;
-        if (id.equals(game.home.id) || id.equals(game.away.id)) continue;
-        for (Rankings.Page page : table.pages)
-          if (page.group.equals(group))
-            for (Rankings.Row other : page.rows) {
-              int value = points(other);
-              if (value < 0
-                  || Math.abs(base - value) > 3
-                  || !other.team.id.equals(game.home.id) && !other.team.id.equals(game.away.id))
-                continue;
-              String math =
-                  game.live()
-                      ? ui.t("进行中，积分榜可能已更新", "Live · table may include this game")
-                      : ui.t("对手胜 / 平 / 负", "Rival W / D / L")
-                          + "   "
-                          + (value + 3)
-                          + " / "
-                          + (value + 1)
-                          + " / "
-                          + value
-                          + "    ·    "
-                          + (value + 3 == base
-                              ? ui.t("若胜追平本队当前积分", "A win matches current points")
-                              : value <= base
-                                  ? ui.t("若胜超过本队当前积分", "A win passes current points")
-                                  : ui.t("目前领先", "Currently ahead"));
-              ui.action(
-                          Icon.PULSE,
-                          other.team.name(d.english) + "   ·   " + ui.pair(game),
-                          math,
-                          () -> d.visit(game))
-                      .game =
-                  game;
-            }
-      }
+      StandingsVisuals.fixtures(ui, table, group, id, base, d.boards.games(l));
     }
     for (Rankings.Page page : table.pages)
       if (page.group.equals(group))
         for (Rankings.Row r : page.rows) {
-          if (r.rank > 0 && chosen.rank > 0 && Math.abs(r.rank - chosen.rank) > 3) continue;
-          ui.info(
-              Icon.TABLE,
+          if (r.rank > 0 && chosen.rank > 0 && Math.abs(r.rank - chosen.rank) > 3
+              && !(modern && StandingsVisuals.boundary(r.rank))) continue;
+          String line = StandingsVisuals.line(d, r, modern);
+          String value = l.basketball() ? r.value(0, false) + " – " + r.value(1, false)
+              : r.value(7, false) + ui.t(" 分", " pts");
+          String gap = StandingLines.distance(d, chosen, r, l.basketball());
+          String context = r == chosen ? ui.t("所选球队", "Selected") : gap;
+          Studio.Row row = ui.row(Icon.TABLE,
               (r.rank <= 0 ? "–" : "#" + r.rank) + "   " + r.team.name(d.english),
-              page.title(d.english),
-              l.basketball() ? r.cells[0] + " – " + r.cells[1] : r.cells[7] + ui.t(" 分", " pts"));
+              page.title(d.english) + " " + line + " " + context, value, null);
+          row.visual = StandingsVisuals.team(r, r == chosen, line, context, value, false);
         }
   }
 

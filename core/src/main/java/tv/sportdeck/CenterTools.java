@@ -121,12 +121,28 @@ final class CenterTools {
                   })
               .game =
           tr.game;
-    if (s.game != null && s.game.state == Match.State.FINAL && ui.replay.index(s.game.key) < 0)
+    if (ui.replay.canAdd(d, s.game))
       ui.action(
-          Icon.HISTORY,
-          ui.t("添加当前比赛", "Add this game"),
-          ui.pair(s.game),
-          () -> ui.addReplay(s.game));
+                  Icon.HISTORY,
+                  ui.t("添加当前比赛", "Add this game"),
+                  ui.pair(s.game),
+                  () -> ui.addReplay(s.game))
+              .game =
+          s.game;
+  }
+
+  void addReplay(Match m) {
+    boolean removed = ui.replay.index(m.key) >= 0;
+    boolean success =
+        (removed || ui.replay.canAdd(d, m)) && ui.replay.toggle(m, d.boards.details(m));
+    d.message(
+        success
+            ? (removed ? ui.t("已移除", "Removed") : ui.t("已加入平行比赛日", "Added to parallel matchday"))
+            : ui.replay.games.size() == 4
+                ? ui.t("最多四场", "Four-game limit")
+                : ui.t("得分记录不完整", "Incomplete scoring record"),
+        System.currentTimeMillis());
+    ui.rebuild();
   }
 
   void wall(Screen s) {
@@ -167,12 +183,30 @@ final class CenterTools {
                         d.menu.start(Icon.LAYOUT, ui.pair(m));
                         d.menu.add(Icon.RETURN, ui.t("取消", "Cancel"), () -> {});
                         d.menu.add(
-                            Icon.SWAP,
-                            (from < 0 ? "" : (from + 1) + (replacing == null ? " → " : " ⇄ "))
-                                + (s.option + 1)
-                                + "   "
-                                + (replacing == null ? ui.t("移动", "Move") : ui.pair(replacing)),
-                            assign);
+                                    Icon.SWAP,
+                                    (from < 0
+                                            ? ""
+                                            : (from + 1) + (replacing == null ? " → " : " ⇄ "))
+                                        + (s.option + 1)
+                                        + "   "
+                                        + (replacing == null
+                                            ? ui.t("移动", "Move")
+                                            : ui.pair(replacing)),
+                                    assign)
+                                .visual =
+                            ViewingRows.slot(
+                                from,
+                                s.option,
+                                replacing == null ? m : replacing,
+                                (from >= 0 ? (from + 1) + (replacing == null ? " → " : " ⇄ ") : "")
+                                    + (s.option + 1)
+                                    + "   "
+                                    + (from < 0
+                                        ? ui.t("替换", "Replace")
+                                        : replacing == null
+                                            ? ui.t("移动", "Move")
+                                            : ui.t("交换", "Swap")),
+                                false);
                       } else assign.run();
                     })
                 .game =
@@ -206,17 +240,24 @@ final class CenterTools {
     for (int i = 0; i < d.library.capacity(); i++) {
       final int slot = i;
       Match m = i < d.library.pins.size() ? d.boards.match(d.library.pins.get(i)) : null;
-      ui.action(
-                  Icon.STAR,
-                  (i + 1) + "   " + (m == null ? ui.t("自动填充", "Auto") : ui.pair(m)),
-                  m == null ? ui.t("确认固定比赛", "OK to choose a game") : m.league.label(d.english),
-                  () -> {
-                    ui.open(View.SLOT);
-                    ui.screen.option = slot;
-                    ui.rebuild();
-                  })
-              .game =
-          m;
+      Row pinRow =
+          ui.action(
+              Icon.STAR,
+              (i + 1) + "   " + (m == null ? ui.t("自动填充", "Auto") : ui.pair(m)),
+              m == null ? ui.t("确认固定比赛", "OK to choose a game") : m.league.label(d.english),
+              () -> {
+                ui.open(View.SLOT);
+                ui.screen.option = slot;
+                ui.rebuild();
+              });
+      pinRow.game = m;
+      pinRow.visual =
+          ViewingRows.slot(
+              -1,
+              slot,
+              m,
+              (i + 1) + "   " + (m == null ? ui.t("自动填充", "Auto") : ui.t("已固定", "Pinned")),
+              m == null);
     }
     ui.action(
         Icon.PIN,

@@ -17,6 +17,7 @@ final class PersonalTools {
     return d.tr(cn, en);
   }
 
+  final int[] searchCounts = new int[5];
   List<Subject> shelf = Collections.emptyList();
 
   void find() {
@@ -116,6 +117,8 @@ final class PersonalTools {
     d.menu.add(Icon.HISTORY, t("其他日期", "More dates"), () -> new DatePicker(d, null, now).year());
   }
 
+  int tool;
+
   void follows(Screen s) {
     u.title = t("长期关注", "Following");
     boolean grouped = d.library.following.size() > 6;
@@ -133,23 +136,15 @@ final class PersonalTools {
             ? labels[s.option] + "   " + count[s.option] + " / " + count[0]
             : t("球队、球员与赛事", "Teams, players and competitions");
     if (grouped) u.tip = t("左右切换类型", "Left / right · Type");
-    u.action(
-        Icon.SEARCH,
-        t("添加关注", "Find more"),
-        t("搜索或浏览赛事", "Search or browse competitions"),
-        () -> u.open(View.FIND));
-    u.action(
-        Icon.HISTORY,
-        t("我错过了什么", "While you were away"),
-        t("赛果、球员出场与下一场", "Results, appearances and next fixtures"),
-        () -> MatchExtras.recap(d));
-    u.action(
-        Icon.CLOCK,
-        t("临时关注", "Temporary follows"),
-        t("管理本轮、本队或本届杯赛", "Manage round, team or tournament"),
-        () -> ShortFollow.manage(d));
+    FollowPanels.tools(this);
     for (Subject h : d.library.following.values())
       if (s.option == 0 || kind(h) == s.option) u.entity(h);
+    if (grouped && u.rows.size() == 1)
+      u.action(
+          Icon.SEARCH,
+          t("此分类暂无关注", "No follows in this category"),
+          t("去查找", "Find more"),
+          () -> u.open(View.FIND));
   }
 
   int kind(Subject h) {
@@ -213,6 +208,7 @@ final class PersonalTools {
               () -> d.visit(m));
       notice.game = m;
       notice.notice = n;
+      notice.visual = MomentBanner.log(n, !seen.contains(n), !prefix.isEmpty());
     }
   }
 
@@ -252,7 +248,7 @@ final class PersonalTools {
               : d.boards.failures() > 0
                   ? t("部分赛事未同步 · 查看赛程", "Partial results · Open schedule")
                   : t("查询本晚完整赛程", "Load this evening"),
-          u.coverage(),
+          selected.label(d.english),
           () -> {
             u.close();
             long now = System.currentTimeMillis();

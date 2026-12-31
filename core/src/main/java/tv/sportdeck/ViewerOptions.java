@@ -134,6 +134,11 @@ enum ViewerOptions {
   }
 
   String title(Deck d) {
+    LiveSettings service = d.video.service;
+    if (this == RESET && service.state.current == null && service.state.automatic)
+      return d.tr("关闭自动更新", "Turn off automatic updates");
+    if (this == RESET && service.confirm && service.state.current != null)
+      return service.version(d) + d.tr(" → 内置规则", " → Built-in rules");
     return d.tr(zh, en);
   }
 
@@ -167,7 +172,10 @@ enum ViewerOptions {
       case RESET:
         if (d.video.service.state.current == null && !d.video.service.state.automatic)
           return d.tr("已恢复", "Restored");
-        return d.video.service.confirm ? d.tr("确认恢复", "Confirm") : d.tr("恢复", "Restore");
+        if (d.video.service.confirm) return d.tr("确认", "Confirm");
+        return d.video.service.state.current == null
+            ? d.tr("关闭", "Turn off")
+            : d.tr("恢复", "Restore");
       case ABOUT:
         return i == 0
             ? d.tr("查看", "View")
@@ -204,11 +212,10 @@ enum ViewerOptions {
       case CHECK:
         return d.video.service.lastCheck(d);
       case RESET:
-        return d.video.service.confirm
-            ? (d.video.service.state.automatic
-                ? d.tr("自动更新  开 → 关", "Automatic checks   On → Off")
-                : d.tr("自动更新 · 关闭", "Automatic updates · Off"))
-            : d.tr("恢复后关闭自动更新", "Turns off automatic updates");
+        if (d.video.service.state.current == null) return d.tr("当前使用内置规则", "Using built-in rules");
+        return d.video.service.state.automatic
+            ? d.tr("同时关闭自动更新", "Also turn off automatic updates")
+            : "";
       case ABOUT:
         return d.about.update.isolated
             ? d.about.update.title(d)

@@ -96,6 +96,11 @@ final class FeedExperience {
     return code.equals(label) || label.endsWith("1080") ? "" : code;
   }
 
+  static String identifier(String label, int index) {
+    String code = number(label);
+    return code.isEmpty() ? Integer.toString(index + 1) : code;
+  }
+
   static String shortName(String label, boolean en) {
     return (language(label, en) + "  " + number(label)).trim();
   }
@@ -110,6 +115,14 @@ final class FeedExperience {
     String id = number(label);
     String state = s == null ? (en ? "Unplayed" : "未播放") : s.describe(en);
     return language + " · " + size + "\n" + state + (id.isEmpty() ? "" : "  ·  " + id);
+  }
+
+  String summary(String game, String label, boolean en, long now, boolean focus) {
+    Sample s = sample(game, label, now, false);
+    String text = language(label, en);
+    if (s != null && !s.dimensions.isEmpty()) text += "   " + s.dimensions;
+    if (focus && s != null) text += "\n" + s.describe(en);
+    return text;
   }
 
   int preferred(String game, VideoSelection selection, int mode, int current, long now) {

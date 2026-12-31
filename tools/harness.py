@@ -58,7 +58,7 @@ def suite(work, mode, rounds, selected=None):
     out.mkdir()
     run("javac", "--release", 8, "-encoding", "UTF-8", "-cp", jar, "-d", out,
         *java_files(CORE), *java_files(TEST))
-    name = {"test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "seasons": "RankingSeasonProbe", "classics": "ClassicProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "brackets": "BracketProbe", "nba-brackets": "BracketProbe", "nba-totals": "NbaTotalsProbe", "preview": "Preview", "gallery": "ReadmeGallery", "bench": "NavigationBench", "updates": "UpdateProbe"}[mode]
+    name = {"notes": "ReleaseSummary", "test": "Scenarios", "live": "LiveProbe", "browse": "BrowseProbe", "seasons": "RankingSeasonProbe", "classics": "ClassicProbe", "archive": "ArchiveProbe", "center": "CenterProbe", "brackets": "BracketProbe", "nba-brackets": "BracketProbe", "nba-totals": "NbaTotalsProbe", "preview": "Preview", "gallery": "ReadmeGallery", "bench": "NavigationBench", "updates": "UpdateProbe"}[mode]
     extra = [rounds] if mode == "live" else ([selected] if selected is not None else [])
     if mode == "nba-brackets":
         extra = ["--nba"]
@@ -236,7 +236,7 @@ def build(work, live_test=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["test", "live", "browse", "seasons", "classics", "archive", "center", "brackets", "nba-brackets", "nba-totals", "preview", "gallery", "bench", "updates", "apk", "check"])
+    parser.add_argument("mode", choices=["notes", "test", "live", "browse", "seasons", "classics", "archive", "center", "brackets", "nba-brackets", "nba-totals", "preview", "gallery", "bench", "updates", "apk", "check"])
     parser.add_argument("--suite", metavar="NAME", help="Run one offline group (test only)")
     parser.add_argument("--rounds", type=int, default=1, choices=range(1,11))
     parser.add_argument("--live-test", type=int, metavar="BUILD",
@@ -250,6 +250,10 @@ if __name__ == "__main__":
         parser.error("--suite requires test. The release check always runs every suite.")
     if args.live_test is not None and (args.mode not in ("apk", "check") or not 1 <= args.live_test <= 2100000000):
         parser.error("--live-test requires apk or check and a positive Android version code")
+    if args.mode in ("check", "notes", "apk"):
+        highlights = (CORE / "tv/sportdeck/ReleaseHighlights.java").read_text(encoding="utf-8")
+        if f'VERSION = "{app_config()["versionName"]}"' not in highlights:
+            raise SystemExit("Review the bilingual About highlights for this build in ReleaseHighlights.java")
     with tempfile.TemporaryDirectory(prefix="sportdeck-") as temp:
         folder = Path(temp)
         if args.mode == "check":

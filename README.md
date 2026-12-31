@@ -14,6 +14,10 @@ Track six games at once, follow playoff brackets and watch live video.</p>
   <a href="README.zh-CN.md">Simplified Chinese</a> · <a href="../../releases/download/v1.1.4/SportDeck-1.1.4.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
+## Private preview · 1.2.0-beta.1
+
+The [69-item plan and review](docs/BETA.md) covers live scores and feeds, multiview, match analysis, search, following, season tables, profiles and settings. SportDeck Beta installs separately with its own cache and preferences. The downloads below remain on 1.1.4.
+
 ## What's new in 1.1.4
 
 - **Other games** · Fixed a live video issue that cut off the left side of both cards. The cards now share a column beside the video. Each shows the teams and their crests, with the score or start time in the middle.

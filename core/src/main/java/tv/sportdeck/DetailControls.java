@@ -171,6 +171,11 @@ final class DetailControls {
       }
       return true;
     }
+    if (!d.tools && ok && d.tab == 3 && d.extra == 0 && d.current().scored()
+        && d.boards.details(d.current()) != null) {
+      InsightsPainter.definitions(d, d.current());
+      return true;
+    }
     if (!d.tools && ok && d.tab == 3 && d.extra == 2 && infoCount(d.current()) == 3) {
       homePerspective = homePerspective(d.current()) ? "" : d.current().key;
       return true;

@@ -22,21 +22,33 @@ final class CenterAside extends Painter {
     if (row == null) return false;
     if (screen.view == View.FIND) {
       if (row.subject != null && !ui.personal.shelf.isEmpty()) recent();
+      else if (row.icon == Icon.HISTORY) {
+        Match previous = d.boards.match(d.desk.previous);
+        if (previous != null) FindPanels.last(this, previous);
+        else return false;
+      } else if (row.icon == Icon.CLOCK) FindPanels.evening(this, GamePeriod.night(now));
+      else if (row.icon == Icon.PEOPLE) FindPanels.squads(this);
       else if (row.icon == Icon.CUP) competitions();
       else if (row.icon == Icon.SEARCH || row.icon == Icon.CALENDAR) examples(row);
       else return false;
       return true;
     }
-    if (screen.view == View.FOLLOW && row.icon == Icon.SEARCH) {
+    if (screen.view == View.FOLLOW && row.subject == null) {
       summary(false);
       return true;
     }
-    if (screen.view == View.SEARCH && row.icon == Icon.SEARCH) {
-      summary(true);
+    if (screen.view == View.SEARCH
+        && (ui.personal.searchCounts[screen.option] == 0
+            || row.icon == Icon.SEARCH
+            || row.icon == Icon.SYNC
+            || row.icon == Icon.INFO)) {
+      if (ui.personal.searchCounts[screen.option] == 0) FindPanels.empty(this, screen);
+      else summary(true);
       return true;
     }
-    if (screen.view == View.REPLAY && screen.cursor == 0) {
-      replay();
+    if (screen.view == View.REPLAY && row.game == null) {
+      wash(blue);
+      ReplayPanels.slots(this, ui.replay, false);
       return true;
     }
     if (row.game != null && screen.view != View.RECENT && screen.view != View.RACE) {
@@ -77,10 +89,11 @@ final class CenterAside extends Painter {
   private void summary(boolean search) {
     int[] totals = new int[4];
     if (search) {
-      for (Row r : ui.rows) {
-        if (r.game != null) totals[0]++;
-        else if (r.subject != null) totals[ui.personal.kind(r.subject)]++;
-      }
+      int[] counts = ui.personal.searchCounts;
+      totals[0] = counts[3];
+      totals[1] = counts[1];
+      totals[2] = counts[2];
+      totals[3] = counts[4];
     } else for (Subject item : d.library.following.values()) totals[ui.personal.kind(item)]++;
     wash(blue);
     centered(
@@ -106,7 +119,7 @@ final class CenterAside extends Painter {
         label = t("球员", "Players");
         mark = Icon.JERSEY;
       } else {
-        label = t("赛事", "Competitions");
+        label = search ? t("浏览入口", "Browse links") : t("赛事", "Competitions");
         mark = Icon.CUP;
       }
       float y = 525 + (i - begin) * (search ? 86 : 107);
@@ -117,13 +130,15 @@ final class CenterAside extends Painter {
     }
     String hint =
         !search
-            ? t("按确定添加关注", "Press OK to find more")
-            : screen.error
-                ? t("网络查询失败", "Online search unavailable")
-                : screen.query != null && screen.data == null
+            ? screen.cursor == 0
+                ? t("左右选择操作", "Choose a tool with left / right")
+                : t("按确定添加关注", "Press OK to find more")
+            : screen.error && screen.cursor == 1
+                ? t("按确定重试", "Press OK to retry")
+                : screen.query != null && screen.data == null && !screen.error
                     ? t("正在查询网络", "Searching online")
                     : t("按确定修改搜索词", "Press OK to edit your search");
-    mid(hint, 413, 860, 561, 26, search && screen.error ? red : muted);
+    mid(hint, 413, 860, 561, 26, muted);
   }
 
   private void examples(Row row) {
@@ -190,49 +205,6 @@ final class CenterAside extends Painter {
         812,
         562,
         27,
-        muted);
-  }
-
-  private void replay() {
-    wash(blue);
-    int count = ui.replay.games.size();
-    if (count < 2) {
-      centered(Icon.HISTORY, t("末轮争冠演示", "Final-day demo"), 413, 427, 535, 36, ink);
-      mid(t("虚构的四支球队 · 两场比赛", "Four fictional teams · Two games"), 413, 520, 540, 27, muted);
-      mid(t("A 队与 B 队同积 70 分", "Teams A and B start level on 70 points"), 413, 599, 539, 27, ink);
-      mid(t("保留已选比赛", "Keeps your own games"), 413, 770, 540, 26, muted);
-      return;
-    }
-    centered(
-        Icon.HISTORY,
-        count + t(" 场已加入", count == 1 ? " game added" : " games added"),
-        413,
-        416,
-        564,
-        31,
-        ink);
-    for (int i = 0; i < 4; i++) {
-      float cy = 524 + i * 88;
-      s.box(135, cy - 36, 556, 72, 18, blend(card, blue, .07f));
-      if (i < count) {
-        Match game = ui.replay.games.get(i).game;
-        badge(game.teamAt(0), 183, cy, 55);
-        badge(game.teamAt(1), 642, cy, 55);
-        mid(ui.pair(game), 413, cy, 376, 24, ink);
-      } else {
-        s.line(178, cy, 646, cy, 3, alpha(muted, 61));
-        disc(413, cy, 21, card);
-        mid("" + (i + 1), 413, cy, 37, 24, muted);
-      }
-    }
-    mid(
-        count >= 2
-            ? t("按确定同步开始", "OK to play together")
-            : t("至少选择两场比赛", "Choose at least two games"),
-        413,
-        863,
-        556,
-        26,
         muted);
   }
 

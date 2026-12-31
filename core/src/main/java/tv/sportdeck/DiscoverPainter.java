@@ -196,10 +196,22 @@ final class DiscoverPainter extends Painter {
   private void formCard(InForm form, int i) {
     int x = InForm.left(i), y = InForm.top(i), cx = x + 209;
     InForm.Pick p = form.picks[i];
-    if (p == null || ViewerPlayback.hidden(d, p.game)) {
+    boolean masked = p != null && ViewerPlayback.hidden(d, p.game);
+    if (p == null || masked) {
       panelBox(x, y, 418, 279, 28);
       if (i == form.cursor) ring(x, y, 418, 279, 28);
-      centered(Icon.SHIELD, form.label(i), cx, y + 140, 376, 28, muted);
+      if (p == null || p.who.player != null)
+        centered(Icon.SHIELD, form.label(i), cx, y + 140, 376, 28, muted);
+      else {
+        centered(Icon.SHIELD, Dates.full(p.game.start, en), cx, y + 47, 370, 23, muted);
+        for (int side = 0; side < 2; side++) {
+          Match.Team team = p.game.teamAt(side);
+          float tx = x + 112 + side * 194;
+          badge(team, tx, y + 135, 94);
+          mid(CardNames.compact(team, p.game.nba(), en), tx, y + 218, 175, 24, ink);
+        }
+        mid("vs", cx, y + 135, 48, 22, muted);
+      }
       return;
     }
     Subject who = p.who;
@@ -228,6 +240,22 @@ final class DiscoverPainter extends Painter {
     mid(who.name(en), cx, y + (stats ? 154 : 175), 374, 30, ink);
     text(who.meta(en), cx, y + (stats ? 186 : 211), 374, 22, false, CENTER, muted);
     if (stats) ProfileLabels.draw(this, ProfileLabels.box(who), x + 17, 384, y + 204, 66, true);
+    else if (who.player == null && p.game != null) opponent(p, x, y + 249);
     else mid(p.note(d), cx, y + 248, 374, 25, accent);
+  }
+
+  private void opponent(InForm.Pick pick, float x, float y) {
+    Match m = pick.game;
+    Match.Team club = pick.who.team;
+    if (club.id.isEmpty() || !club.id.equals(m.home.id) && !club.id.equals(m.away.id)) return;
+    Match.Team rival = club.id.equals(m.home.id) ? m.away : m.home;
+    boolean pens = club.pens >= 0 && rival.pens >= 0;
+    float room = pens ? 119 : 174;
+    left("vs", x + 22, y, 28, 21, muted);
+    badge(rival, x + 82, y, 41);
+    left(CardNames.compact(rival, m.nba(), en), x + 112, y, room, 23, ink);
+    String score = club.score + " – " + rival.score;
+    if (pens) score += " (" + club.pens + "–" + rival.pens + ")";
+    right(score, x + 397, y, 274 - room, 24, blue);
   }
 }

@@ -71,6 +71,7 @@ final class DirectoryReports {
 
   void search(Screen s) {
     ui.title = ui.t("搜索", "Search");
+    Arrays.fill(ui.personal.searchCounts, 0);
     ui.caption = s.text;
     ui.action(
         Icon.SEARCH,
@@ -315,20 +316,21 @@ final class DirectoryReports {
               : ui.t("当前目标  ", "Tracking  ") + Milestone.label(target, d.english);
       Match.Player actual = null;
       if (s.game != null
-          && s.game.state != Match.State.PRE
+          && s.game.state != Match.State.PRE && !ViewerPlayback.hidden(d, s.game)
           && s.game.league.sport().equals(who.league.sport())) {
         Match.Detail data = d.boards.details(s.game);
         if (data != null)
           for (Match.Side side : data.sides)
             for (Match.Player p : side.players) if (p.id.equals(who.player.id)) actual = p;
       }
+      String previous = "";
       for (String option : Milestone.options(nba)) {
         boolean set = option.equals(target);
-        ui.row(
+        Row item = ui.row(
             set ? Icon.CHECK : Icon.TARGET,
             Milestone.label(option, d.english),
             set
-                ? ui.t("正在追踪", "Tracking")
+                ? ui.t("正在追踪，确定取消", "Tracking · OK to stop")
                 : target == null
                     ? ui.t("确认追踪", "OK to track")
                     : ui.t("确认更换目标", "OK to switch target"),
@@ -343,6 +345,11 @@ final class DirectoryReports {
               d.changed = true;
               ui.rebuild();
             });
+        String category = PlayerVisuals.category(option, d.english);
+        int progress = actual == null ? -1 : Milestone.progress(nba, actual, option);
+        item.visual = PlayerVisuals.target(option, !previous.equals(category), set, target != null, progress);
+        item.aside = PlayerVisuals.targetAside(who, option, progress);
+        previous = category;
       }
       return;
     }

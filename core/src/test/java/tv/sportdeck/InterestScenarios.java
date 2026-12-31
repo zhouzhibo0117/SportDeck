@@ -45,30 +45,41 @@ final class InterestScenarios {
         new Subject(League.NBA, Subject.team("999999", "Test", "Test", "TST", ""), null);
     for (Studio.View target : new Studio.View[] {Studio.View.FIND, Studio.View.FOLLOW}) {
       if (target == Studio.View.FOLLOW) board.library.toggle(absent);
-      check(board.tabs.focused() && board.nav == 4 && board.page == Deck.Page.FOLLOWING
-          && board.list().isEmpty(), "Empty Following tab");
+      check(
+          board.tabs.focused()
+              && board.nav == 4
+              && board.page == Deck.Page.FOLLOWING
+              && board.list().isEmpty(),
+          "Empty Following tab");
       board.input(OK, at += 200);
-      check(board.studio.screen != null && board.studio.screen.view == target,
+      check(
+          board.studio.screen != null && board.studio.screen.view == target,
           "One OK activates " + target + " from the Following tab");
       new DeckPainter(surface, board, at + 200).draw();
       check(!board.tabs.focused() && surface.focusCount == 1, "Only the opened tool has focus");
       board.input(BACK, at += 350);
-      check(board.studio.screen == null && board.tabs.focused() && board.nav == 4,
+      check(
+          board.studio.screen == null && board.tabs.focused() && board.nav == 4,
           "Back restores Following");
       board.input(DOWN, at += 200);
-      check(board.nav == Deck.MANAGE_FOLLOWS && board.studio.screen == null,
+      check(
+          board.nav == Deck.MANAGE_FOLLOWS && board.studio.screen == null,
           "Down still selects the management shortcut");
       board.input(BACK, at += 200);
       SpokenControls.Item button =
-          new SpokenControls(board, at).items.stream()
-              .filter(item -> item.identity.equals("following/empty"))
-              .findFirst().orElseThrow(AssertionError::new);
-      check(!button.selected && button.x + button.w / 2 == 960 && button.y + button.h / 2 == 703,
+          new SpokenControls(board, at)
+              .items.stream()
+                  .filter(item -> item.identity.equals("following/empty"))
+                  .findFirst()
+                  .orElseThrow(AssertionError::new);
+      check(
+          !button.selected && button.x + button.w / 2 == 960 && button.y + button.h / 2 == 703,
           "Empty action is distinct from the active tab");
       button.focus.run();
       check(button.text.equals(FocusLabels.focusLabel(board)), "Action has its own spoken label");
       board.input(button.activate, at += 200);
-      check(board.studio.screen != null && board.studio.screen.view == target, "Same button action");
+      check(
+          board.studio.screen != null && board.studio.screen.view == target, "Same button action");
       board.input(BACK, at += 200);
       check(!board.navigation && board.studio.screen == null, "Back restores the in-page button");
       board.input(BACK, at += 200);
@@ -77,7 +88,8 @@ final class InterestScenarios {
     board.favorites.add(game);
     board.reconcile(at);
     board.input(OK, at += 200);
-    check(!board.navigation && board.studio.screen == null && board.current().key.equals(game),
+    check(
+        !board.navigation && board.studio.screen == null && board.current().key.equals(game),
         "One OK enters the saved game list when populated");
   }
 
@@ -157,7 +169,7 @@ final class InterestScenarios {
         malformed.extras.left == 0 && malformed.extras.pending.isEmpty(), "discard invalid extras");
   }
 
-  private void subscriptions() throws Exception {
+  private void subscriptions(DesktopSurface canvas) throws Exception {
     Deck d = new Deck(new Boards());
     d.english = true;
     GameInfo round = new GameInfo(2022, "semifinals", 0, -1, -1, "", "");
@@ -235,6 +247,12 @@ final class InterestScenarios {
         d.library.has(permanent) && d.favorite(m) && !d.library.match(finalGame),
         "long-term interests preserved");
     ShortFollow.manage(d);
+    canvas.requested.clear();
+    draw(d, canvas, true);
+    check(d.studio.selected().icon == Icon.BRACKET, "expired round retains a bracket marker");
+    check(
+        canvas.requested.contains(PrizeArt.image(League.WORLD, AwardType.TITLE, 2022)),
+        "tournament uses its own edition's trophy");
     press(d, OK, OK, OK);
     check(d.library.extras.matches(next), "renew for the next confirmed round");
     check(!d.library.extras.matches(finalResult), "no revival of the previous edition");
@@ -367,10 +385,10 @@ final class InterestScenarios {
     TestData data = new TestData();
     for (boolean english : new boolean[] {false, true}) followingActions(data, canvas, english);
     recap(canvas);
-    subscriptions();
+    subscriptions(canvas);
     picks(canvas);
     stories(canvas);
     demo(canvas);
-    return checks;
+    return checks + new NavigationVisualScenarios().run(canvas);
   }
 }
