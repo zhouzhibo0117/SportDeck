@@ -21,7 +21,7 @@ final class FocusMotion {
 
   private final ArrayList<Glyph> glyphs = new ArrayList<>();
   private int count;
-  static final long PULSE_MS = 4400;
+  static final long PULSE_MS = 680;
 
   void begin() {
     count = 0;
@@ -103,23 +103,29 @@ final class FocusMotion {
   }
 
   boolean settling(long now) {
-    return visible && duration > 0 && age(now) < 360;
+    // Only the glyph tilt needs display-rate redraws after the outline arrives.
+    return visible && !continuous && count > 0 && duration > 0 && age(now) < 360;
   }
 
-  // Two gentle pulses per new target. Identical repaints do not restart the clock.
+  // One short emphasis per target. Identical repaints do not restart the clock.
   float pulse(long now) {
     long age = age(now);
     if (!visible || duration == 0 || age >= PULSE_MS) return 0;
     if (continuous)
       return age <= 125 || age >= 345 ? 0 : .55f * (float) Math.sin(Math.PI * (age - 125) / 220);
-    double wave = Math.sin(2 * Math.PI * age / PULSE_MS);
+    double wave = Math.sin(Math.PI * age / PULSE_MS);
     return (float) (wave * wave * (1 - .45 * age / PULSE_MS));
   }
 
   boolean draw(Surface s, long now, boolean glass, boolean animate) {
+    boolean glow = outline(s, now, glass, animate);
+    icons(s, now, animate);
+    return glow;
+  }
+
+  boolean outline(Surface s, long now, boolean glass, boolean animate) {
     if (!visible) return false;
     float a = animate ? pulse(now) : 0;
-    float glyphPress = animate ? pressInset(now) : 0;
     float x = bounds[0], y = bounds[1], w = bounds[2], h = bounds[3], r = bounds[4];
     if (to[2] > 480 && to[3] <= 140 && to[1] > 150)
       s.box(to[0] + 9, to[1] + to[3] * .25f, 5, to[3] * .5f, 2, color);
@@ -134,6 +140,12 @@ final class FocusMotion {
     }
     s.border(x, y, w, h, r, glass ? 3.5f + .8f * a : 5, color);
     if (reveal) s.restoreClip();
+    return animate && glass && duration > 0 && age(now) < (continuous ? 345 : PULSE_MS);
+  }
+
+  void icons(Surface s, long now, boolean animate) {
+    if (!visible) return;
+    float glyphPress = animate ? pressInset(now) : 0;
     for (int i = 0; i < count; i++) {
       Glyph glyph = glyphs.get(i);
       boolean hot =
@@ -160,7 +172,6 @@ final class FocusMotion {
           glyph.tint,
           angle * q);
     }
-    return animate && glass && duration > 0 && age(now) < (continuous ? 345 : PULSE_MS);
   }
 
   float pressInset(long now) {

@@ -16,10 +16,50 @@ final class PlayerCompare {
     d = deck;
   }
 
+  boolean pending() {
+    return first != null && second == null;
+  }
+
+  // Derive the cue from the actual comparison, never from a row index or a fading toast.
+  boolean showProgress() {
+    if (!pending() || d.studio.screen != null || d.about.isOpen()) return false;
+    if (d.directory.current != null) return d.directory.current.person();
+    return d.page == Deck.Page.RANKINGS
+        && (d.data.view == DataHub.PLAYERS
+            || d.data.view <= DataHub.HUB && d.browse.metric() != Metric.TABLE);
+  }
+
+  String nextStep() {
+    return d.tr("再选一人", "Pick one more");
+  }
+
+  String progress() {
+    return d.tr("已选 ", "Selected ") + first.player.en + " · " + nextStep();
+  }
+
   String hint() {
     return first == null
         ? d.tr("先选一名球员", "Pick a first player")
         : first.player.en + (second == null ? "" : "  /  " + second.player.en);
+  }
+
+  // Show the effect of confirming, including the two cases that open another menu.
+  String action(League league, Match.Player who) {
+    if (!pending()) return d.tr("加入球员对比", "Compare players");
+    if (league != first.league) return d.tr("重新选择赛事…", "Start a new comparison…");
+    if (first.player.id.equals(who.id)) return d.tr("管理已选球员…", "Manage first pick…");
+    return d.tr("与 " + first.player.en + " 对比", "Compare with " + first.player.en);
+  }
+
+  String detail(League league, Match.Player who) {
+    if (!pending()) return hint();
+    if (first.league != league) return first.league.label(d.english) + " → " + league.label(d.english);
+    if (first.player.id.equals(who.id)) return progress();
+    return first.player.en + "   ×   " + who.en;
+  }
+
+  String cancelLabel() {
+    return d.tr("清除已选的 " + first.player.en, "Clear " + first.player.en);
   }
 
   void fromProfile(Directory.Entry e) {
@@ -52,9 +92,7 @@ final class PlayerCompare {
       first = who;
       metric = stat;
       year = edition;
-      d.message(
-          d.tr("已选 ", "Selected ") + who.player.en + d.tr(" · 再选一名球员", " · Select another player"),
-          System.currentTimeMillis());
+      if (!showProgress()) d.message(progress(), System.currentTimeMillis());
       return;
     }
     if (edition != year && !who.league.basketball() && (!who.valid() || !first.valid())) {
@@ -233,6 +271,8 @@ final class PlayerCompare {
                 : d.tr("常规赛场均", "Regular season per game")
             : p.metric.title(d.english, l) + d.tr(" · 赛季累计", " · Season totals");
     ui.action(Icon.CALENDAR, d.tr("更换赛季", "Change season"), scope, () -> seasons(p));
+    StatGaps gaps =
+        table == null || s.data.partial || s.error ? null : StatGaps.compare(p, table);
     for (Subject who : Arrays.asList(p.a, p.b)) {
       Row row = p.row(table, who);
       String note =
@@ -241,6 +281,8 @@ final class PlayerCompare {
               : s.data.partial
                   ? d.tr("部分读取失败", "Partial load failure")
                   : d.tr("本赛季暂无该项数据", "No matching record this season");
+      String difference = gaps == null ? "" : gaps.note(who == p.a, d.english);
+      String spoken = null;
       if (row != null) {
         String[] labels =
             l.basketball()
@@ -250,18 +292,17 @@ final class PlayerCompare {
         for (int i = 0; i < labels.length; i++)
           values.append(labels[i]).append(" ").append(row.value(i, false)).append("    ");
         note = values.toString().trim();
+        if (!difference.isEmpty()) {
+          spoken = scope + "    " + note + d.tr("    差值 ", "    Difference ") + difference;
+          note = d.tr("出场 ", "GP ") + row.value(0, false) + "    " + difference;
+        }
       }
       Subject entry = row == null ? who : new Subject(l, row.team, row.athlete);
-      ui.row(
-                  Icon.JERSEY,
-                  who.player.en,
-                  note,
-                  row == null ? "" : row.team.name(d.english),
-                  row != null && entry.valid()
-                      ? () -> ProfilePeriod.visit(d, entry, p.edition)
-                      : null)
-              .subject =
-          entry;
+      Studio.Row item = ui.row(
+          Icon.JERSEY, who.player.en, note, row == null ? "" : row.team.name(d.english),
+          row != null && entry.valid() ? () -> ProfilePeriod.visit(d, entry, p.edition) : null);
+      item.subject = entry;
+      item.spokenNote = spoken;
     }
     ui.action(
         Icon.SWAP,

@@ -2,7 +2,12 @@ package tv.sportdeck;
 
 /** Only comparable snapshots of the same game can produce a scoring cue. */
 final class ScoreMotion {
-  static final int HOLD = 1150;
+  static final int HOLD = 1150, CORRECTION = 2500;
+
+  static int duration(int left, int right) {
+    return left < 0 || right < 0 ? CORRECTION : HOLD;
+  }
+
   private String key = "", host = "", visitor = "";
   private int home = -1, away = -1;
   private long at;
@@ -42,7 +47,15 @@ final class ScoreMotion {
   }
 
   long remaining(long time) {
-    return visible() ? Math.max(0, HOLD - (time - at)) : 0;
+    return visible() ? Math.max(0, duration(delta[0], delta[1]) - (time - at)) : 0;
+  }
+
+  // No frame-by-frame redraw during the steady part of a correction.
+  long nextFrame(long now, boolean animate) {
+    long left = remaining(now);
+    if (!animate || left == 0) return left;
+    if (now - at < (delta[0] < 0 || delta[1] < 0 ? 260 : 180)) return 0;
+    return Math.max(0, left - 185);
   }
 
   void bind(Surface s, Match m, float cy, float size, float width, int color, long time) {
@@ -93,6 +106,7 @@ final class ScoreMotion {
   void draw(Surface s, long time, boolean animate) {
     if (!visible()) return;
     long age = Math.max(0, time - at);
+    long left = remaining(time);
     for (int i = 0; i < 2; i++) {
       if (delta[i] == 0) continue;
 
@@ -100,12 +114,12 @@ final class ScoreMotion {
       float x = 960 + (i == 0 ? -1 : 1) * (gap + s.measure(numbers[i], font, true) * .5f);
       if (!correction && animate && age < 180) roll(s, i, MotionTimeline.smooth(age / 180f));
       else number(s, i, 0);
-      if (age >= HOLD) continue;
+      if (left == 0) continue;
       int tint =
           correction
               ? (ink == Painter.BLACK ? 0xff934500 : 0xffffbd65)
               : ink == Painter.BLACK ? 0xff145b9b : 0xff93d5ff;
-      if (animate) tint = Painter.alpha(tint, (int) Math.min(255, (HOLD - age) * 1.4));
+      if (animate) tint = Painter.alpha(tint, (int) Math.min(255, left * 1.4));
       float cy = detail ? 143 : 449;
       s.label(signs[i], x, cy, detail ? 22 : 27, true, Surface.CENTER, tint);
       if (correction && delta[i] < 0) {
@@ -141,7 +155,7 @@ final class ScoreMotion {
       s.label(fixed, left, y, font, true, Surface.LEFT, ink);
       left += s.measure(fixed, font, true);
     }
-    float height = font * .99f;
+    float height = font * (detail ? .99f : .87f);
     int align = side == 0 ? Surface.RIGHT : Surface.LEFT;
     float anchor = side == 0 ? edge : left;
     s.clip(960 + (side == 0 ? -400 : 0), y - height / 2, 400, height);

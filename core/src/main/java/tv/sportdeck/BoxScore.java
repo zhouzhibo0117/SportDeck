@@ -124,8 +124,8 @@ final class BoxScore extends Painter {
       int x = 88 + 889 * col, group = index * 2 + col;
       s.box(x, 443, 855, 512, 30, card);
 
-      left(game.teamAt(0).scoreLabel(en), x + 92, 493, 119, 23, orange);
-      right(game.teamAt(1).scoreLabel(en), x + 763, 493, 119, 23, blue);
+      left(game.teamAt(0).scoreLabel(en), x + 92, 493, 119, 23, GameChart.team(this, 0));
+      right(game.teamAt(1).scoreLabel(en), x + 763, 493, 119, 23, GameChart.team(this, 1));
       centered(
           (game.nba() ? NBA_GROUPS : SOCCER_GROUPS)[group],
           sections[group],
@@ -237,7 +237,7 @@ final class BoxScore extends Painter {
             y,
             step - 8,
             26,
-            order[j] == 0 ? (side == game.sideAt(0) ? orange : blue) : ink);
+            order[j] == 0 ? GameChart.bySide(this, game, side) : ink);
       }
     }
   }

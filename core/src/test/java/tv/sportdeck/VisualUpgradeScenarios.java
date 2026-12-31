@@ -38,11 +38,51 @@ final class VisualUpgradeScenarios {
     screen.g.dispose();
   }
 
+  private void venueBackdrop() throws Exception {
+    TestData data = new TestData();
+    Match game = data.toronto();
+    Deck d = data.deck;
+    DesktopSurface s = new DesktopSurface();
+    long at = game.start - 7 * 3600000L;
+    VenuePhoto view = VenuePhoto.find(game.background);
+    check(view != null && game.background.endsWith("/Toronto_Raptors_Court.jpg"),
+        "Use the pregame court in Toronto");
+    check(!view.matches(new byte[] {1, 2}), "Reject unreviewed replacement bytes");
+    // Equal light/dark features on the stands and behind the score must survive the same
+    // vertical fade. An opaque patch at centre or a blanket wash fails in either theme.
+    BufferedImage photo = new BufferedImage(view.width, view.height, BufferedImage.TYPE_INT_RGB);
+    // Project the two fixed screen probes back into the approved source viewport.
+    float ratio = view.span / 1920f;
+    for (int y = Math.round(270 * ratio); y < Math.round(300 * ratio); y++)
+      for (int x = 0; x < Math.round(40 * ratio); x++) {
+        photo.setRGB(view.left + Math.round(130 * ratio) + x, view.top + y, -1);
+        photo.setRGB(view.left + Math.round(740 * ratio) + x, view.top + y, -1);
+      }
+    s.supply(game.background, photo);
+    for (boolean center : new boolean[] {false, true}) {
+      if (center) d.studio.root();
+      for (int theme : new int[] {1, 2}) {
+        d.appearance = theme;
+        d.english = theme == 1;
+        s.labels.clear();
+        new DeckPainter(s, d, at).draw();
+        check(s.labels.contains("08:30"), "Scheduled tipoff survives venue treatment");
+        int edge = (s.frame.getRGB(150, 282) & 255) - (s.frame.getRGB(190, 282) & 255);
+        int middle = (s.frame.getRGB(760, 282) & 255) - (s.frame.getRGB(795, 282) & 255);
+        check(edge > 24, "Stands remain visible after vertical crop: " + edge);
+        check(middle > 24 && middle >= edge * .8f, "Preserve court texture: " + middle);
+        check(s.balanced(), "Restore venue clipping before drawing the score");
+      }
+    }
+    s.g.dispose();
+  }
+
   int run(DesktopSurface surface) throws Exception {
     TestData data = new TestData();
     Deck d = data.deck;
     long now = data.now;
     headerStatus();
+    venueBackdrop();
     portraitSpacing(false);
     portraitSpacing(true);
     settings(d, now);
@@ -258,7 +298,8 @@ final class VisualUpgradeScenarios {
     s.labels.clear();
     cue.draw(s, t + 50, false);
     check(cue.delta[1] == -1 && s.labels.contains("-1"), "Reduced-motion correction");
-    check(cue.remaining(t + ScoreMotion.HOLD + 3) == 0, "Score hint expiry");
+    check(cue.remaining(t + ScoreMotion.HOLD + 3) == 1350, "Correction outlives a regular score");
+    check(cue.remaining(t + ScoreMotion.CORRECTION + 3) == 0, "Correction expiry");
     cue.bind(s, match(2, 0), 217, 80, 430, -1, t + 88);
     check(!cue.visible(), "Changing page cannot trigger a score cue");
   }

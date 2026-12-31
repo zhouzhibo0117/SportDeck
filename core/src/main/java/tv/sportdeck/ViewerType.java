@@ -25,10 +25,8 @@ final class ViewerType {
         player == null ? Painter.Portrait.ABSENT : p.portrait(league, player, x, y, size);
     if (status == Painter.Portrait.READY) return status;
     String mark = player == null ? "" : initials(player);
-    if (status == Painter.Portrait.ABSENT || mark.isEmpty()) {
+    if (mark.isEmpty()) {
       Icon.JERSEY.draw(p.s, x, y, size * .72f, p.muted);
-      if (size >= 100 && player != null && !player.number.isEmpty())
-        p.mid(player.number, x, y + size * .04f, size * .32f, size * .16f, p.ink);
     } else p.mid(mark, x, y, size * .72f, Math.max(20, size * .31f), p.ink);
     if (status == Painter.Portrait.FAILED || status == Painter.Portrait.LOADING) {
       float place = x + size * .32f, top = y - size * .32f, edge = Math.max(17, size * .25f);

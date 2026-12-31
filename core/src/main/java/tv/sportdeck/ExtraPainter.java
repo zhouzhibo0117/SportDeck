@@ -38,7 +38,7 @@ final class ExtraPainter extends Painter {
         boolean active = z == -1 || z == dot.zone;
         if (active != (pass == 1)) continue;
         boolean first = dot.side == zones.game.sideAt(0);
-        int color = active ? first ? orange : blue : alpha(muted, 75);
+        int color = active ? GameChart.team(this, first ? 0 : 1) : alpha(muted, 75);
         float r = active ? 6 : 3, px = x + w * dot.x, py = y + h * dot.y;
         if (first) disc(px, py, r, color);
         else s.box(px - r, py - r, 2 * r, 2 * r, 1, color);
@@ -49,9 +49,12 @@ final class ExtraPainter extends Painter {
       int i = zones.game.sideAt(slot);
       String name = (slot == 0 ? "●  " : "■  ") + zones.game.team(i).scoreLabel(en);
       String stat = z < 0 ? "" + zones.mapped[i] : zones.stat(i, z, en);
-      mid(name + "   " + stat, 413, 815 + 58 * slot, 530, 28, slot == 0 ? orange : blue);
+      mid(name + "   " + stat, 413, 815 + 58 * slot, 530, 28, GameChart.team(this, slot));
     }
-    if (zones.dots.isEmpty()) {
+    if (!zones.dots.isEmpty()) {
+      String label = nba ? t("外圈表示命中", "Ring = made") : t("外圈表示进球", "Ring = goal");
+      mid(label, 413, 925, 520, 23, muted);
+    } else {
       s.box(208, 572, 410, 63, 19, card);
       mid(t("暂无有效坐标", "No mapped attempts"), 413, 604, 393, 28, ink);
     }
@@ -65,8 +68,7 @@ final class ExtraPainter extends Painter {
     for (Analysis.Play p : story.plays) {
       float next = 144 + 538f * p.elapsed / story.duration;
       float level = 614 - 111f * axis * (p.home - p.away) / Math.max(1, peak);
-      s.line(x, y, next, y, 3, y < 614 ? orange : blue);
-      s.line(next, y, next, level, 3, level < 614 ? orange : blue);
+      GameChart.step(this, x, y, next, level, 614, 3);
       x = next;
       y = level;
       if (p == selected) {
@@ -77,8 +79,8 @@ final class ExtraPainter extends Painter {
     s.line(cx, 487, cx, 741, 2, ink);
     disc(cx, cy, 12, ink);
     disc(cx, cy, 6, bg);
-    mid(m.teamAt(0).name(en) + t(" 领先 ↑", " ahead ↑"), 413, 463, 548, 25, orange);
-    mid(m.teamAt(1).name(en) + t(" 领先 ↓", " ahead ↓"), 413, 761, 548, 25, blue);
+    mid(m.teamAt(0).name(en) + t(" 领先 ↑", " ahead ↑"), 413, 463, 548, 25, GameChart.team(this, 0));
+    mid(m.teamAt(1).name(en) + t(" 领先 ↓", " ahead ↓"), 413, 761, 548, 25, GameChart.team(this, 1));
     playerLabel(
         selected.player.isEmpty() ? m.team(selected.side).name(en) : selected.player,
         413,

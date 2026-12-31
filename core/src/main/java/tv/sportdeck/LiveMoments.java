@@ -39,6 +39,10 @@ final class LiveMoments {
       return to.scored() && from.scored() ? to.teamAt(slot).score - from.teamAt(slot).score : 0;
     }
 
+    long expires() {
+      return at + ScoreMotion.duration(delta(0), delta(1));
+    }
+
     int goal() {
       if (to.nba() || !to.live() || !from.live() || to.period >= 5 || to.phase.contains("PENALT"))
         return -1;
@@ -62,7 +66,7 @@ final class LiveMoments {
   Change recent(Match m, long now) {
     if (ViewerPlayback.hidden(deck, m)) return null;
     Change c = changes.get(m.key);
-    return c != null && c.to == m && now >= c.at && now - c.at < ScoreMotion.HOLD ? c : null;
+    return c != null && c.to == m && now >= c.at && now < c.expires() ? c : null;
   }
 
   final List<Notice> entries = new ArrayList<>();

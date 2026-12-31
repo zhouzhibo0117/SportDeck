@@ -72,7 +72,8 @@ final class DataIndex {
       boolean nba = subject.league.basketball();
       String metric = nba ? d.tr("胜率", "Win pct") : d.tr("积分", "Points");
       if (subject.player != null) {
-        name += "  " + subject.team.name(d.english);
+        name += "  " + where + subject.team.name(d.english);
+        where = "";
         metric = d.browse.metric().average().title(d.english, subject.league);
         if (nba) metric = d.browse.basis(d.english) + (d.english ? " " : "") + metric;
       }

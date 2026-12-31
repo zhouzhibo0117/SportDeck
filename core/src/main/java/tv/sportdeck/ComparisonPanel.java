@@ -30,20 +30,20 @@ final class ComparisonPanel extends Painter {
     boolean valid = left >= 0 && right >= 0;
     if (valid && Math.max(left, right) > 0) {
       float unit = 178 / Math.max(left, right);
-      if (left > 0) s.box(321 - left * unit, y + 17, left * unit, 5, 2, blue);
-      if (right > 0) s.box(505, y + 17, right * unit, 5, 2, orange);
+      if (left > 0) s.box(321 - left * unit, y + 17, left * unit, 5, 2, GameChart.team(this, 0));
+      if (right > 0) s.box(505, y + 17, right * unit, 5, 2, GameChart.team(this, 1));
     }
     mid(name, 413, y, 171, 24, muted);
-    mid(a, 230, y - 3, 195, 29, valid && left > right ? blue : ink);
-    mid(b, 596, y - 3, 195, 29, valid && right > left ? orange : ink);
+    mid(a, 230, y - 3, 195, 29, valid && left > right ? GameChart.team(this, 0) : ink);
+    mid(b, 596, y - 3, 195, 29, valid && right > left ? GameChart.team(this, 1) : ink);
   }
 
   void draw(Studio.Screen screen) {
     PlayerCompare.Pair p = (PlayerCompare.Pair) screen.query;
     Rankings table = screen.data == null ? null : screen.data.table;
     Rankings.Row a = p.row(table, p.a), b = p.row(table, p.b);
-    head(p.a, a, 244, blue);
-    head(p.b, b, 582, orange);
+    head(p.a, a, 244, GameChart.team(this, 0));
+    head(p.b, b, 582, GameChart.team(this, 1));
     mid("VS", 413, 433, 77, 28, muted);
     s.line(123, 578, 703, 578, 2, soft);
     String[] labels =

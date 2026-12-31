@@ -70,6 +70,7 @@ final class Studio {
   static final class Row {
     final Icon icon;
     final String name, note, value;
+    String spokenNote;
     final Runnable select;
     Match game;
     Subject subject;

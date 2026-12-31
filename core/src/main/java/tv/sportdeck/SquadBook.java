@@ -66,6 +66,16 @@ final class SquadBook {
         for (Match m : d.boards.games(league))
           for (int i = 0; i < 2; i++)
             if (m.team(i).id.matches("[0-9]{1,16}")) found.put(m.team(i).id, m.team(i));
+      // A single game day can omit most clubs. The local index covers current NBA teams only.
+      if (edition == 0 && league == League.NBA && d.catalog != null) {
+        RankingParser parser = new RankingParser(d.catalog);
+        org.json.JSONObject empty = new org.json.JSONObject();
+        for (int i = 1; i < Catalog.NBA_NAMES.length; i++) {
+          String id = Integer.toString(i);
+          if (!found.containsKey(id) && !d.catalog.get("nba." + id, 2, "").isEmpty())
+            found.put(id, parser.team(league, empty, id, 0));
+        }
+      }
       incoming = new SquadFeed.Clubs(found.values(), true, RankingSeason.provider(league, edition));
     }
     clubs = incoming;

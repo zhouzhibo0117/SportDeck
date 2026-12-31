@@ -16,14 +16,7 @@ public final class Web {
       "https://www.thesportsdb.com/images/icons/honours/Copa_America-trophy.png";
   private static final Set<String> MEDIA =
       new HashSet<>(
-          Arrays.asList(
-              "a.espncdn.com",
-              "img.uefa.com",
-              "images.fotmob.com",
-              "www.stadiumguide.com",
-              "editorial.uefa.com",
-              "olvallee.twic.pics",
-              "www.frosinonecalcio.com"));
+          Arrays.asList("a.espncdn.com", "img.uefa.com", "images.fotmob.com"));
 
   private static final java.util.regex.Pattern PORTRAIT =
       java.util.regex.Pattern.compile(
@@ -42,9 +35,11 @@ public final class Web {
       if (!"https".equals(u.getScheme()) || u.getRawUserInfo() != null || u.getPort() != -1)
         return false;
       if (media
-          && (HonourArt.allowed(address)
+          && (VenuePhoto.find(address) != null
+              || HonourArt.allowed(address)
               || SeasonMarks.allowed(address)
               || ClubMarks.digest(address) != null)) return true;
+      if (media && u.getPath().startsWith("/i/venues/")) return false;
       if (media && "cdn.ssref.net".equals(u.getHost())) return HistoricalTeams.allowed(address);
       if (media && "cdn.nba.com".equals(u.getHost())) return NbaPortraits.allowed(address);
       if (media && "r2.thesportsdb.com".equals(u.getHost()))
@@ -106,6 +101,14 @@ public final class Web {
     return fetch(address, media, null);
   }
 
+  static String accept(String address, boolean media) {
+    if (!media) return "application/json";
+    // The reviewed originals are JPEG, even on two .png paths. Some CDNs otherwise
+    // transcode to WebP, invalidating the byte check for the same photograph.
+    if (VenuePhoto.find(address) != null) return "image/jpeg";
+    return SeasonMarks.vector(address) ? "image/svg+xml" : "image/png,image/jpeg,image/webp";
+  }
+
   public static Response logo(String address, LogoCache.Saved saved) throws IOException {
     if (!LogoCache.accepts(address)) throw new IOException("Not a supported logo");
     return fetch(address, true, saved != null && address.equals(saved.url) ? saved : null);
@@ -123,11 +126,7 @@ public final class Web {
         c.setInstanceFollowRedirects(false);
         c.setRequestProperty("User-Agent", USER_AGENT);
         c.setRequestProperty("Accept-Encoding", "gzip");
-        c.setRequestProperty(
-            "Accept",
-            SeasonMarks.vector(address)
-                ? "image/svg+xml"
-                : media ? "image/png,image/jpeg,image/webp" : "application/json");
+        c.setRequestProperty("Accept", accept(address, media));
         if (!media) c.setRequestProperty("Cache-Control", "no-cache");
         if (prior != null) {
           if (!prior.response.tag.isEmpty())
@@ -142,9 +141,10 @@ public final class Web {
               c.getHeaderField("ETag"),
               c.getHeaderField("Last-Modified"));
         if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {
-          if (HistoricalTeams.allowed(address)
+          if (VenuePhoto.find(address) != null
+              || HistoricalTeams.allowed(address)
               || SeasonMarks.allowed(address)
-              || ClubMarks.mapped(address)) throw new IOException("Unexpected logo redirect");
+              || ClubMarks.mapped(address)) throw new IOException("Unexpected artwork redirect");
           prior = null;
           String next = new URL(c.getURL(), c.getHeaderField("Location")).toString();
           if (NbaPortraits.allowed(address) || NbaPortraits.allowed(next))

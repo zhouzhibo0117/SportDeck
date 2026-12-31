@@ -20,7 +20,7 @@ if TARGET not in ("tv.sportdeck.live", "tv.sportdeck.live.beta"):
 PREFIX = "SPORTDECK_BETA_" if TARGET.endswith(".beta") else "SPORTDECK_"
 ENTRY = "tv.sportdeck.EmulatorSuite"
 SCENARIOS = """Viewer MatchExtras Interest Playback Cutoff ArchiveHistory ArchiveBeta Navigation Home Season FootballHistory Experience Tab Center Bracket NbaPlayoff Motion
-LiveMotion Video Playlist Rule DirectoryRoute Browse Calendar RankingSeason NbaTotals NbaPortrait
+LiveMotion Design Video Playlist Rule DirectoryRoute Browse Calendar RankingSeason NbaTotals NbaPortrait
 HistoricalTeam FootballCrest Discover Data DataBar Award Squad ArchiveSearch StatScope Studio Directory CrestIndex Prize ProfileMetric Identity"""
 
 
@@ -72,7 +72,7 @@ def snapshots(assets, group, folder):
         shutil.copyfile(file, target / file.name)
 
 
-def build(work, dest, archive, draws, media=None):
+def build(work, dest, archive, draws, media=None, venues=None):
     key, password = (
         Path(os.environ[PREFIX + k]).resolve() for k in ("KEYSTORE", "PASSWORD_FILE")
     )
@@ -104,6 +104,8 @@ def build(work, dest, archive, draws, media=None):
         snapshots(assets, "rankings", archive)
     if draws:
         snapshots(assets, "draws", draws)
+    if venues:
+        h.venue_assets(venues, assets, gallery=True)
     for name in ("prod", "tests", "dex"):
         (work / name).mkdir()
     # Resolve the production types, but do not include them in the instrumentation APK.
@@ -289,6 +291,7 @@ if __name__ == "__main__":
         "--archive", type=Path, help="Optional private ranking cache for the replay APK"
     )
     parser.add_argument("--media", type=Path, help="media.csv from identity_audit.py for offline-crests")
+    parser.add_argument("--venues", type=Path, help="External reviewed originals for the private gallery test only")
     parser.add_argument("--adb", default="adb")
     parser.add_argument(
         "--windows-adb", action="store_true", help="Translate the test APK path from WSL"
@@ -296,7 +299,7 @@ if __name__ == "__main__":
     parser.add_argument("--serial", default="")
     parser.add_argument(
         "--suite",
-        choices=("fixtures", "crests", "offline-crests", "editions", "remote", "tables", "matrix", "history", "draws", "outage", "all"),
+        choices=("fixtures", "crests", "offline-crests", "editions", "arenas", "venues", "venue-sources", "remote", "tables", "matrix", "history", "draws", "outage", "all"),
         default="fixtures",
     )
     parser.add_argument("--route", default="", help="Optional comma-separated remote route IDs")
@@ -308,6 +311,6 @@ if __name__ == "__main__":
             capture(Path(tmp), options.kind, options.capture.resolve())
     elif options.build:
         with tempfile.TemporaryDirectory(prefix="sportdeck-qa-") as tmp:
-            build(Path(tmp), options.build.resolve(), options.archive, options.draws, options.media)
+            build(Path(tmp), options.build.resolve(), options.archive, options.draws, options.media, options.venues)
     else:
         run(options)

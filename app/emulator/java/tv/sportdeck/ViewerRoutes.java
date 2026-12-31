@@ -12,6 +12,10 @@ final class ViewerRoutes extends RemoteWalk {
 
   void run() {
     if (suite.route.equals("Speed")) route("Speed", this::speed);
+    if (suite.route.equals("SpeedLess")) route("SpeedLess", this::speed);
+    if (suite.route.equals("Handoff") || suite.route.equals("HandoffLess"))
+      route(suite.route, () -> new TabReplay(this).run());
+    route("Chase", () -> new TabReplay(this).chase());
     route("home", this::home);
     route("settings", this::settings);
     route("games", this::games);
@@ -42,6 +46,7 @@ final class ViewerRoutes extends RemoteWalk {
     route("CWC", this::cup);
     route("Copa", this::copa);
     route("following", this::following);
+    route("EmptyFollowing", () -> DesignRoutes.emptyFollowing(this));
     route("center", this::center);
     BetaRoutes beta = new BetaRoutes(this);
     route("Pedri", () -> ProfileRoutes.pedri(this, true));
@@ -59,6 +64,11 @@ final class ViewerRoutes extends RemoteWalk {
     route("Blocks", beta::blocks);
     route("Demo", beta::demo);
     route("Compare", beta::compare);
+    route("Shortcuts", () -> DesignRoutes.games(this));
+    route("SearchButton", () -> DesignRoutes.searchButton(this));
+    route("Focus", () -> DesignRoutes.focus(this));
+    route("Pair", () -> DesignRoutes.compare(this, false));
+    route("PairLarge", () -> DesignRoutes.compare(this, true));
   }
 
   private void route(String name, EmulatorSuite.Check check) {
@@ -149,11 +159,14 @@ final class ViewerRoutes extends RemoteWalk {
             "topic " + topic + " page " + i,
             d -> d.about.topic() == topic && d.about.page() == number);
         if (i == 0) shot("about-en-" + topic);
-        key(R);
+        // Right on Updates starts a LAN transfer on release builds.
+        if (topic.count > 1) key(R);
         pages++;
       }
     }
-    key(BACK, BACK);
+    key(BACK);
+    expect("close About", d -> !d.about.isOpen() && d.page == SETTINGS);
+    key(BACK);
     expect("settings back", d -> d.page == HOME);
     suite.report.append("About pages ").append(pages).append("\n");
     tab(3);

@@ -71,8 +71,8 @@ final class StudioScenarios {
         int before = canvas.vectors;
         focus.draw(canvas, 30, true, true);
         check(
-            deck.navigation && deck.nav == i && canvas.vectors - before == (i == 0 ? 8 : 6),
-            "navigation includes sections, settings, layout and funnel");
+            deck.navigation && deck.nav == i && canvas.vectors - before == (i == 0 ? 9 : 7),
+            "navigation includes sections, search, settings and visible Home tools");
         deck.input(RIGHT, data.now);
       }
       focus.begin();

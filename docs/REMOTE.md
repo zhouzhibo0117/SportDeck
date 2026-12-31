@@ -1,16 +1,28 @@
 # Remote guide
 
-[SportDeck](../README.md) · [Quick reference in Chinese](../README.zh-CN.md#遥控器速查)
+[SportDeck](../README.md) · [Quick reference in Chinese](../README.zh-CN.md)
 
 The directional pad, **OK** and **Back** cover every main task. The highlight shows which control will receive the next key.
 
 Lower-right captions show for one second and fade over 250 ms. The remote guide stays at the lower left. The page count appears beside profile tabs, the playback icon beside the replay clock and **Stats delayed** beside the game tabs when an earlier snapshot is still on screen.
 
+## Navigation and focus
+
+- The outline follows the next keypress. A tinted tab and a short line mark the current page when focus is elsewhere. The line follows tab changes unless motion is reduced.
+- The magnifying glass stays beside the logo when Layout and Filter disappear on other tabs. From **Games**, press **Left** once for Filter, twice for Layout or three times for Search. Press **OK** on the magnifying glass to open Search. **Back** returns to the button. A second **Back** restores the active tab. Moving right through Layout and Filter to Games keeps the schedule open if you were viewing it.
+- From the main game, press **Up** to focus **Games**. The shortcuts work without a hint row. Press **Down** for Schedule, **Up** again for Search or **OK** for Spotlight. Hold Left or Right to move the outline across tabs to Settings. Release to show the current section or press **OK** immediately to activate the focused control. Game Center and Settings open on confirmation.
+- In a player ranking, the focused column and footer count the remaining **Right** presses. The season and current basis stay visible while you read rows. **Back** restores the filters. From the player name press **Right** for the team and **Right** again to open the menu on **Compare players**. **OK** adds this player. Repeat for the second player. **Back** closes the menu on the same team cell without adding anyone.
+- After the first selection, the player's name and **Pick one more** stay in the lower right through page changes and full rankings. On another row, **Compare with** names the first player and previews both names. **Clear** names the player it removes and leaves the cursor in place. Repeating the same player or switching competitions opens a separate choice.
+- Player comparisons keep the raw values and show differences for matching rows. Read each signed value from the named player's perspective. The selected category appears first. A tie has no sign. A missing value, a failed load or a mismatched season suppresses the summary.
+- On two-team charts, orange follows the left team and blue follows the right. The NBA visiting team appears first. On a shot chart, the green dot counts a make and the pink cross counts a miss. Counts include only shots with coordinates in the selected range. If both teams made the same number on different attempts, an unfiltered NBA chart can show who took more shots. The map must match both sides of the current box score.
+- A score correction stays for 2.5 seconds. A close finish, extra time, overtime or a shootout can mark the live status. Hidden, delayed and stale scores suppress the extra emphasis. The main game shows the last known update time when available.
+- Selecting a club or national team in the profile leaves the season summary in place. The summary names a team only when the season and team can be matched to one entry. An award symbol fills the slot if an image is missing.
+
 ## SportDeck 1.1.0
 
 In Data, choose LaLiga, Players and Barcelona. Open Pedri to see the season above five labelled numbers. Down selects a team spell. Right moves to national teams. Back returns to the overview, then to the same roster. For a historical badge, use NBA, 2006/07, Teams and New Orleans/Oklahoma City. In Honours, select a grouped award to compare its editions.
 
-The [Chinese walkthrough](BETA_110.md#电视体验路线) describes the changes from 1.0.1. See [artwork coverage](PRIZES.md) for trophies and [emulator checks](EMULATOR_QA.md) for reproducible examples.
+See [artwork coverage](PRIZES.md) for trophies and [emulator checks](EMULATOR_QA.md) for reproducible examples.
 
 For the Jordan example, open Data → NBA → 1984/85 → Awards → Rookie of the Year. Move to Honours and press OK on the tab for By honour. Move down to All-NBA First Team and press OK to browse all ten years. Choose a year to return to that entry on the timeline.
 
@@ -23,7 +35,7 @@ For the Jordan example, open Data → NBA → 1984/85 → Awards → Rookie of t
 | Schedule time bar | Open a viewing night. A night starts at 18:00 local time and ends at noon the next day. Channel keys switch nights. The current-time action returns to live games first. |
 | Schedule game | Press Right to hide scores, choose a delay, open analysis, follow the game or pin it. Missing snapshots stay hidden while the delay fills. A video provider can still show scores in its own stream. |
 | Full-screen video | Use Left or Right for other games, then confirm a switch. Up and Down reach sources and scores. Only one video plays. |
-| NBA player ranking | Press Left on a row to compare two selections. When large text reserves Left for columns, move right to the team and press Right once more. Switch seasons from the comparison. Press Down on the last row to continue a longer list. |
+| NBA player ranking | From each name press Right, Right, OK to compare two players. Left opens the usual tools when it is free of column navigation. Switch seasons from the comparison. Press Down on the last row to continue a longer list. |
 | Team or player profile | Move up from the overview to inspect an earlier era or change career scope. Open a grouped title and choose the year for available finals, brackets and rosters. Menu can return to the originating game. |
 | Following, Discover and Game Center | Open the catch-up report when available. Try a themed collection and the four-team final-day simulation. The demo uses fictional teams and leaves the previous selection intact. |
 | Settings | The version and update action are on the first level. Beta opens manual installation instructions. The stable channel stays separate. |
@@ -40,7 +52,7 @@ The destination row responds immediately. Repeated input cancels old transitions
 
 ## Top bar
 
-**Left** and **Right** move between **Games**, **Discover**, **Data** and **Following**. With Games selected, press **Down** for the schedule or **OK** for the featured game. **Down** on Following opens shortcuts to follow management, updates and any pending recap. **OK** goes directly to games.
+**Left** and **Right** move between **Games**, **Discover**, **Data** and **Following**. With Games selected, press **Down** for the schedule or **OK** for the featured game. **Down** on Following opens shortcuts to follow management, updates and any pending recap. **OK** enters the game list. In the preview, **OK** on an empty list opens Find or Manage follows.
 
 **Game Center** is a separate button immediately right of Following. Press **OK** or **Down** to open it. Choose Find, Manage follows, Edit multiview, Updates, Auto Director or Parallel matchday. Press **Up** from the first row for the current match when available. A schedule row also has a **Right** shortcut. Layout, filter and settings wait for **OK**.
 
@@ -52,7 +64,7 @@ The destination row responds immediately. Repeated input cancels old transitions
 - **OK** opens the team, a verified athlete or a historical award card. On that card, choose a recorded year and press **OK** for the club. To compare recipients, open the category filter and choose **Past winners**. A history icon indicates a list of winners across years. **Channel up/down** pages through long lineups. An empty season keeps the year selector focused.
 - In a team opened from historical standings, Teams, Awards or Champions, press **Left** from Overview for the selected squad. The NBA list contains regular-season appearances including traded players. Football uses the competition roster for that edition. **OK** opens the player with the matching season highlighted when available.
 
-- **Games** orders all match states by local kickoff. Press **Down** from the tab for This week, Previous, Next, Go to date and Search. Press **OK** on the tab to select a competition. On the time bar, channel buttons change the week, day or month. **Down** from a period control opens its matches or, when empty, the competition rail.
+- **Games** orders all match states by local kickoff. Press **Down** from the tab for This week, Previous, Next, Go to date and Search. Press **OK** on the tab for the featured game. On the time bar, channel buttons change the week, day or month. **Down** from a period control opens its matches or, when empty, the competition rail.
 - **Discover** opens on a classic. Press **Up** for Shuffle, Related games, In form or a sport filter. Channel buttons step through picks. Below the game, open a team or player with **OK**. The current selection survives returning from details.
 - **Data** opens on Search with the active table visible. **Left** selects the competition rail. **Right** reaches Teams, Players, Season, By date and the available competition actions. **Down** from Search or Season chooses the current category. **Left/Right** switches statistics and **Down** enters rows. **Up** from a category returns to Season. **Back** from a category returns to Search.
 - On an empty current category, **OK** opens the season picker. For a missing past ranking, **OK** can open **More stats** to choose another category or year. For a verified Club World Cup edition with no group standings, **OK** opens the same edition’s draw. After a failed request, **OK** retries the query.
@@ -69,6 +81,7 @@ The destination row responds immediately. Repeated input cancels old transitions
 | Open the current game | Select **Game Details** and press **OK**. |
 | Change games | Press **Down** for the score strip, then **Left** or **Right**. From Spotlight, channel buttons move directly between games. |
 | Reach the top bar | Press **Up** from the main score or top row. From the strip, press **Up** once to return to the main score, then again for navigation. |
+| Search | From the main score, press **Up** twice. In the preview, **Up → Left → Left → Left → OK** also opens Search via the magnifying glass. |
 | Filter Home | From the main score, press **Up → Left → OK** to open the funnel. Toggle entries with **OK**. Changes save immediately. **Back** restores focus to the funnel. Press **Down** for games. |
 | Change layout | Press **Up → Left → Left → OK** from the main score. Pick **Spotlight**, **Multiview** or **Auto Director**. |
 | Pin games | Open **Home layout → Customize multiview**. Choose a layout, assign games to slots and select **Show multiview**. Leave a slot on **Auto** to fill it from the schedule. |
@@ -120,7 +133,7 @@ While SportDeck [checks feeds](SOURCES.md#live-video), **Right** moves from **Ga
 - Press **Down** with the picker closed to see this game's score and data time for three seconds. Scores can arrive ahead of video.
 - With the picker open, use **Left** and **Right** to move the panel. Resolutions belong to the current game and appear after a decoded frame. When a feed is missing, the focused row counts down to the next retry. **OK** leaves the picture and the list in place until the countdown expires. **Back** closes the list. A long pause reduces the overlay.
 
-Labels such as **Chinese HD Q⑤** and **Chinese HD M⑥** identify individual feeds. The numbers can change between games. If a new feed fails its initial check, the player keeps the current feed. [Live playback tests](VERIFICATION.md#081-checks)
+Labels such as **Chinese HD Q⑤** and **Chinese HD M⑥** identify individual feeds. The numbers can change between games. If a new feed fails its initial check, the player keeps the current feed. [Live playback tests](../../../blob/v1.1.2/docs/VERIFICATION.md#081-checks)
 
 ## Find a game or player
 
@@ -175,7 +188,7 @@ In a game, press **Up** from the first tab to select the left team, then **Right
 
 In Search, choose a recent item, edit a query or pick a day with the direction pad. **More dates** opens the year, month and day grids. Numeric month and date searches still work.
 
-With no saved games, press **OK** on **Following** to start a search. From the first row of **Following**, press **Up** for **Following** and **Game alerts**. Center also offers these tools. Player names keep their original spelling and accents in both languages.
+In the preview, when **Following** has no games, press **OK** on the tab once. If you follow nobody yet, Find opens. If you already follow a competition, team or player, Manage follows opens. **Back** returns to the tab. From the first row of games, press **Up** for the shortcuts. Game Center also offers these tools. Player names keep their original spelling and accents in both languages.
 
 ## Game Center
 

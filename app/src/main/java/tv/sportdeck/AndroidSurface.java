@@ -117,7 +117,7 @@ final class AndroidSurface implements Surface {
   @Override
   public boolean beginStadium(Match m, boolean dark) {
     if (scene == null) return true;
-    Bitmap image = images.get(m.background, 1920, false);
+    Bitmap image = VenuePhoto.find(m.background) == null ? null : images.get(m.background, 1920, false);
     Canvas recording = scene.beginStadium(canvas, m, dark, image, animated);
     if (recording == null) {
       if (image != null) backdrop = images.backdrop(image);
@@ -437,7 +437,7 @@ final class AndroidSurface implements Surface {
 
   @Override
   public boolean image(String url, float x, float y, float w, float h, ImageFit fit) {
-    boolean round = fit == ImageFit.PORTRAIT, cover = round || fit == ImageFit.BACKDROP;
+    boolean round = fit.portrait(), cover = round || fit == ImageFit.BACKDROP;
     Bitmap b = images.get(url, fit.crest() ? h : w, fit == ImageFit.DARK_CREST);
     if (b == null) return false;
     float sx = w / b.getWidth(),
@@ -452,8 +452,9 @@ final class AndroidSurface implements Surface {
         y += sample.offsetY * scale;
       }
     }
+    scale *= fit.zoom();
     float dw = b.getWidth() * scale, dh = b.getHeight() * scale;
-    rect.set(x + (w - dw) / 2, y + (h - dh) / 2, x + (w + dw) / 2, y + (h + dh) / 2);
+    rect.set(x + (w - dw) / 2, y + fit.top(h, dh), x + (w + dw) / 2, y + fit.top(h, dh) + dh);
     if (round) {
       canvas.drawOval(x, y, x + w, y + h, images.portrait(b, rect));
       return true;

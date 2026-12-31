@@ -62,9 +62,15 @@ final class StatScopeScenarios {
         "single full team name on the player baseline");
     check(s.requested.contains(sample.names.portrait(NBA, "60001")), "visible headshot");
     check(!s.requested.contains(sample.names.portrait(NBA, "60009")), "no offscreen headshot");
-    check(
-        s.labels.contains(d.tr("场均", "Per game")) && s.labels.contains(d.tr("累计", "Totals")),
-        "mode controls");
+    if (d.data.view == DataHub.TABLE && d.pick >= 0) {
+      check(s.labels.contains(b.basis(d.english))
+              && !s.labels.contains(b.totals ? d.tr("场均", "Per game") : d.tr("累计", "Totals"))
+              && s.labels.contains(d.tr("返回榜单筛选", "Ranking controls")),
+          "Only the active basis while reading players");
+    } else {
+      check(s.labels.contains(d.tr("场均", "Per game")) && s.labels.contains(d.tr("累计", "Totals")),
+          "Both mode controls in filters");
+    }
   }
 
   private void remote() throws Exception {

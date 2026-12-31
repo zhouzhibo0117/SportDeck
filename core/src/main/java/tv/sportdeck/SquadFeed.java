@@ -18,11 +18,6 @@ final class SquadFeed {
     parser = new RankingParser(names);
   }
 
-  private JSONObject read(String url) throws IOException {
-    if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
-    return source.read(url);
-  }
-
   static final class Clubs {
     final List<Match.Team> teams;
     final boolean partial;
@@ -57,7 +52,8 @@ final class SquadFeed {
       return table;
     }
     int year = RankingSeason.provider(l, edition);
-    JSONObject root = read(base(l) + "teams?limit=500" + (year > 0 ? "&season=" + year : ""));
+    JSONObject root =
+        source.readPage(base(l) + "teams?limit=500" + (year > 0 ? "&season=" + year : ""));
     JSONObject sport = first(root, "sports"), league = first(sport, "leagues");
     if (!(l.basketball() ? "basketball" : "soccer").equals(sport.optString("slug"))
         || !l.key.equals(league.optString("slug"))) throw new IOException("Wrong team directory");
@@ -81,7 +77,7 @@ final class SquadFeed {
     if (!team.matches("[0-9]{1,16}")) throw new IOException("Bad team id");
     String url = base(l) + "teams/" + team + "/roster";
     int year = RankingSeason.provider(l, edition);
-    JSONObject root = read(url + (year == 0 ? "" : "?season=" + year));
+    JSONObject root = source.readPage(url + (year == 0 ? "" : "?season=" + year));
     Archive.Roster r = Archive.roster(root, team, l, names);
     int check = year > 0 ? year : expected;
     if (check > 0 && r.year != check) throw new IOException("Wrong roster year");
@@ -115,7 +111,7 @@ final class SquadFeed {
     if (EarlyBasketball.stints(names, year, result)) return result;
     for (int page = 1; page <= 8; page++) {
       JSONObject root =
-          read(
+          source.readPage(
               NbaLeaders.URL
                   + "?limit=180&isqualified=false&sort=offensive.points:desc&season="
                   + year

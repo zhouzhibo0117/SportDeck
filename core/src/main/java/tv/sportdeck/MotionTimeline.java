@@ -31,8 +31,8 @@ final class MotionTimeline {
   private final Map<String, Step> lanes = new HashMap<>();
   private int frame;
   private long time, inputAt;
-  private boolean enabled, rapid;
-  boolean running;
+  private boolean enabled, rapid, lastTab;
+  boolean running, rapidTab;
   String returning = "", swapMain = "", swapSide = "";
   private long returnAt, swapAt;
   Set<String> pendingStars = Collections.emptySet();
@@ -56,6 +56,11 @@ final class MotionTimeline {
   }
 
   void input(Deck d, Deck.Key key, long now) {
+    // The Android panel is committed after the key burst. Carry the decision to that draw,
+    // even if the usual 100 ms suppression window has already elapsed.
+    boolean tab = (key == Deck.Key.RIGHT || key == Deck.Key.LEFT) && d.tabs.focused();
+    rapidTab = tab && lastTab && now >= inputAt && now - inputAt < 145;
+    lastTab = tab;
     rapid = inputAt > 0 && now >= inputAt && now - inputAt < 88;
     inputAt = now;
     dateAt = Long.MIN_VALUE;
@@ -135,7 +140,7 @@ final class MotionTimeline {
     lanes.clear();
     fields.clear();
     returning = swapMain = swapSide = "";
-    running = rapid = false;
+    running = rapid = rapidTab = lastTab = false;
     inputAt = 0;
     dateAt = Long.MIN_VALUE;
     frame = 0;
@@ -145,11 +150,12 @@ final class MotionTimeline {
     frame++;
     time = now;
     running = false;
-    canAnimate = d.animated() && !(rapid && now - inputAt < 100);
+    canAnimate = d.animated() && !rapidTab && !(rapid && now - inputAt < 100);
     enabled = canAnimate && !d.menu.active();
   }
 
   void end() {
+    rapidTab = false;
     Iterator<Step> it = lanes.values().iterator();
     while (it.hasNext()) if (it.next().frame != frame) it.remove();
   }

@@ -20,6 +20,7 @@ PROJECT_LINK = re.compile(
 GITHUB_ROUTE = re.compile(
     r"(?:releases/(?:tag|download)/v[0-9.]+(?:/SportDeck-[a-zA-Z0-9.-]+)?"
     r"|actions/workflows/(?:check|updates)\.yml|issues(?:/new(?:/choose)?)?(?:\?[a-zA-Z0-9_%.=:-]+)?"
+    r"|blob/v[0-9.]+/docs/VERIFICATION\.md#[a-z0-9-]+"
     r"|releases(?:/latest)?|security/advisories/new|tree/(?:app-updates|live-rules|v[0-9.]+|[0-9a-f]{40})|blob/live-rules/rules\.txt)"
 )
 GALLERY = (
@@ -41,7 +42,7 @@ FILES = (
     "AGENTS.md", "CLAUDE.md", "GEMINI.md", "LICENSE", "CONTRIBUTING.md", "SECURITY.md",
     "README.zh-CN.md", "CHANGELOG.md", "docs/REMOTE.md",
     "docs/images/mark.svg", *screenshots("en"), *screenshots("zh"),
-    "docs/BETA.md", "docs/BETA_110.md", "docs/EMULATOR_QA.md", "docs/STATE.md", "docs/DEVELOPMENT.md", "docs/SOURCES.md", "docs/VERIFICATION.md", "docs/LIVE_RULES.md", "docs/APP_UPDATES.md",
+    "docs/BETA.md", "docs/EMULATOR_QA.md", "docs/STATE.md", "docs/DEVELOPMENT.md", "docs/SOURCES.md", "docs/VERIFICATION.md", "docs/LIVE_RULES.md", "docs/APP_UPDATES.md",
     "docs/MEDIA.md", "docs/CHAMPIONS.md", "docs/ACCESSIBILITY.md",
     "README.md", "build.gradle.kts", "settings.gradle.kts", "app/build.gradle.kts",
     "core/build.gradle.kts", "gradlew", "gradlew.bat", "gradle/wrapper/LICENSE",

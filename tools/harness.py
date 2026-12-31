@@ -67,6 +67,25 @@ def suite(work, mode, rounds, selected=None):
     run("java", "-Djava.awt.headless=true", "-cp", os.pathsep.join([str(out), str(jar)]),
         "tv.sportdeck." + name, *extra)
 
+def venue_assets(inputs, assets, *, gallery=False):
+    """Accept only original, digest-named files from outside the checkout."""
+    folder = Path(inputs).resolve()
+    if not folder.is_dir() or folder == ROOT or ROOT in folder.parents:
+        raise SystemExit("Expected an external directory of reviewed venue originals")
+    source = (CORE / "tv/sportdeck/VenuePhoto.java").read_text()
+    records = re.findall(r'add\("[^"]+", ([^,]+),\s*[0-9, ]+"([0-9a-f]{64})"\);', source)
+    allowed = {digest for url, digest in records if gallery or url.startswith("COMMONS +")}
+    if not allowed or {p.name for p in folder.iterdir()} != allowed:
+        raise SystemExit("Expected the complete reviewed venue pack for this target")
+    (assets / "venues").mkdir(parents=True)
+    for digest in sorted(allowed):
+        payload = (folder / digest).read_bytes()
+        if len(payload) > 5 * 1024**2 or hashlib.sha256(payload).hexdigest() != digest:
+            raise SystemExit("Unexpected venue original " + digest)
+        (assets / "venues" / digest).write_bytes(payload)
+    return sorted("assets/venues/" + digest for digest in allowed)
+
+
 def build(work, live_test=None):
     require(ANDROID, STUBS, D8, AAPT, ALIGN, SIGN)
     config = app_config()
@@ -112,10 +131,13 @@ def build(work, live_test=None):
         run("node", ROOT / "tools/beta_crests.cjs", inputs, work / "crests", *flags)
         run(AAPT, "compile", "--dir", work / "crests", "-o", work / "crests.zip")
         resources.append(work / "crests.zip")
+    pack = os.getenv("SPORTDECK_BETA_VENUES") if beta else os.getenv("SPORTDECK_VENUES") if stable else None
+    venues = venue_assets(pack, work / "photos") if pack else []
+    extra = ["-A", work / "photos"] if venues else []
     unsigned = work / "unsigned.apk"
     run(AAPT, "link", "-I", ANDROID, "--manifest", work / "AndroidManifest.xml", "--min-sdk-version",
         config["minSdk"], "--target-sdk-version", config["targetSdk"], "--version-code", version_code,
-        "--version-name", version, "-A", APP / "assets", "-o", unsigned, *resources)
+        "--version-name", version, "-A", APP / "assets", *extra, "-o", unsigned, *resources)
     classes = work / "classes"
     classes.mkdir()
     # Preserve filenames but omit line tables in the size-constrained Beta APK only.
@@ -174,6 +196,11 @@ def build(work, live_test=None):
         assets = [n for n in apk.namelist() if n.startswith("assets/")]
         expected = ["assets/names.tsv", *("assets/fonts/" + name for name in FONT_ASSETS)]
         budget = 1664 * 1024
+        if venues:
+            expected.extend(venues)
+            budget += 6 * 1024 * 1024
+            if any(hashlib.sha256(apk.read(n)).hexdigest() != Path(n).name for n in venues):
+                raise SystemExit("Venue image changed while packaging")
         # Compare the actual signed payload, including pack-free source builds and watch tests.
         names = set()
         if local_crests:

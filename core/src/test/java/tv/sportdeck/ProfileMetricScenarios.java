@@ -56,6 +56,20 @@ final class ProfileMetricScenarios {
                 "Untranslated raw statistics");
           }
       }
+      if (id.equals("312146")) {
+        Archive.Season row =
+            new Archive.Season(2026, "2026-27", p.team, p.teamZh, l.key, new String[0]);
+        row.teamId = club;
+        e.history.add(row);
+        check(ProfileLabels.overview(p, e, true).contains(p.team), "Confirmed club with season");
+        check(ProfileLabels.overview(p, e, false).contains(p.teamZh), "Localized club with season");
+        row.combined = true;
+        check(!ProfileLabels.overview(p, e, true).contains(p.team), "No team on traded totals");
+        row.combined = false;
+        row.teamId = "83";
+        check(!ProfileLabels.overview(p, e, true).contains(p.team), "Do not join by name");
+        e.history.clear();
+      }
       e.forEdition(2020);
       s.labels.clear();
       new DeckPainter(s, d, t.now).draw();

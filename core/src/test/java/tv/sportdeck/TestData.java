@@ -52,6 +52,33 @@ final class TestData {
     return c.getTimeInMillis();
   }
 
+  // Use the production selection for the venue which used to show a second clock.
+  Match toronto() throws Exception {
+    Calendar day = Calendar.getInstance();
+    day.clear();
+    day.set(2026, Calendar.DECEMBER, 29, 8, 30);
+    long start = day.getTimeInMillis(), at = start - 7 * 3600000L;
+    Rankings teams = new RankingParser(names)
+        .parse(League.NBA, Rankings.Metric.TABLE, bytes("standings-nba"));
+    Map<String, Match.Team> byId = new HashMap<>();
+    for (Rankings.Page page : teams.pages)
+      for (Rankings.Row row : page.rows) byId.put(row.team.id, row.team);
+    Match game = new Match(
+        League.NBA, "991006", start, Match.State.PRE, "", "", 0,
+        Objects.requireNonNull(byId.get("28")), Objects.requireNonNull(byId.get("3")),
+        "Scotiabank Arena", VenuePhoto.source(League.NBA, "1838"),
+        CompetitionMarks.fallback(League.NBA, false));
+    for (League l : League.ALL) boards.replace(l, Collections.emptyList(), at);
+    boards.recent(Collections.emptyList());
+    boards.replace(League.NBA, Collections.singletonList(game), at);
+    deck.reconcile(at);
+    deck.focusGame(game);
+    deck.focusHero(0);
+    if (deck.hero() != game || !"08:30".equals(Dates.format(game.start, "HH:mm")))
+      throw new AssertionError("Wrong spotlight for arena replay");
+    return game;
+  }
+
   private Match.Team club(League l, String id, String record) {
     String name = names.get("soccer." + id, 2, "");
     return new Match.Team(

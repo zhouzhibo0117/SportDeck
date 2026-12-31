@@ -387,7 +387,8 @@ public final class Preview {
     p.d.english = false;
     p.d.appearance = 2;
     if (p.d.page == Deck.Page.SETTINGS) p.d.input(BACK, p.data.now);
-    p.show("10-filter", BACK, UP, LEFT);
+    p.show("10-search", BACK, UP, LEFT, LEFT, LEFT);
+    p.show("10-filter", RIGHT, RIGHT);
     p.show("10-filter-active", OK, OK, BACK);
     p.d.input(OK, p.data.now);
     p.d.input(OK, p.data.now);

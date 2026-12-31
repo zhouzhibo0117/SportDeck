@@ -12,7 +12,7 @@ final class LiveMotionScenarios {
     checks++;
   }
 
-  private Match soccer(TestData data, int score, String id, boolean own) throws Exception {
+  static Match soccer(TestData data, int score, String id, boolean own) throws Exception {
     JSONObject payload = new JSONObject(new String(TestData.bytes("ger.1"), "UTF-8"));
     JSONObject game = EspnFeed.first(EspnFeed.first(payload, "events"), "competitions");
     JSONObject team = EspnFeed.first(game, "competitors");
@@ -31,7 +31,7 @@ final class LiveMotionScenarios {
     return data.feed.parse(League.BUNDESLIGA, payload.toString().getBytes("UTF-8")).get(0);
   }
 
-  private Match phase(Match m, String name, String clock, int period) {
+  static Match phase(Match m, String name, String clock, int period) {
     return new Match(
         m.league, m.id, m.start, Match.State.LIVE, name, clock, period, m.home, m.away, "", "", "");
   }
@@ -148,6 +148,25 @@ final class LiveMotionScenarios {
     d.focusGame(close);
     d.resetTime(t);
     check(d.motion.holding(d, t + 1000), "Close match holds director");
+    check(MatchAccent.forGame(d, close, t + 1100) == MatchAccent.CLOSE, "Close finish");
+    check(
+        MatchAccent.forGame(d, new Match(close, false), t + 1200) == MatchAccent.NONE,
+        "No special phase under score protection");
+    check(
+        MatchAccent.forGame(d, new Match(close, true), t + 1200) == MatchAccent.NONE,
+        "No special phase before delay fills");
+    check(MatchAccent.forGame(d, close, t + 50000) == MatchAccent.NONE, "No stale drama");
+    check(
+        MatchAccent.forGame(
+                d, phase(soccer(data, 2, "", false), "IN_PROGRESS", "102′", 3), t + 1100)
+            == MatchAccent.EXTRA,
+        "Extra time outside close range");
+    check(
+        MatchAccent.forGame(d, phase(close, "PENALTIES", "", 5), t + 1000) == MatchAccent.SHOOTOUT,
+        "Live shootout");
+    check(
+        MatchAccent.forGame(d, phase(close, "HALFTIME", "90", 2), t + 1000) == MatchAccent.NONE,
+        "No close cue during a break");
     double frozen = d.motion.heldProgress;
     d.tick(t + 20000);
     check(d.current() == close && frozen == d.motion.heldProgress, "Progress remains held");
@@ -160,6 +179,10 @@ final class LiveMotionScenarios {
     check(
         d.moments.recent(a, t + 20).delta(0) == -1 && d.moments.recent(a, t + 20).goal() < 0,
         "Correction");
+    LiveMoments.Change correction = d.moments.recent(a, t + 20);
+    check(
+        d.moments.recent(a, t + 2519) == correction && d.moments.recent(a, t + 2520) == null,
+        "Correction clock");
     d.moments.failed(a.league);
     d.moments.change(c.league, Collections.singletonList(c), t + 30);
     check(d.moments.recent(c, t + 30) == null, "Reconnect establishes baseline");
@@ -170,8 +193,28 @@ final class LiveMotionScenarios {
     roll.bind(s, b, 347, 155, 550, 0, t + 1);
     check(roll.visible(), "Confirmed digit transition");
     roll.draw(s, t + 91, true);
+    check(roll.remaining(t + 1151) == 0, "Ordinary score stays brief");
+    roll.source(correction);
+    roll.bind(s, a, 347, 155, 550, 0, t + 1200);
+    check(
+        roll.nextFrame(t + 1300, true) == 0
+            && roll.nextFrame(t + 1700, true) > 1700
+            && roll.nextFrame(t + 1700, false) == 2000
+            && roll.nextFrame(t + 3600, true) == 0,
+        "Sleep through the steady hold and resume for fade");
+    for (boolean en : new boolean[] {true, false}) {
+      roll.english = en;
+      s.labels.clear();
+      roll.draw(s, t + 3200, en);
+      check(
+          s.labels.contains("-1") && s.labels.contains(en ? "Correction" : "比分更正"),
+          "Rollback stays visible at two seconds");
+      s.labels.clear();
+      roll.draw(s, t + 3700, en);
+      check(!s.labels.contains("-1") && roll.remaining(t + 3700) == 0, "Rollback ends");
+    }
     roll.source(null);
-    roll.bind(s, c, 347, 155, 550, 0, t + 2);
+    roll.bind(s, c, 347, 155, 550, 0, t + 3701);
     check(!roll.visible(), "Suppress changes after failure");
   }
 

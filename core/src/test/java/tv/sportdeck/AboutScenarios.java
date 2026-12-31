@@ -56,6 +56,16 @@ final class AboutScenarios {
         check(d.about.topic() == topic && d.about.page() == 0, "move and show first page");
         for (int p = 0; p < topic.count; p++) {
           check(d.about.page() == p, "page order");
+          if (topic == About.Topic.REMOTE && p == 0) {
+            List<AboutContent.Row> rows = AboutContent.current(d).rows;
+            String up = d.tr("上", "Up"), left = d.tr(" → 左", " → Left"), ok = d.tr(" → 确定", " → OK");
+            check(rows.get(1).icon == Icon.SEARCH && rows.get(1).value.endsWith(up + left + left + left + ok),
+                "Search follows three Left presses");
+            check(rows.get(2).icon == Icon.FILTER && rows.get(2).value.equals(up + left + ok),
+                "Filter is beside Games");
+            check(rows.get(3).icon == Icon.LAYOUT && rows.get(3).value.equals(up + left + left + ok),
+                "Layout follows two Left presses");
+          }
           surface.labels.clear();
           new DeckPainter(surface, d, now).draw();
           surface.textBounds.check(153, 973);

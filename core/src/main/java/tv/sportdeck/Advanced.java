@@ -96,7 +96,7 @@ final class Advanced {
     }
   }
 
-  private static double part(Map<String, String> stats, String category, int i) {
+  static double part(Map<String, String> stats, String category, int i) {
     String text = stats.get(category + "Made-" + category + "Attempted");
     if (text == null) return Double.NaN;
     String[] parts = text.split("[-/]");

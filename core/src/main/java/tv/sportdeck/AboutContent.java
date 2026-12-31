@@ -48,21 +48,18 @@ final class AboutContent {
               .add(Icon.SHIELD, d.tr("直播规则", "Live rules"), d.video.service.version(d));
         return new AboutContent(d.tr("本版更新", "What’s new"))
             .add(
-                Icon.TABLE,
-                d.tr("四栏导航", "Four tabs"),
-                d.tr(
-                    "比赛、发现、数据、关注。比赛栏按下看赛程和赛果",
-                    "Games, Discover, Data, Following · Down on Games for scores"))
+                Icon.ARENA,
+                d.tr("主赛场", "Spotlight"),
+                d.tr("球馆背景保留更宽的看台和场地视野", "Wider views of the court and stands"))
             .add(
-                Icon.CENTER_HUB,
-                d.tr("观赛中心", "Game Center"),
-                d.tr("选择顶栏右侧的观赛中心，按确定打开", "Select Game Center next to Following and press OK"))
+                Icon.STAR,
+                d.tr("关注", "Following"),
+                d.tr("暂无比赛时，按确定查找或管理关注", "With no games, press OK to find or manage follows"))
             .add(
                 Icon.SEARCH,
                 d.tr("查找", "Search"),
                 d.tr(
-                    "顶栏按上，按日期、球队或球衣号码查找",
-                    "Press Up on a tab to search by date, team or shirt number"));
+                    "选择左上角的放大镜，或在页签上按上键", "Select the magnifying glass or press Up on a tab"));
       case STATUS:
         return status(d, page);
       case REMOTE:
@@ -145,9 +142,16 @@ final class AboutContent {
                 d.tr("切换页签", "Switch tabs"),
                 d.tr(
                     "上 → 左右选择。比赛栏按下看赛程，按确定回主赛场", "Games tab · Down for schedule, OK for spotlight"))
-            .add(Icon.FILTER, d.tr("赛事筛选", "Competitions"), d.tr("上 → 左 → 确定", "Up → Left → OK"))
             .add(
-                Icon.GRID,
+                Icon.SEARCH,
+                d.tr("查找", "Search"),
+                d.tr("连按两次上，或上 → 左 → 左 → 左 → 确定", "Up twice, or Up → Left → Left → Left → OK"))
+            .add(
+                Icon.FILTER,
+                d.tr("赛事筛选", "Competitions"),
+                d.tr("上 → 左 → 确定", "Up → Left → OK"))
+            .add(
+                Icon.LAYOUT,
                 d.tr("首页布局", "Home layout"),
                 d.tr("上 → 左 → 左 → 确定", "Up → Left → Left → OK"));
       case 1:
@@ -228,6 +232,17 @@ final class AboutContent {
   }
 
   private static AboutContent credits(Deck d, int page) {
+    if (page == 3)
+      return new AboutContent(d.tr("场馆摄影", "Venue photography"))
+          .add(Icon.ARENA, "ESPN  ·  The Stadium Guide  ·  StadiumDB  ·  UEFA",
+              d.tr("另有俱乐部供图。以下照片来自维基共享资源，画面经取景裁切。",
+                  "Also via clubs. The Wikimedia Commons photos below are cropped."))
+          .add(Icon.PHOTO, "Toronto Raptors Court.jpg  ·  Aarondavis.01",
+              "CC BY 4.0   creativecommons.org/licenses/by/4.0/")
+          .add(Icon.PHOTO, "San Francisco - Chase Center 002.jpg  ·  Américo Toledano",
+              "CC BY-SA 4.0   creativecommons.org/licenses/by-sa/4.0/")
+          .add(Icon.PHOTO, "SCOHAC.JPG  ·  M. Mouchoir",
+              "CC BY-SA 3.0   creativecommons.org/licenses/by-sa/3.0/");
     if (page > 0) {
       AboutContent result =
           new AboutContent(

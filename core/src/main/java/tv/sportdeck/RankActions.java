@@ -175,6 +175,16 @@ final class RankActions {
     return true;
   }
 
+  boolean canCompare() {
+    if (d.pick < 0) return false;
+    List<Row> rows = d.rankingRows();
+    return d.pick < rows.size() && canCompare(rows.get(d.pick));
+  }
+
+  private boolean canCompare(Row row) {
+    return b.metric() != Metric.TABLE && row.athlete != null && !row.athlete.id.isEmpty();
+  }
+
   boolean tableKey(Deck.Key key) {
     if (d.pick < 0 || d.pick >= d.rankingRows().size()) return false;
     Row row = d.rankingRows().get(d.pick);
@@ -184,7 +194,7 @@ final class RankActions {
     }
     if (row.athlete != null
         && (key == LEFT && !d.pickTeam && !b.hasExtraColumns() || key == RIGHT && d.pickTeam)) {
-      menu(row);
+      menu(row, key == RIGHT);
       return true;
     }
     return false;
@@ -202,6 +212,10 @@ final class RankActions {
   }
 
   void menu(Row row) {
+    menu(row, false);
+  }
+
+  private void menu(Row row, boolean compare) {
     QuickMenu m = d.menu;
     boolean players = b.metric() != Metric.TABLE;
     m.start(
@@ -213,14 +227,19 @@ final class RankActions {
               b.totals ? t("切换到场均", "Show per game") : t("切换到累计", "Show totals"),
               this::toggle)
           .detail(t("跟随所选球员", "Keep this player selected"));
-    if (row != null && players) {
+    if (row != null && canCompare(row)) {
       Subject who = new Subject(b.league, row.team, row.athlete);
+      // Only the advertised Right shortcut starts on comparison. Keep the general tools order.
+      if (compare) m.cursor = m.items.size();
       m.add(
               Icon.PEOPLE,
-              t("加入球员对比", "Compare players"),
+              hub.comparison.action(b.league, row.athlete),
               () -> hub.comparison.add(who, b.season, b.metric()))
-          .detail(hub.comparison.hint());
+          .detail(hub.comparison.detail(b.league, row.athlete));
     }
+    if (hub.comparison.pending())
+      m.add(Icon.RETURN, hub.comparison.cancelLabel(), hub.comparison::clear)
+          .detail(t("清空首选，保留当前位置", "Clear first pick and stay here"));
     if (hub.view == TABLE && row != null)
       m.add(Icon.EXPAND, t("查看完整榜单", "Full ranking"), () -> expand(row));
     if (players)

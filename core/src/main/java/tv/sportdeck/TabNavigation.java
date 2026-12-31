@@ -4,12 +4,19 @@ import static tv.sportdeck.Deck.*;
 import static tv.sportdeck.Deck.Key.*;
 import static tv.sportdeck.Deck.Page.*;
 
+import java.util.Arrays;
+import java.util.List;
+
 /** Games owns the spotlight and schedule. Game Center and Settings open on activation. */
 final class TabNavigation {
   static final int FIND = -5, RECAP = -6;
 
   int followEntry() {
     return d.library.extras.pending.isEmpty() ? MANAGE_FOLLOWS : RECAP;
+  }
+
+  void openEmptyFollowing() {
+    d.studio.open(d.library.following.isEmpty() ? Studio.View.FIND : Studio.View.FOLLOW);
   }
 
   static boolean followAction(int key) {
@@ -25,14 +32,20 @@ final class TabNavigation {
   private Match context;
 
   static final int CENTER = 5;
+  static final int FIND_X = 175, FIND_W = 68;
   static final int CENTER_X = 1406, CENTER_W = 184;
-  static final int[] TABS = {0, 2, 3, 4};
+  // The remote follows the visible controls. Schedule shares the Games tab.
+  private static final List<Integer> BAR =
+      Arrays.asList(FIND, LAYOUT, FILTER, 0, 2, 3, 4, CENTER, SECTIONS.size());
+  static final List<Integer> TABS = BAR.subList(BAR.indexOf(0), BAR.indexOf(CENTER));
 
   TabNavigation(Deck deck) {
     d = deck;
   }
 
   int x(int index) {
+    if (index == FIND || index == LAYOUT || index == FILTER)
+      return FIND_X + BAR.indexOf(index) * (FIND_W + 16);
     if (index == CENTER) return CENTER_X;
     return 540 + Math.max(0, index - 1) * 210;
   }
@@ -43,6 +56,10 @@ final class TabNavigation {
 
   int active(int i) {
     return i == 1 ? 0 : i;
+  }
+
+  boolean homeTools() {
+    return active(selected()) == 0;
   }
 
   // Keep the underlying return focus, but never move its outline across a foreground view.
@@ -187,13 +204,6 @@ final class TabNavigation {
   }
 
   void input(Key key, long now) {
-    if (d.nav == FIND) {
-      d.nav = active(selected());
-      if (key == OK) {
-        find();
-        return;
-      }
-    }
     if (key == MENU) {
       settings(now);
       return;
@@ -207,14 +217,17 @@ final class TabNavigation {
       else if (key == OK) d.studio.open(d.nav == ALERTS ? Studio.View.UPDATES : Studio.View.FOLLOW);
       return;
     }
-    if (key == UP) {
+    if (key == UP || key == OK && d.nav == FIND) {
       find();
       return;
     }
     if (key == LEFT || key == RIGHT) {
-      int next = Math.max(LAYOUT, Math.min(SECTIONS.size(), d.nav + (key == RIGHT ? 1 : -1)));
-      if (next == 1) next += key == RIGHT ? 1 : -1;
-      if (next == 0 && d.nav == 2 && scheduleVisible) {
+      int index = BAR.indexOf(active(d.nav)) + (key == RIGHT ? 1 : -1);
+      if (index < 0 || index >= BAR.size()) return;
+      int next = BAR.get(index);
+      // Search can receive accessibility focus on pages without the two Games tools.
+      if ((next == FILTER || next == LAYOUT) && !homeTools()) next = key == RIGHT ? 0 : FIND;
+      if (next == 0 && (selected() == 1 || d.nav == 2 && scheduleVisible)) {
         show(1, now);
         d.nav = 0;
       } else focus(next, now);
@@ -246,6 +259,9 @@ final class TabNavigation {
       if (key == OK && d.nav == SECTIONS.size()) settings(now);
       else if (key == OK && d.nav == FILTER) d.options(HOME_FILTER);
       else if (key == OK && d.nav == LAYOUT) d.options(HOME_LAYOUT);
+      // Keep the tab as the return target while its advertised action is open.
+      else if (key == OK && d.nav == 4 && d.page == FOLLOWING && d.list().isEmpty())
+        openEmptyFollowing();
       else if (key == DOWN && d.page == FOLLOWING && !d.studio.atRoot()) d.nav = followEntry();
       else {
         d.navigation = false;

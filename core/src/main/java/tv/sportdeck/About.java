@@ -9,7 +9,7 @@ final class About {
     STATUS(Icon.PULSE, "服务状态", "Service status", 1 + (League.ALL.size() + 7) / 8),
     REMOTE(Icon.DPAD, "遥控器指南", "Remote guide", 4),
     PRIVACY(Icon.SHIELD, "隐私与存储", "Privacy & storage", 2),
-    CREDITS(Icon.MEDAL, "来源与许可", "Credits & licence", 3),
+    CREDITS(Icon.MEDAL, "来源与许可", "Credits & licence", 4),
     HELP(Icon.FEEDBACK, "更新与反馈", "Updates & feedback", 1);
 
     final Icon icon;

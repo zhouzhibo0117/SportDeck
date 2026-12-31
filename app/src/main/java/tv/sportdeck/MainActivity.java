@@ -24,14 +24,14 @@ public final class MainActivity extends Activity {
   private ViewerPreferences settings;
   private AppUpdates updates;
   private boolean foreground;
-  private final Runnable settled =
-      () -> {
-        if (foreground) {
-          pictures.cacheOnly = false;
-          live.checkDetail(System.currentTimeMillis());
-          stage.update();
-        }
-      };
+  private final TabCommit tabs = new TabCommit(main, this::settle);
+
+  private void settle() {
+    pictures.cacheOnly = false;
+    live.checkDetail(System.currentTimeMillis());
+    stage.update();
+    horizontal = 0;
+  }
   private long lastPoll;
   private MotionView motion;
   private SceneView content;
@@ -137,6 +137,7 @@ public final class MainActivity extends Activity {
     }
     motion = new MotionView(this, stage.surface, deck, content);
     screen.addView(motion);
+    screen.addView(motion.strip);
     setContentView(screen);
     stage.surface.paths.prepareWorld(main);
     Disk scores = new Disk(new File(getCacheDir(), "scores-v1"), 8L * 1024 * 1024);
@@ -168,7 +169,8 @@ public final class MainActivity extends Activity {
     MatchExtras.depart(deck, System.currentTimeMillis());
     settings.save();
     foreground = false;
-    main.removeCallbacks(settled);
+    tabs.cancel();
+    horizontal = 0;
     pictures.cacheOnly = false;
     updates.pause();
     main.removeCallbacks(tick);
@@ -240,6 +242,7 @@ public final class MainActivity extends Activity {
   public boolean dispatchKeyEvent(KeyEvent event) {
     Key key = RemoteKeys.map(event.getKeyCode());
     if (key == null || stage == null) return super.dispatchKeyEvent(event);
+    if (event.getAction() == KeyEvent.ACTION_UP) tabs.release(key);
     if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
     if (event.getRepeatCount() != 0
         && key != Key.UP
@@ -269,7 +272,7 @@ public final class MainActivity extends Activity {
     horizontal = k == Key.LEFT || k == Key.PREV ? -1 : k == Key.RIGHT || k == Key.NEXT ? 1 : 0;
     vertical = k == Key.UP ? -1 : k == Key.DOWN ? 1 : 0;
     if (k == Key.OK && deck.animated()) stage.surface.cursor.press(SystemClock.uptimeMillis());
-    boolean wasCenter = deck.studio.atRoot(), onBar = deck.tabs.focused();
+    boolean onBar = deck.tabs.focused();
     Deck.Page beforePage = deck.page;
     boolean overlay = deck.menu.active();
     if (!deck.input(k, now)) {
@@ -293,10 +296,6 @@ public final class MainActivity extends Activity {
       horizontal = vertical = 0;
       return;
     }
-    // Tabs select content immediately. Use a horizontal transition for adjacent sections.
-    if (deck.tabs.focused() && (deck.page != beforePage || wasCenter != deck.studio.atRoot())) {
-      vertical = 0;
-    }
     if (deck.studio.wantsKeyboard)
       SearchDialog.open(
           this,
@@ -319,19 +318,19 @@ public final class MainActivity extends Activity {
       pictures.retryPortrait(deck);
     }
     if (deck.clearImages) pictures.clearForViewer(deck, content, stage);
-    // A held D-pad moves the overlay on each step. Commit the panel on settle or OK.
-    main.removeCallbacks(settled);
-    pictures.cacheOnly = onBar && deck.tabs.focused() && horizontal != 0;
-    if (pictures.cacheOnly) main.postDelayed(settled, stage.rapid ? 155 : 115);
-    else live.checkDetail(now);
-    if (pictures.cacheOnly
-        && stage.isLaidOut()
-        && deck.nav >= 0
-        && deck.nav < Deck.SECTIONS.size()) {
+    pictures.cacheOnly = onBar && deck.tabs.focused() && horizontal != 0
+        && deck.nav >= 0 && stage.isLaidOut();
+    if (pictures.cacheOnly) {
+      if (stage.rapid && content != null) content.holdPanel();
+      tabs.move(k, stage.rapid);
       new DeckPainter(stage.surface, deck, now).moveNavigationFocus();
       stage.updateDescription(deck.current());
-      motion.invalidate();
-    } else stage.update();
+      motion.moveTab();
+      return;
+    }
+    tabs.cancel();
+    live.checkDetail(now);
+    stage.update();
     horizontal = vertical = 0;
   }
 
@@ -384,7 +383,8 @@ public final class MainActivity extends Activity {
 
     void update() {
       deadlinesChanged = true;
-      if (foreground && !pictures.cacheOnly) {
+      if (pictures.cacheOnly) return;
+      if (foreground) {
         video.update();
         atlas.update(
             AtlasPainter.forScreen(surface, deck, System.currentTimeMillis()), deck.animated());
@@ -396,7 +396,6 @@ public final class MainActivity extends Activity {
         main.postDelayed(reveal, Math.min(200, deck.railReveal - System.currentTimeMillis()));
       if (deck.page == Deck.Page.DETAIL && deck.pick >= 0 && deck.tab == 1 && delay > 0)
         main.postDelayed(reveal, Math.min(160, delay));
-      // Wait for the entry transition and cancel on a new selection, pause or memory pressure.
       main.removeCallbacks(prepareCharts);
       if (showingOverview() && m != null && m.nba() && deck.boards.details(m) != null)
         main.postDelayed(prepareCharts, 320);
@@ -437,15 +436,16 @@ public final class MainActivity extends Activity {
                       || frame.startsWith("HISTORY/")
                       || frame.startsWith("FOLLOWING/"));
           long at = SystemClock.uptimeMillis();
-          boolean quick = at - lastSwitch < 165 || at < slowUntil || rapid && at - inputAt < 120;
+          boolean quick = deck.motion.rapidTab
+              || at - lastSwitch < 165 || at < slowUntil || rapid && at - inputAt < 120;
           lastSwitch = at;
           if (content != null) {
             if (home || lift || quick) content.transition(home, lift, quick);
             else content.enter(x, y, pageChange);
           } else {
             animate().cancel();
-            setTranslationY(getHeight() / 100f);
-            animate().translationY(0).setDuration(155).start();
+            setTranslationY(quick ? 0 : getHeight() / 100f);
+            if (!quick) animate().translationY(0).setDuration(155).start();
           }
         }
         frame = next;
@@ -457,8 +457,9 @@ public final class MainActivity extends Activity {
     void updateDescription(Match m) {
       String label =
           m == null || deck.about.isOpen() ? "SportDeck" : "SportDeck  " + m.spoken(deck.english);
-      String action = FocusLabels.focusLabel(deck);
+      String action = FocusLabels.spokenAction(deck);
       if (!action.isEmpty()) label = action + "  ·  " + label;
+      if (!action.isEmpty() && (deck.page == Deck.Page.RANKINGS || deck.menu.active())) label = action;
       if (!label.contentEquals(getContentDescription() == null ? "" : getContentDescription()))
         setContentDescription(label);
     }
@@ -468,7 +469,6 @@ public final class MainActivity extends Activity {
       super.onDraw(canvas);
       float scale = Math.min(getWidth() / 1920f, getHeight() / 1080f);
       long now = System.currentTimeMillis();
-      // An animation or a decoded picture cannot change a competition's next refresh deadline.
       if (deadlinesChanged || now >= nextPaint || nextPaint > now + 60000) {
         nextPaint = Refresh.nextPaint(deck, now);
         deadlinesChanged = false;
@@ -493,7 +493,7 @@ public final class MainActivity extends Activity {
         canvas.restore();
         surface.attach(null);
         motion.setNote(foreground ? surface.note : null);
-        motion.invalidate();
+        if (!pictures.cacheOnly) motion.refreshBoard();
       }
     }
   }

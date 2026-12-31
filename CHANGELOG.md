@@ -1,56 +1,59 @@
 # Release history
 
+## 1.1.3
+
+2027-01-01 · Android TV 6.0+ · version code 51 · [Release](../../releases/tag/v1.1.3) · [Verification](docs/VERIFICATION.md#113-checks)
+
+- **Navigation** · Search stays beside the logo. From Games, Left moves through Filter, Layout and Search. Up opens Search directly. Back returns to the original control and preserves the selected schedule row.
+- **Following** · On an empty list, one press of OK opens Find or Manage follows. The on-screen action has its own accessibility target.
+- **Focus and motion** · An outline marks remote focus while a tint marks the active tab. Holding a direction moves the outline without redrawing each page. Games drops the extra hint row. The SportDeck slash marks tab changes and key game moments. Score corrections stay visible for 2.5 seconds.
+- **Venue photos** · Preserved the full width of 92 of 94 photographs and removed the extra downscaling and team colour overlay. Chase Center uses a 3,840-pixel-wide image. Supported devices fade in late photos when motion is enabled. Missing or changed photos fall back to an illustration.
+- **Player comparisons** · Rankings show how many Right presses reach the comparison menu. The first pick remains visible across pages and appears in both Compare and Clear. Back restores filters. Differences require matching competitions, seasons and statistical measures.
+- **Charts** · Team colours follow scoreboard order. Shot charts distinguish makes and misses, update counts after filtering and explain ties in baskets made when shot attempts differ. Delayed scores show their last update time.
+- **Profiles** · Historical NBA portraits use a closer crop. Player profiles separate season totals from career rows and preserve space for missing portraits and award images.
+- **Network recovery** · Rankings, directories and rosters retry a dropped request once. If the current NBA directory fails to load, the local catalog keeps all 30 teams selectable. Retrying a roster preserves the selected team.
+
 ## 1.1.2
 
-2026-12-28 · Android TV 6.0+ · version code 50 · [Release](../../releases/tag/v1.1.2) · [Update guide](docs/APP_UPDATES.md) · [Verification](docs/VERIFICATION.md#112-checks)
+2026-12-28 · Android TV 6.0+ · version code 50 · [Release](../../releases/tag/v1.1.2) · [Update guide](docs/APP_UPDATES.md) · [Verification](../../blob/v1.1.2/docs/VERIFICATION.md#112-checks)
 
-- 从旧版升级到 1.1.2 需要一次完整下载。此后有匹配的增量包时，电视会复用已安装的队徽等资源。增量不可用时自动改用完整包。
-- 下载支持暂停、续传、测速和剩余时间估算。线路中断时会尝试其他可用地址。在「更新与反馈」按右键，还可从同一局域网的电脑接收更新。
-- 修复系统仍在检查安装包时返回应用可能导致升级中断的问题。独立 Beta 的更新方式不变。
 - Install the full APK once to upgrade to 1.1.2. Later releases can reuse unchanged files with a matching delta. The updater falls back to the full APK when needed.
 - Pause and resume downloads, see transfer speed and time remaining, and switch routes automatically. Press Right in Updates & feedback to receive a signed APK over the LAN.
 - Fixed a premature cancellation when returning to SportDeck during Android package verification. The separate Beta keeps its manual install flow.
 
 ## 1.1.1
 
-2026-12-27 · Android TV 6.0+ · version code 49 · [Release](../../releases/tag/v1.1.1) · [Offline checks](docs/VERIFICATION.md#111-checks)
+2026-12-27 · Android TV 6.0+ · version code 49 · [Release](../../releases/tag/v1.1.1) · [Offline checks](../../blob/v1.1.2/docs/VERIFICATION.md#111-checks)
 
-- 正式版内置已核验的篮球和足球队徽，修复断网或图片服务不可用时，伦纳德效力经历里的两代快船队徽显示为队码的问题。2015/16 赛季曼城等历史队徽也可离线显示。
-- 队徽按球队、年代和主题从本地读取。未收录的队徽保留占位，未缓存的线上资料和头像仍需联网。安装包约 52.1 MiB。
 - The signed app now includes reviewed NBA and football crests. Both Clippers designs in Kawhi Leonard’s team history and the 2015/16 Manchester City crest load offline, even with an empty image cache.
 - The app selects artwork by team, period and theme. Missing designs retain placeholders. Uncached profiles and portraits still need a connection. The APK is about 52.1 MiB.
 
 ## 1.1.0
 
-2026-12-27 · Android TV 6.0+ · version code 48 · [Release](../../releases/tag/v1.1.0) · [Checks](docs/VERIFICATION.md#110-checks)
+2026-12-27 · Android TV 6.0+ · version code 48 · [Release](../../releases/tag/v1.1.0) · [Checks](../../blob/v1.1.2/docs/VERIFICATION.md#110-checks)
 
-- **看比赛**　顶栏收为比赛、发现、数据、关注。赛程并入比赛，观赛中心独立。支持跨零点的观赛夜、隐藏或延迟比分、播放中切换场次和离开后的关注回顾。
-- **找人和看数据**　支持按球队和球衣号码找人、NBA 球员同屏比较、查看当季队友和截至指定赛季的生涯。可从比赛转折点回到逐球记录，按时间查看足球阵容。
-- **历史与荣誉**　按奖项直达获奖人，按届次匹配奖杯。修复同一赛季 NBA 荣誉因不同拼写重复计数的问题，优化历史队徽、球员统计分列、双语长名称和遥控焦点。
-- **Navigation and viewing**　Four tabs, a separate Game Center, viewing nights, hidden or delayed scores, in-player game switching and catch-up for follows.
-- **Data and profiles**　Find players by shirt number, compare NBA players and explore past teammates or a career through a selected year. Revisit turning points and lineups by minute.
-- **History and presentation**　Jump to award winners, browse [trophies by edition](docs/PRIZES.md) and see distinct NBA selections counted once per season. Updated historical badges, labelled stats, bilingual names and remote focus.
+- **Navigation and viewing** · Added four tabs, a separate Game Center, viewing nights across midnight, hidden or delayed scores, in-player game switching and catch-up for follows.
+- **Data and profiles** · Find players by shirt number, compare NBA players and explore past teammates or a career through a selected year. Revisit turning points and lineups by minute.
+- **History and presentation** · Jump to award winners, browse [trophies by edition](docs/PRIZES.md) and see distinct NBA selections counted once per season. Updated historical badges, labelled stats, bilingual names and remote focus.
 
 ## 1.1.0-beta.6
 
-2026-12-27 · Private Beta · version code 19 · [Emulator checks](docs/VERIFICATION.md#beta-6-emulator-checks)
+2026-12-27 · Private Beta · version code 19 · [Emulator checks](../../blob/v1.1.2/docs/VERIFICATION.md#beta-6-emulator-checks)
 
 - Separate season, starts, substitute appearances and performance figures in player profiles. Reuse the labelled columns for Discover, comparisons and recent appearances.
 - Correct the 2006/07 Hornets lettering and other dated crests on light and dark backgrounds. Preserve painted white details.
 - Select award art by competition, honour and season. The [edition list](docs/PRIZES.md) records the images and gaps.
-- 球员档案、发现、比赛详情和观赛中心按列显示统计。修正黄蜂等历史队徽的透明区域。奖杯按届次匹配，缺图时保留类别图标。
 
 ## 1.1.0-beta.5
 
-2026-12-27 · Private Beta · version code 18 · [Emulator checks](docs/VERIFICATION.md#beta-5-emulator-checks)
+2026-12-27 · Private Beta · version code 18 · [Emulator checks](../../blob/v1.1.2/docs/VERIFICATION.md#beta-5-emulator-checks)
 
 - Count each NBA player selection once across spelling variants, season formats and repeated responses. Michael Jordan now has one All-NBA First Team row with ten years.
 - Keep defensive, rookie and All-NBA teams separate, including each tier. Apply the same counts to the timeline, grouped view, season filter and profile total.
-- 修复同一项 NBA 球员荣誉因名称写法不同被分成两行、重复计数的问题。按荣誉展开乔丹的最佳阵容一阵，可以逐年查看全部十次入选。
 
 ## 1.1.0-beta.4
 
-2026-12-27 · Private TV Beta · version code 17 · [TV checks](docs/VERIFICATION.md#beta-4-tv-checks)
+2026-12-27 · Private TV Beta · version code 17 · [TV checks](../../blob/v1.1.2/docs/VERIFICATION.md#beta-4-tv-checks)
 
 - Give kickoff, status and actions their own space. Game details, Watch and Star share the same position in manual and rotating views. Keep the pending status when kickoff is overdue.
 - Remove the coverage line and its empty space from the season picker. Keep the selected year, page count and Back. A missing table still offers the first available season, another ranking, the draw or a retry.
@@ -61,7 +64,6 @@
 2026-12-27 · Private TV Beta · version code 16
 
 - On the TV, a white Liverpool crest disappeared against the white part of a player photo in build 15. Build 16 moves the crest to the team line on profiles and keeps crests outside portraits in match details, comparisons, Discover and Game Center.
-
 - Separate the name, short label, display code and season artwork. Use historical player names for dated records, preserve accents and compound surnames, and avoid invented three-letter placeholders.
 - Fix eight Inter Milan entries and a duplicate Manchester United row in early Champions League tables. Separate Guam and Guatemala. Extend MLS history and add verified display alternatives for dark backgrounds.
 - Localize tournament group names, qualification and relegation notes, basketball percentages and sport-specific season awards. Add a repeatable [identity and language audit](docs/IDENTITY_QA.md).
@@ -80,7 +82,7 @@
 
 ## 1.1.0-beta.1
 
-Local Android TV Beta · independent package · [Implementation and acceptance plan](docs/BETA_110.md)
+Local Android TV Beta · independent package · [Implementation and acceptance plan](docs/BETA.md#viewer-beta)
 
 - Pick a viewing night, resume a game, narrow results by favorites or look up a player by team, role and shirt number.
 - Hide scores, delay updates, choose a playback policy and preview other games before switching. Recaps link to the underlying plays when available.
@@ -90,26 +92,26 @@ Local Android TV Beta · independent package · [Implementation and acceptance p
 
 ## 1.0.1
 
-Android TV · version code 47 · 2026-12-27 · [Verification](docs/VERIFICATION.md#101-checks)
+Android TV · version code 47 · 2026-12-27 · [Verification](../../blob/v1.1.2/docs/VERIFICATION.md#101-checks)
 
 - Switch between a timeline and repeat wins on team and player Honours. Open the years behind a count. Match verified personal awards to the athlete by sport and ID.
-- Extend regular-season NBA standings, totals, averages and rosters back to 1946/47. Restore 189 football leaderboards, including tied leaders. Distinguish missing data from untracked stats and knockout formats. Expand [awards](docs/CHAMPIONS.md#逐项收录范围) to 21 competitions.
+- Extend regular-season NBA standings, totals, averages and rosters back to 1946/47. Restore 189 football leaderboards, including tied leaders. Distinguish missing data from untracked stats and knockout formats. Expand [awards](docs/CHAMPIONS.md#season-awards) to 21 competitions.
 - Use single-line nicknames on NBA scorecards. Keep the full matchup on the main stage. Show eligible historical crests with verified dark variants, remove the search card's extra backing and keep the original silhouette on fallback artwork.
 - Read more football formations, including Newcastle's 4-1-4-1, without losing the full-name list or player focus on return.
 
 ## 1.0.0
 
-Android TV · version code 46 · 2026-12-27 · [Verification](docs/VERIFICATION.md#100-checks)
+Android TV · version code 46 · 2026-12-27 · [Verification](../../blob/v1.1.2/docs/VERIFICATION.md#100-checks)
 
 - Browse past, live and upcoming games on one timeline. Discover classics and related games. Explore standings, season rosters, unranked players, NBA totals, brackets and awards in Data.
 - Add five second divisions. Normalize approved league artwork URLs, supply missing marks and use theme-aware team crests. Historical names and badges follow the selected edition.
-- Open [football award recipients](docs/CHAMPIONS.md#逐项收录范围) and return to the same row. Show repeat stints separately in NBA career histories. Keep club marks, names and years in their own space in both sports.
+- Open [football award recipients](docs/CHAMPIONS.md#season-awards) and return to the same row. Show repeat stints separately in NBA career histories. Keep club marks, names and years in their own space in both sports.
 - Coalesce rapid navigation, prioritize the selected game on return from playback and ignore initial HLS timestamp discontinuities when checking for stalls.
 - Retain the public application ID, signing identity and user-confirmed update path. Private Beta builds and their media packs remain separate.
 
 ## 0.16.0-beta.11
 
-Local Android TV Beta · version code 11 · 2026-12-27 · [Verification](docs/VERIFICATION.md#beta-11)
+Local Android TV Beta · version code 11 · 2026-12-27 · [Verification](../../blob/v1.1.2/docs/VERIFICATION.md#beta-11)
 
 - Allow the first stream timestamp to settle before judging sustained playback for automatic quality selection.
 - Prioritize the visible game on return from playback. Keep successful refresh deadlines for other competitions on the same day and allow retries after errors or a clock change.
@@ -117,7 +119,7 @@ Local Android TV Beta · version code 11 · 2026-12-27 · [Verification](docs/VE
 
 ## 0.16.0-beta.10
 
-Local Android TV Beta · version code 10 · 2026-12-26 · [Verification](docs/VERIFICATION.md#beta-10)
+Local Android TV Beta · version code 10 · 2026-12-26 · [Verification](../../blob/v1.1.2/docs/VERIFICATION.md#beta-10)
 
 - Expand the Data championship shortcut into a season award browser. Keep all champions one action away and support joint winners, lineups, verified profile links and individual award histories.
 - Carry the selected year into the roster from the table, team directory and title history. Include former NBA names. Show actual regular-season participants or an explicit missing state.
@@ -126,7 +128,7 @@ Local Android TV Beta · version code 10 · 2026-12-26 · [Verification](docs/VE
 
 ## 0.16.0-beta.9
 
-Local Android TV Beta · version code 9 · 2026-12-26 · [TV regression checklist](docs/EMULATOR_QA.md) · [Physical TV checks](docs/VERIFICATION.md#beta-9-on-the-physical-tv)
+Local Android TV Beta · version code 9 · 2026-12-26 · [TV regression checklist](docs/EMULATOR_QA.md) · [Physical TV checks](../../blob/v1.1.2/docs/VERIFICATION.md#beta-9-on-the-physical-tv)
 
 - Use the season of the populated standings groups when the provider rolls the header forward early. Reject mixed years and support a single ungrouped table.
 - Map the provider’s 2020 Copa América season key to the 2021 edition in tables, team records and draws.
@@ -206,7 +208,7 @@ Local Android TV Beta · version code 1 · 2026-12-26 · [Walkthrough](docs/BETA
 
 ## [0.15.0](../../releases/tag/v0.15.0)
 
-Android version code 45 · 2026-12-26 · [Download APK](../../releases/download/v0.15.0/SportDeck-0.15.0.apk) · [Verification](docs/VERIFICATION.md#0150-checks)
+Android version code 45 · 2026-12-26 · [Download APK](../../releases/download/v0.15.0/SportDeck-0.15.0.apk) · [Verification](../../blob/v1.1.2/docs/VERIFICATION.md#0150-checks)
 
 - Follow [playoff and cup brackets](docs/REMOTE.md#brackets) across 19 competitions from Rankings, Results or Match Center. Inspect every available game, leg or replay.
 - Browse season results and rounds. Keep the selected matchup when returning from game details.
@@ -217,7 +219,7 @@ Android version code 45 · 2026-12-26 · [Download APK](../../releases/download/
 
 Android version code 44 · 2026-12-26 · [Download APK](../../releases/download/v0.14.2/SportDeck-0.14.2.apk)
 
-- Bring the remote, live score, match analysis and player improvements from the 0.14.0 and 0.14.1 test builds to the stable channel. See [TV verification](docs/VERIFICATION.md#0142-checks).
+- Bring the remote, live score, match analysis and player improvements from the 0.14.0 and 0.14.1 test builds to the stable channel. See [TV verification](../../blob/v1.1.2/docs/VERIFICATION.md#0142-checks).
 
 - Increase the logo file budget from 32 to 96 MiB and show usage alongside both limits. Existing eligible files keep their original expiry dates.
 - Reuse decoded logos between list and profile views. Give them a separate reader and memory pool so large photos cannot evict them.
@@ -230,7 +232,7 @@ Android version code 43 · 2026-12-25
 
 - Split the two actions in the Results date menu. **View day** enters the selected day's games. **Whole week** clears the filter without jumping to the current week. It remains available on a day with no games.
 - Distinguish active halves from halftime for live alerts and Auto Director. Smart rotation can hold a close football match from the 80th minute through stoppage time.
-- Exercise the date menu, rapid page reversal, search result selection and smart rotation in [TV and desktop tests](docs/VERIFICATION.md#0141-checks).
+- Exercise the date menu, rapid page reversal, search result selection and smart rotation in [TV and desktop tests](../../blob/v1.1.2/docs/VERIFICATION.md#0141-checks).
 
 ## 0.14.0 (local candidate)
 
@@ -241,7 +243,7 @@ Android version code 42 · 2026-12-25
 - Show equal-clock NBA plays, stepwise runs, filtered shots, lineup differences and a reversible points breakdown checked against both totals.
 - Follow local dates into results, keep the selected team through standings updates, trace confirmed advancement, and distinguish player milestones, missing seasons and award types.
 - Add a companion score panel to the player, transfer the active marker on the first frame and preserve the current feed when preflight fails. The score strip retains its three-second lifetime.
-- See [verification](docs/VERIFICATION.md#0140-checks) for device coverage.
+- See [verification](../../blob/v1.1.2/docs/VERIFICATION.md#0140-checks) for device coverage.
 
 ## [0.13.2](../../releases/tag/v0.13.2)
 
@@ -369,7 +371,7 @@ Android version code 29 · 2026-12-20 · [Download APK](../../releases/download/
 
 - Restored **Watch live** for affected NBA games. SportDeck now accepts a child playlist on one additional HTTPS host when a trusted master playlist names it.
 - Added numbered Chinese HD Q feeds to the picker alongside M feeds. Presenter channels and ambiguous labels remain excluded.
-- Both Chinese feeds played at 720p in the [Denver vs Los Angeles playback test](docs/VERIFICATION.md#081-checks).
+- Both Chinese feeds played at 720p in the [Denver vs Los Angeles playback test](../../blob/v1.1.2/docs/VERIFICATION.md#081-checks).
 
 ## [0.8.0](../../releases/tag/v0.8.0)
 

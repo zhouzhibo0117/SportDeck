@@ -280,8 +280,12 @@ final class CenterScenarios {
     check(deck.navigation && deck.nav == Deck.SECTIONS.size(), "Settings returns to its button");
     keys(DOWN, DOWN);
     check(center.atRoot() && center.screen.cursor == 1, "Return to same column");
-    keys(LEFT, UP, UP, LEFT, OK);
-    check(deck.page == Deck.Page.FOLLOWING && center.screen == null, "Top bar leaves the center");
+    keys(LEFT, UP, UP, LEFT);
+    check(deck.page == Deck.Page.FOLLOWING && deck.tabs.focused() && center.screen == null,
+        "Top bar leaves the center");
+    keys(OK);
+    check(center.screen != null && center.screen.view == FIND && center.screen.parent == null,
+        "Following opens Search without reopening the center");
     keys(BACK, RIGHT, OK);
     check(center.atRoot() && center.screen.cursor == 0, "Search selected on entry");
     keys(OK, OK);

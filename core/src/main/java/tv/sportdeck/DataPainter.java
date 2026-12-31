@@ -22,14 +22,14 @@ final class DataPainter extends Painter {
     for (int i = 0; i < 2; i++) {
       boolean active = d.browse.totals == (i == 1);
       float left = x + i * half;
-      if (active) s.box(left + 5, y - height / 2 + 5, half - 10, height - 10, height / 2 - 5, ink);
+      if (active) selected(left + 5, y - height / 2 + 5, half - 10, height - 10);
       mid(
           i == 0 ? t("场均", "Per game") : t("累计", "Totals"),
           left + half / 2,
           y,
           half - 19,
           24,
-          active ? bg : muted);
+          active ? ink : muted);
     }
     if (focus) ring(x, y - height / 2, width, height, height / 2);
   }
@@ -67,6 +67,17 @@ final class DataPainter extends Painter {
 
   /** Keep query controls, metrics and the focused table in one place. */
   void toolbar(DataBar bar) {
+    if (bar.readingPlayers()) {
+      // Preserve the name column and row baselines when the controls collapse.
+      heading(Icon.TABLE, b.league.label(en), 90, 207, 385, 32, ink);
+      left(hub.label(SEASON), 493, 207, 485, 29, muted);
+      caption(Icon.RETURN, t("返回榜单筛选", "Ranking controls"), 1825, 207, 355, 25, muted,
+          RIGHT, true, false);
+      heading(Icon.PEOPLE, bar.metricLabel(b.metricIndex), 506, 300, 552, 32, ink);
+      if (b.nbaPlayers()) right(b.basis(en), 1634, 300, 432, 26, blue);
+      right((b.page + 1) + " / " + b.pages(), 1825, 300, 156, 25, muted);
+      return;
+    }
     for (int item : bar.top) {
       int x = bar.x(item), w = bar.width(item);
       boolean active = hot(item);
@@ -99,7 +110,7 @@ final class DataPainter extends Painter {
       int x = bar.metricX(i), w = bar.metricWidth(i);
       boolean on = i == b.metricIndex;
       boolean focused = on && !d.navigation && hub.view == TABLE && b.focus == Browse.Focus.OPTIONS;
-      if (on) s.box(x, 272, w, 58, 29, ink);
+      if (on) selected(x, 272, w, 58);
       if (focused) ring(x, 272, w, 58, 29);
       String label = bar.metricLabel(i);
       if (!b.league.basketball())
@@ -110,8 +121,8 @@ final class DataPainter extends Painter {
             301,
             w - 20,
             26,
-            on ? bg : muted);
-      else mid(label, x + w / 2f, 301, w - 14, 26, on ? bg : muted);
+            on ? ink : muted);
+      else mid(label, x + w / 2f, 301, w - 14, 26, on ? ink : muted);
     }
     for (int item : bar.tools) {
       int x = bar.x(item), w = bar.width(item);

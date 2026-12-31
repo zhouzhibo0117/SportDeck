@@ -95,17 +95,15 @@ final class DetailPainter extends Painter {
     String qualification = d.tools ? "" : Qualification.forGame(d, m).line();
     if (!story.isEmpty()) mid(story, 960, 303, 452, 23, muted);
     if (!qualification.isEmpty()) left(qualification, 1367, 284, 463, 24, muted);
-    centered(
-        statusIcon(m),
-        m.state == State.PRE ? m.status(en) : phase(m, false),
-        960,
-        story.isEmpty() ? 282 : 268,
-        460,
-        26,
-        m.live() ? red : muted);
+    String status = m.state == State.PRE ? m.status(en) : phase(m, false);
+    int y = story.isEmpty() ? 282 : 268;
+    centered(statusIcon(m), status, 960, y, 460, 26, m.live() ? red : muted);
+    float statusWidth = Math.min(380, s.measure(status, ViewerType.size(d, 26), true) + 44);
+    if (statusWidth < 380) MatchAccent.forGame(d, m, now).trim(this, m, y, statusWidth, true);
 
     teamLabel(m.teamAt(1).name(en), 1367, 230, 463, 42, ink);
     control(389, 327, 1142, 78, 39, false);
+    choiceFill(960 + (d.tab - 2) * 225 - 102.5f, 335, 205, 62);
     for (int i = 0; i < Deck.DETAIL_TABS; i++)
       pill(
           960 + (i - 2f) * 225,
@@ -114,9 +112,9 @@ final class DetailPainter extends Painter {
           62,
           TABS[i],
           tab(i),
-          i == d.tab && !d.tools,
+          false,
           i == d.tab && !d.tools && !d.profiles && !d.detailControls.periods && d.pick < 0);
-    if (d.tools) s.box(900 + (d.tab - 2) * 225, 394, 120, 3, 2, blue);
+    Brand.tab(this, "matchTabs", 960 + (d.tab - 2) * 225, 399);
     boolean statsDelayed = DetailPanels.delayed(d, m, detail, now);
     if (statsDelayed) new DetailPanels(s, d, now, m, detail).warning(1132, 424);
     s.beginContent();
@@ -213,6 +211,10 @@ final class DetailPainter extends Painter {
         else {
           if (m.nba()) {
             more = hint(Icon.DOWN, "区域对比", "Compare zones");
+            if (!statsDelayed && !d.choices.filtered() && !d.tools && m.scored()) {
+              String insight = StatGaps.shots(m, detail, en);
+              if (!insight.isEmpty()) mid(insight, 960, 424, 1570, 24, blue);
+            }
             if (d.choices.filtered()) {
               panels.court(0);
               panels.court(1);

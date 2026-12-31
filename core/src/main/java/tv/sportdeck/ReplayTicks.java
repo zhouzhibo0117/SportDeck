@@ -23,7 +23,7 @@ final class ReplayTicks extends Painter {
         }
         float x = 89 + 1740f * p.elapsed / day.duration;
         if (x - last < 4) continue;
-        s.line(x, y, x, y + 4, 2, p.side == 0 ? orange : blue);
+        s.line(x, y, x, y + 4, 2, GameChart.bySide(this, track.game, p.side));
         last = x;
       }
     }
@@ -39,6 +39,6 @@ final class ReplayTicks extends Painter {
           893,
           536,
           22,
-          blue);
+          GameChart.bySide(this, game, next.side));
   }
 }

@@ -1,55 +1,57 @@
-# 队徽、姓名与中英文核验
+# Team, player and language checks
 
-## 1.1.1 离线队徽
+Run all seven checks for changes to identities, logos, dates, layout or translations. Follow the same object through standings, match cards, details, brackets, awards, rosters, search, favorites and profiles. See [sources](SOURCES.md#local-110-beta-3-evidence) and the [emulator checklist](EMULATOR_QA.md).
 
-先用同一组历史快照回放，再将报告中的 `media.csv` 交给模拟器测试。每个有引用的球队赛季必须命中基础资源或[精确地址清单](../tools/crest_sources.tsv)，新增外链缺少包内映射时回放失败。没有来源的行单列。只核过可读性的通用图仍按原引用记录，不能升级为某年官方原稿的证据。分离原稿下载地址和页面选图地址，后者有时是 PNG，编入的则是审核过的 SVG。按[断网步骤](EMULATOR_QA.md#offline-crests)验证最终 APK。
+## Seven checks
 
-构建 19 增补了黄蜂的透明像素抽查和[奖项逐届核对表](PRIZES.md)。现有包包含 453 个队徽资源键和 90 个深色配方。更换原图时先复核图形和年份，再更新摘要。字母内孔应透出不同底色，队徽自带白色细节应保留。两个主题都要检查队页原尺寸、列表小图、统计区最后一行焦点及缺图状态。复跑步骤见[模拟器清单](EMULATOR_QA.md)。
-
-本页记录 1.1.0 Beta 3 的核验范围，以及后续修改要复跑的步骤。日期为 2026-12-27。适用于排名、详情、比赛卡、对阵、奖项、名单、查找、收藏和档案中的同一对象。资料来源见 [SOURCES](SOURCES.md#local-110-beta-3-evidence)，操作路线见[模拟器回归清单](EMULATOR_QA.md)。
-
-## 七项检查
-
-| 项目 | 逐项检查的依据 | 必测例子 |
+| Check | Procedure | Required cases |
 | --- | --- | --- |
-| 1. 年份与队徽 | 运动、球队 ID、赛事、比赛日、赛季。逐段检查前一季、首季、末季和下一季。欧洲联赛使用结束年，跨年赛季和自然年赛事分开。 | 2015–16 开拓者、快船和火箭，夏洛特山猫，曼城，2007 年赛季中更换标志的洛杉矶银河。 |
-| 2. 队徽版本 | 保留图稿类型与来源。区分官方变体、透明复刻、局部调色和当前通用队徽。国家队队码与国旗路径分别核对。 | 塞黑与塞尔维亚、南斯拉夫三期、关岛与危地马拉、苏联与捷克斯洛伐克。 |
-| 3. 深浅色 | 打包前核对文件摘要和有效透明区，打包后按 ID 解码。分大小在两种背景上查白底、白色残边、细字断笔、黑边消失、模糊与裁切。冷启动、缓存命中、离线、深浅深回切都要检查。 | 2011–12 热火和公牛，2016 年两场季后赛。对照详情大图、节比分小图和排行榜。 |
-| 4. 文字宽度 | 枚举实际表头和姓名区域，使用应用字体及测量路径。榜单球队列和比赛小卡保持单行，允许两行的资料区检查行距。窄列省略须能在宽版、详情或焦点信息中读到全名。 | Minnesota Timberwolves、Oklahoma City Thunder、多队交易、带重音符的长姓名。 |
-| 5. 名称层级 | 全名、短名、紧凑写法、队码和图片文件名分别记录。小卡两队按同一宽度规则选择，球员短名保留复姓。码重合时不能仅以队码判定身份。 | Crystal Palace → Palace → CRY，金州勇士 GSW 的图片路径为 gs。FCB 和 BAS，Kevin De Bruyne，Jaren Jackson Jr. |
-| 6. 历史名称 | 先验证运动、ID 和已知姓名，再按时间选称呼。比赛日期优先于赛季。无日期的资料不据此推算改名日。旧收藏重开时也检查。 | Lew Alcindor、Akeem Olajuwon、Chris Jackson、Ron Artest、Enes Kanter、Lloyd Free、Brian Williams 各测两侧日期和赛季。 |
-| 7. 中英文 | 对照两种语言的实际页面、术语、栏目、提示、错误与播报。核对主客关系、否定词、单位、总计和场均、进球与点球、晋级与附加赛、奖项归属。检查未翻译的接口字段、乱码、错引号、列数不齐和同一操作多种译法。 | 足球加时用 Extra time，篮球用 Overtime。MLS 最佳后卫和 NBA 最佳防守球员分开。两种语言都保留球员拉丁字母拼写，如 Nikola Jokić。 |
+| 1. Season and crest | Match sport, team ID, competition, date and season. Test both ends of every interval and the seasons immediately outside it. Use the end year for European leagues. Distinguish calendar years from split seasons. | Portland, LA Clippers and Houston in 2015/16, Charlotte Bobcats, Manchester City and LA Galaxy's midseason change in 2007. |
+| 2. Artwork provenance | Record the source and distinguish official variants, transparent reproductions, local recoloring and generic current crests. Check national team codes and flag paths separately. | Serbia and Montenegro vs Serbia, three eras of Yugoslavia, Guam vs Guatemala, USSR and Czechoslovakia. |
+| 3. Themes | Check digests and transparency before packaging. Decode by ID in the APK. Inspect both sizes for white backgrounds, halos, broken text, lost outlines, blur and clipping. Test cold start, cache hit, offline and dark → light → dark. | Miami and Chicago in 2011/12, both 2016 playoff fixtures. Compare detail headers, period scores and rankings. |
+| 4. Width | Measure real headers and name fields with app fonts and layout code. Keep ranking team columns and compact match cards on one line. Check spacing in two-line fields. Verify that details, expanded views or focus labels expose truncated names. | Minnesota Timberwolves, Oklahoma City Thunder, multi-team trades and long names with accents. |
+| 5. Name variants | Keep full, short and compact names, codes and asset paths separate. Apply one width rule to both teams. Preserve compound surnames. Resolve code collisions by ID. | Crystal Palace → Palace → CRY, GSW with asset path `gs`, FCB and BAS, Kevin De Bruyne and Jaren Jackson Jr. |
+| 6. Name history | Verify sport, ID and known name. Prefer event date to season. Leave uncertain change dates unresolved. Reopen old favorites and test dates and seasons on both sides of each change. | Lew Alcindor, Akeem Olajuwon, Chris Jackson, Ron Artest, Enes Kanter, Lloyd Free and Brian Williams. |
+| 7. Chinese and English | Compare labels, prompts, errors and announcements on screen. Check home/away, negation, units, totals, averages, goals, penalties, advancement, playoffs and award recipients. Flag raw fields, encoding errors, bad quotes, mismatched columns and inconsistent verbs. | Football uses Extra time and basketball uses Overtime. Distinguish MLS Defender from NBA Defensive Player. Keep Latin player names, including Nikola Jokić, in both languages. |
 
-## 本次覆盖与已知缺口
+## Reproduction
 
-- 对照 29 项赛事。冻结的 2,331 个历史查询中，2,095 项有记录，230 项返回空表，6 项未能取得。最后六项全部为助攻榜，分别是 2007 美洲杯、2015 德乙、2012 德国杯、2012 西乙以及 2011 和 2012 意乙。空表和未取得的查询分别保留，不填成零。
-- 逐行重放 119,288 行榜单、8,118 场比赛的 16,236 方记录、1,484 条冠军、4,143 条奖项、9,298 条早期阵容和 1,847 条目录记录，共 152,296 条。按运动区分的数字 ID 包含 1,805 支球队和 14,020 名球员，此外还有仅在本地有效的标识。使用数字 ID 的球队有 12,266 个球队与赛季组合。2020 赛季尤文图稿按真实比赛日期分段，保留为一项可解释的差异。
-- 另查 1,790 个球队资料 ID。现名仅用来核对身份。阿莱斯标点、红白阿伦全名、巴库国际与国际米兰的区别有专门处理。1,312 个足球俱乐部码、223 个国家队码与 NBA 显示码独立于 CDN 路径。接口码可能与赛事常用码不同。无依据不自动截取前三个字母。
-- 452 个基础图稿和 85 个独立深色配方。NBA 现有球队沿革的 1,687 个赛季键各有唯一映射。早期凯尔特人等部分使用复刻。只有个别深色变体来自联盟，其他按图稿保留原色或使用有记录的配色。逐项渲染能检查资源缺失，仍须另行核实每幅图与当季官方原件的对应关系。
-- 赛季图稿索引共 12,272 行，其中 4,850 行关联本地图稿、6,820 行指向核过可读性的 802 个外部地址、602 行无可用图稿。后者含 15 支已停运篮球队的 36 行及足球的 566 行。193 行缺可靠队码。其中 86 项同时缺图和缺码。按球队、年份和缺失项合并为 709 条明细，涉及 279 支球队、708 个球队赛季组合。五个赛季的欧冠补图只适用于已核的赛事，另加尤文赛季中途换标，共比球队赛季组合多六行。旧欧洲杯本地纯比分档案单独测试，依设计不加图稿。现代通用图、旧图复刻与真正的赛季原件在证据强度上有差别。
-- 45 组字号与宽度共 418,273 次桌面排版检查。12,285 次使用末尾省略，球队列未换行。8,118 场对阵按中英、两种字号及三个宽度各跑一遍，共 97,416 组，2,741 个标签用省略号。省略属于受限宽度下的降级，继续检查可读性、可辨认性和完整信息入口。
-- 词条清单包括 29 个赛事全称、29 个紧凑名称、91 个赛事奖项组合、130 个分组和 77 个归一化积分说明。源码扫描汇总 2,722 处含中文的字符串，其中 2,282 处能提取相邻候选译文，440 处需结合上下文。后者含拼接片段、识别规则和仅用于解析的名称。每项都有文件和行号。词表匹配能发现回归，无法代替专业译审、所有历史事实的独立取证或真实电视观看。
-
-## 复跑
-
-\`python3 tools/harness.py check\` 已包含无需联网的目录、队码、队徽区间和双语用词检查。单独运行 \`python3 tools/identity_audit.py --static --output "$QA/static"\` 可以保留检查清单。完整数据回放另需两份冻结快照。
-
-使用[开发环境](DEVELOPMENT.md)和[历史快照生成步骤](EMULATOR_QA.md#历史数据回放)。快照目录独立于源码。使用同一采样时间、版本与语言设置，并保留首次失败记录。新增或删除历史查询需审核清单变化，不能把本轮结果直接覆写成预期。
+Set up the [development environment](DEVELOPMENT.md). Keep `QA` outside the source tree. The harness includes offline catalog, code, crest interval and terminology checks. Save their reports with `--static`. For the full replay use matching [ranking and draw snapshots](EMULATOR_QA.md#archive-replay). Record capture time, build, language and first failure. Review any change in query coverage before updating expectations.
 
 ```sh
 python3 tools/harness.py check
+python3 tools/identity_audit.py --static --output "$QA/static"
 python3 tools/identity_audit.py --archive "$QA/rankings" --draws "$QA/draws" --output "$QA/report"
 ```
 
-要核对媒体和资料索引，再传入 `--probes "$QA/probes.csv" --team-index "$QA/teams.csv"`。前者按 URL 记录抓取结果、尺寸和摘要，后者按运动和 ID 记录中英文、数据源原名和两种队码。两个快照保存在本地核验报告中。沿用前次快照时只验证引用集合及译名是否变化。遇到新增 URL、标识、重定向、同图异队或原站改版时，要重新读取公开队伍资料、核对实际图像与球会或赛事史料，并保存新的带日期证据。缓存与原始媒体不进版本库。
+For the media and team audits, add `--probes "$QA/probes.csv" --team-index "$QA/teams.csv"`. Probes store fetch results, dimensions and digests by URL. The index stores bilingual names, source names and both codes by sport and ID. Reusing snapshots checks reference and name changes only. For new URLs, IDs, redirects, shared images or site changes, inspect the image and public team and competition records. Date the evidence. Keep snapshots, caches and raw media private.
 
-| 输出 | 复核操作 |
+| Output | Review |
 | --- | --- |
-| `summary.json` 和 `records.tsv` | 核对版本、目录摘要、条目数、异常和豁免，按赛事、运动、球队和球员 ID 回查。 |
-| `nba.csv`、`media.csv`、`missing.csv` | 检查分段边界、源地址、打包名称、缺图或缺码。新缺口要逐项查明原因。 |
-| `changes.csv` 和 `widths.tsv` | 对照姓名沿革和极端长度，检查同列对齐、换行数、越界数和实际省略数。 |
-| `catalog.csv`、`terms.tsv`、`interface.csv`、`glossary.csv` | 对照中文、英文、原始字段和使用位置。提示与正文分开复读。相邻字符串配对为候选关系，需打开所在方法核实。 |
+| `summary.json`, `records.tsv` | Build, catalog digest, counts, exceptions and exemptions. Trace records by competition, sport and ID. |
+| `nba.csv`, `media.csv`, `missing.csv` | Interval boundaries, source URLs, packaged names, missing artwork and codes. Investigate each new gap. |
+| `changes.csv`, `widths.tsv` | Name history, longest strings, alignment, line counts, overflow and truncation. |
+| `catalog.csv`, `terms.tsv`, `interface.csv`, `glossary.csv` | Compare both languages with source fields and call sites. Review hints separately. Confirm adjacent string pairs in context. |
 
-本地报告额外附带按赛季查询的表格、队徽对照和逐格像素记录。查看图版时，按资源清单中 NBA 在前、同组内按文件名排序，每张 10 列、最多 8 行。大图 146 × 126，小图 40 × 40。分别统计与背景任一 RGB 通道相差超过 8 的像素，空白必须回查。反色原件要检查屏幕实际选中的配对文件，颜色差仅用于筛查。
+Inspect contact sheets in manifest order, NBA first, then filename within each group. Each sheet has ten columns and up to eight rows. Check 146 × 126 and 40 × 40 cells. Count pixels differing from the background by more than 8 in any RGB channel. Investigate empty cells and verify the selected variant on screen for inverted artwork.
 
-最后在专用模拟器安装同一 APK，回跑 fixtures、crests、editions、matrix、history、draws、outage、tables 和所有 remote 路线。确认安装哈希、遥控器焦点与返回、两种语言、明暗主题、大字、减少动态效果和断网。把失败按数据源、解析、映射、缓存、绘制和翻译分层查到根因，加入最小回归，再检查共用入口。测试报告须分列自动断言、人工抽看和仍待补证的范围。
+On a dedicated AVD verify the installed APK hash. Run `fixtures`, `crests`, `editions`, `matrix`, `history`, `draws`, `outage`, `tables` and all `remote` routes. Check focus, Back, both languages and themes, large text, reduced motion and offline states. Trace failures through source, parsing, mapping, cache, drawing and translation. Add a minimal failing case, then retest related views. Report assertions, visual review and unresolved evidence separately.
+
+## Regression record
+
+- **1.1.3 Beta 8** replayed all seven checks against Beta 7 snapshots. The 152,296 references, 418,273 layout checks and supporting reports matched. Two duplicate bilingual labels disappeared when the search and manage-following controls shared their visible and accessible names. The NBA fallback matched all 30 teams by ID, bilingual name, code and crest. Missing artwork, six unavailable queries and manual historical and language review remain open.
+- **1.1.3 Beta 4** matched Beta 3 byte for byte on frozen identity, media, name history, NBA logo, term, omission and width reports. New wording received separate screenshot and Android node checks. Historical NBA portrait framing changed. Crest dates give no evidence of portrait dates.
+- **1.1.1** added offline checks. Pass the replay's `media.csv` to the emulator. Every referenced team-season must resolve to a base asset or the [exact URL map](../tools/crest_sources.tsv). Fail new unmapped URLs and list rows without sources separately. Distinguish the page image URL from the reviewed original, which may be SVG even when the page serves PNG. Generic images retain their original evidence status. Follow [offline crest checks](EMULATOR_QA.md#offline-crests).
+- **Build 19** added Hornets pixel checks and the [award inventory](PRIZES.md). The bundle had 453 crest keys and 90 dark variants. Before changing a digest, verify the artwork and year. Letter openings must show each background while white detail remains intact. Check both themes, profile and list sizes, last-row focus and placeholders.
+
+## Frozen baseline and gaps
+
+The 1.1.0 Beta 3 audit on 2026-12-27 covered 29 competitions. The [historical query breakdown](EMULATOR_QA.md#historical-coverage) separates empty and unavailable results.
+
+- Of 2,331 queries, 2,095 returned rows, 230 were empty and six assist tables were unavailable. These were Copa América 2007, 2. Bundesliga 2015, DFB-Pokal 2012, Segunda División 2012 and Serie B 2011 and 2012. Keep all missing values distinct from zero.
+- The 152,296 references comprised 119,288 ranking rows, 16,236 sides in 8,118 matches, 1,484 champions, 4,143 awards, 9,298 early roster entries and 1,847 directory entries. Sport-specific numeric IDs covered 1,805 teams, 14,020 players and 12,266 team-seasons. Local IDs were additional. Juventus changed artwork during the 2020 season, so match dates distinguish two variants.
+- Cross-checks covered 1,790 team profile IDs. Current names served only to identify teams. Exceptions included Alès punctuation, the full name Rot Weiss Ahlen and Inter Baku vs Inter Milan. The 1,312 football club codes, 223 national team codes and NBA codes are independent of CDN paths. Verify competition codes separately and avoid guessed three-letter codes.
+- The baseline had 452 base graphics and 85 dark variants. Each of 1,687 NBA season keys had one mapping. Some early marks, including Boston's, are reproductions. Only a few dark variants came from the league. Other assets retain original colors or use documented adjustments. Decoding checks availability. Authenticity requires separate historical sources.
+- Of 12,272 artwork rows, 4,850 used local assets, 6,820 referenced 802 readable external URLs and 602 lacked artwork. The latter included 36 rows for 15 defunct basketball teams and 566 football rows. A total of 193 rows lacked reliable codes, including 86 also missing artwork. Grouping by team, year and missing field yielded 709 entries across 279 teams and 708 team-seasons. Five competition-specific Champions League seasons and the Juventus change explain six additional rows. Early text-only EURO results are tested separately.
+- Across 45 font and width combinations, 418,273 desktop checks produced 12,285 ellipses and no wrapped ranking team columns. Two languages, two font sizes and three widths gave 97,416 matchups and 2,741 truncated labels. Inspect legibility and access to full names separately.
+- The terminology inventory covered 29 full and 29 compact competition names, 91 competition/award pairs, 130 groups and 77 standardized standings notes. Of 2,722 source strings containing Chinese text, 2,282 had adjacent translation candidates. The 440 remaining sites include fragments, recognition rules and parser names. The report lists file and line. Editorial review, historical verification and TV viewing remain separate.

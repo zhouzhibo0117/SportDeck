@@ -70,6 +70,7 @@ final class MotionScenarios {
     }
     FocusMotion cursor = new FocusMotion();
     cursor.move(120, 160, 550, 70, 18, 0, t, true);
+    check(cursor.pulse(t + 320) > .7f && cursor.pulse(t + 680) == 0, "One short focus pulse");
     cursor.move(120, 260, 550, 70, 18, 0, t + 160, true);
     cursor.sample(t + 216);
     float y = cursor.bounds[1];
@@ -80,6 +81,24 @@ final class MotionScenarios {
         "Retarget and settle once");
     cursor.sample(t + 600);
     check(cursor.bounds[1] == 160 && cursor.pulse(t + 600) == 0, "No queued pulses");
+    check(!cursor.settling(t + 286), "Rapid focus does not schedule unused glyph frames");
+
+    Deck bar = new TestData().deck;
+    bar.input(UP, t);
+    bar.motion.begin(bar, t);
+    bar.motion.change("sections", 0, 180);
+    bar.motion.end();
+    bar.input(RIGHT, t + 80);
+    check(!bar.motion.rapidTab, "Up into the bar is not a horizontal repeat");
+    bar.input(RIGHT, t + 148);
+    check(bar.motion.rapidTab && bar.nav == 3, "Hold arrives at Data");
+    bar.motion.begin(bar, t + 148 + 155);
+    check(bar.motion.change("sections", 3, 180).part == 1, "No queued animation on release");
+    bar.motion.end();
+    bar.input(LEFT, t + 1000);
+    bar.motion.begin(bar, t + 1115);
+    check(bar.motion.change("sections", 2, 180).part == 0, "A later tap still animates");
+    bar.motion.end();
   }
 
   private void standings() throws Exception {
@@ -402,6 +421,7 @@ final class MotionScenarios {
     kickoff();
     timeline();
     checks += new LiveMotionScenarios().run(s);
+    checks += new DesignScenarios().run(s);
     standings();
     matches();
     boards();

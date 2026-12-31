@@ -256,7 +256,7 @@ final class StudioPainter extends Painter {
     for (Analysis.Attempt p : a.attempts) {
 
       float cx = x + (float) p.x * w / 100, cy = y + (float) p.y * h / 100;
-      int color = p.side == 0 ? orange : blue;
+      int color = GameChart.bySide(this, screen.game, p.side);
       if (bucket >= 0 && p.bucket != bucket) {
         disc(cx, cy, 4, alpha(muted, 75));
         continue;
@@ -274,9 +274,21 @@ final class StudioPainter extends Painter {
         s.border(cx - 11, cy - 11, 22, 22, 11, 2, ink);
     }
     left(
-        "●  " + screen.game.teamAt(0).scoreLabel(en) + "   " + count[0], 136, 859, 224, 26, orange);
-    right("■  " + screen.game.teamAt(1).scoreLabel(en) + "   " + count[1], 690, 859, 224, 26, blue);
+        "●  " + screen.game.teamAt(0).scoreLabel(en) + "   " + count[0],
+        136,
+        859,
+        224,
+        26,
+        GameChart.team(this, 0));
+    right(
+        "■  " + screen.game.teamAt(1).scoreLabel(en) + "   " + count[1],
+        690,
+        859,
+        224,
+        26,
+        GameChart.team(this, 1));
     mid(t("有坐标", "Mapped"), 413, 859, 160, 22, muted);
+    mid(t("外圈表示进球", "Ring = goal"), 413, 910, 520, 23, muted);
   }
 
   private void parallel() {

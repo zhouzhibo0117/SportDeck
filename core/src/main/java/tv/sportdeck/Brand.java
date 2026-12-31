@@ -56,17 +56,33 @@ final class Brand {
     };
   }
 
+  static final int ACCENT = 0xffff375e;
+
   private Brand() {}
+
+  // Keep the diagonal from the S in a narrow strip. No video or text is covered.
+  static void cut(Surface s, float x, float y, float width, float h, int tint) {
+    float lean = h * .58f;
+    s.polygon(new float[] {x + lean, y, x + width + lean, y, x + width, y + h, x, y + h}, tint);
+  }
+
+  static void tab(Painter p, String rail, int center, int y) {
+    MotionTimeline.Step step = p.d.motion.change(rail, center, 180);
+    float x =
+        step.prior == null ? center : MotionTimeline.mix((int) step.prior, center, step.ease());
+    cut(p.s, x - 29, y, 42, 5, p.blue);
+    cut(p.s, x + 17, y, 9, 5, ACCENT);
+  }
 
   static void wordmark(Surface s, int ink, float x, float y, float scale) {
     s.vector(RIBBON, x + 12 * scale, y + 12 * scale, 24 * scale, 0, ink, 0);
-    s.vector(SLASH, x + 12 * scale, y + 12 * scale, 24 * scale, 0, 0xffff375e, 0);
+    s.vector(SLASH, x + 12 * scale, y + 12 * scale, 24 * scale, 0, ACCENT, 0);
     s.vector(LETTERS, x + 87 * scale, y + 20 * scale, 24 * scale, 0, ink, 0);
   }
 
   static void draw(Surface s, int ink, boolean full) {
     s.vector(RIBBON, 100, 76, 24, 0, ink, 0);
-    s.vector(SLASH, 100, 76, 24, 0, 0xffff375e, 0);
+    s.vector(SLASH, 100, 76, 24, 0, ACCENT, 0);
     if (!full) return;
     letters(s, ink);
   }

@@ -50,7 +50,7 @@ final class InsightsPainter extends Painter {
                     "On target / shots|Goals / shots|Completed / attempted|Accurate /"
                         + " attempted|Accurate / attempted|Successful / attempted"))
             .split("[|]");
-    int firstColor = orange, secondColor = blue;
+    int firstColor = GameChart.team(this, 0), secondColor = GameChart.team(this, 1);
     for (int i = 0; i < 6; i++) {
       float x = 88 + i % 3 * 587, y = 444 + i / 3 * 258f;
       panelBox(x, y, 569, 242, 28);
@@ -124,11 +124,11 @@ final class InsightsPainter extends Painter {
         504,
         326,
         36,
-        blue);
+        GameChart.team(this, side));
     s.line(1060, 562, 1060, 884, 2, muted);
     for (int i = 0; i < 3; i++) {
       int diff = scores[0][i] - scores[1][i];
-      int tint = diff < 0 ? orange : blue;
+      int tint = GameChart.advantage(this, side, diff);
       float y = 612 + i * 112, w = 485f * Math.abs(diff * p) / max;
       left(
           i == 0 ? t("两分球", "2PT") : i == 1 ? t("三分球", "3PT") : t("罚球", "FT"),
@@ -138,7 +138,7 @@ final class InsightsPainter extends Painter {
           29,
           ink);
       mid(scores[0][i] + "   /   " + scores[1][i], 410, y, 216, 31, muted);
-      s.box(diff * p < 0 ? 1060 - w : 1060, y - 15, w, 30, 8, diff * p < 0 ? orange : blue);
+      s.box(diff * p < 0 ? 1060 - w : 1060, y - 15, w, 30, 8, tint);
       right((diff > 0 ? "+" : "") + diff, 1766, y, 170, 37, tint);
     }
     mid(

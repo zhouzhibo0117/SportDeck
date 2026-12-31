@@ -178,8 +178,8 @@ final class RecordPainter extends Painter {
     for (int k = 0; k < 2; k++) {
       float x = 1423 + k * 244;
       boolean on = grouped == (k == 1);
-      if (on) s.box(x - 119, 425, 238, 51, 26, blue);
-      mid(k == 0 ? t("按时间", "Timeline") : t("按荣誉", "By honour"), x, 451, 222, 25, on ? bg : ink);
+      if (on) selected(x - 119, 425, 238, 51);
+      mid(k == 0 ? t("按时间", "Timeline") : t("按荣誉", "By honour"), x, 451, 222, 25, on ? ink : muted);
     }
     for (int i = e.offset(); i < Math.min(e.count(), e.offset() + e.size()); i++) {
       java.util.List<Archive.Award> row = list.rows().get(i);

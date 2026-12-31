@@ -200,8 +200,8 @@ final class DirectoryReports {
       if (same && item.player != null)
         ui.action(
             Icon.PEOPLE,
-            ui.t("加入球员对比", "Compare players"),
-            d.data.comparison.hint(),
+            d.data.comparison.action(current.league, current.athlete),
+            d.data.comparison.detail(current.league, current.athlete),
             () -> d.data.comparison.fromProfile(current));
       if (item.player != null) {
         ui.action(

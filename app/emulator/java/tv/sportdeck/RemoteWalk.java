@@ -137,6 +137,10 @@ class RemoteWalk {
 
   // A held D-pad key has one down time, increasing repeat counts and a single release.
   void hold(int code, int steps, long intervalMs) {
+    hold(code, steps, intervalMs, null);
+  }
+
+  void hold(int code, int steps, long intervalMs, Runnable beforeRelease) {
     long down = SystemClock.uptimeMillis();
     for (int i = 0; i < steps; i++) {
       if (i > 0) SystemClock.sleep(intervalMs);
@@ -145,6 +149,7 @@ class RemoteWalk {
       if (sample != null) sample.press(pressAt);
       presses++;
     }
+    if (beforeRelease != null) beforeRelease.run();
     dispatch(down, code, KeyEvent.ACTION_UP, 0);
     SystemClock.sleep(80);
   }
@@ -160,14 +165,28 @@ class RemoteWalk {
     if (!handled) throw new AssertionError("Key not handled " + code + " " + state());
   }
 
-  /** Observe the transient cursor before the delayed (115 ms) panel repaint. */
-  void checkListArrows(int... keys) throws Exception {
+  FocusMotion cursor() throws Exception {
     Field view = MainActivity.class.getDeclaredField("stage");
     view.setAccessible(true);
     Object stage = view.get(activity);
     Field surface = stage.getClass().getDeclaredField("surface");
     surface.setAccessible(true);
-    FocusMotion cursor = ((AndroidSurface) surface.get(stage)).cursor;
+    return ((AndroidSurface) surface.get(stage)).cursor;
+  }
+
+  MotionView overlay() throws Exception {
+    Field view = MainActivity.class.getDeclaredField("motion");
+    view.setAccessible(true);
+    return (MotionView) view.get(activity);
+  }
+
+  boolean changingTab() {
+    return main(activity::changingTab);
+  }
+
+  /** Observe the transient cursor before the delayed list repaint. */
+  void checkListArrows(int... keys) throws Exception {
+    FocusMotion cursor = cursor();
     int selected = read(d -> d.studio.screen.cursor);
     float[] row = main(() -> cursor.bounds.clone());
     if (row[0] < 750 || row[2] < 1000) throw new AssertionError("Expected Find list outline");

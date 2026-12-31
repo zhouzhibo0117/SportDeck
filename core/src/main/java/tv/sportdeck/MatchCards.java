@@ -7,16 +7,28 @@ import java.util.*;
 
 /** Match collections share one set of card layouts and empty states. */
 final class MatchCards extends Painter {
+  static final int FOLLOW_X = 706, FOLLOW_Y = 665, FOLLOW_W = 508, FOLLOW_H = 76;
+
   MatchCards(Surface s, Deck d, long now) {
     super(s, d, now);
   }
 
   void rail() {
+    boolean canBrowse = !d.inRail() && !d.navigation && !d.menu.active() && !d.video.lost();
     List<Match> list = d.others();
     if (list.isEmpty()) {
-      left(t("暂无其他比赛", "No other games"), 88, 780, 1200, 30, muted);
+      // The empty rail has no focusable items. Keep its hint by the active match.
+      String empty = t("暂无其他比赛", "No other games");
+      if (canBrowse) {
+        right(empty, 931, 768, 440, 30, muted);
+        s.line(959, 751, 959, 785, 2, alpha(muted, 126));
+        heading(Icon.UP, t("赛程与查找", "Schedule & search"), 986, 768, 460, 27, ink);
+      } else mid(empty, 960, 768, 900, 30, muted);
       return;
     }
+    if (canBrowse)
+      caption(
+          Icon.UP, t("赛程与查找", "Schedule & search"), 1829, 736, 345, 25, muted, RIGHT, true, false);
     int sel = d.railIndex(list), start = sel / 4 * 4;
     boolean later = d.desk.priority(list.get(start), now) == 3;
     heading(
@@ -248,12 +260,11 @@ final class MatchCards extends Painter {
           510,
           1400);
       pill(
-          960,
-          703,
-          508,
-          76,
+          FOLLOW_X + FOLLOW_W / 2,
+          FOLLOW_Y + FOLLOW_H / 2,
+          FOLLOW_W, FOLLOW_H,
           known ? Icon.STARRED : Icon.SEARCH,
-          known ? t("管理关注", "Manage follows") : t("查找球队或球员", "Find a team or player"),
+          FocusLabels.emptyFollowing(d),
           !d.navigation,
           !d.navigation);
     } else if (list.isEmpty()) noGames(960, 510);
@@ -483,10 +494,7 @@ final class MatchCards extends Painter {
       if (m.start > now && d.library.match(m) && (next == null || next.start > m.start)) next = m;
     return next == null
         ? d.boards.pending() ? t("正在更新赛程", "Schedule updating") : t("暂无赛程", "No scheduled games")
-        : Dates.kickoff(next.start, now, en)
-            + "    "
-            + next.teamAt(0).name(en)
-            + " – "
-            + next.teamAt(1).name(en);
+        : Dates.kickoff(next.start, now, en) + "    "
+            + next.teamAt(0).name(en) + " – " + next.teamAt(1).name(en);
   }
 }

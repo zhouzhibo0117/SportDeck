@@ -6,7 +6,7 @@ The [mark](images/mark.svg) uses the paths from the [Android icon](../app/src/ma
 
 Each guide contains 16 stills and one animated WebP. The NBA scoring table and advanced stats use the same [Latin fonts](SOURCES.md#typefaces) as the app. The desktop renderer uses a host font for Chinese.
 
-The NBA sequence cycles through the lead tracker and shot charts in both themes. Each frame stays on screen for two seconds. See [frame times on a physical TV](VERIFICATION.md#frame-times).
+The NBA sequence cycles through the lead tracker and shot charts in both themes. Each frame stays on screen for two seconds. See [frame times on a physical TV](../../../blob/v1.1.2/docs/VERIFICATION.md#frame-times).
 
 Screen captures illustrate the app. The MIT license applies to SportDeck's own work. Club marks, photos, data and other third-party material retain their original rights. See [sources and credits](SOURCES.md#images-and-fixtures).
 

@@ -11,6 +11,55 @@ final class MotionView extends View {
   private final AndroidSurface surface;
   private final Deck deck;
   private final View content;
+  final View strip;
+  private boolean sliding;
+
+  // Android redraws the bounds of an invalidated View. Keep a held top-bar cursor in
+  // its own narrow view instead of invalidating the 1080p score and caption overlay.
+  private final class TabStrip extends View {
+    TabStrip() {
+      super(owner);
+      setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    @Override
+    protected void onMeasure(int width, int height) {
+      int w = MeasureSpec.getSize(width), h = MeasureSpec.getSize(height);
+      float unit = Math.min(w / 1920f, h / 1080f);
+      setMeasuredDimension(w, (int) Math.ceil((h - 1080 * unit) / 2 + 148 * unit));
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+      if (!sliding || !owner.inForeground()) return;
+      long at = SystemClock.uptimeMillis();
+      trace(at);
+      int h = MotionView.this.getHeight();
+      float unit = Math.min(getWidth() / 1920f, h / 1080f);
+      canvas.save();
+      canvas.translate((getWidth() - 1920 * unit) / 2, (h - 1080 * unit) / 2);
+      canvas.scale(unit, unit);
+      surface.attach(canvas);
+      try {
+        surface.cursor.outline(surface, at, deck.glass(), false);
+      } finally {
+        surface.attach(null);
+        canvas.restore();
+      }
+    }
+  }
+
+  void moveTab() {
+    if (!sliding) invalidate();
+    sliding = true;
+    strip.invalidate();
+  }
+
+  void refreshBoard() {
+    if (sliding) strip.invalidate();
+    sliding = false;
+    invalidate();
+  }
 
   private final FooterNote.Timeline notice = new FooterNote.Timeline();
   private final Runnable fadeNote = this::invalidate;
@@ -46,6 +95,7 @@ final class MotionView extends View {
     this.surface = surface;
     this.deck = deck;
     this.content = content;
+    strip = new TabStrip();
     setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
   }
 
@@ -53,10 +103,10 @@ final class MotionView extends View {
   protected void onDraw(Canvas canvas) {
     if (!owner.inForeground()) return;
     ScoreMotion scores = surface.scores;
-    long remaining = scores.remaining(SystemClock.uptimeMillis());
+    long uptime = SystemClock.uptimeMillis();
+    long remaining = scores.remaining(uptime);
     boolean director = !deck.menu.active() && deck.auto() && deck.hero() != null;
     FocusMotion cursor = surface.cursor;
-    long uptime = SystemClock.uptimeMillis();
     trace(uptime);
     boolean moving = cursor.sample(uptime);
     boolean demo = OptionsPainter.sampling(deck);
@@ -109,7 +159,9 @@ final class MotionView extends View {
           canvas.restore();
         }
         if (noteOpacity > 0) notice.draw(surface, noteOpacity);
-        glow = cursor.draw(surface, uptime, deck.glass(), deck.animated());
+        // Keep the outline and key response while a score update owns the emphasis.
+        if (sliding) cursor.icons(surface, uptime, false);
+        else glow = cursor.draw(surface, uptime, deck.glass() && remaining == 0, deck.animated());
       } finally {
         surface.attach(null);
       }
@@ -146,21 +198,23 @@ final class MotionView extends View {
     }
     canvas.restore();
     if (owner.changingTab()) return;
-    if (part < 1) postInvalidateOnAnimation();
-    else if (moving
-        || sample < 1
-        || notice.fading(uptime, deck.animated())
-        || deck.animated() && cursor.settling(uptime)
-        || remaining > 0) {
-      if (!deck.animated()) postInvalidateDelayed(remaining > 0 ? remaining : 1000);
-      else postInvalidateOnAnimation();
-    } else if (director
+    boolean animate = deck.animated();
+    long wait = remaining > 0 ? scores.nextFrame(uptime, animate) : Long.MAX_VALUE;
+    if (part < 1
+        || wait == 0
+        || animate
+            && (moving || sample < 1 || notice.fading(uptime, true) || cursor.settling(uptime))) {
+      postInvalidateOnAnimation();
+      return;
+    }
+    if (director
         && !deck.paused
         && !deck.navigation
         && deck.action == 0
         && deck.toastUntil <= now
-        && (seconds != -1 || deck.animated() && deck.motion.brake(now) < 1))
-      postInvalidateDelayed(deck.animated() ? 35 : 500);
-    else if (glow || live) postInvalidateDelayed(52);
+        && (seconds != -1 || animate && deck.motion.brake(now) < 1))
+      wait = Math.min(wait, animate ? 35 : 500);
+    if (glow || live) wait = Math.min(wait, 52);
+    if (wait != Long.MAX_VALUE) postInvalidateDelayed(wait);
   }
 }

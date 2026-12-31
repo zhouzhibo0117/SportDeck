@@ -74,4 +74,24 @@ final class RankColumns {
   int shift(boolean nba) {
     return nba ? Math.max(0, 6 - count()) * 61 : count() == 1 ? 140 : 0;
   }
+
+  /** The painted shortcut and the Android accessibility target share the exact same bounds. */
+  static final class Header {
+    final int teamX, first, x, width;
+    static final int Y = 363, HEIGHT = 43;
+
+    Header(Deck d) {
+      Browse b = d.browse;
+      RankColumns fields = b.ranking.compact;
+      boolean nba = b.league.basketball();
+      teamX = (nba ? 976 : 1116) + fields.shift(nba);
+      int teamWidth = nba ? (b.large && fields.count() > 4 ? 410 : 370) : 395;
+      first = b.metric() == Rankings.Metric.TABLE
+          ? 1014 + (8 - fields.count()) * 60 : teamX + teamWidth;
+      // Archive qualifiers occupy the player header. Keep the shortcut in the team column.
+      boolean archive = b.ranking.pages.get(b.page).group.startsWith("archive.");
+      width = d.english ? 175 : 152;
+      x = (d.pickTeam || archive ? first - 22 : teamX - 26) - width;
+    }
+  }
 }

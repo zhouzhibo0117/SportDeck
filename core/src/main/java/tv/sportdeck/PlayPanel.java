@@ -19,7 +19,7 @@ final class PlayPanel extends Painter {
     for (int i = 0; i < 2; i++) {
       float x = 256 + 314 * i;
       badge(m.teamAt(i), x, 536, 150, 115);
-      mid(m.teamAt(i).scoreLabel(en), x, 633, 240, 30, i == 0 ? orange : blue);
+      mid(m.teamAt(i).scoreLabel(en), x, 633, 240, 30, GameChart.team(this, i));
     }
     mid(m.displayScore(p), 413, 722, 580, 83, ink);
     mid(m.status(en) + "     " + m.displayScore(), 413, 853, 570, 32, muted);
@@ -116,7 +116,7 @@ final class PlayPanel extends Painter {
             float z = n == selected ? progress : 1;
             if (n > selected || z < .04f) s.border(x - 12, y - 12, 24, 24, 12, 2, muted);
             else if (p.points > 0) {
-              disc(x, y, 14 * z, i == 0 ? orange : blue);
+              disc(x, y, 14 * z, GameChart.team(this, i));
               Icon.CHECK.draw(s, x, y, 22 * z, bg);
             } else mid("×", x, y, 36, 37 * z, red);
             if (selected < kicks.size() && p == kicks.get(selected))
@@ -156,7 +156,7 @@ final class PlayPanel extends Painter {
       float next = 143 + 540f * play.elapsed / a.duration,
           level = 628 - 124f * (play.away - play.home) / max;
       boolean highlight = j >= start && j <= end;
-      int color = highlight ? (play.side == m.sideAt(0) ? orange : blue) : muted;
+      int color = highlight ? GameChart.bySide(this, m, play.side) : muted;
       s.line(x, y, next, y, 2, muted);
       s.line(next, y, next, level, 2, muted);
       float segment = Math.min(1, Math.max(0, trace * (end - start + 1) - (j - start)));
@@ -170,7 +170,13 @@ final class PlayPanel extends Painter {
       if (highlight && segment >= 1) disc(x, y, 6, color);
       if (j == end && trace >= 1) {
         int diff = play.away - play.home;
-        mid(m.away.scoreLabel(en) + "  " + (diff > 0 ? "+" : "") + diff, 413, 782, 435, 25, blue);
+        mid(
+            m.away.scoreLabel(en) + "  " + (diff > 0 ? "+" : "") + diff,
+            413,
+            782,
+            435,
+            25,
+            GameChart.advantage(this, 0, diff));
       }
     }
     mid(

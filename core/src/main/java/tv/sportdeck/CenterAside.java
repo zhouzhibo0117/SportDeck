@@ -354,12 +354,12 @@ final class CenterAside extends Painter {
         && second >= 0
         && second <= 100
         && Math.abs(first + second - 100) < .11f)) return false;
-    left(a, 136, 801, 135, 29, blue);
+    left(a, 136, 801, 135, 29, GameChart.team(this, 0));
     mid(t("控球率", "Possession"), 413, 801, 240, 25, ink);
-    right(b, 690, 801, 135, 29, orange);
+    right(b, 690, 801, 135, 29, GameChart.team(this, 1));
     float split = 554 * first / (first + second);
-    if (split > 2) s.box(136, 847, split - 2, 15, 7, blue);
-    if (split < 552) s.box(138 + split, 847, 552 - split, 15, 7, orange);
+    if (split > 2) s.box(136, 847, split - 2, 15, 7, GameChart.team(this, 0));
+    if (split < 552) s.box(138 + split, 847, 552 - split, 15, 7, GameChart.team(this, 1));
     return true;
   }
 
@@ -391,9 +391,10 @@ final class CenterAside extends Painter {
         boolean leader =
             Integer.parseInt(points) > Integer.parseInt(m.teamAt(1 - side).periods.get(i));
         int y = 828 + 45 * side;
-        if (i == 0) left(team.scoreLabel(en), 136, y, 91, 24, ink);
-        if (leader) s.box(x - step * .4f, y - 19, step * .8f, 38, 11, alpha(blue, 38));
-        mid(points, x, y, step - 8, 26, leader ? blue : ink);
+        int tint = GameChart.team(this, side);
+        if (i == 0) left(team.scoreLabel(en), 136, y, 91, 24, tint);
+        if (leader) s.box(x - step * .4f, y - 19, step * .8f, 38, 11, alpha(tint, 38));
+        mid(points, x, y, step - 8, 26, leader ? tint : ink);
       }
     }
     return true;

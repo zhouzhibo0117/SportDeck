@@ -259,6 +259,74 @@ final class SquadScenarios {
     }
   }
 
+  private void connectionLoss() throws Exception {
+    List<String> requests = new ArrayList<>();
+    RankingArchive.Source source = url -> {
+      requests.add(url);
+      if (requests.size() == 1) throw new java.net.SocketTimeoutException();
+      return Archive.json(TestData.bytes("standings-nba"));
+    };
+    Rankings table = new RankingArchive(f.names, source).load(NBA, Rankings.Metric.TABLE, 0);
+    check(requests.size() == 2 && requests.get(0).equals(requests.get(1)),
+        "Retry the same standings request once");
+    requests.clear();
+    SquadFeed unavailable = new SquadFeed(f.names, url -> {
+      requests.add(url);
+      throw new java.net.SocketException("connection reset");
+    });
+    try {
+      unavailable.roster(NBA, "2", 0, 0);
+      throw new AssertionError("Failed roster treated as empty");
+    } catch (java.net.SocketException expected) {
+      check(requests.size() == 2, "Repeated failure leaves manual retry available");
+    }
+    requests.clear();
+    SquadFeed cancelled = new SquadFeed(f.names, url -> {
+      requests.add(url);
+      Thread.currentThread().interrupt();
+      throw new java.net.SocketTimeoutException();
+    });
+    try {
+      cancelled.roster(NBA, "2", 0, 0);
+      throw new AssertionError("Cancelled request completed");
+    } catch (java.net.SocketTimeoutException expected) {
+      check(requests.size() == 1 && Thread.currentThread().isInterrupted(),
+          "Changing the selected club cancels the retry");
+    } finally {
+      Thread.interrupted();
+    }
+
+    start(NBA, 0, false);
+    book.accept(null);
+    check(book.clubs.partial && book.count() == 30 && book.rows.isEmpty(),
+        "Local directory gives all teams without inventing a roster");
+    Map<String, Match.Team> teams = new HashMap<>();
+    for (Match.Team t : book.clubs.teams) teams.put(t.id, t);
+    for (Rankings.Page page : table.pages)
+      for (Rankings.Row row : page.rows) {
+        Match.Team ref = row.team, local = teams.remove(ref.id);
+        check(local != null && ref.en.equals(local.en) && ref.zh.equals(local.zh)
+            && ref.abbr.equals(local.abbr) && ref.logo.equals(local.logo),
+            "Local team identity matches the standings " + ref.id);
+      }
+    check(teams.isEmpty(), "No extra directory entries");
+    press(DOWN, RIGHT);
+    Match.Team selected = book.team(book.club);
+    book.receive(selected, null);
+    press(OK);
+    check(book.busy() && "2".equals(selected.id) && book.team(book.club) == selected,
+        "Retry holds the Celtics selection");
+    book.receive(selected, Collections.singletonList(unranked));
+    book.refresh();
+    check(book.count() == 30 && book.rows.size() == 1 && book.rows.get(0).team == selected,
+        "A recovered roster belongs to the selected team");
+    press(BACK, BACK);
+    start(NBA, 2012, false);
+    book.accept(null);
+    check(book.count() == 0 && book.more(), "Current teams do not fill an unavailable past season");
+    press(BACK);
+  }
+
   private void callbacks() throws Exception {
     start(NBA, 0, false);
     book.accept(new SquadFeed.Clubs(Arrays.asList(a, b), false, 2027));
@@ -308,6 +376,7 @@ final class SquadScenarios {
     paths();
     editions();
     payloads();
+    connectionLoss();
     callbacks();
     return checks;
   }

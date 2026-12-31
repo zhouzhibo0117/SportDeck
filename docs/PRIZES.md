@@ -1,167 +1,173 @@
-# 奖杯与奖牌图片核对表
+# Trophy and medal images
 
-SportDeck 1.1.0 · 2026-12-27
+Inventory for SportDeck 1.1.0 · 2026-12-27
 
-正式版按需联网读取图片并核对文件。配图统计按已核对的图源计算，网络和服务方会影响实际显示。
+Public releases fetch images on demand and verify each file. Coverage measures verified sources. Network and provider availability affect what viewers see.
 
-按应用已收录的赛事、奖项和年份去重。跨年联赛以赛季结束年计，例如 2007 表示 2006/07。杯赛按收录届别计。没有比赛或没有记录的年份不推定为缺图。
-已匹配表示有对应款式的照片或图像资料。部分是第三方提供的实物渲染图，同款可跨届使用。未逐一核实每届铭文、尺寸、赞助标志或所有配色。全部有图仅指当前目录内每届都有匹配。
-应用在缺图、图片校验失败或年代不明确时显示简洁的奖杯、星形、球衣等类别符号。冠军、个人奖项和阵容分别处理。
+Each competition, award and edition counts once, including shared awards. League years mark the end of the season (2007 for 2006/07). Cups use the recorded edition. Missing seasons and cancelled events do not count as image gaps.
 
-| 分组 | 项数 | 全部缺图 | 部分缺图 | 全部有图 | 已配图届次 | 缺图届次 |
+A match identifies the trophy design. Several editions can share a photo or third-party rendering. Inscriptions, dimensions, sponsor marks and colours remain unverified for some editions. Full coverage applies only to the editions in the catalog.
+
+If the image is missing, verification fails or the era is unclear, SportDeck shows a category icon such as a trophy, star or jersey. Team titles, individual awards and team selections have separate mappings.
+
+| Category | Series | None | Partial | Full | Matched editions | Unmatched editions |
 |---|---:|---:|---:|---:|---:|---:|
-| 团队冠军 | 27 | 0 | 21 | 6 | 1042 | 441 |
-| NBA 个人及阵容 | 26 | 12 | 10 | 4 | 101 | 969 |
-| 足球个人及阵容 | 65 | 44 | 17 | 4 | 151 | 1049 |
-| 合计 | 118 | 56 | 48 | 14 | 1294 | 2459 |
+| Team titles | 27 | 0 | 21 | 6 | 1,042 | 441 |
+| NBA awards and selections | 26 | 12 | 10 | 4 | 101 | 969 |
+| Football awards and selections | 65 | 44 | 17 | 4 | 151 | 1,049 |
+| Total | 118 | 56 | 48 | 14 | 1,294 | 2,459 |
 
-## 图源和范围
+## Sources and scope
 
-- NBA 参考 [2022 季后赛](https://pr.nba.com/nba-introduces-new-lineup-of-postseason-hardware-featuring-an-evolution-of-the-larry-obrien-trophy/) · [六项个人奖](https://www.nba.com/news/photos-nba-unveils-6-new-trophies-kia-performance-award-winners) · [年度奖项改版](https://www.nba.com/news/nba-unveils-redesigned-trophies-for-end-of-season-awards) · [全明星](https://cdn-uat.nba.com/news/new-nba-all-star-trophies) · [NBA 杯](https://www.nba.com/news/nba-unveils-trophies-in-season-tournament) · [旧款 MVP 雕塑](https://www.mellonbronze.com/blog/nba-mvp) · [1987/88 最佳阵容实物](https://sports.ha.com/itm/basketball-collectibles/others/1987-88-all-nba-team-trophy-presented-to-patrick-ewing/o/50089-81839.s)
-- 足球参考 [欧冠](https://www.uefa.com/uefachampionsleague/thetrophy/) · [世界杯](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/trophy-design-history-jules-rimet) · [欧洲杯](https://www.uefa.com/uefaeuro/history/news/0258-0e51de1a172f-12472925ce41-1000--the-uefa-euro-2020-trophy/) · [亚洲杯](https://www.the-afc.com/en/national/afc_asian_cup/news/dazzling_new_afc_asian_cup_trophy_unveiled_in_dubai.html) · [法甲](https://ligue1.com/en/articles/l1_article_1043-) · [法乙](https://ligue1.com/fr/articles/l1_article_1429-a-la-decouverte-du-nouveau-trophee-de-ligue-2-bkt-avec-mathias-kiss) · [德乙](https://www.bundesliga.com/de/bundesliga/news/dfl-informationen-saisonfinale-2025-26-meisterehrungen-37369) · [意乙](https://www.legab.it/news/nasce-la-nuova-coppa-nexus) · [足总杯](https://www.thefa.com/news/2014/may/16/new-third-fa-cup-arsenal-hull-city-thomas-lyte) · [联赛杯](https://www.efl.com/competitions/carabao-cup/the-trophy/)
-- 图片资料包括 TheSportsDB 的[篮球](https://www.thesportsdb.com/browse_honours?s=basketball)和[足球](https://www.thesportsdb.com/browse_honours)目录、[旧版 NBA 总冠军杯](https://www.pngaaa.com/detail/930370)、[旧版 MVP 奖杯](https://www.pngkey.com/detail/u2w7q8a9w7i1t4i1_nba-mvp-trophy-png/)。后者只显示奖杯主体，隐藏标有具体姓名的底牌。另见[奈史密斯奖历史](https://naismithtrophy.com/history/)。
+- **NBA** · [2022 postseason](https://pr.nba.com/nba-introduces-new-lineup-of-postseason-hardware-featuring-an-evolution-of-the-larry-obrien-trophy/) · [Six individual awards](https://www.nba.com/news/photos-nba-unveils-6-new-trophies-kia-performance-award-winners) · [Season award redesign](https://www.nba.com/news/nba-unveils-redesigned-trophies-for-end-of-season-awards) · [All-Star Game](https://cdn-uat.nba.com/news/new-nba-all-star-trophies) · [NBA Cup](https://www.nba.com/news/nba-unveils-trophies-in-season-tournament) · [Earlier MVP sculpture](https://www.mellonbronze.com/blog/nba-mvp) · [1987/88 All-NBA trophy](https://sports.ha.com/itm/basketball-collectibles/others/1987-88-all-nba-team-trophy-presented-to-patrick-ewing/o/50089-81839.s)
+- **Football** · [Champions League](https://www.uefa.com/uefachampionsleague/thetrophy/) · [World Cup](https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/trophy-design-history-jules-rimet) · [EURO](https://www.uefa.com/uefaeuro/history/news/0258-0e51de1a172f-12472925ce41-1000--the-uefa-euro-2020-trophy/) · [Asian Cup](https://www.the-afc.com/en/national/afc_asian_cup/news/dazzling_new_afc_asian_cup_trophy_unveiled_in_dubai.html) · [Ligue 1](https://ligue1.com/en/articles/l1_article_1043-) · [Ligue 2](https://ligue1.com/fr/articles/l1_article_1429-a-la-decouverte-du-nouveau-trophee-de-ligue-2-bkt-avec-mathias-kiss) · [2. Bundesliga](https://www.bundesliga.com/de/bundesliga/news/dfl-informationen-saisonfinale-2025-26-meisterehrungen-37369) · [Serie B](https://www.legab.it/news/nasce-la-nuova-coppa-nexus) · [FA Cup](https://www.thefa.com/news/2014/may/16/new-third-fa-cup-arsenal-hull-city-thomas-lyte) · [EFL Cup](https://www.efl.com/competitions/carabao-cup/the-trophy/)
+- **Image references** · [TheSportsDB basketball](https://www.thesportsdb.com/browse_honours?s=basketball) · [TheSportsDB football](https://www.thesportsdb.com/browse_honours) · [Earlier NBA championship trophy](https://www.pngaaa.com/detail/930370) · [Earlier MVP trophy](https://www.pngkey.com/detail/u2w7q8a9w7i1t4i1_nba-mvp-trophy-png/) · [Naismith history](https://naismithtrophy.com/history/)
 
-[图片来源与 SHA-256](../tools/beta_prizes.tsv) 收录 70 张图，赛季目录用到 66 张。代码与来源对应关系见 [PrizeArt](../core/src/main/java/tv/sportdeck/PrizeArt.java)。图像原件单独存放，公开分发前须另行核准使用权。
+The earlier NBA MVP image shows the sculpture and omits the plaque bearing the recipient’s name.
 
-## 球员档案增补
+The [source and SHA-256 index](../tools/beta_prizes.tsv) lists 70 images. The season catalog uses 66. [PrizeArt](../core/src/main/java/tv/sportdeck/PrizeArt.java) maps each resource to its source. The offline pack is for private Beta builds only. Keep originals outside the repository and obtain clearance before public redistribution.
 
-- 球员档案另有金球奖、英格兰社区盾、欧洲超级杯及奈史密斯大学年度球员奖（1969 年起）的图，未计入赛季表。
-- 球员档案补录的欧冠决赛最佳球员缺图。欧国联决赛阶段最佳球员、世俱杯金球奖已列入足球表。
-- 联网大学奖项中，AP Player of the Year、NABC Player of the Year、Wooden Award、AP All-American 第一、第二、第三阵容及 Final Four Most Outstanding Player 均缺图。未识别的网络项目和无年份项目也保留类别符号。
+## Player profiles
 
-## 团队冠军
+- The Ballon d’Or, FA Community Shield, UEFA Super Cup and Naismith College Player of the Year (from 1969) have profile images outside the season totals.
+- The Champions League final Player of the Match has no image. The football table includes the Nations League Player of the Finals and the Club World Cup Golden Ball.
+- Online college honours without images include AP Player of the Year, NABC Player of the Year, the Wooden Award, AP All-American First, Second and Third Teams, and Final Four Most Outstanding Player. Unknown or undated online awards also use category icons.
 
-| 赛事 | 奖项 | 状态 | 缺图年份 | 已配图年份 | 备注 |
+## Team titles
+
+| Competition | Award | Coverage | Unmatched years | Matched years | Notes |
 |---|---|---|---|---|---|
-| NBA | 冠军 | 部分缺图 | 1947、1949–1976 | 1977–2026 | 早期沃尔特·布朗杯候选图含展板和说明牌 |
-| 英超 | 冠军 | 部分缺图 | 1889–1890 | 1891–1915、1920–1939、1947–2026 | 仅部分年份有款式依据 |
-| 西甲 | 冠军 | 部分缺图 | 1929–1936、1940–2016 | 2017–2026 | 仅部分年份有款式依据 |
-| 意甲 | 冠军 | 部分缺图 | 1930–1943、1946–1960 | 1961–2004、2006–2026 | 仅部分年份有款式依据 |
-| 法甲 | 冠军 | 部分缺图 | 1935–1938、1946、1948–1992、1994–2006 | 2007–2026 | 仅部分年份有款式依据 |
-| 美职联 | 冠军 | 部分缺图 | 1996–2007 | 2008–2026 | 仅部分年份有款式依据 |
-| 西乙 | 冠军 | 部分缺图 | 2007–2022 | 2023–2026 | 仅部分年份有款式依据 |
-| 意乙 | 冠军 | 部分缺图 | 2007–2025 | 2026 | 仅部分年份有款式依据 |
-| 德乙 | 冠军 | 部分缺图 | 2007–2008 | 2009–2026 | 仅部分年份有款式依据 |
-| 法乙 | 冠军 | 部分缺图 | 2007–2024 | 2025–2026 | 仅部分年份有款式依据 |
-| 欧冠 | 冠军 | 部分缺图 | 1956–1966 | 1967–1985、1987–2026 | 仅部分年份有款式依据 |
-| 世俱杯 | 冠军 | 部分缺图 | 2000 | 2005–2023、2025 | 首届奖杯款式待核 |
-| 英格兰足总杯 | 冠军 | 部分缺图 | 1884–1899、1901–1902、1904–1910 | 1911–1915、1920–1939、1946–1987、1989–2026 | 仅部分年份有款式依据 |
-| 英格兰联赛杯 | 冠军 | 部分缺图 | 1982–1990 | 1961–1981、1991–2026 | 部分届次有不同冠名奖杯 |
-| 西班牙国王杯 | 冠军 | 部分缺图 | 1914–1917、1920–1923、1925–1926、1928–1936、1939–1976 | 1977–2026 | 仅部分年份有款式依据 |
-| 意大利杯 | 冠军 | 部分缺图 | 1936–1943、1958–1959 | 1960–2026 | 仅部分年份有款式依据 |
-| 德国杯 | 冠军 | 部分缺图 | 1935、1937–1939、1942、1953–1958、1960–1964 | 1965–1969、1971–1984、1986–2026 | 仅部分年份有款式依据 |
-| 世界杯 | 冠军 | 部分缺图 | 1930、1934、1938、1950、1954、1958、1962、1966、1970 | 1974、1978、1982、1986、1990、1994、1998、2002、2006、2010、2014、2018、2022、2026 | 未接入早期雷米特杯 |
-| 欧洲杯 | 冠军 | 部分缺图 | 1964、1968、1972、1980、1984、1988、1992、1996、2000、2004 | 2008、2012、2016、2020、2024 | 仅部分年份有款式依据 |
-| 亚洲杯 | 冠军 | 部分缺图 | 1956、1960、1964、1968、1972、1976、1980、1984、1988、1992、1996、2000、2004、2007、2011、2015 | 2019、2023 | 仅部分年份有款式依据 |
-| 美洲杯 | 冠军 | 部分缺图 | 1916、2016 | 1917、1919–1927、1929、1935、1937、1939、1941–1942、1945–1947、1949、1953、1955–1957、1959、1963、1967、1975、1979、1983、1987、1989、1991、1993、1995、1997、1999、2001、2004、2007、2011、2015、2019、2021、2024 | 含 2016 百年纪念版等未匹配款式 |
-| 德甲 | 冠军 | 全部有图 | — | 1964–2026 | — |
-| 英冠 | 冠军 | 全部有图 | — | 2005–2026 | — |
-| 欧联杯 | 冠军 | 全部有图 | — | 1972–2026 | — |
-| 欧协联 | 冠军 | 全部有图 | — | 2022–2026 | — |
-| 法国杯 | 冠军 | 全部有图 | — | 1921–1924、1926–1929、1932、1935–1943、1945–1955、1957–1960、1962–1983、1985–1987、1989–1991、1993–2026 | — |
-| 欧国联 | 冠军 | 全部有图 | — | 2019、2021、2023、2025 | — |
+| NBA | Champions | Partial | 1947, 1949–1976 | 1977–2026 | The early Walter A. Brown Trophy photo includes a display board and signage. |
+| Premier League | Champions | Partial | 1889–1890 | 1891–1915, 1920–1939, 1947–2026 | Design verified for selected years only. |
+| LaLiga | Champions | Partial | 1929–1936, 1940–2016 | 2017–2026 | Design verified for selected years only. |
+| Serie A | Champions | Partial | 1930–1943, 1946–1960 | 1961–2004, 2006–2026 | Design verified for selected years only. |
+| Ligue 1 | Champions | Partial | 1935–1938, 1946, 1948–1992, 1994–2006 | 2007–2026 | Design verified for selected years only. |
+| MLS | Champions | Partial | 1996–2007 | 2008–2026 | Design verified for selected years only. |
+| LaLiga 2 | Champions | Partial | 2007–2022 | 2023–2026 | Design verified for selected years only. |
+| Serie B | Champions | Partial | 2007–2025 | 2026 | Design verified for selected years only. |
+| 2. Bundesliga | Champions | Partial | 2007–2008 | 2009–2026 | Design verified for selected years only. |
+| Ligue 2 | Champions | Partial | 2007–2024 | 2025–2026 | Design verified for selected years only. |
+| Champions League | Champions | Partial | 1956–1966 | 1967–1985, 1987–2026 | Design verified for selected years only. |
+| Club World Cup | Champions | Partial | 2000 | 2005–2023, 2025 | First edition design unverified. |
+| FA Cup | Champions | Partial | 1884–1899, 1901–1902, 1904–1910 | 1911–1915, 1920–1939, 1946–1987, 1989–2026 | Design verified for selected years only. |
+| EFL Cup | Champions | Partial | 1982–1990 | 1961–1981, 1991–2026 | Sponsor-specific designs vary by edition. |
+| Copa del Rey | Champions | Partial | 1914–1917, 1920–1923, 1925–1926, 1928–1936, 1939–1976 | 1977–2026 | Design verified for selected years only. |
+| Coppa Italia | Champions | Partial | 1936–1943, 1958–1959 | 1960–2026 | Design verified for selected years only. |
+| DFB-Pokal | Champions | Partial | 1935, 1937–1939, 1942, 1953–1958, 1960–1964 | 1965–1969, 1971–1984, 1986–2026 | Design verified for selected years only. |
+| World Cup | Champions | Partial | 1930, 1934, 1938, 1950, 1954, 1958, 1962, 1966, 1970 | 1974, 1978, 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026 | No Jules Rimet Trophy image. |
+| EURO | Champions | Partial | 1964, 1968, 1972, 1980, 1984, 1988, 1992, 1996, 2000, 2004 | 2008, 2012, 2016, 2020, 2024 | Design verified for selected years only. |
+| Asian Cup | Champions | Partial | 1956, 1960, 1964, 1968, 1972, 1976, 1980, 1984, 1988, 1992, 1996, 2000, 2004, 2007, 2011, 2015 | 2019, 2023 | Design verified for selected years only. |
+| Copa América | Champions | Partial | 1916, 2016 | 1917, 1919–1927, 1929, 1935, 1937, 1939, 1941–1942, 1945–1947, 1949, 1953, 1955–1957, 1959, 1963, 1967, 1975, 1979, 1983, 1987, 1989, 1991, 1993, 1995, 1997, 1999, 2001, 2004, 2007, 2011, 2015, 2019, 2021, 2024 | Unmatched designs include the 2016 Centenario trophy. |
+| Bundesliga | Champions | Full | — | 1964–2026 | — |
+| Championship | Champions | Full | — | 2005–2026 | — |
+| Europa League | Champions | Full | — | 1972–2026 | — |
+| Conference League | Champions | Full | — | 2022–2026 | — |
+| Coupe de France | Champions | Full | — | 1921–1924, 1926–1929, 1932, 1935–1943, 1945–1955, 1957–1960, 1962–1983, 1985–1987, 1989–1991, 1993–2026 | — |
+| Nations League | Champions | Full | — | 2019, 2021, 2023, 2025 | — |
 
-## NBA 个人及阵容
+## NBA awards and selections
 
-| 赛事 | 奖项 | 状态 | 缺图年份 | 已配图年份 | 备注 |
+| Competition | Award | Coverage | Unmatched years | Matched years | Notes |
 |---|---|---|---|---|---|
-| NBA | 年度最佳高管 | 全部缺图 | 1973–2026 | — | 未找到可核对的对应图 |
-| NBA | 最佳阵容 · 三阵 | 全部缺图 | 1989–2026 | — | 未核到该阵容对应的实体奖项图 |
-| NBA | 最佳防守阵容 · 一阵 | 全部缺图 | 1969–2026 | — | 未确认候选奖牌与该阵容相符 |
-| NBA | 最佳防守阵容 · 二阵 | 全部缺图 | 1969–2026 | — | 未确认候选奖牌与该阵容相符 |
-| NBA | 最佳新秀阵容 · 一阵 | 全部缺图 | 1963–2026 | — | 未核到该阵容对应的实体奖项图 |
-| NBA | 最佳新秀阵容 · 二阵 | 全部缺图 | 1989–2026 | — | 未核到该阵容对应的实体奖项图 |
-| NBA | NBA 杯最佳阵容 | 全部缺图 | 2024–2026 | — | 未核到该阵容对应的实体奖项图 |
-| NBA | 最佳拼搏奖 | 全部缺图 | 2017–2026 | — | 未找到可核对的对应图 |
-| NBA | 最佳队友 | 全部缺图 | 2013–2026 | — | 未找到可核对的对应图 |
-| NBA | 体育道德奖 | 全部缺图 | 1996–2026 | — | 未找到可核对的对应图 |
-| NBA | 社会正义奖 | 全部缺图 | 2021–2026 | — | 未找到可核对的对应图 |
-| NBA | 肯尼迪公民奖 | 全部缺图 | 1975–2020、2023–2024 | — | 未找到可核对的对应图 |
-| NBA | 常规赛 MVP | 部分缺图 | 1956–1985 | 1986–2026 | 未核准更早的奖杯款式 |
-| NBA | 总决赛 MVP | 部分缺图 | 1969–2021 | 2022–2026 | 仅部分年份有款式依据 |
-| NBA | 最佳防守球员 | 部分缺图 | 1983–2022 | 2023–2026 | 仅部分年份有款式依据 |
-| NBA | 最佳新秀 | 部分缺图 | 1953–2022 | 2023–2026 | 仅部分年份有款式依据 |
-| NBA | 最佳第六人 | 部分缺图 | 1983–2022 | 2023–2026 | 仅部分年份有款式依据 |
-| NBA | 进步最快球员 | 部分缺图 | 1986–2022 | 2023–2026 | 仅部分年份有款式依据 |
-| NBA | 最佳教练 | 部分缺图 | 1963–2022 | 2023–2026 | 仅部分年份有款式依据 |
-| NBA | 全明星赛 MVP | 部分缺图 | 1951–1998、2000–2021 | 2022–2026 | 仅部分年份有款式依据 |
-| NBA | 最佳阵容 · 一阵 | 部分缺图 | 1947–1986、1999–2026 | 1987–1998 | 限于有同期木座奖杯参考的时期 |
-| NBA | 最佳阵容 · 二阵 | 部分缺图 | 1947–1987、1989–2026 | 1988 | 只核到 1987/88 的实物记录 |
-| NBA | 年度最佳关键球员 | 全部有图 | — | 2023–2026 | — |
-| NBA | 东部决赛 MVP | 全部有图 | — | 2022–2026 | — |
-| NBA | 西部决赛 MVP | 全部有图 | — | 2022–2026 | — |
-| NBA | NBA 杯 MVP | 全部有图 | — | 2024–2026 | — |
+| NBA | Executive of the Year | None | 1973–2026 | — | No verifiable image found. |
+| NBA | All-NBA Third Team | None | 1989–2026 | — | No verified image of a physical award for this selection. |
+| NBA | All-Defensive First Team | None | 1969–2026 | — | Medal attribution to this selection unconfirmed. |
+| NBA | All-Defensive Second Team | None | 1969–2026 | — | Medal attribution to this selection unconfirmed. |
+| NBA | All-Rookie First Team | None | 1963–2026 | — | No verified image of a physical award for this selection. |
+| NBA | All-Rookie Second Team | None | 1989–2026 | — | No verified image of a physical award for this selection. |
+| NBA | NBA Cup All-Tournament Team | None | 2024–2026 | — | No verified image of a physical award for this selection. |
+| NBA | Hustle Award | None | 2017–2026 | — | No verifiable image found. |
+| NBA | Teammate of the Year | None | 2013–2026 | — | No verifiable image found. |
+| NBA | Sportsmanship Award | None | 1996–2026 | — | No verifiable image found. |
+| NBA | Social Justice Champion | None | 2021–2026 | — | No verifiable image found. |
+| NBA | J. Walter Kennedy Citizenship Award | None | 1975–2020, 2023–2024 | — | No verifiable image found. |
+| NBA | Most Valuable Player | Partial | 1956–1985 | 1986–2026 | Earlier designs unverified. |
+| NBA | Finals MVP | Partial | 1969–2021 | 2022–2026 | Design verified for selected years only. |
+| NBA | Defensive Player of the Year | Partial | 1983–2022 | 2023–2026 | Design verified for selected years only. |
+| NBA | Rookie of the Year | Partial | 1953–2022 | 2023–2026 | Design verified for selected years only. |
+| NBA | Sixth Man of the Year | Partial | 1983–2022 | 2023–2026 | Design verified for selected years only. |
+| NBA | Most Improved Player | Partial | 1986–2022 | 2023–2026 | Design verified for selected years only. |
+| NBA | Coach of the Year | Partial | 1963–2022 | 2023–2026 | Design verified for selected years only. |
+| NBA | All-Star Game MVP | Partial | 1951–1998, 2000–2021 | 2022–2026 | Design verified for selected years only. |
+| NBA | All-NBA First Team | Partial | 1947–1986, 1999–2026 | 1987–1998 | Only seasons with contemporary evidence of the wooden base. |
+| NBA | All-NBA Second Team | Partial | 1947–1987, 1989–2026 | 1988 | Physical trophy documented only for 1987/88. |
+| NBA | Clutch Player of the Year | Full | — | 2023–2026 | — |
+| NBA | Eastern Conference Finals MVP | Full | — | 2022–2026 | — |
+| NBA | Western Conference Finals MVP | Full | — | 2022–2026 | — |
+| NBA | NBA Cup MVP | Full | — | 2024–2026 | — |
 
-## 足球个人及阵容
+## Football awards and selections
 
-| 赛事 | 奖项 | 状态 | 缺图年份 | 已配图年份 | 备注 |
+| Competition | Award | Coverage | Unmatched years | Matched years | Notes |
 |---|---|---|---|---|---|
-| 英超 | 赛季最佳主教练 | 全部缺图 | 1994–2026 | — | 未找到可核对的对应图 |
-| 英超 | 赛季助攻王 | 全部缺图 | 2018–2026 | — | 未找到可核对的对应图 |
-| 西甲 | 皮奇奇奖 | 全部缺图 | 1929–1936、1940–2026 | — | 候选图铭牌有其他获奖者姓名 |
-| 意甲 | 最佳球员 | 全部缺图 | 2019–2026 | — | 未找到可核对的对应图 |
-| 意甲 | 最佳门将 | 全部缺图 | 2019–2026 | — | 未找到可核对的对应图 |
-| 意甲 | 最佳后卫 | 全部缺图 | 2019–2026 | — | 未找到可核对的对应图 |
-| 意甲 | 最佳中场 | 全部缺图 | 2019–2026 | — | 未找到可核对的对应图 |
-| 意甲 | 最佳前锋 | 全部缺图 | 2019–2026 | — | 未找到可核对的对应图 |
-| 意甲 | 赛季最佳年轻球员 | 全部缺图 | 2019–2026 | — | 未找到可核对的对应图 |
-| 法甲 | 最佳射手 | 全部缺图 | 1946–2026 | — | 未找到可核对的对应图 |
-| 法甲 | 赛季最佳年轻球员 | 全部缺图 | 1994–2019、2021–2026 | — | 候选图边缘破损 |
-| 法甲 | 最佳门将 | 全部缺图 | 2002–2019、2021–2026 | — | 未找到可核对的对应图 |
-| 美职联 | 美职联最有价值球员 | 全部缺图 | 1996–2026 | — | 候选图为带获奖人占位字样的模板 |
-| 美职联 | 最佳后卫 | 全部缺图 | 1996–2026 | — | 未找到可核对的对应图 |
-| 美职联 | 最佳新援 | 全部缺图 | 2007–2026 | — | 未找到可核对的对应图 |
-| 美职联 | 赛季最佳年轻球员 | 全部缺图 | 2020–2026 | — | 未找到可核对的对应图 |
-| 美职联 | 最佳门将 | 全部缺图 | 1996–2025 | — | 未找到可核对的对应图 |
-| 美职联 | 最佳新秀 | 全部缺图 | 1996–2019 | — | 未找到可核对的对应图 |
-| 英冠 | 最佳球员 | 全部缺图 | 2006–2026 | — | 未找到可核对的对应图 |
-| 英冠 | 赛季最佳主教练 | 全部缺图 | 2021–2026 | — | 未找到可核对的对应图 |
-| 英冠 | 赛季最佳年轻球员 | 全部缺图 | 2022–2026 | — | 未找到可核对的对应图 |
-| 德乙 | 最佳射手 | 全部缺图 | 2007–2026 | — | 未找到可核对的对应图 |
-| 法乙 | 最佳球员 | 全部缺图 | 1994–2005、2007–2019、2021–2026 | — | 未找到可核对的对应图 |
-| 法乙 | 最佳门将 | 全部缺图 | 2002–2019、2021–2026 | — | 未找到可核对的对应图 |
-| 欧冠 | 最佳突破球员 | 全部缺图 | 2026 | — | 未找到可核对的对应图 |
-| 欧冠 | 最佳阵容 | 全部缺图 | 2024–2026 | — | 未核到该阵容对应的实体奖项图 |
-| 欧联杯 | 最佳突破球员 | 全部缺图 | 2026 | — | 未找到可核对的对应图 |
-| 欧联杯 | 赛季最佳年轻球员 | 全部缺图 | 2022–2025 | — | 未找到可核对的对应图 |
-| 欧协联 | 赛季最佳年轻球员 | 全部缺图 | 2022–2026 | — | 未找到可核对的对应图 |
-| 欧协联 | 最佳阵容 | 全部缺图 | 2022–2026 | — | 未核到该阵容对应的实体奖项图 |
-| 世俱杯 | 金球奖 | 全部缺图 | 2000、2005–2023、2025 | — | 尚缺世俱杯专属版本 |
-| 世俱杯 | 银球奖 | 全部缺图 | 2000、2005–2023、2025 | — | 尚缺世俱杯专属版本 |
-| 世俱杯 | 铜球奖 | 全部缺图 | 2000、2005–2023、2025 | — | 尚缺世俱杯专属版本 |
-| 英格兰联赛杯 | 艾伦·哈达克奖 · 决赛最佳球员 | 全部缺图 | 1990–2026 | — | 未找到可核对的对应图 |
-| 德国杯 | 最佳射手 | 全部缺图 | 1990–2026 | — | 未找到可核对的对应图 |
-| 亚洲杯 | 赛事最佳球员 | 全部缺图 | 1972、1976、1984、1988、1992、1996、2000、2004、2007、2011、2015、2019、2023 | — | 未找到可核对的对应图 |
-| 亚洲杯 | 最佳射手 | 全部缺图 | 1972、1976、1980、1984、1988、1992、1996、2000、2004、2007、2011、2015、2019、2023 | — | 未找到可核对的对应图 |
-| 亚洲杯 | 最佳门将 | 全部缺图 | 1984、1988、1996、2000、2007、2015、2019、2023 | — | 未找到可核对的对应图 |
-| 美洲杯 | 赛事最佳球员 | 全部缺图 | 1987、1989、1991、1993、1995、1997、1999、2001、2004、2007、2011、2016、2019、2021、2024 | — | 未找到可核对的对应图 |
-| 美洲杯 | 最佳射手 | 全部缺图 | 1987、1989、1991、1993、1995、1997、1999、2001、2004、2007、2011、2015–2016、2019、2021、2024 | — | 未找到可核对的对应图 |
-| 美洲杯 | 最佳门将 | 全部缺图 | 2011、2015–2016、2019、2021、2024 | — | 未找到可核对的对应图 |
-| 美洲杯 | 赛事最佳年轻球员 | 全部缺图 | 2007、2011、2015 | — | 未找到可核对的对应图 |
-| 欧国联 | 决赛阶段最佳球员 | 全部缺图 | 2019、2021、2023、2025 | — | 未找到可核对的对应图 |
-| 欧国联 | 赛事最佳年轻球员 | 全部缺图 | 2019 | — | 未找到可核对的对应图 |
-| 英超 | 最佳球员 | 部分缺图 | 1995–2016 | 2017–2026 | 仅部分年份有款式依据 |
-| 英超 | 金靴奖 | 部分缺图 | 1993–2016 | 2017–2026 | 仅部分年份有款式依据 |
-| 英超 | 金手套奖 | 部分缺图 | 2005–2016 | 2017–2026 | 仅部分年份有款式依据 |
-| 西甲 | 最佳球员 | 部分缺图 | 2009–2016 | 2024–2026 | 仅部分年份有款式依据 |
-| 意甲 | 最佳射手 | 部分缺图 | 1947–2019 | 2020–2026 | 仅部分年份有款式依据 |
-| 德甲 | 最佳射手 | 部分缺图 | 1964–1965 | 1966–2026 | 仅部分年份有款式依据 |
-| 法甲 | 最佳球员 | 部分缺图 | 1994–2019、2021–2023 | 2024–2026 | 仅部分年份有款式依据 |
-| 美职联 | 金靴奖 | 部分缺图 | 2005–2018 | 2019–2026 | 仅部分年份有款式依据 |
-| 欧联杯 | 最佳球员 | 部分缺图 | 2017–2022 | 2023–2026 | 仅部分年份有款式依据 |
-| 欧协联 | 最佳球员 | 部分缺图 | 2022–2024 | 2025–2026 | 仅部分年份有款式依据 |
-| 世界杯 | 金球奖 | 部分缺图 | 1982、1986、1990、1994、1998、2002、2006、2010、2026 | 2014、2018、2022 | 仅部分年份有款式依据 |
-| 世界杯 | 金靴奖 | 部分缺图 | 1982、1986、1990、1994、1998、2002、2006、2010、2014、2022、2026 | 2018 | 仅部分年份有款式依据 |
-| 世界杯 | 金手套奖 | 部分缺图 | 1994、1998、2002、2006、2010、2014、2018、2026 | 2022 | 仅部分年份有款式依据 |
-| 世界杯 | 赛事最佳年轻球员 | 部分缺图 | 2006、2010、2014、2026 | 2018、2022 | 仅部分年份有款式依据 |
-| 欧洲杯 | 赛事最佳球员 | 部分缺图 | 1996、2000、2004、2008、2012、2016、2020 | 2024 | 仅部分年份有款式依据 |
-| 欧洲杯 | 赛事最佳年轻球员 | 部分缺图 | 2016、2020 | 2024 | 仅部分年份有款式依据 |
-| 欧洲杯 | 金靴奖 | 部分缺图 | 1996、2000、2004、2008、2012、2016、2020 | 2024 | 仅部分年份有款式依据 |
-| 英超 | 赛季最佳年轻球员 | 全部有图 | — | 2020–2026 | — |
-| 德甲 | 最佳球员 | 全部有图 | — | 2020–2026 | — |
-| 欧冠 | 最佳球员 | 全部有图 | — | 2022–2026 | — |
-| 欧冠 | 赛季最佳年轻球员 | 全部有图 | — | 2022–2025 | — |
+| Premier League | Manager of the Season | None | 1994–2026 | — | No verifiable image found. |
+| Premier League | Playmaker of the Season | None | 2018–2026 | — | No verifiable image found. |
+| LaLiga | Pichichi Trophy | None | 1929–1936, 1940–2026 | — | Plaque names a different recipient. |
+| Serie A | Player of the Season | None | 2019–2026 | — | No verifiable image found. |
+| Serie A | Best Goalkeeper | None | 2019–2026 | — | No verifiable image found. |
+| Serie A | Best Defender | None | 2019–2026 | — | No verifiable image found. |
+| Serie A | Best Midfielder | None | 2019–2026 | — | No verifiable image found. |
+| Serie A | Best Forward | None | 2019–2026 | — | No verifiable image found. |
+| Serie A | Young Player of the Season | None | 2019–2026 | — | No verifiable image found. |
+| Ligue 1 | Top Scorer | None | 1946–2026 | — | No verifiable image found. |
+| Ligue 1 | Young Player of the Season | None | 1994–2019, 2021–2026 | — | Damaged image edges. |
+| Ligue 1 | Best Goalkeeper | None | 2002–2019, 2021–2026 | — | No verifiable image found. |
+| MLS | MLS MVP | None | 1996–2026 | — | Template contains a placeholder name. |
+| MLS | Defender of the Year | None | 1996–2026 | — | No verifiable image found. |
+| MLS | Newcomer of the Year | None | 2007–2026 | — | No verifiable image found. |
+| MLS | Young Player of the Season | None | 2020–2026 | — | No verifiable image found. |
+| MLS | Goalkeeper of the Year | None | 1996–2025 | — | No verifiable image found. |
+| MLS | Rookie of the Year | None | 1996–2019 | — | No verifiable image found. |
+| Championship | Player of the Season | None | 2006–2026 | — | No verifiable image found. |
+| Championship | Manager of the Season | None | 2021–2026 | — | No verifiable image found. |
+| Championship | Young Player of the Season | None | 2022–2026 | — | No verifiable image found. |
+| 2. Bundesliga | Top Scorer | None | 2007–2026 | — | No verifiable image found. |
+| Ligue 2 | Player of the Season | None | 1994–2005, 2007–2019, 2021–2026 | — | No verifiable image found. |
+| Ligue 2 | Best Goalkeeper | None | 2002–2019, 2021–2026 | — | No verifiable image found. |
+| Champions League | Revelation of the Season | None | 2026 | — | No verifiable image found. |
+| Champions League | Team of the Season | None | 2024–2026 | — | No verified image of a physical award for this selection. |
+| Europa League | Revelation of the Season | None | 2026 | — | No verifiable image found. |
+| Europa League | Young Player of the Season | None | 2022–2025 | — | No verifiable image found. |
+| Conference League | Young Player of the Season | None | 2022–2026 | — | No verifiable image found. |
+| Conference League | Team of the Season | None | 2022–2026 | — | No verified image of a physical award for this selection. |
+| Club World Cup | Golden Ball | None | 2000, 2005–2023, 2025 | — | No Club World Cup variant verified. |
+| Club World Cup | Silver Ball | None | 2000, 2005–2023, 2025 | — | No Club World Cup variant verified. |
+| Club World Cup | Bronze Ball | None | 2000, 2005–2023, 2025 | — | No Club World Cup variant verified. |
+| EFL Cup | Alan Hardaker Trophy | None | 1990–2026 | — | No verifiable image found. |
+| DFB-Pokal | Top Scorer | None | 1990–2026 | — | No verifiable image found. |
+| Asian Cup | Player of the Tournament | None | 1972, 1976, 1984, 1988, 1992, 1996, 2000, 2004, 2007, 2011, 2015, 2019, 2023 | — | No verifiable image found. |
+| Asian Cup | Top Scorer | None | 1972, 1976, 1980, 1984, 1988, 1992, 1996, 2000, 2004, 2007, 2011, 2015, 2019, 2023 | — | No verifiable image found. |
+| Asian Cup | Best Goalkeeper | None | 1984, 1988, 1996, 2000, 2007, 2015, 2019, 2023 | — | No verifiable image found. |
+| Copa América | Player of the Tournament | None | 1987, 1989, 1991, 1993, 1995, 1997, 1999, 2001, 2004, 2007, 2011, 2016, 2019, 2021, 2024 | — | No verifiable image found. |
+| Copa América | Top Scorer | None | 1987, 1989, 1991, 1993, 1995, 1997, 1999, 2001, 2004, 2007, 2011, 2015–2016, 2019, 2021, 2024 | — | No verifiable image found. |
+| Copa América | Best Goalkeeper | None | 2011, 2015–2016, 2019, 2021, 2024 | — | No verifiable image found. |
+| Copa América | Young Player of the Tournament | None | 2007, 2011, 2015 | — | No verifiable image found. |
+| Nations League | Player of the Finals | None | 2019, 2021, 2023, 2025 | — | No verifiable image found. |
+| Nations League | Young Player of the Tournament | None | 2019 | — | No verifiable image found. |
+| Premier League | Player of the Season | Partial | 1995–2016 | 2017–2026 | Design verified for selected years only. |
+| Premier League | Golden Boot | Partial | 1993–2016 | 2017–2026 | Design verified for selected years only. |
+| Premier League | Golden Glove | Partial | 2005–2016 | 2017–2026 | Design verified for selected years only. |
+| LaLiga | Player of the Season | Partial | 2009–2016 | 2024–2026 | Design verified for selected years only. |
+| Serie A | Top Scorer | Partial | 1947–2019 | 2020–2026 | Design verified for selected years only. |
+| Bundesliga | Top Scorer | Partial | 1964–1965 | 1966–2026 | Design verified for selected years only. |
+| Ligue 1 | Player of the Season | Partial | 1994–2019, 2021–2023 | 2024–2026 | Design verified for selected years only. |
+| MLS | Golden Boot | Partial | 2005–2018 | 2019–2026 | Design verified for selected years only. |
+| Europa League | Player of the Season | Partial | 2017–2022 | 2023–2026 | Design verified for selected years only. |
+| Conference League | Player of the Season | Partial | 2022–2024 | 2025–2026 | Design verified for selected years only. |
+| World Cup | Golden Ball | Partial | 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2026 | 2014, 2018, 2022 | Design verified for selected years only. |
+| World Cup | Golden Boot | Partial | 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2022, 2026 | 2018 | Design verified for selected years only. |
+| World Cup | Golden Glove | Partial | 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2026 | 2022 | Design verified for selected years only. |
+| World Cup | Young Player of the Tournament | Partial | 2006, 2010, 2014, 2026 | 2018, 2022 | Design verified for selected years only. |
+| EURO | Player of the Tournament | Partial | 1996, 2000, 2004, 2008, 2012, 2016, 2020 | 2024 | Design verified for selected years only. |
+| EURO | Young Player of the Tournament | Partial | 2016, 2020 | 2024 | Design verified for selected years only. |
+| EURO | Golden Boot | Partial | 1996, 2000, 2004, 2008, 2012, 2016, 2020 | 2024 | Design verified for selected years only. |
+| Premier League | Young Player of the Season | Full | — | 2020–2026 | — |
+| Bundesliga | Player of the Season | Full | — | 2020–2026 | — |
+| Champions League | Player of the Season | Full | — | 2022–2026 | — |
+| Champions League | Young Player of the Season | Full | — | 2022–2025 | — |
 
-## 复核
+## Verification
 
-桌面测试中的 [PrizeScenarios](../core/src/test/java/tv/sportdeck/PrizeScenarios.java) 逐项读取冠军和赛季奖项。用桌面测试的类路径运行该类的 main 方法，可导出不含表头的 TSV。依次为赛事代码、中英文赛事名、奖项代码、中英文奖项名、年份、图片编号和网址。替换图片后核对来源及摘要，重新生成统计，再在模拟器检查新旧赛季交界和断网显示。
+Run [PrizeScenarios](../core/src/test/java/tv/sportdeck/PrizeScenarios.java) on the desktop test classpath. Its main method writes a headerless TSV with one row per edition. The columns are competition code, Chinese name, English name, award code, Chinese award name, English award name, year, image ID and URL.
+
+After replacing an image, verify its source and SHA-256 hash, recalculate coverage and test both sides of the design change on the emulator. Check the offline fallback as well.

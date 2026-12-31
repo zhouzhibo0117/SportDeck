@@ -1,351 +1,10 @@
-# SportDeck 电视端回归清单
+# Android TV regression checklist
 
-## 无代理更新
+Use a dedicated Android TV emulator. Keep one input driver per AVD. Record the installed APK hash, version, resolution, language, theme, text size, animation settings and data timestamp. Save the first failure and screenshots in a separate directory for each build and route. See [verification records](VERIFICATION.md), the [remote guide](REMOTE.md) and [seven identity checks](IDENTITY_QA.md).
 
-1. 仅在专用电视模拟器上运行。确认没有 HTTP 代理、全局代理主机或 PAC。记录版本号、安装文件摘要和可用空间，分开记录公网实测、局域网传输、文件夹具与实机结果。
-2. 用 [smoke 测试](../tools/emulator_smoke.py) 的 `--direct-update` 检查代理配置、公开清单和局域网接收开关。模拟 API 限流、缓存旧版本、签名损坏与清单不匹配。拿不到发布信息时，不能只凭旧清单显示已是最新版。
-3. 在整包和差分传输中分别打断、离开、重新进入并恢复。核对 206 范围、200 整包重启、错误偏移、停滞换路、空间不足和最后的 SHA-256。断网后保留未完成文件，按返回键后迟到的回调不得触发安装。
-4. 测试局域网配对、错误码、签名不符、断线再配对、传完等待确认、权限页返回和取消安装。重新安装后回读系统版本和 APK 摘要，关闭转发并恢复权限。测试清单使用临时公钥，正式构建必须拒绝。
-5. 两种语言、两种主题、减少动态效果下检查进度、速度、剩余时间、长文案、焦点和返回路径。独立 Beta 不能检查正式更新或打开局域网接收。
+## Running the suites
 
-## Offline crests
-
-1. 用完整资源构建签名 APK，确认专用 Android TV 模拟器的包名、版本和安装文件 SHA-256。用相同快照运行 [identity_audit.py](../tools/identity_audit.py)，构建测试包时为 [emulator_suite.py](../tools/emulator_suite.py) 提供 `--media` 指向该次生成的 media.csv，另传 `--archive` 和 `--draws`。测试包与图片输入均留在源码之外。
-2. 在支持 Android 联网调试命令的专用 AVD 上记录 `cmd connectivity get-chain3-enabled` 和 `cmd connectivity get-package-networking-enabled <包名>` 的原值。若原先为 disabled 和 allow，用 `cmd connectivity set-package-networking-enabled false <包名>`、`cmd connectivity set-chain3-enabled true` 断开应用联网并回读 deny。飞行模式可能保留虚拟以太网。无论成功或失败，结束时按原值恢复两个开关并复查。
-3. 断网运行 `--suite offline-crests`。验证进程连接失败，清空图片和标志缓存。按伦纳德照片样例回放包含两段快船经历的档案，另测 2015/16 欧冠曼城，切换中英文、明暗主题、减少动态效果及返回。对照加载前后的队徽区域像素。图稿回放期间检测意外联网。另用真实 Activity 检查「发现」里的内置比赛。
-4. 逐个解析赛季键，核对夜间地址，按两档大小检查实际解码、透明度及占位。再跑 `crests` 和 `editions`，检查黄蜂字内透明区、2016 年详情大图和小图、深浅深切换。离线资料样例仅验证选图和绘制。真实传输断开时不能推断已下载完整档案或头像。
-
-## 1.1.0 正式包
-
-1. 使用正式包名和签名验证升级，核对实际安装 APK 的 SHA-256。重新跑中英双语、深浅主题、弱动效、大字、返回和断网恢复。
-2. 正式版走按需加载。用 `remote --route Hornets,HornetsZh` 等待档案队徽实际解码，核对深色白字、浅色原色字、字母内部透明和球鞋保留。只有球队 ID、资源键或队码占位时不能算作通过。私有图包的测试单独记录。
-3. 从主比赛按上、下进入时间栏，再按下进入赛事列表，复测英超与 NBA 固定历史比赛及球员统计。发布后用正式应用检查更新，核对版本与下载文件。
-
-## 1.1.0 Beta 6　·　统计分列、队徽与奖杯
-
-1. 用 `remote --route Pedri,PedriZh` 从巴塞罗那名单打开球员档案。检查首发、替补出场、进球、助攻和射门各有独立数值与标签。聚焦国家队末行，再连按两次返回，确认没有压到统计区且回到原名单。联网数据可以变化。
-2. 用 `fixtures` 覆盖零到四条经历、普通球员、门将和篮球球员。比较比赛详情、球员近况和本场表现。不要把空值补成零，不拆解不完整的括号值，不把本赛季数据放进历史赛季。在中文历史名单检查门将位置，英文仍显示 GK。
-3. 用 `remote --route discover` 检查经典比赛、近期焦点的球队和球员小卡。球队数据两列，球员数据三列。开启防剧透后，画面和焦点朗读均须隐藏数据。
-4. 用 `remote --route Hornets,HornetsZh` 核对 2006/07 新奥尔良／俄城黄蜂。用 `crests` 检查两个尺寸、深浅主题、赛季映射、字母和手臂间的透明像素及翅膀等保留区域。对照渐变背景，排除固定底色。图集展示资源本身，最终用色和裁切还要看应用页面。
-5. 用 `remote --route awards,ClubTitles,PlayerTitles,Jordan,JordanZh,Salah` 核对个人和团队、列表与明细、历史和现行奖杯。最佳阵容不能套用冠军杯。断网或缺少可信图时保留类别图标。新增和删改届次后复核[缺图清单](PRIZES.md)。
-
-## 1.1.0 Beta 5　·　球员荣誉跨来源去重
-
-1. 用 `remote --route Jordan,JordanZh` 从 NBA 1984/85 最佳新秀进入完整生涯。检查英文深色、中文浅色和弱动效。核对「按时间」和「按荣誉」总数一致。当前快照有 43 条，含 6 条大学奖项。网络资料有变化时，先核对增减的明细。
-2. 按荣誉只显示一条最佳阵容一阵，展开后有 1987–1993、1996–1998 共十个年份。滚至 1987 年，回到 1997 年按确认，时间线应定位该年一阵。按两次返回回到最佳新秀。最佳防守阵容一阵独立计九次。
-3. 桌面和模拟器固定样例要重放带连字符、不带连字符、数字序数词、跨年赛季、仅有次数、乱序和重复回包。验证三种数据来源、逐年列表、分组、筛选到 1984/85，以及其他运动、同名异人和球队冠军的边界。每次更新奖项表时，用不同拼写重放所有带球员 ID 的 NBA 个人奖项，核对总数不变。
-4. 联网抽样须先核对运动、球员身份和获奖赛季。用相同输入对比前后结果，分别记录新增、重复和缺失。参见[本次结果](VERIFICATION.md#beta-5-emulator-checks)。
-
-## 1.1.0 Beta 4　·　主场次和赛季选择
-
-构建 17 使用独立 Beta 包。在两台 1920 × 1080 电视模拟器回放后，实机由构建 16 原位升级。参见[实机复测](VERIFICATION.md#beta-4-tv-checks)、[模拟器记录](VERIFICATION.md#beta-4-emulator-checks)和[构建方法](DEVELOPMENT.md#android-tv-emulator)。
-
-1. 用 `editions` 回放本地 18:55 的摩德纳对巴勒莫，19:30 开赛，双方战绩分别为 12-3-3 和 12-5-1。中英双语、深浅色检查 `kickoff-*`。开赛时间下只显示一条状态。正常浏览和轮播的按钮中心在设计坐标 y=644，焦点框与战绩、下方比赛栏留出间隔。检查收藏、未收藏、看直播出现前后和弱动效。过点未确认仍要保留「原定」和「待确认」。
-2. 用 `editions` 的 `seasons-*` 比对普通字号与大字。再运行 `remote --route Steals`，从抢断榜按上、确认、右。焦点停在首个具体赛季，勾选仍为最新。向下五次进入第二页，按返回保留原榜和原赛季。菜单底边只保留选择、确认、返回。没有覆盖提示、占位空行或额外朗读。
-3. 用 `fixtures` 和桌面测试遍历 29 项赛事的 611 个具体届次及 29 个最新入口。按指标和场均、累计拆分，每种语言 2,420 组。检查标题、每项内容、页首与末页的朗读和焦点坐标。选择 1961/62 抢断榜后，仍要能按确认跳至 1973/74 并返回。淘汰赛制走对阵入口，网络失败能重试。
-4. 用 `remote --route awards` 检查「奖项一览」显示奖项和数量，返回后仍可进球员档案。另查仅有冠军的年份、球队沿革、同季队友、空白荣誉、切换直播线路。保留用户需要的比赛状态、数据空缺、取消、恢复和重试。
-5. `tools/identity_audit.py --static` 扫描中英文界面文案。将目录快照、核实进度、需联网等内部状态放在开发报告中。构建 16 的同一规则命中 21 个文件的 40 处代码文案，构建 17 命中 0 处。此处按文案位置计数，同一句话在多个界面共用时只计一次。
-
-**实机检查**　先核对电视安装文件与已测 APK 的摘要。系统无法直接截屏时，记录独立测试窗口所用的主程序、资源差异和按键来源。冷启动要分别检查首帧和队徽加载后的画面。先用固定时间核对赛前布局，再从联网首页进入同一场比赛，核对比分、双方队徽和返回位置。赛季选择要分别测试第二页直接返回、移回第一页后取消、选择另一年再打开和首次有统计年份的往返。接收中断时重跑缺失的路线，结束后复核临时包已移除。
-
-## 1.1.0 Beta 3　·　队徽、姓名与双语
-
-**电视修订版为构建 16。** 电视上的构建 15 通过了 21 条操作路线，逐张看图仍发现萨拉赫白底头像与白色利物浦队徽重叠。构建 16 将球队标志移到球员档案的球队信息行，比赛详情、发现页近期焦点、球员对比和观赛中心预览把队标放到头像外。看[实机记录](VERIFICATION.md#beta-3-tv-checks)时请区分原包核验、独立测试窗口及模拟器结果。
-
-1. 数据 → 英超 → 2024/25 → 赛季奖项 → 最佳球员。查看 Mohamed Salah 档案，切换俱乐部与国家队，再按返回回到原获奖行。深色下检查完整的白色队徽，浅色下检查红色版本。用有白底、透明、加载中和无照片的头像分别检查。
-2. 在比赛的球员对比、数据榜单的双人对比、发现的近期焦点和经典专题预览中，让两人分别带深浅不同的球队标志。检查紧邻的球员姓名、数据列、头像轮廓和队徽。切换主题前后都要核对完整图案。加载中的占位状态与最终图案分别记录。
-3. 桌面 `VisualUpgradeScenarios.portraitSpacing` 在中英文、深浅色、两档字号下记录头像、队标和文字的绘制范围。把旧位置放回测试时应能复现重叠。通过按键检查后仍要对照真实设备截图。
-
-本次对构建 16 的实机复测共覆盖 23 条不同路线、579 次输入、243 项状态检查。其中 8 次输入走电视遥控通道，其余由独立测试包交给前台页面。传输中断时重新跑记录不完整的路线，统计只计一次。原包另查版本、签名和安装文件哈希。实机检查以应用窗口为准，保留实体遥控延时、电视面板观感和长时间直播三项独立验收。
-
-### 最初的模拟器基线
-
-版本代码 15。按照[七项检查和缺口明细](IDENTITY_QA.md)核对赛季、图稿、主题、宽度、缩写、姓名和翻译。保留中英文、大字、减少动态效果、断网与恢复、按返回后重进的画面。检查安装包哈希与同次构建的测试程序。完整记录见[版本核验](VERIFICATION.md#110-beta3-local-checks)。
-
-1. `editions` 将同一场球从深色切到浅色再切回。比较 2015–16 火箭、勇士、开拓者和快船的队标区域。用 `crests` 检查全部资源和 NBA 年份映射。图版有星号的原件另配深色资源。
-2. 从英文盖帽榜观察森林狼的球队列。用场均和累计、普通与全屏、两种字号比较。用 2021–22 篮板榜复核球员 ID、重音符及数值是否同步变化。
-3. 从比赛进入观赛中心，查找、榜单、历年奖项、档案和收藏依次对照。留意同一动作的英文、赛事专用奖名和国家队旗。旧欧洲杯纯比分页应继续使用统一的文字布局。
-4. 重放历史目录后再联网拉取当期表格。冻结证据、即时接口和本地静态名称分开记录。缓存测试以实际收到结果的时间为基准，覆盖已离开页面的迟到回调。
-5. 后续修改要在以下 Beta 2 路线上追加 `fixtures`、`crests`、`editions`、`matrix`、`history`、`draws`、`outage`、`tables`，并核对新增的遥控器入口。
-
-## 1.1.0 Beta 2　·　四栏、队名与队标
-
-2026-12-27　·　两台专用 Android TV 模拟器，API 36，1920 × 1080。主包为 `tv.sportdeck.live.beta`，版本代码 14。[安装包校验记录](VERIFICATION.md#110-beta2-local-checks)与[遥控器入口](BETA_110.md#电视体验路线)可单独查阅。正式版仍为 1.0.1。
-
-### 这次复现了什么
-
-| 复测入口 | 失效原因 | 以后每次改动都要看的画面 |
-| --- | --- | --- |
-| 比赛 → 顶栏 → 观赛中心 | 保留两套栏目使用户在默认布局看不到四栏方案。部分动作提示和已有标题重复 | 默认启动和覆盖升级只出现比赛、发现、数据、关注。比赛按确认看主场次，按下看赛程。右移到观赛中心按钮，经过按钮时不跳页。打开六个工具后逐级返回。 |
-| 顶栏按上 → 查找 → 所有赛事 | 左侧统计文字和最后一行图标共用空间。外层顶栏仍可提供焦点矩形 | 按左、右的第一帧及停稳后各看一次。焦点只在当前行，返回准确回到原标签。计数独立占一行，图标不压字。覆盖 1、6、12、23、24、25、29、30、31、42、60 个图标。 |
-| 观赛中心 → 本场 → 比赛分析 | 数据源以小写英文连字符拼接赛季与联赛。原界面把内部字段当成了赛段 | 用原始英超、法乙、意乙字段和未知赛段做正反例。保留内部查询标识。中文、英文都看赛事名称和有效轮次，未知字段留空。保留比分、状态、选中列和唯一必要的反馈。 |
-| 数据 → NBA → 盖帽 → 场均／累计 | 球队列复用了允许换行的姓名排版，常规榜单还给球队预留的宽度偏小 | 小表和全屏、普通和大字都检查一行队名、队标与数值间隔、相邻行基线和末列。实测到 Joan Beringer 第六行的 Minnesota Timberwolves。数据会变化，长名样本也要固定测试。 |
-| 英文比赛卡片与对阵图 | ESPN 的短显示名不能当作统一的比赛代码 | 水晶宫保留 Crystal Palace、Palace、CRY 三档。中文保持水晶宫。使用同城球队、相同代码、首字母缩略、历史队名和曼城对水晶宫的极窄卡片同时检查双方。代码相同时不靠代码区分。 |
-| 2016 年季后赛快船与火箭 | 小尺寸白底缩略图从外缘去白时，封闭区域会留下白块，细线会断开。部分透明图稿的深色字样也会融入背景 | 对 400874342 和 400874357 两场比赛做离线比分头部回放，依次切深、浅、深。检查火箭字标和尾部、快船字母内外及开拓者斜框。比分头部使用已安装应用的图片加载器和 Android 画布。比对大小图及切回深色时的像素，另验洛杉矶场馆名称。此项不包含详情正文。 |
-
-### 本次结果和边界
-
-- **构建**　从源码归档和相同的外置素材重建，通过 39,840 项桌面场景、断言和遥控器转换。两个安装包解压后 515 个条目逐一相同。两台模拟器均核对安装后的 APK 摘要。辅助包退出后卸载，安装包不带测试数据。
-- **模拟器固定记录**　双语、明暗主题、大字、减少动效、长名、断网占位和返回。固定样本有 1,244 条绘制记录、49,157 个文本标签。控件遍历覆盖 29 项赛事、640 个赛季选项（含最新）、2,420 组赛季与指标、12,544 次方向输入、67 个主界面中的 1,076 次虚拟点击、28 个子界面中的 127 次点击及 1,484 次冠军档案往返。
-- **媒体**　497 个资源能解码。对 412 个基础条目按两种主题、两种尺寸绘制 1,648 个位置。85 个额外深色版本中含 68 个 NBA 和 17 个足球条目。逐年核对现有 30 支 NBA 球队沿革内的 1,687 个队季，共 3,374 次主题与资源匹配。原始图版保留供应商单独的深色文件，运行时还会按队标选图或对单色图反色。仅凭真机照片无法确认当时显示的文件或缓存来源。检查覆盖包内目录，不能据此保证所有外部图片、所有已解散球队或每个赛季都有官方深色矢量原稿。
-- **历史数据**　NBA 1984–2026、欧冠 2003–2026 和美洲杯 2021 的对阵快照通过，含 4,678 场欧冠比赛。排名回放覆盖 2,331 项固定查询，2,095 项有记录，共 16,451 页、119,289 行。另有 230 项空表、6 项不可用。这里记录解析结果，适用性和补数情况见[历史查询复核](#历史查询复核)。
-- **真实页面**　通过 39 条 Android Activity 遥控器路线，共 1,405 次按键。另测断网、离线经典赛、榜单失败与恢复，以及版本、更新入口和返回。
-- **当季排名**　以遥控器遍历 29 项赛事的 89 个查询、621 页、4,264 行。2027 亚洲杯与 2028 欧洲杯预选赛各有射手、助攻两张表返回空数据。该项核对空状态和返回路径。
-- **限制**　模拟器可验证排版、焦点、解码和交互。电视锐化、色域、观看距离、遥控器手感、硬件视频起播和音画同步未实测。桌面断言、虚拟点击、模拟器按键、数据查询、图像位置是不同口径，不合并计数。
-
-### 同类问题复测约定
-
-从照片中的比赛、榜单行或具体按键建最小样本。先定位共享绘制、选图、数据字段或焦点归属，再检查相邻入口和边界输入。保留能在旧逻辑失败的断言。核对模拟器安装包的摘要后走真实页面，检查第一帧、内容加载完成、主题切回及返回后的选中项。外部接口变化时另跑固定快照。中断的测试重新完成后再记入结果。完整命令和资料要求见[开发说明](DEVELOPMENT.md#android-tv-emulator)。
-
-
-## 1.1.0 Beta 1 本地体验回归
-
-2026-12-27 · Android TV API 36，1920 × 1080。[66 项对照与验收方法](BETA_110.md)保留原始用户故事，下面给出复测入口和结果。测试 APK 在同一台模拟器上串行运行，活动之间恢复偏好。测试截图仅作本地复核。状态机断言、Canvas 绘制记录和遥控器实际行走分开统计，不能相加当作人工测试次数。
-
-### 这一轮的结果
-
-| 检查 | 结果与口径 |
-| --- | --- |
-| 安装 | 主模拟器中正式 1.0.1 与 Beta 1.1.0-beta.1 并存。安装后回读 APK 摘要。另一个空白模拟器先安装 0.16.0-beta.12，再用同一 Beta 签名覆盖升级至代码 13，回读并冷启动。Beta 的更新入口只说明本地安装。系统按键复测首页控件间距、关于、更新和返回均通过。 |
-| 桌面和源码复建 | 35,433 项场景、断言与按键转换。解开源码包，带外置素材再构建，35,433 项再次通过。两个签名 APK 的 503 个 ZIP 条目按名称和解压后字节全部相同。容器摘要不同，以实际安装包为准。 |
-| Android 固定样本 | 902 条绘制记录，42,304 个文本标签，覆盖两种语言、明暗、长名、大字、减少动效、输入和返回。涵盖防剧透、回放、换人、转折点、跨赛季和关联等新增场景。 |
-| 控件和赛季 | 29 项赛事，含「最新」在内的 640 个选项，2,420 组赛季与指标，290,022 次控件观察。12,879 次方向输入，67 个界面上执行 1,123 次虚拟控件点击，另在 28 个子页面执行 128 次点击。1,484 次冠军与档案往返。合计 29,146 条绘制记录、1,121,703 个文本标签。断言包括焦点、裁剪栈、可见区和非空文字。 |
-| 真实 Activity | 38 条遥控器路线，1,364 次按键，123 次截图。另有 10 次按键验证主页断网、离线经典赛、榜单失败与恢复。检查 Beta 页面时使用虚拟按键和当前焦点，未触碰实体电视。 |
-| 历史淘汰赛 | Android 回放 NBA 1984–2026、欧冠 2003–2026、美洲杯 2021 样本，含 4,678 场欧冠比赛。年度为赛事数据标识。另在实际页面打开 NBA 2006、2007 和欧冠 2015、2016。 |
-| 历史排名 | 2,331 项固定查询，2,095 项有记录。逐个比对身份、赛季、行数与大小字号翻页，16,451 页，119,289 行，84,276 条绘制记录、8,071,666 个文本标签。解析层报告 230 项空结果和 6 项不可用。按收录规则复核，其中 140 项不适用，其余 90 项空结果和 6 项不可用均为足球助攻榜，合计 96 项。详见[逐年复核](#历史查询复核)。 |
-| 当季排名 | 模拟器对 29 项赛事发出 915 次按键，遍历 89 项查询、621 页、4,264 行。2028 欧洲杯预选赛和 2027 亚洲杯的射手榜、助攻榜共 4 项为空。详见下方历史查询的不同口径。 |
-| 网络抽查 | 直播赛程、榜单、历史赛季、档案、NBA 累计、对阵、观赛中心和经典赛 8 组探针都有通过记录。德甲图片与积分榜首次经代理发生握手中断，单独直连重跑通过。桌面榜单探针的 80 张有数据、4 张空表与 Android 统计口径不同。 |
-| 徽标和可读性 | 安装包内 485 个队徽资源逐个解码并检查非透明像素。资源含 260 个原生矢量、25 个 SVG 透明渲染和 200 个 PNG。对照 2011/12 东部榜的热火、公牛和 1994/95 热火等样本。桌面另用灰度画布重绘 124 张预览，抽查首页、阵型、积分榜和对阵，核对文字、方向与焦点。未把素材解码成功当作逐个设计的人眼验收。 |
-
-### 复测顺序
-
-使用[单独的模拟器](DEVELOPMENT.md#android-tv-emulator)与当前源码生成的同签名辅助包。先核对主包 ID、代码、摘要和测试目标。历史回放要在生成辅助包时提供本地排名与对阵快照。辅助包、图片、快照、签名和原始网络响应都留在发布目录以外。
-
-| 建议 | 先跑的固定检查 | 再用方向键验证 |
-| --- | --- | --- |
-| 01–12 | ViewerScenarios、HomeScenarios、CalendarScenarios、CutoffScenarios | home、games、hold、Evening。昨天与今天跨午夜，检查筛选、部分失败、改期、回到现在、翻页和同屏。 |
-| 13–18 | ArchiveSearchScenarios、SquadScenarios、ViewerScenarios | Search、Bobcats、roster。用球衣 0 号、队内重复号码、旧队名、同姓与公历年检查撤销和返回。 |
-| 19–24、51 | VideoScenarios、PlaybackScenarios、CutoffScenarios | Playback、outage。未揭晓时检查列表、详情、图表、提醒、旁场和朗读。返回后再揭晓。播放器切换以模拟数据测试，另留硬件验收。 |
-| 25–30 | MatchExtrasScenarios、SeasonScenarios | home、MatchPreview、center。有数据才生成摘要。检查同分、红牌、缺坐标、缺回合、错序与点球。 |
-| 31–41 | DataScenarios、ArchiveBetaScenarios、ArchiveHistoryScenarios | Compare、Early、Rebounds、NBA、UCL、Asian、EURO、CWC、Copa、ArchiveGoals。跨页、切换口径和换赛季后认球员 ID。核对首个有数据的赛季和空表出口。 |
-| 42–48 | AwardScenarios、HistoricalTeamScenarios、DirectoryRouteScenarios | ClubTitles、PlayerTitles、Night、Vintage、Joint、awards、second、James、Salah、Legends、Divisions。确认同队跨年、奖项与团队冠军分开、身份不明不乱跳。 |
-| 49–50、52–54 | InterestScenarios、StudioScenarios | following、Picks、Demo、discover。检查追踪到期、回顾、撤销、断点、演示退出和偏好还原。 |
-| 55–66 | ViewerScenarios、TabScenarios、MotionScenarios、CrestIndexScenarios | Compact、settings、directory、Speed，随后 matrix。切回六栏再跑快速导航，换语言和字号复查同一个任务。 |
-
-便于复跑的两组参数如下。每次把一行传给同一套模拟器测试。另跑独立的 fixtures、matrix、outage、draws、history、tables 及 Speed，保持同一模拟器串行。线上数据变动时记录当时的样本和异常，避免因重试成功丢掉首轮信息。
-
-~~~text
---suite remote --route home,settings,games,discover,directory,hold,following,center,Evening,Playback,Compact,Search,Picks,Demo,Compare
---suite remote --route Early,ArchiveGoals,ClubTitles,PlayerTitles,Night,Vintage,Joint,MatchPreview,Bobcats,awards,second,roster,James,Salah,Legends,Divisions,NBA,UCL,Asian,EURO,Rebounds,CWC,Copa
-~~~
-
-### 导航对照
-
-默认六栏，另提供四栏。固定路线从相同焦点出发，不计切换布局本身。进入直播两种都是 2 键，昨晚赛果为 11 和 10 键，下周赛程为 6 和 5 键。指定脚本都到达目标。脚本无法估计不同用户的误入率，据此保留两个入口方案。
-
-同一专用模拟器，连续 5 次右、5 次左，间隔 68 毫秒，共 6 轮，每次采样含 60 个方向键。核对 12 个终点和另一次快速确认。按键列是分发过程的第 95 百分位，帧列来自 Android FrameMetrics。两者均以毫秒计。后台计数只看榜单线程池完成的任务。首帧读取和指令发送前的硬件延迟不在这些指标内。
-
-| 版本与轮次 | 按键 P95 | 帧 P95 | 超过 16.67 毫秒 | 丢失回调 | 后台任务 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 1.0.1 · 1 | 14.283 | 34.551 | 150/155 | 0 | 3 |
-| 1.0.1 · 2 | 14.006 | 34.649 | 121/123 | 0 | 3 |
-| 1.0.1 · 3 | 13.878 | 52.164 | 137/152 | 0 | 1 |
-| 1.0.1 · 4 | 13.549 | 36.625 | 155/161 | 0 | 1 |
-| Beta 1 · 1 | 5.262 | 34.278 | 62/68 | 0 | 2 |
-| Beta 1 · 2 | 3.228 | 19.389 | 67/67 | 0 | 0 |
-| Beta 1 · 3 | 2.377 | 19.443 | 63/64 | 0 | 2 |
-
-降低快速经过时重复绘制和请求的开销后，仍有不少帧超过 16.67 毫秒。模拟器负载和每次采到的帧数不同，不能据此承诺实机固定帧率。
-
-### 发现问题后的同类排查
-
-- 延迟比分改用每一份回包的实际接收时间。覆盖昨天的 NBA、当前记分板、查询副本、晚到的赛前状态和同编号不同项目。防剧透同时检查交锋记录、动态、朗读与旁场。视频自带记分牌无法屏蔽。
-- 两次部分失败恰好互补时，重试合并已成功的日期。比赛状态新旧冲突时同时检查项目、赛事、场次与双方球队。切换赛事、切人、进入球员卡再返回时保留范围。
-- 对比区按相同口径逐行对齐。多页同屏返回顶栏后确认回到原场。「我错过了什么」放到关注首屏。快速切栏时暂缓无关屏幕的媒体请求与动效，按确认立即进入目标。
-- 首次联网遍历时，脚本把切换至累计等同于回到第一页。实际焦点随球员从场均第 97 名转到累计第 87 名。现在逐项核对同一球员 ID 和未入榜时的状态，再用「回到榜首」重新逐页检查。
-- 只有冠军的赛季不显示多余奖项类别。西乙样本暴露出脚本多按一次会跳过目标，改为依次断言年份、实际存在的类别、收录范围。退出测试先等 Activity 销毁及偏好写入完成，避免旧回调污染后一条路径。
-- 空白模拟器第一次查询不存在的 APK 路径会返回非零。新启动器先列出确实已安装的包，首次安装、已有版本升级、拒绝降级和回读摘要分开处理。
-- 实机还需复核实际观看距离、物理遥控器长按、真实播放首帧、弱网换源、长时间解码及音画同步。提醒只在应用内生效。历史和在线记录的缺项继续按下方逐年清单维护。
-
-## 1.0.1 体验回归
-
-先按实际入口复现问题，保存最小数据和失败条件。沿同一解析器、绘制组件、方向键处理和数据回调检查其他入口。修复后重跑原路径、同类样本和相反条件，再把新增检查记到这里。构建、桌面用例和独立数据核查可以并行。同一模拟器上的遥控器测试要串行，避免争抢焦点。测试包与安装包用相同源码生成，单独核验安装摘要。
-
-| 手动路径 | 检查要点 |
-| --- | --- |
-| 赛场切换三种布局，连按左右，再进入比赛详情 | NBA 小卡统一使用队名。两队单行等字号，区分曼联与曼城。主展示区和详情保留完整名称。中英文、深浅色、大字号、减少动效下复查数字列和焦点。 |
-| 比赛 → 英超 → 纽卡斯尔对曼城 → 阵型 | [比赛 401878732](https://www.espn.com/soccer/lineups/_/gameId/401878732) 的 4-1-4-1 和 4-2-3-1 各 11 人，人员不重复。按下切换全名，按确认选人，进入 Nico González，返回仍是该球员。交换客主输入顺序、赛前、进行中和完场都要测。缺首发或角色冲突时只显示可信名单。 |
-| 比赛和中心进入搜索，选中比赛、球队、球员 | 已加载的队徽没有额外圆底。断网保留缩写占位，重连后更新。按返回仍在原列表。 |
-| 数据 → NBA → 2011/12 → 热火、公牛、山猫 | 深色检查字标边缘，浅色检查原图。切到更早的热火和不同年代的山猫，确认不会跨年代复用。对照同一队在对阵图、榜单、档案中的图标。模拟摘要不匹配、离线和缓存回读。 |
-| 数据 → NBA → 1946/47、1949/50、1961/62、1973/74、1983/84 | 检查早期球队身份、1950 年三个分区、转队球员归属和西雅图。张伯伦 1961/62 场均 50.4 分、累计 4,029 分。未开统计的抢断和盖帽不能算零。旧赛季球队阵容不得退回现役名单。 |
-| 数据 → 欧冠 2011/12、世界杯 1990 和 1998、世俱杯 2007 | 梅西 14 球。世界杯助攻王分别是三人和六人并列，保留西德和捷克斯洛伐克。世俱杯没有小组赛时提示进入淘汰赛。 |
-| 数据 → 球队或球员 → 荣誉 | 在页签按确认切换按时间与按荣誉。下进入记录，确认展开某年或某奖，选年份跳转。公牛的六个冠军只算六次。来回切换保留较早的获奖年份。球员个人奖和球队奖分别计算。重复数据、延迟回调、没有年份的次数、跨世纪赛季和返回都要覆盖。 |
-| 赛季奖项 → 球员 → 球队 → 返回 | 对比已核准 ID、本地档案和教练记录。球员数据源与赛季索引中的同一奖项按赛季去重。历史射手记录不推算成金靴奖。 |
-
-### 遥控器分段复测
-
-先按上方操作表分别走通原问题。完整路径与定向复查都用 `--suite remote`。需要单独检查时加 `--route` 和下表中的值。每次使用独立截图目录。在宿主终端保持测试连接直至收到完整结果。若连接中断，先确认上一轮自动化已退出，保留错误日志，再分段复测。切勿以最后一张截图代替成功回执。
-
-| 路径值 | 检查目标 |
-| --- | --- |
-| `Early,ArchiveGoals,Joint` | 1962 NBA、2012 欧冠、1998 世界杯六名并列助攻王，打开本地档案并返回 |
-| `Night,Vintage,Bobcats` | 2012 热火和公牛、1995 热火、山猫队名和当季阵容 |
-| `ClubTitles,PlayerTitles` | 公牛和 LeBron James，等待补充来源完成，比较总数、展开、跳回原年、返回 |
-| `MatchPreview,center` | 搜索下的今晚比赛预览和中心六项操作。无比赛时保留完整赛程入口。按日期查询应跳转到比赛页，按名称查询留在搜索结果。 |
-
-### 当季联网复核
-
-本轮用模拟器实际遥控按键遍历 29 项赛事、89 个当季查询、621 页和 4,264 行。亚洲杯 2027 与欧洲杯预选赛 2028 的进球榜、助攻榜共 4 项返回空数据。它们与历史快照中的缺口分开计算。复查时记录当日上游返回，不把未开赛或尚无球员记录的榜单显示成所有人均为零。
-
-## 历史查询复核
-
-2026-12-27 的本地快照按「赛事 × 结束年 × 指标」计数，NBA 场均和累计分开。原有 1,858 项，加 43 个早期赛季的 473 项，共 2,331 项。2,095 项有可展示记录，共 119,289 行，包含同一人不同指标和只收录榜首的表。下表各组互斥。
-
-| 原始分组 | 数量 | 有有效记录 | 当届无该统计或阶段 | 仍待核实 |
-| --- | ---: | ---: | ---: | ---: |
-| 原有非全零表 | 1,549 | 1,549 | 0 | 0 |
-| 空表 | 165 | 113 | 19 | 33 |
-| 查询不可用 | 86 | 56 | 4 | 26 |
-| 额外识别的全零表 | 58 | 20 | 1 | 37 |
-| 新增 NBA | 473 | 357 | 116 | 0 |
-| 合计 | 2,331 | 2,095 | 140 | 96 |
-
-140 项包括 19 届无小组赛的世俱杯、5 届早于 FIFA 助攻记录的世界杯和 116 项当年未开统计的 NBA 指标。其余 96 项都是足球助攻榜，其中 90 项没有有效数据，5 项无法验证所属赛季或榜单，意乙 2011/12 的上游查询返回 HTTP 404。按[数据源和口径](SOURCES.md#previous-seasons)核对后再补录。下表使用赛季结束年。
-
-| 待核实的助攻榜 | 结束年 | 项数 |
-| --- | --- | ---: |
-| 美洲杯 | 2001、2007 | 2 |
-| 亚洲杯 | 2007、2011、2015 | 3 |
-| 德甲 | 2003–2005 | 3 |
-| 德乙 | 2007–2008、2013、2015 | 4 |
-| 世俱杯 | 2005–2006、2008、2014 | 4 |
-| 西班牙国王杯 | 2003–2014 | 12 |
-| 意大利杯 | 2003–2015 | 13 |
-| 法国杯 | 2003–2015 | 13 |
-| 英格兰联赛杯 | 2003 | 1 |
-| 英格兰足总杯 | 2005、2009 | 2 |
-| 西甲 | 2003–2004 | 2 |
-| 法甲 | 2003–2006 | 4 |
-| 法乙 | 2007–2008、2014–2015 | 4 |
-| 德国杯 | 2003–2008、2012、2018 | 8 |
-| 西乙 | 2007–2008、2010、2012–2017 | 9 |
-| 意甲 | 2003–2005 | 3 |
-| 意乙 | 2007–2009、2011–2015 | 8 |
-| 世预赛 · 欧洲 | 2010 | 1 |
-
-## 1.0.0 发布回归
-
-| 操作 | 通过条件 |
-| --- | --- |
-| 在专用电视模拟器从 0.15.0 原位升级 | 核对签名、包名、版本号和设备内 APK 摘要。打开更新与反馈并返回首页，保留原设置。 |
-| 依次选英冠、西乙、意乙、德乙、法乙，切换深浅主题 | 无赛程时仍有联赛图标。核对浅色、深色、缺图、错图和旧缓存。服务端替换图案后不能再套用旧配色。 |
-| 英超 2024/25 最佳球员 → Salah，英冠 2024/25 → Hamer | 进入本人、获奖球队和对应赛季，查看俱乐部与国家队后返回原行。教练保留同奖名单。 |
-| 西甲 1999/00 皮奇奇 → Salva → 俱乐部 | 本地卡片可打开球队并原路返回。无在线 ID 时不请求同名球员或照片。 |
-| NBA 2012/13 MVP → James | 按时间倒序，克利夫兰两次效力分开。队徽、队名和年份各自有空间，最早一段可达。 |
-| 交叉检查中英文、两种主题、减少动效、长名字、断网和返回 | 档案中两列独立翻页，焦点唯一且在屏幕内。全量核对每条获奖记录，分清在线档案、历史资料与历届得主。 |
-| 正式发布后再次检查 | 从旧版验证可发现更新和下载摘要，再从新版确认已是最新。记录延迟的缓存节点，区分模拟器和电视实测。 |
-
-回归时用 `python3 tools/emulator_suite.py --build <外部临时目录>/qa.apk`，再用 `--run`、`--serial` 和 `--suite` 分别执行 `fixtures`、`matrix`、`remote`、`outage`。遥控器路径可按 `--route second,Divisions,Salah,James,Legends` 复现。截图和临时安装包不入库。
-
-[版本实测记录](VERIFICATION.md) · [遥控器操作](REMOTE.md) · [模拟器环境](DEVELOPMENT.md#android-tv-emulator) · [测试版体验路线](BETA.md)
-
-每次改动先在专用 Android TV 模拟器走通，再按风险决定哪些项目需要真机。测试时记下版本、语言、主题、动画、分辨率、数据时间和复现路径。把「能选中」「有数据」「数据正确」「画面合适」分开判断。
-
-## Beta 11 回归补充
-
-- 首页先记下比赛状态、是否有可用线路和等待时间。从确认播放单独计时到首帧，再以首帧后 800 毫秒的媒体时钟为起点记录进度。切线后再测 60 秒。无可用入口和播放器起播失败要分开记录。
-- 退出视频后立即往返六个顶栏三次，每次按键间隔 88 毫秒。再测一次热机往返。记录顺序、帧数、p95、最大值和超过 33.3 毫秒的帧数。如果本轮先测顶栏再测视频，应保留顺序说明，避免把它和刚退出视频时的负载直接比较。
-- 复查首页跨日、重试、当前比赛优先和未过期的其他联赛。长按时检查落点，松开后检查图像恢复及返回焦点。[Beta 11 测试结果](VERIFICATION.md#beta-11)
-
-## Beta 10 增量回归
-
-| 路径 | 预期结果 |
-| --- | --- |
-| 数据 → NBA 2023/24 → 赛季奖项 | 冠军凯尔特人，常规赛 MVP Nikola Jokić。点开档案再返回保持选中。筛选最佳阵容后左右换季，返回不改原榜单年份。 |
-| 历届冠军 | 在奖项首行按上到年份，向右选历届冠军。逐届点开球队，核对赛事、球队 ID 和阵容年份。 |
-| 球队与阵容 | 从球队名录、榜单和冠军进入，概览按左看当年阵容。2011/12 山猫有 Kemba Walker，2015/16 莱斯特城有 Jamie Vardy。错年、空名单和迟到结果不得混入现役名单。 |
-| 五个次级联赛 | 核对每项联赛的积分、进球、助攻和历史选季，英冠 2024/25 冠军为利兹联。检查首页筛选器最后一行和清空撤销。 |
-| 控件矩阵 | 运行 fixtures、matrix、outage 和 remote。新路线标识为 awards、second、roster、Bobcats、hold。现有 NBA 和 UCL 路线仍需检查从奖项返回对阵图。 |
-| 实体电视 | 首帧回调和持续播放分开量。每 800 毫秒读一次起播和切线后的媒体时钟，排除初始时间戳跳变。记录暂停、继续、切线、返回后恢复直播入口。分别测退出直播后与热机时的顶栏往返，列出 p95、最大值和超过 33.3 毫秒帧数。 |
-
-[Beta 10 测试结果](VERIFICATION.md#beta-10)
-
-## Beta 9 覆盖记录
-
-2026-12-26，在 API 36 电视模拟器上由 Beta 8 原位升级。下方的清单供后续版本使用，每项都需要重新确认。本轮的执行范围和缺口单独记录，详见[版本实测记录](VERIFICATION.md#beta-9)。
-
-| 项目 | 本轮证据 | 不能据此判断的内容 |
-| --- | --- | --- |
-| 安装与启动 | 核对安装后的包、版本和摘要。覆盖升级后检查首页、关于、返回、测试版更新通道隔离。桌面和源码包独立构建均通过 16,349 项检查 | 本轮未测正式版更新和签名替换。另有[实体电视安装和测试记录](VERIFICATION.md#beta-9-on-the-physical-tv) |
-| 操作 | 12 种应用按键、10 种主页面、12,493 次固定种子按键。对 59 个起始画面模拟 886 次焦点回调、确认或返回。逐个打开 1,382 条冠军记录并返回原行 | 模拟回调验证控件动作，按键注入验证实际窗口。遥控器的物理键值和连发节奏另测 |
-| 二级页面 | 随机路径经过 25 种 Studio 子页面中的 14 种。另用样本逐种检查全部 25 种子页面的双语显示、移动与返回，并模拟点击 112 次 | 样本可直接设置起始页面。尚未从每个可能的上级入口抵达这些页面，也未穷举所有按键顺序 |
-| 最新榜单 | 遥控逐页浏览 24 项赛事的 74 张榜单，含 NBA 五项累计，共 536 页、3,662 行。亚洲杯 2027 与欧预赛 2028 的射手和助攻共 4 张空榜 | 数据持续变动，尚未逐个打开榜上所有人的档案。最新赛事可能没有开赛 |
-| 应用操作 | 真机补测前通过 14 条路线、508 次按键、62 张截图。增加长按与山猫用例后，重新跑通 16 条路线、665 次按下、65 张模拟器截图。包括 16 页关于内容、30 场经典比赛无重复、组合筛选和档案返回 | 这些路线检查动作后的目标与焦点。每次按键后的动画和加载中的画面没有逐帧人工复核 |
-| 画面 | Android 重放共享样本，解码 446 个内置图形。检查中英文、深浅主题、字号、减少动画及实际窗口截图 | 离屏检查能发现丢行、焦点与边界异常。远距离可读性、电视亮度及每张网络图片仍需人工观察 |
-| 历史榜单 | 24 项赛事，1,537 项查询，1,321 项有数据，含 NBA 全部 418 项。普通字号共 10,829 页。77,643 行在模拟器上分别按中文深色普通字号、英文浅色大字号逐页绘制 | 153 项为空，包括世俱杯 19 届无小组积分、足球射手和助攻各 67 项空表。另有 57 项赛季无法核验、3 项返回年份不符、3 项返回 404。未对每个数值独立求证 |
-| 对阵与冠军 | 同批比分在桌面与 Android 重建 43 届 NBA 季后赛、24 届欧冠和 2021 年美洲杯。核对晋级和冠军，抽查早期对阵、系列赛、旧队徽 | 欧冠共读取 4,678 场，包含资格赛及小组赛。其他杯赛只抽样 |
-| 直播 | 升级前在模拟器里通过播放器状态核对两路信号、切换、暂停和继续、旁场比分及返回。Beta 9 重放播放器固定样本 | 受保护的画面不截图。状态和分辨率不代表画质、连续播放体验或音画同步 |
-| 数据故障 | 在测试进程内阻断赛事接口，检查错误提示、本地经典、按确认重试、恢复原榜单 | 其他主机仍可访问。长时间断网、路由器切换和电视待机重连需另测 |
-
-以上是本轮实测范围。下方未勾选的项目是供下一轮重复使用的检查模板。
-
-本地体验包中可打开 `SportDeck-0.16.0-beta.9-体验导览.html` 按赛事、年份和结果筛选历史查询。明细另存为 `SportDeck-Beta9-历史榜单核验.tsv`。截图和原始响应不放入源码包。
-
-## Beta 9 真机补测
-
-2026-12-26，TCL Q9L Pro，Android 14，应用窗口 1920 × 1080，60 Hz。电视从 Beta 7 升级到 Beta 9（9），正式版保留在 0.15.0（45）。电视系统能回报安装版本，无法回读 Beta 窗口。为此另装一次性 SportDeck Live Test，逐字节比对主程序和 458 个资源文件。该包单独保存偏好和缓存，不用于验证 Beta 7 的旧设置是否保留。测试结束后已关闭接收器，并根据电视回报确认临时包已移除。
-
-| 项目 | 这次观察到的结果 |
-| --- | --- |
-| 遥控输入 | 用 TCL 网络遥控发送上、右、左、下，逐次确认焦点从首页进入导航、切到比赛、回到首页再回到内容。另在应用窗口内发送 720 次按下及连发事件，17 组完成，210 项断言及等待条件通过，保留 65 个不同名称的窗口截图。 |
-| 连续移动 | 两轮各横跨六个页签往返 3 次，NBA 榜单上下各移动 10 行往返 4 次，再翻页。两轮切页共 412 帧，其中 10 帧超过 33.3 毫秒。榜单共 780 帧，没有超过 33.3 毫秒的帧。[具体采样](VERIFICATION.md#beta-9-on-the-physical-tv)仅反映应用窗口。 |
-| 比赛和数据 | 三种首页、五个详情页签、跨周和日期选择、球队阵容和球员筛选、山猫旧标与档案、两届早期 NBA 对阵、两届欧冠对阵、2021 美洲杯、2023 世俱杯和 NBA 篮板场均与累计。 |
-| 发现和设置 | 30 个不同的经典比赛、关联条目、关注和中心工具、16 页关于、英文浅色大字号、中文深色。重建页面后语言与主题保持。部分截图拍摄时头像、队徽或球员资料还在加载。 |
-| 直播 | 热刺对伯恩茅斯返回 4 路信号，实播 2 路。首帧约 1.03 秒，比分条、旁场、暂停、继续和返回同场通过。1080p 切至 720p 约 1.47 秒。切换后每 5 秒记录一次，13 次播放进度均向前。首路开始 5.5 秒进度只增加 0.78 秒，需要复测起播缓冲。 |
-| 边界 | 返回时比分已过期，4.5 秒后仍显示「待更新」，当时焦点在「比赛详情」。之后比分恢复，未在真机持续观察焦点。尚需核对实体遥控器连发、面板裁切、声音与画面同步、整场稳定性和待机唤醒。 |
-
-另在专用模拟器上直接启动已安装的 Beta 9，进入同场直播并停留超过 80 秒。返回后未再发键，第 3 秒「看直播」仍未出现，焦点在「比赛详情」。第 7 秒「看直播」重新出现并自动获得焦点。两个时间点来自窗口采样，不代表固定等待时间。
-
-本地文件 `dist/beta/SportDeck-0.16.0-beta.9-真机实测.html` 可分组浏览本次电视窗口画面、用例和帧耗时。该报告只在本地保存，不随源码包分发。
-
-### 后续复测方法
-
-1. 区分版本回读、启动请求、应用内按键、网络遥控、实体按键。先验证目标包、版本和焦点，再发键。离开应用就停止。播放窗口接管焦点后，检查目标窗口，不能继续要求旧窗口收到松键。首轮脚本因此中断，未计入上述结果。
-2. 长按时沿用同一个按下时间，递增重复次数，最后只松开一次。以榜单绝对位置和球队 ID 校验往返。普通字号第一页有 8 行，下移 10 次应落在第二页第三行。切换字号后应按实际页长校验。
-3. 帧计时只在窗口可见时注册，暂停时移除监听。分开记录首次和重复操作、样本量、中位数、95 分位、最大值和丢失的回调。不要把截图压缩、等待网络或整段空闲算进按键耗时。
-4. 比分更新期间允许直播入口短暂消失。先确认比赛 ID 和数据新鲜度，再看入口和焦点。无可用信号时记为未测。首帧之后仍要检查时间轴，分别记录缓冲、手动暂停、切源失败回退和播放结束。播放器只检查状态，不采集视频或信号地址。
-5. 临时包与用户版本分开。结束后停用回传、核对临时包移除结果并复读正式版与 Beta 的版本。实机结果不代替模拟器全量回放，模拟器脚本仍只允许在专用 AVD 执行。
-
-## 一次回归要回答什么
-
-| 层次 | 能回答的问题 | 仍须留意 |
-| --- | --- | --- |
-| 桌面固定样本 | 同一组输入是否稳定返回正确的赛季、比分、表格和焦点，旧请求能否覆盖新页面 | Android 的字体、JSON 实现和播放器可能不同 |
-| 模拟器固定样本 | 安装包里的解析器、Android 字体、Canvas、裁剪和内置图标能否处理同一批边界条件 | 离屏绘制不会经过窗口合成和真实的网络图片加载 |
-| 模拟器应用操作 | 启动、按键、键盘、回退、缓存、升级、动态数据及播放状态是否连贯 | 要同时看图、读控件和验证跳转后的对象。按键被接收本身不足以判定成功 |
-| 实体电视 | 遥控器键值与重复速度、过扫描、电视画质模式、实际解码、声音及长时间稳定性 | 型号、系统版本、网络、音响和节能设置均会影响结果 |
-
-## 每个版本都要做
-
-- [ ] 先确认目标为专用空白 AVD，包名为 `tv.sportdeck.live.beta`，核对 APK、版本号和签名。首次安装、同签名覆盖、冷启动、回到桌面再恢复各一次。保留关注、首页布局、语言和主题。检查正式版包及更新通道仍独立。
-- [ ] 逐项移动焦点、确认、取消、返回，再进入。检查每个可操作控件的焦点框、选中态、文字、图标和读屏名称。第一行、最后一行、跨页、头尾边界、按住方向键、快速连续换页和重复确认都要试。返回应回到原对象、年份和行。
-- [ ] 首页三种布局都要走。试轮播暂停、恢复、智能导播、编辑同屏、固定场次、换主场、移除、筛选赛事、全部取消、撤销、空首页和恢复。收藏后在关注页及重启后核对。
-- [ ] 「比赛」从顶栏分别按下和确认。试本周、前后周、跨月、跨年、闰日、整月、单日、按赛事过滤和日期搜索。检查未开赛、比赛中、中场、完场、延期、取消、加时、点球和两回合。历史日期与回放不得改写直播页。
-- [ ] 篮球和足球各找一场，验证五个详情页、节次或半场、阵容及替补、球员对比、技术统计、比分变化、射门或投篮图。核对主客场、客队在前的响应、相同 ID 的跨赛事比赛、迟到数据、无事件和无球员记录。
-- [ ] 「发现」遍历一轮经典比赛，确认同轮无重复。试左右、频道键、换一批、运动筛选、关联比赛和近期焦点。分别从双方球队和球员进入档案并返回。关注或取消关注后核对关联内容。
-- [ ] 「数据」从顶栏到搜索、赛事栏、球队、球员、赛季、按日期、对阵和冠军。检查每项赛事可用的指标、分区或小组、全屏、跨页、邻队与返回。NBA 五项分别切场均和累计，累计使用原始计数。选中一个年份切换指标应保持年份。
-- [ ] 队伍目录试单队、所有队、切换球队和阵容。球员目录试姓氏、位置、两种筛选同时生效、无匹配、加载更多和重试。断言弹窗项目及筛选结果。试上榜和未上榜球员，球员名保留拉丁拼写。查球队档案、球员生涯、赛季记录和荣誉，区分个人奖项和球队冠军。
-- [ ] 搜索试中文赛事、英文队名、年份、日期、同名球员和无结果。用系统键盘完成输入、取消和重进。选中结果后核对运动、球队和球员 ID，确认跨队与改名历史。不要把同名当作同人。
-- [ ] 对阵图试上一季、下一季、年度选择、轮次、完整赛季、系列赛和单场详情。抽查 NBA 1984、2006、2007、2020、2021 及最近完成赛季，欧冠 2015/16、改制前后和资格赛。检查 2021 美洲杯从积分到对阵、射手与助攻，核对 2020 数据编号对应 2021 年比赛。核对晋级关系、种子、胜场、冠军、两回合及无淘汰赛的展示。部分返回和不完整的图要能重试。
-- [ ] 「关注」试空列表、管理关注、动态、已读、多页、上下移动、取消关注。「中心」逐一进入搜索、管理关注、编辑同屏、赛场动态、智能导播、平行比赛日和当前比赛分析。回放试 2 至 4 场、播放、暂停、重置、拖进度和退出。
-- [ ] 设置逐项走语言、系统与深浅主题、三档视觉效果、系统关闭动画、字号、图片缓存、直播规则和关于页的全部主题与分页。清理、重置、安装和更新流程分别验证取消分支。真正清空数据或安装更新只在一次性环境和专用测试包执行。
-- [ ] 缺网、超时、空表、缓存命中、过期、切换过程中到达的旧响应、断网后恢复分别验证。区分成功空榜、未核实的数据和网络失败。不能自动把其他赛季的内容当作当季。
-- [ ] 直播入口未出现、发现中、可用、来源失效分别验证。实际可播放时检查首帧、分辨率、切源、失败回退、暂停、继续、比分、旁场、返回和音频焦点。安全播放窗口的黑色截图不能作为播放结果，记录状态文字与分辨率。不要关闭窗口保护。
-- [ ] 中文和英文、深色和浅色、普通与大字、减少动态效果至少交叉走一轮。对长人名、长队名、缺失头像、旧队名和队徽、深浅模式来回切换、首末页、720p 和 1080p 留样。重点核对焦点遮挡、行距、切边、重叠、截图仍在加载、白底和跨赛季串图。队徽能解码不代表缩小后依然清晰。
-
-## 运行方法
-
-准备 [SDK、桌面 JSON 依赖和私有 Beta 签名环境](DEVELOPMENT.md)。选用 API 29 或更高的独立 Android TV 模拟器，推荐 API 36。先启动 AVD，设置 `ANDROID_SERIAL` 指向该模拟器。不要把试运行指向家庭电视。测试签名、缓存、屏幕截图和临时包放在源码包之外。
+Follow [development setup](DEVELOPMENT.md#android-tv-emulator) for SDK, JSON dependencies and signing. Start a dedicated API 29+ Android TV AVD, preferably API 36. Set `ANDROID_SERIAL` to that emulator, `APK` to the signed build matching the checkout and `QA` to a fresh private output directory. Keep signing files, caches, screenshots, responses and test packages outside the source tree. Never point the emulator scripts at a household TV.
 
 ```sh
 python3 tools/harness.py check
@@ -359,33 +18,136 @@ do
 done
 ```
 
-`APK` 指向含私有队徽包的 Beta，`QA` 是新建的私有输出目录。默认使用本地 adb，WSL 使用 Windows 端 adb 时通过 `--adb` 指定包装器，加 `--windows-adb` 转换安装路径。测试 APK 和 Beta 需同签名。脚本会核对模拟器、Leanback 和 Beta 版本，运行结束后卸载测试包。测试会重启活动，正常结束后恢复观众偏好。网络缓存和运行时间可能变化。异常中止后先核对 AVD 中的偏好与残留测试包。
+Use the same signing key for the test APK and target app. The scripts check the emulator, Leanback and the configured package and version. For Beta-specific checks use the private build with bundled crests. For Windows adb from WSL, pass a wrapper with `--adb` and add `--windows-adb` for path conversion. On normal exit the tests restore viewer preferences and remove the test APK. Network caches and runtime counters may change.
 
-| 分组 | 方法 | 通过条件 |
-| --- | --- | --- |
-| `fixtures` | 在 Android 进程内重放共享样本，包括比赛、历史数据和直播故障 | 每组至少有一个断言，任一异常都失败 |
-| `matrix` | 枚举本地赛季、指标、冠军、图标，走虚拟点击与固定种子的按键路径 | 查询、焦点、裁剪和身份一致，档案能返回 |
-| `outage` | 只让测试进程请求赛事接口时抛出连接异常，再恢复原有连接设置 | 本地经典可读，原榜单无过期行，提示重试，按确认后相同赛事重新加载 |
-| `remote` | 用 Android KeyEvent 进入真实 Activity，读取主线程上的选中对象，按需保留截图 | 逐步检查预期页面、指标、弹窗内容及返回位置。传入 `--route directory,Rebounds` 可单独复跑 |
-| `tables` | 遥控切换当前各项赛事及指标，逐页翻阅，包括 NBA 累计 | 校验赛事与指标，每页可进入，每行具备关联对象。单列空榜 |
-| `history` | 比较桌面和 Android 的历史查询结果，按普通中文深色和大字英文浅色绘制每页 | 两端行数一致，选择、翻页、字号切换没有丢行，失败时可重试 |
-| `draws` | 在 Android 上用同一批公开比分重建 NBA、欧冠和 2021 美洲杯对阵 | NBA 逐季核对场数、系列赛、晋级和冠军。欧冠核对届次、决赛及冠军。美洲杯核对延期届次及 28 场比赛 |
+If the host connection drops, mark the route incomplete. Wait for instrumentation to exit, inspect preferences and remove only the temporary `tv.sportdeck.emulator` package if necessary. Repeat the interrupted group. Preserve both attempts, including query parameters and the first timeout screenshot.
 
-要复跑某一条实际窗口路径，给 `--suite remote` 加 `--route`。参数区分大小写，可以用英文逗号分开。无筛选时执行全部路径。
-
-| 参数 | 覆盖内容 |
+| Suite | Evidence and pass criteria |
 | --- | --- |
-| `home,settings,games,discover` | 三种布局、赛事筛选、五个详情页、设置及关于、跨周与日期、30 场本地经典、关联推荐 |
-| `directory,following,center` | 球队和球员目录、双重筛选、关注、提醒、同屏、回放、比赛中心 |
-| `hold,Bobcats` | 六页签长按往返、2011/12 分区榜单跨页连发、按球队 ID 核对夏洛特山猫中英文名称、徽标年份、阵容和返回位置 |
-| `NBA,UCL,Rebounds` | 两项赛事的历届冠军、对阵图和系列赛，2021/22 篮板榜场均与累计 |
-| `Asian,EURO,CWC,Copa` | 2023 亚洲杯、2024 欧预赛空榜、2023 世俱杯转对阵、2021 美洲杯积分和对阵及两种球员榜 |
+| `fixtures` | Replay match, archive and playback failures inside Android. Require an assertion in every group and no exceptions. |
+| `matrix` | Enumerate seasons, metrics, champions and assets. Check seeded navigation, virtual clicks, identity, clipping, focus and profile returns. |
+| `outage` | Interrupt competition requests in the test process. Check offline classics, stale rows, retry messaging and reload of the same competition after recovery. |
+| `remote` | Send Android KeyEvents to the Activity. Verify selected objects on the main thread, page, metric, dialog contents, accessible labels and return positions. |
+| `tables` | Browse each current competition and metric, including NBA totals. Verify every page and linked row. Record empty tables separately. |
+| `history` | Compare desktop and Android query results. Render each page in Chinese/dark/normal and English/light/large. Check counts, selection, pagination and retry. |
+| `draws` | Rebuild brackets from matching snapshots. Check NBA match and series counts, progression and champions, Champions League editions, finals and winners, and all 28 matches of the postponed 2021 Copa América. |
 
-若测试控制连接中断，即使应用还在运行也不能计为通过。先等本轮测试进程退出，检查模拟器、偏好和残留的 `tv.sportdeck.emulator` 测试包。只移除该临时包，保留 Beta，重跑中断的分组。接口超时时保存首次画面和查询条件，按原路径复测并保留两次结果。
+Append `--route` to `--suite remote` for a case-sensitive, comma-separated subset. Omit the filter for all standard routes. Run each of `Speed`, `SpeedLess`, `Handoff` and `HandoffLess` alone with its exact filter. These two groups cover the original [1.1.0 scenarios](BETA.md#viewer-beta). Run newer routes below separately for targeted checks.
 
-### 历史数据回放
+```text
+--suite remote --route home,settings,games,discover,directory,hold,following,center,Evening,Playback,Compact,Search,Picks,Demo,Compare
+--suite remote --route Early,ArchiveGoals,ClubTitles,PlayerTitles,Night,Vintage,Joint,MatchPreview,Bobcats,awards,second,roster,James,Salah,Legends,Divisions,NBA,UCL,Asian,EURO,Rebounds,CWC,Copa
+```
 
-只有需要重新审查历史数据时才联网采集。一次完整采集涉及大量公开响应。工具按请求地址复用缓存、限速并在服务拒绝时停止。检查空表和拒绝项明细，超时后可用同一个目录补齐，刷新数据应创建新的目录。缓存、原始返回和带响应的临时测试包仅供本地验证。
+## Interface regression
+
+Run `fixtures` and `editions` first. For `editions`, build instrumentation with [archive snapshots](#archive-replay) covering April 2016 draws and 2026/27 NBA steals. Compare both languages and themes, normal and large text and reduced motion. Only one control should have focus. Selected tabs retain a short underline. Check the first and settled frames, held keys, immediate activation and Back. Record original system animation scales before disabling them and restore and verify them after testing. See [preview results](VERIFICATION.md#113-private-builds).
+
+### Navigation and recovery
+
+1. **Search** — Run `SearchButton,Shortcuts,Focus`. From the main game press Up, then Left through Filter, Layout and the magnifying glass. Check a single focus ring, no caption or up arrow, and the left boundary. Select opens Search. Back returns to the icon, then Games. On Following, Layout and Filter disappear and Search stays beside the logo. Compare its Android bounds across tabs. On the English light schedule with reduced motion, inspect the accessible name and activate the node. Return through Layout and Filter to Games with the schedule intact. Compare `search-following`, `search-button`, `search-open` and `search-schedule-en`. Repeat with system animations off. Run `home,Compact,settings` for controls and help.
+2. **Games** — From the main game press Up to Games. Verify that no shortcut row appears below it. Press Up for Search, Back, Down for Schedule, Up for Games and Select to reopen the main game. Move through the four tabs to the center button without opening a page in transit. In Search, inspect the first and settled frames of the competition grid. Check independent count text and a single active row with 1, 6, 12, 23, 24, 25, 29, 30, 31, 42 and 60 icons.
+3. **Following** — Run `EmptyFollowing,following,center` and repeat `EmptyFollowing` with system animations off. From the main game press Up and Right three times. One Select opens Search on an empty list. Back restores the tab. Activate the accessible search action directly and check return focus. Use `InterestScenarios` in both languages. With follows but no matching games, open management. With games, enter the original list. Down still reaches shortcuts. Recheck the match count after midnight or feed updates.
+4. **Rosters** — Run `Search,settings` and the `outage` suite. Check jersey filters, English rankings, offline feedback and manual retry. Cover interruption, retry limits, team changes and current NBA fallback in `SquadScenarios`. Keep the team visible and roster empty on failure. Select the player column after recovery and verify each team ID. Historical rosters must never fall back to current players.
+5. **Focus** — In `Focus`, traverse Games to Settings and back. Verify a centered ring 12 design pixels wider and taller than its control. Open Settings mid-traversal, repeat between first and last rows, return to the gear and reverse direction before immediately opening the main game. Inspect `bar-settings`, `bar-games`, `bar-about` and `bar-home` for residual outlines. Repeat with system animations disabled.
+
+### Comparisons and charts
+
+- Run `Pair,PairLarge,Compare`. On the 2011/12 NBA scoring list, check the two Right steps from a name and one from a team cell. Enter comparison, press Back and verify the original team cell. Select the first player, open the full list, change pages and wait ten seconds. The name, second-player prompt and focused announcement must persist.
+- Return to the team column and verify both names before comparing with Kevin Durant. Clear Durant while focused on Kobe Bryant. Stay on Bryant's row. Collapsed filters retain season and average/total mode. Back reopens the filter. Select two players, verify the prompt clears, open a season profile and return to the same row. Check Left in both text sizes.
+- Activate the comparison entry through the Android accessibility tree. Verify names, rank, mode, row after paging, clear target and Back. The 2011/12 comparison exposes raw scoring averages 28.0 and 27.9, a 0.1 point difference, 2.6 rebound difference and 1.1 assist difference in the opposite direction. Log nodes, focus events, synthesis and audible TalkBack checks separately.
+- On the 2021 Premier League scoring list, check source notes and the comparison button in both languages and list sizes. Move between names and teams. Keep headings clear and the accessibility bounds aligned. Replay historical tables including other notes and empty states.
+- Compare `design-*-lead`, `shots` and `filter`. The NBA away team appears left. Match orange and blue to scoreboard positions and switch colors at zero. Check the counts for made shots (dots) and misses (crosses) after each filter change. Empty filters clear the legend. Both teams made 43 shots and Atlanta attempted eight more than Denver. Suppress full-game conclusions for filtered, late or inconsistent stats. Check comparison columns and the football `possession` bar.
+- Inspect `baseline`, `goal`, `correction`, `close` and `stale`. Check net clearance, correction visibility at two seconds and expiry. Use `extra`, `overtime`, `pens` and `protected` for extra time, overtime, shootouts and hidden scores. Compare `transition` tab markers at 0, 90 and 180 ms. Repeat shortcuts and comparisons with system animations off.
+
+### Motion and venue images
+
+- Run `Speed`, `SpeedLess` and `Speed` with system animations off separately. Collect at least three runs per mode. Record opening game, effective animation state, lost callbacks, key dispatch and total frame p95. Each run has six round trips of five inputs per direction, 68 ms apart. Verify all landings, final focus and immediate Select. Compare median run p95 by mode and list frames over 16.67 ms. Dispatch excludes display latency.
+- Record `Handoff`, `HandoffLess` and `Handoff` with system animations off in separate runs. Stop on Data, second-row Following actions and Settings. Reverse direction and select immediately. Deliver a late photo for the same game. Only the background fades in normal mode. The other modes switch immediately. Inspect foreground footage for residual offsets and outlines.
+- Run `--suite arenas --screens "$QA/arenas"`. Check the 08:30 Toronto fixture with the illustration first, then the real arena in Chinese/dark and English/light on the main game and in the center. Simulate Q4 at 02:14, away 105 and home 103. Check rotation, court texture and both stands. Times and scores are synthetic. Run `Chase` for Houston at Golden State. On a 1920 × 1080 AVD verify a 1920 × 816 bitmap and drawing layer in `chase-dark` and `chase-light`.
+- Use separate instrumentation builds. The normal build runs `--suite venue-sources` against 94 digests. A private Beta built with venue assets checks three bundled photos and fetches 91 directly, bypassing disk cache. Check credits and Back in both languages. Build the gallery with `--build "$QA/gallery.apk" --venues "$QA/originals"` using digest-named originals. Run `--suite venues --screens "$QA/venues"` on that build.
+- Inspect six contact sheets left to right, top to bottom in [catalog order](../core/src/main/java/tv/sportdeck/VenuePhoto.java). Match each interior to its venue and original image. Verify decoded dimensions, court proportions, stands and panorama aspect ratios. Keep 92 full-width photos and two edge crops. Small clocks are acceptable. Avoid heavy cropping, black patches and blur. Reject wrong files and review changed originals.
+
+### Profiles, honors and season menus
+
+- Run `Pedri,PedriZh,Jordan,JordanZh,Hornets,HornetsZh`. Check the last national-team row against club stats and keep combined seasons separate from individual clubs. Verify thumbnails, category placeholders, expanded images and Back. Check starts, substitute appearances, goals, assists and shots separately. Use fixtures for zero to four career entries, outfield players, goalkeepers and basketball. Preserve nulls, incomplete parentheses and historical seasons.
+- Run `awards,ClubTitles,PlayerTitles,Jordan,JordanZh,Salah`. Compare team and individual honors, historical and current trophies, and grouped and chronological totals. Use category icons for unavailable images and check the [award inventory](PRIZES.md). Jordan's 1984/85 Rookie of the Year route had 43 honors including six college awards. Check ten All-NBA First Team years (1987–1993, 1996–1998), nine defensive selections, scroll to 1987 and jump back to 1997. Back twice restores the starting award. Verify changed live totals against individual records.
+- Test hyphens, ordinals, split years, count-only entries, reordered and duplicate payloads across three sources. Recheck NBA awards by player ID with spelling variants. Keep same-name players and team titles separate. Historical scoring leaders alone do not establish a Golden Boot.
+- Open Salah from 2024/25 Premier League awards. Switch club and national team and return to the award. Check white and red Liverpool crests with opaque, transparent, pending and missing portraits. Repeat on comparisons, Discover and center previews. Use `VisualUpgradeScenarios.portraitSpacing` in both languages, sizes and themes. Compare real screenshots after automated navigation.
+- In `editions` inspect `kickoff-*` for Modena vs Palermo at 18:55 before a 19:30 kickoff, records 12-3-3 and 12-5-1. Check one status line, button center y=644, favorite and playback states, rotation, reduced motion and overdue unconfirmed starts. Compare `seasons-*` at both sizes. In `Steals` press Up, Select, Right. Focus the first named season with Latest still checked. Down five times reaches page two. Back keeps the original season. Check cancellation, reselection and the 1961/62 → 1973/74 shortcut.
+- Recheck 29 competitions, 611 named seasons, 29 Latest entries and 2,420 season/metric combinations per language. Verify headings, menu footer, first and last pages, accessible labels, focus coordinates, knockout links and retry.
+
+## Direct and LAN updates
+
+1. Use a dedicated AVD without HTTP, global host or PAC proxy settings. Record version, installed SHA-256 and free space. Separate public network, LAN, fixture and hardware results.
+2. Run [smoke checks](../tools/emulator_smoke.py) with `--direct-update`. Check proxies, public manifest and LAN receiver. Simulate rate limits, stale caches, invalid signatures and mismatched manifests. A stale manifest alone cannot establish that the installed version is current.
+3. Interrupt full and delta transfers, leave, reopen and resume. Check 206 ranges, 200 restart, offset errors, stalled transfers, route changes, low storage and final SHA-256. Preserve partial files offline. Late callbacks after Back must never start installation.
+4. Check LAN pairing, wrong codes, signer mismatch, reconnect, transfer confirmation, permission return and installer cancellation. Read back version and installed hash, remove forwarding and restore permissions. Production builds must reject manifests signed with temporary test keys.
+5. Inspect progress, speed, ETA, long labels, focus and Back in both languages and themes with reduced motion. Private Betas cannot check stable updates or enable LAN reception. After publication check discovery and download digest from the previous stable release and current status from the new release.
+
+## Offline crests
+
+1. Verify the signed APK, package, version and installed SHA-256. Run [identity audit](../tools/identity_audit.py) on matching snapshots. Build [instrumentation](../tools/emulator_suite.py) with `--media "$QA/report/media.csv" --archive "$QA/rankings" --draws "$QA/draws"`.
+2. On a compatible dedicated AVD record `cmd connectivity get-chain3-enabled` and `cmd connectivity get-package-networking-enabled <package>`. If initially disabled and allowed, run `cmd connectivity set-package-networking-enabled false <package>` then `cmd connectivity set-chain3-enabled true` and confirm deny. Airplane mode may leave virtual Ethernet active. Always restore and verify both original settings, including after failures.
+3. Run `--suite offline-crests`. Verify failed connectivity, clear image and logo caches, replay Leonard's two Clippers entries and Manchester City in the 2015/16 Champions League. Compare crest pixels before and after loading in both languages and themes with reduced motion and Back. Detect unexpected network traffic. Open bundled Discover matches in the Activity. Offline fixtures establish image selection and drawing only.
+4. Resolve each season key and dark URL. Check decoding, transparency and placeholders at two sizes. Run `crests` and `editions` for the 2006/07 Hornets and 2016 playoff headers `400874342` and `400874357`. Switch dark → light → dark. Inspect Hornets letter openings, arms, wings and shoes, Houston lettering, Clippers counters and Portland outlines. Compare large and small images and LA venue names. Header fixtures exclude the detail body.
+5. Repeat `Hornets,HornetsZh` on the signed release with on-demand media. Wait for actual decoding. A key, team ID or placeholder is insufficient. Keep private bundle results separate.
+
+## Release checklist
+
+- [ ] Verify first install on a blank AVD, same-signer upgrade, downgrade rejection, installed hash, cold start and resume. Confirm `tv.sportdeck.live.beta` stays separate from stable. Check favorites, layout, language, theme and update channels.
+- [ ] Move, select, cancel, return and reopen controls. Inspect focus, selection, labels, icons and announcements. Exercise first and last rows, page edges, rapid input and repeat Select. Return to the same object, year and row. For holds, reuse down time, increase repeat counts and release once. Ten steps from row one with eight rows per page lands on page two, row three.
+- [ ] Run `home,games,hold,Evening,Compact`. Exercise all three layouts, pause/resume rotation, automatic switching, multiview editing, pin, swap, remove, clear filters, undo, empty board and saved favorites. Verify dates across midnight, week, month, year and leap day. Test daily and monthly views, competition filters, partial retries and delayed callbacks. Keep history and replay isolated from live data.
+- [ ] Check both sports across scheduled, live, halftime, final, postponed, canceled, overtime, shootouts and two-leg matches. Inspect all five detail tabs, lineups, substitutions, comparisons, stats, leads and shot maps. Cover away-first data, event ID collisions across competitions, ties, red cards, missing coordinates and incomplete events. Verify [Newcastle vs Manchester City](https://www.espn.com/soccer/lineups/_/gameId/401878732) has 11 unique players per side in 4-1-4-1 and 4-2-3-1. Toggle names, open Nico González and return. Use roster fallback for unreliable positions.
+- [ ] Run `discover,MatchPreview,center`. Cycle through 30 unique classics, channel keys, refresh, sport filters, related games and recent highlights. Verify team and player cards, follows, score protection and accessible labels. Open every center tool. Keep raw stage slugs out of both languages. Name queries stay in Search and date queries open Games.
+- [ ] Run `directory,Search,Bobcats,roster`. Combine surname, position and jersey filters including zero and duplicates. Test no match, more, retry, keyboard cancellation, Chinese competitions, English names, dates, ambiguous names and historical aliases. Verify sport, team and player IDs. Check Kemba Walker in 2011/12 Charlotte and Jamie Vardy in 2015/16 Leicester.
+- [ ] Run `Early,ArchiveGoals,Night,Vintage,Joint,Rebounds,Blocks,Compare`. Check 1946/47, three divisions in 1949/50, Chamberlain's 50.4 average and 4,029 total in 1961/62, 1973/74 and 1983/84. Leave untracked stats empty. Switch all five NBA metrics between averages and raw totals while retaining player ID and year. Check Timberwolves in Blocks at both sizes. Check Messi's 14 goals in 2011/12 and the three and six tied World Cup assist leaders in 1990 and 1998.
+- [ ] Run `NBA,UCL,Asian,EURO,CWC,Copa`. Check seeds, series, wins, qualification, two legs, finals, champions, incomplete brackets and retry. Cover NBA 1984, 2006, 2007, 2020, 2021 and latest complete season, Champions League 2015/16 and both formats, 2023 Asian Cup, empty EURO qualifying, 2007 and 2023 Club World Cups and 2021 Copa América with 2020 source ID. Check standings, brackets, goals and assists.
+- [ ] Run `awards,second,James,Salah,Legends,Divisions,ClubTitles,PlayerTitles`. Check five second divisions, Leeds in 2024/25, 2023/24 Boston and Nikola Jokić, six Chicago championships, James's separate Cleveland spells, Hamer and Salva. Verify club links, independent paging, staff and local-only records. Keep championship-only seasons free of empty award categories.
+- [ ] Run `following,Picks,Demo,center`. Test management, feed, read state, paging, expiry, undo, unfollow, summaries, preferences and replay with two to four games. Play, pause, reset, seek and exit. Verify reminders inside the app.
+- [ ] Run `settings,Compact`. Test languages, system and explicit themes, all three effects levels, disabled animations, sizes, caches, live rules and every About page. Check cancellation for clearing, reset, install and update. Use disposable environments for destructive tests.
+- [ ] Run `Playback` and `outage`. Cover absent, pending, available and failed sources. Check timeouts, stale cache, cross-page callbacks and recovery. Distinguish empty results, unverified years and network errors. Check hidden scores in details, charts, alerts, history, side games and announcements. Scores embedded in video remain visible.
+- [ ] Cross-check Chinese and English, dark and light, normal and large text and reduced motion. Capture 720p and 1080p samples of long names, missing portraits, old crests, first and last pages and repeated theme switches. Check clipping, spacing, focus, contrast and wrong-season cache hits before and after loading.
+
+## Historical coverage
+
+The 2026-12-27 snapshot counted competition × end year × metric, separating NBA totals and averages. Another 473 queries for 43 early NBA seasons extended 1,858 originals. The ranking replay returned 119,289 rows across 16,451 pages. The [identity baseline](IDENTITY_QA.md#frozen-baseline-and-gaps) reports its own row count.
+
+| Original group | Queries | With records | Inapplicable | Unverified |
+| --- | ---: | ---: | ---: | ---: |
+| Nonzero tables | 1,549 | 1,549 | 0 | 0 |
+| Empty tables | 165 | 113 | 19 | 33 |
+| Unavailable | 86 | 56 | 4 | 26 |
+| All-zero tables | 58 | 20 | 1 | 37 |
+| Added NBA seasons | 473 | 357 | 116 | 0 |
+| Total | 2,331 | 2,095 | 140 | 96 |
+
+The 140 inapplicable queries cover 19 Club World Cups without groups, five World Cups before FIFA tracked assists and 116 untracked NBA metrics. Of 96 unresolved assist tables, 90 lacked usable data, five lacked verified seasons or tables and Serie B 2011/12 returned HTTP 404. See [source rules](SOURCES.md#previous-seasons) before filling gaps.
+
+| Unverified assist tables | End years | Count |
+| --- | --- | ---: |
+| Copa América | 2001, 2007 | 2 |
+| Asian Cup | 2007, 2011, 2015 | 3 |
+| Bundesliga | 2003–2005 | 3 |
+| 2. Bundesliga | 2007–2008, 2013, 2015 | 4 |
+| Club World Cup | 2005–2006, 2008, 2014 | 4 |
+| Copa del Rey | 2003–2014 | 12 |
+| Coppa Italia | 2003–2015 | 13 |
+| Coupe de France | 2003–2015 | 13 |
+| League Cup (England) | 2003 | 1 |
+| FA Cup | 2005, 2009 | 2 |
+| La Liga | 2003–2004 | 2 |
+| Ligue 1 | 2003–2006 | 4 |
+| Ligue 2 | 2007–2008, 2014–2015 | 4 |
+| DFB-Pokal | 2003–2008, 2012, 2018 | 8 |
+| Segunda División | 2007–2008, 2010, 2012–2017 | 9 |
+| Serie A | 2003–2005 | 3 |
+| Serie B | 2007–2009, 2011–2015 | 8 |
+| World Cup qualifying (Europe) | 2010 | 1 |
+
+### Archive replay
+
+Reuse verified snapshots for routine runs. Capture fresh public responses only for a new historical review. The tool caches by URL, rate-limits requests and stops on service refusal. Resume timeouts in the same directory. Use a new directory for refreshed evidence.
 
 ```sh
 python3 tools/emulator_suite.py --capture "$QA/rankings" --kind rankings > "$QA/ranking-capture.log" || exit 1
@@ -397,23 +159,35 @@ do
 done
 ```
 
-历史榜单范围由 `RankingAudit.AT` 固定，跨赛季时复核该日期和对阵图基线。检查 `results.tsv` 中所有 `0` 与 `unavailable`，用相同的赛事代码、年份和指标在 `ranking-capture.log` 里查具体原因。零行表示源返回空表，后者可能是年份无法验证、字段不完整或请求失败。回放一致只证明两个运行环境对同一份输入处理一致。还需用经典赛事和已知球员的样本独立核对数值。
+Review `RankingAudit.AT` and bracket baselines at season changes. Trace each `0` and `unavailable` in `results.tsv` by code, year and metric in `ranking-capture.log`. Zero means an empty response. Unavailable can indicate an uncertain year, missing fields or a request failure. Replay checks agreement between runtimes. Independently verify known games and players.
 
-### 遇到空表、错年或错位时
+For disputed years compare displayed year, metadata, dates, groups and requested ID. Query both seasons if headings roll over early. Keep conflicting groups separate. Before reordering a ranking verify raw counts, appearances, eligibility, complete pagination, columns and identities. Test season selection, bracket links and retry for each empty state.
 
-1. 先记下界面上的赛事、年份和指标，再记录实际请求的赛季编号。对照赛事元数据、分组、比赛日期与赛季编号。延期赛事可能沿用原编号，美洲杯 2021 就是这类例子。
-2. 如果响应标题年份比实际积分早切换，检查全部有数据的分组，分别请求这两年再判断。分组年份互相冲突时不要合并。
-3. 一张球员榜出现低数值排在高数值之前，先查原始计数、场数、出场资格与分页。只有完整分页的赛季、列定义、行数和身份都一致时，才有依据重新排序。
-4. 把未开赛、旧赛制没有小组、接口无记录、年份冲突和连接失败分开验证。分别确认下一步能换赛季、打开同届对阵或重试。
-5. 遇到缺队徽或头像，让焦点留在当前行，等网络请求完成后再留第二张图。对照冷启动与缓存命中，核对运动、球队或球员标识、赛季和主题。单帧占位图无法说明资源一直缺失。
+## Earlier evidence
 
-## 交给真机前
+For the original per-build logs see `docs/EMULATOR_QA.md` at [v1.1.2](../../../tree/v1.1.2) and the [verification ledger](VERIFICATION.md). Counts below describe prior builds only.
 
-1. 修复可复现的崩溃、焦点陷阱、串页、错队、错年份和错误统计。用原始路径复测，再跑相邻功能。对无法验证的数据保留明确的空态或错误提示，记录实际范围。
-2. 对照本次和上次结果，确认没有跳过失败分组或丢失覆盖。查证安装后的包和版本。记录桌面、模拟器和真机各自的证据，不把构建成功当作安装成功。
-3. 真机先测四边裁切、实际观看距离下的小字与历史徽标。再测方向键长按、返回、菜单、频道键和播放键。最后连续看直播，核对首帧、体育运动画面、实际音画同步、切源恢复、待机唤醒、内存与发热。只在需要时验证厂家限制的安装确认。
-4. 使用下表记录一次发现。在 [版本实测记录](VERIFICATION.md) 保留版本、环境、结果及尚未测到的情况。
+- 1.1.0 Beta 1 passed 35,433 desktop checks, 38 Activity routes and 1,364 keys. Beta 2 passed 39,840 checks, 39 routes and 1,405 keys. Its matrix covered 12,544 directional inputs, 1,076 main and 127 secondary virtual clicks, 1,484 champion returns, 497 assets and 1,687 NBA season keys. The two rebuilt APKs matched across 515 unpacked entries.
+- The current-season walk covered 29 competitions, 89 queries, 621 pages and 4,264 rows. Four scorer and assist tables were empty for Asian Cup 2027 and EURO qualifying 2028. Draws covered NBA 1984–2026, Champions League 2003–2026 (4,678 games) and Copa América 2021. Keep live results separate from frozen data.
+- Build 15 passed 21 TV routes before visual review caught Salah's overlapping crest. Build 16 covered 23 routes, 579 inputs and 243 state checks. Eight inputs used the TV remote channel. The others used a separate test app. Build 17 reduced internal status wording from 40 source locations in 21 files to zero.
+- Earlier 0.16.0 Beta 9 emulator runs covered 16 routes, 665 keys, 1,537 historical queries and 77,643 rows. The [separate TV test](../../../blob/v1.1.2/docs/VERIFICATION.md#beta-9-on-the-physical-tv) covered 720 inputs and 210 checks. The first stream advanced just 0.78 s in 5.5 s despite a 1.03 s first frame. Continued playback needs separate measurement.
 
-| 构建与环境 | 入口与按键 | 赛事与年份 | 预期 | 实际与截图 | 修复与复测 | 剩余限制 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 版本、平台、语言、主题、字号 | 从冷启动到问题出现的最短路径 | 赛事标识、比赛或对象标识、数据时间 | 可核验的行为 | 错误或失败组及日志位置 | 原路径、相邻功能和回归范围 | 接口、网络或硬件条件 |
+The historical 68 ms navigation runs used 60 inputs each. Times are in milliseconds. Background counts cover completed ranking tasks only. Frame counts vary with emulator load.
+
+| Build and run | Dispatch p95 | Frame p95 | Over 16.67 ms | Lost callbacks | Tasks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1.0.1 · 1 | 14.283 | 34.551 | 150/155 | 0 | 3 |
+| 1.0.1 · 2 | 14.006 | 34.649 | 121/123 | 0 | 3 |
+| 1.0.1 · 3 | 13.878 | 52.164 | 137/152 | 0 | 1 |
+| 1.0.1 · 4 | 13.549 | 36.625 | 155/161 | 0 | 1 |
+| Beta 1 · 1 | 5.262 | 34.278 | 62/68 | 0 | 2 |
+| Beta 1 · 2 | 3.228 | 19.389 | 67/67 | 0 | 0 |
+| Beta 1 · 3 | 2.377 | 19.443 | 63/64 | 0 | 2 |
+
+## Hardware follow-up
+
+1. Reproduce defects from the reported entry, retain a failing fixture, fix the shared cause and rerun the original, adjacent and opposite cases. Compare coverage against prior runs. Keep desktop, offscreen rendering, Activity and physical TV evidence separate. Verify the installed APK before sending input.
+2. On authorized TV runs, distinguish app events, network remote and physical keys. Verify foreground focus and stop if the app loses it. Account for playback window handoff. Check overscan, viewing distance, small crests, long presses, Back, Menu, channel and playback keys. Record temporary test app differences, disable receivers, remove the temporary package and verify installed versions.
+3. Check source availability, first frame, resolution, score, side games, switching, fallback, pause, resume, audio focus and return. Sample the media clock every 800 ms after startup and for 60 s after switching. Check game ID, data freshness and focus while a live button returns. Mark unavailable signals untested. Keep secure windows protected. Record player state without video or stream URLs.
+4. After playback, traverse six navigation stops three times at 88 ms intervals. Repeat warm and record order. Collect visible-window frame count, median, p95, maximum, missed callbacks and frames over 33.3 ms. Exclude screenshot encoding, network waits and idle time. Separately check motion quality, audio sync, sustained playback, standby recovery, memory, heat and vendor install prompts where applicable.
+5. Record build, platform, display settings, shortest key sequence, competition, event or object ID, sample time, expected and observed results, logs, fix, retest and remaining limitations in [verification](VERIFICATION.md).

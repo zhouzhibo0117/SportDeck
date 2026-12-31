@@ -118,6 +118,13 @@ public final class EmulatorSuite extends Instrumentation {
           }
         }
         if (suite.equals("editions")) record("match headers", new EditionReplay(this, folder)::run);
+        if (suite.equals("arenas")) record("venue photos", new EditionReplay(this, folder)::arenas);
+        if (suite.equals("venues")) record("reviewed venues", new VenueGallery(this, folder)::run);
+        if (suite.equals("venue-sources")) {
+          VenueGallery gallery = new VenueGallery(this, folder);
+          record("venue credits", gallery::credits);
+          record("live venue sources", gallery::sources);
+        }
         if (suite.equals("crests")) record("crest slots", new CrestGallery(this, folder)::run);
         if (selected("tables") || selected("remote") || suite.equals("outage"))
           try (EmulatorPreferences saved = new EmulatorPreferences(getTargetContext())) {

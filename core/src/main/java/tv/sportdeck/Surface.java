@@ -158,10 +158,24 @@ public interface Surface {
   enum ImageFit {
     CONTAIN,
     PORTRAIT,
+    HEADSHOT,
     BACKDROP,
     CREST,
     DARK_CREST,
     WHITE_CREST;
+
+    boolean portrait() {
+      return this == PORTRAIT || this == HEADSHOT;
+    }
+
+    // The team badge supplies historical context. Frame generic NBA portraits above the jersey.
+    float zoom() {
+      return this == HEADSHOT ? 1.24f : 1;
+    }
+
+    float top(float height, float drawn) {
+      return this == HEADSHOT ? (height - drawn / zoom()) / 2 : (height - drawn) / 2;
+    }
 
     public boolean crest() {
       return this == CREST || this == DARK_CREST || this == WHITE_CREST;

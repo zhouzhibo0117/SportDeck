@@ -16,6 +16,10 @@ final class AtlasScenarios {
   }
 
   int run(DesktopSurface canvas) throws Exception {
+    VenuePhoto chase = VenuePhoto.find(VenuePhoto.source(League.NBA, "6270"));
+    check(chase != null && chase.span == chase.width && chase.span >= 1920
+        && chase.top >= 1210 && chase.displayHeight == VenuePhoto.HEIGHT,
+        "Chase Center keeps the entire court below the overhead scoreboard");
     TestData data = new TestData();
     Deck d = data.deck;
     check(
@@ -33,11 +37,44 @@ final class AtlasScenarios {
       browser.move(0, 1, 0, false);
     }
     check(browser.league == League.EURO_QUAL, "End of catalog");
+    int venues = 0, arenas = 0;
+    Set<String> digests = new HashSet<>();
+    for (VenuePhoto frame : VenuePhoto.all()) {
+      boolean nba = frame.key.startsWith("nba.");
+      String id = frame.key.substring(frame.key.indexOf('.') + 1);
+      League league = nba ? League.NBA : League.PREMIER;
+      check(frame.url.equals(VenuePhoto.source(league, id)) && Web.allowed(frame.url, true)
+          && VenuePhoto.find(frame.url) == frame, "Photo lookup " + frame.key);
+      check("image/jpeg".equals(Web.accept(frame.url, true)), "Request original " + frame.key);
+      check(frame.digest.matches("[a-f0-9]{64}") && digests.add(frame.digest),
+          "One reviewed original per venue " + frame.key);
+      check(!frame.url.equals(VenuePhoto.source(nba ? League.PREMIER : League.NBA, id)),
+          "Sport-scoped venue " + id);
+      check(frame.span * 5 >= frame.width * 4 && frame.span >= (nba ? 1280 : 800),
+          "Avoid enlarging a small detail of the venue " + frame.key);
+      check(frame.rows + frame.top <= frame.height && frame.displayHeight >= 420
+          && Math.abs(frame.displayHeight - frame.rows * 1920f / frame.span) <= 1.25f,
+          "Preserve the photograph's proportions " + frame.key);
+      venues++;
+      if (nba) arenas++;
+    }
+    check(venues == 94 && arenas == 30, "Current venue coverage");
+    check(Web.accept("https://a.espncdn.com/i/teamlogos/nba/500/tor.png", true).contains("webp")
+        && Web.accept("https://site.api.espn.com", false).equals("application/json"),
+        "Keep ordinary media and API content negotiation");
+    check(!Web.allowed(VenuePhoto.source(League.NBA, "1838") + "?other", true)
+        && !Web.allowed("https://a.espncdn.com/i/venues/nba/day/1838.jpg", true)
+        && !Web.allowed("https://www.stadiumguide.com/wp-content/uploads/unseen.jpg", true)
+        && VenuePhoto.source(League.NBA, "99999").isEmpty()
+        && VenuePhoto.source(League.NBA, "1838.0").isEmpty(), "Only reviewed locations");
     for (String row : Files.readAllLines(Paths.get("app/src/main/assets/names.tsv"))) {
       if (!row.startsWith("venue.")) continue;
       String[] parts = row.split("\\t");
       check(parts.length == 3 || parts.length == 8, "Venue metadata " + parts[0]);
-      if (!parts[2].equals("-")) check(Web.allowed(parts[2], true), "Photo host " + parts[0]);
+      check(parts[2].equals("-") && !VenuePhoto.source(
+          parts[0].startsWith("venue.nba.") ? League.NBA : League.PREMIER,
+          parts[0].substring(parts[0].lastIndexOf('.') + 1)).isEmpty(),
+          "Reviewed venue " + parts[0]);
       if (parts.length == 8)
         check(Geography.City.lookup(data.names, parts[0]) != null, "Map coordinate " + parts[0]);
     }
@@ -64,9 +101,15 @@ final class AtlasScenarios {
         football.context.city.region == Geography.GER && football.context.city.en.equals("Munich"),
         "Fixture city");
     check(
-        data.boards.games(League.PREMIER).get(0).background.contains("brentfordnew"),
+        data.boards.games(League.PREMIER).get(0).background.endsWith("/brentford_community_stadium05.jpg"),
         "Photo from the venue ID");
     JSONObject doc = new JSONObject(new String(TestData.bytes("ger.1"), "UTF-8"));
+    JSONObject neutral = new JSONObject(new String(TestData.bytes("nba"), "UTF-8"));
+    neutral.getJSONArray("events").getJSONObject(0).getJSONArray("competitions")
+        .getJSONObject(0).put("venue", new JSONObject().put("id","99999")
+            .put("fullName","Scotiabank Arena"));
+    check(data.feed.parse(League.NBA, neutral.toString().getBytes("UTF-8"))
+        .get(0).background.isEmpty(), "No automatic photo for an unknown numeric venue");
     doc.getJSONArray("events")
         .getJSONObject(0)
         .getJSONArray("competitions")

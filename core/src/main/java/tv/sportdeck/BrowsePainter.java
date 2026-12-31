@@ -131,14 +131,15 @@ final class BrowsePainter extends Painter {
               : hint(Icon.UPDOWN, "选行", "Row"),
           b.hasExtraColumns() && !d.pickTeam
               ? hint(Icon.LEFT, "数据列", "Columns")
-              : b.metric() != Rankings.Metric.TABLE
-                  ? d.pickTeam
-                      ? hint(Icon.RIGHT, "对比 / 筛选", "Compare / filter")
-                      : hint(Icon.LEFT, "对比 / 筛选", "Compare / filter")
-                  : b.pages() > 1 ? hint(Icon.GRID, "频道键翻页", "CH ± Page") : null,
+              : b.metric() == Rankings.Metric.TABLE && b.pages() > 1
+                  ? hint(Icon.GRID, "频道键翻页", "CH ± Page")
+                  : null,
           b.metric() != Rankings.Metric.TABLE
               ? d.pickTeam ? hint(Icon.LEFT, "球员", "Player") : hint(Icon.RIGHT, "球队", "Team")
               : hint(Icon.RIGHT, "相邻球队", "Neighbors"),
+          d.data.ranks.canCompare()
+              ? new Hint(Icon.RIGHT, t("对比菜单", "Compare menu"), d.pickTeam ? 1 : 2)
+              : null,
           hint(Icon.OK, "档案", "Details"),
           hint(Icon.RETURN, "榜单", "Rankings"));
     else
@@ -164,12 +165,10 @@ final class BrowsePainter extends Painter {
     RankColumns fields = r.compact;
     int primary = fields.primary;
     labels = fields.labels(labels, d.data.ranks);
-    float teamX = (nba ? 976 : 1116) + fields.shift(nba);
+    RankColumns.Header header = new RankColumns.Header(d);
+    float teamX = header.teamX;
     boolean sliding = b.large && labels.length > 4;
-    // Leave room for full team names even on a six-stat player table. Large text
-    // shows four numbers at once, so its team column can take another 40 pixels.
-    float teamWidth = nba ? (sliding ? 410 : 370) : 395;
-    float first = table ? 1014 + (8 - fields.count()) * 60 : teamX + teamWidth;
+    float first = header.first;
     TableEffects fx = new TableEffects(s, d, now, page, labels, primary, first);
     boolean grouped = table && !nba && !b.large && labels.length == 8;
     float rowH = b.rowHeight();
@@ -212,6 +211,12 @@ final class BrowsePainter extends Painter {
         muted);
     if (page.group.startsWith("archive.")) right(page.title(en), 1085, 385, 340, 22, muted);
     if (!table) heading(Icon.JERSEY, t("球队", "Team"), teamX + 4, 385, 178, 24, muted);
+    if (active && d.data.ranks.canCompare()) {
+      s.box(header.x, RankColumns.Header.Y, header.width, RankColumns.Header.HEIGHT, 20,
+          blend(card, blue, dark ? .22f : .10f));
+      mid((d.pickTeam ? "→  " : "→ →  ") + t("对比", "Compare"),
+          header.x + header.width / 2f, 385, header.width - 7, 23, blue);
+    }
     if (sliding) fx.data(null, 385, h);
     else
       for (int i = 0; i < labels.length; i++)
@@ -226,7 +231,7 @@ final class BrowsePainter extends Painter {
       int j = fx.row(k);
       Rankings.Row row = page.rows.get(j);
       float y = fx.center(j, rowH);
-      if (d.pick == j) {
+      if (active && d.pick == j) {
         s.box(502, y - rowH / 2 + 2, 1321, rowH - 4, 16, alpha(blue, 32));
         float x = table ? 592 : d.pickTeam ? teamX - 10 : 584;
         float end = table ? first - 10 : d.pickTeam ? first - 10 : teamX - 22;

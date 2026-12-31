@@ -14,6 +14,40 @@ final class FocusLabels {
     "Games", "Schedule", "Discover", "Data", "Following", "Game Center", "Settings"
   };
 
+  static String emptyFollowing(Deck d) {
+    return d.library.following.isEmpty()
+        ? d.tr("查找球队或球员", "Find a team or player")
+        : d.tr("管理关注", "Manage follows");
+  }
+
+  static String spokenAction(Deck d) {
+    String label = focusLabel(d);
+    if (focusedPlayer(d)) {
+      Rankings.Row row = d.rankingRows().get(d.pick);
+      label = row.player + (row.rank < 1 ? "" : d.english ? ", rank " + row.rank : "，第 " + row.rank + " 名")
+          + (d.pickTeam ? "  ·  " + label : "");
+    }
+    if (!d.navigation && !d.menu.active() && d.data.comparison.showProgress())
+      label += "  ·  " + d.data.comparison.progress();
+    if (d.tabs.focused() && d.nav == 0)
+      return label
+          + d.tr("。下键看赛程，上键查找，确认回主赛场。", ". Down for schedule, Up for search, OK for Spotlight.");
+    if (focusedPlayer(d)) {
+      if (d.data.comparison.pending()) return label;
+      return label
+          + (d.pickTeam
+              ? d.tr("。按右键打开对比菜单。", ". Right for the compare menu.")
+              : d.tr("。按两次右键打开对比菜单。", ". Right twice for the compare menu."));
+    }
+    return label;
+  }
+
+  private static boolean focusedPlayer(Deck d) {
+    return !d.navigation && !d.menu.active() && d.page == RANKINGS
+        && d.data.view == DataHub.TABLE && d.directory.current == null
+        && d.studio.screen == null && d.data.ranks.canCompare();
+  }
+
   static String focusLabel(Deck d) {
     if (d.menu.active())
       return d.menu.title + "  " + d.menu.items.get(d.menu.cursor).spoken(d.english);
@@ -21,7 +55,7 @@ final class FocusLabels {
     if (d.video.lost()) return d.tr("直播入口已关闭", "Live feed unavailable");
     if (d.studio.screen != null && !(d.studio.atRoot() && d.navigation)) return d.studio.focus();
     if (d.directory.current != null) return d.directory.current.focus(d);
-    if (d.pick >= 0 && d.page == RANKINGS && d.browse.page < d.browse.pages()) {
+    if (!d.navigation && d.pick >= 0 && d.page == RANKINGS && d.browse.page < d.browse.pages()) {
       List<Rankings.Row> rows = d.browse.ranking.pages.get(d.browse.page).rows;
       if (d.pick < rows.size()) {
         Rankings.Row r = rows.get(d.pick);
@@ -52,10 +86,7 @@ final class FocusLabels {
     if (d.page == SCHEDULE && d.timeline.bar >= 0)
       return d.timeline.label(d.timeline.bar)
           + (d.timeline.period == null ? "" : "  " + d.timeline.period.label(d.english));
-    if (d.page == FOLLOWING && d.list().isEmpty())
-      return d.library.following.isEmpty()
-          ? d.tr("查找球队或球员", "Find a team or player")
-          : d.tr("管理关注", "Manage follows");
+    if (d.page == FOLLOWING && d.list().isEmpty()) return emptyFollowing(d);
     if (d.filteredEmpty()) return d.tr("调整首页赛事", "Edit home competitions");
     if (d.page == DETAIL) {
       if (!d.tools && d.current().original != null)

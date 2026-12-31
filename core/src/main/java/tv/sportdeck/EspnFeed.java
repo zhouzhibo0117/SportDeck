@@ -150,10 +150,6 @@ public final class EspnFeed implements Feed {
       String venue = Venue.name(v.optString("fullName"), v.optString("shortName")),
           venueId = v.optString("id"),
           key = "venue." + l.sport() + "." + venueId;
-      String photo =
-          l.basketball() && venueId.matches("[0-9]+")
-              ? "https://a.espncdn.com/i/venues/nba/day/" + venueId + ".jpg"
-              : "";
       result.add(
           new Match(
               l,
@@ -166,7 +162,7 @@ public final class EspnFeed implements Feed {
               home,
               away,
               Venue.at(l, venueId, start, venue),
-              names.get(key, 2, photo),
+              VenuePhoto.source(l, venueId),
               logo,
               darkLogo,
               GameInfo.read(l, e, c, home, away, Geography.City.lookup(names, key))));

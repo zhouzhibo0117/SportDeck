@@ -13,6 +13,7 @@ final class Pictures {
   private final Disk files;
   private final LogoCache logos;
   private final CrestResources bundled;
+  private final android.content.res.AssetManager assets;
   private final LruCache<String, Bitmap> memory, badges;
   // A tiny prefiltered stadium texture gives controls local colour without blurring entire frames.
   private final Map<Bitmap, Bitmap> frosted = new WeakHashMap<>();
@@ -48,6 +49,7 @@ final class Pictures {
 
   Pictures(android.content.Context context, Runnable invalidate) {
     bundled = new CrestResources(context);
+    assets = context.getAssets();
     files =
         new Disk(new File(context.getCacheDir(), "art-v1"), StoragePanel.PHOTO_MIB * 1024L * 1024);
     logos = new LogoCache(new File(context.getFilesDir(), "logos-v1"));
@@ -284,6 +286,16 @@ final class Pictures {
 
     void readCache() {
       if (token != generation) return;
+      VenuePhoto venue = VenuePhoto.find(url);
+      if (venue != null) {
+        try (InputStream in = assets.open("venues/" + venue.digest)) {
+          Bitmap photo = decode(Web.read(in, 5 * 1024 * 1024));
+          if (photo != null) {
+            complete(photo, Long.MAX_VALUE / 2);
+            return;
+          }
+        } catch (IOException missing) { /* Optional originals, then the regular cache. */ }
+      }
       if (resource != 0) {
         try {
           complete(bundled.render(resource, target), Long.MAX_VALUE / 2);

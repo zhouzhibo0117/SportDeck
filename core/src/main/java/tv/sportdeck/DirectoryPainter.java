@@ -21,6 +21,8 @@ final class DirectoryPainter extends Painter {
     int n = e.tabs();
     control(960 - 129 * n, 287, 258 * n, 80, 40, false);
     boolean squad = e.tab == 3 && e.count() > 0;
+    int selectedX = 960 + (2 * e.tab - n + 1) * 129;
+    choiceFill(selectedX - 119.5f, 296, 239, 62);
     for (int i = 0; i < n; i++)
       pill(
           960 + (i - (n - 1) / 2f) * 258,
@@ -29,8 +31,9 @@ final class DirectoryPainter extends Painter {
           62,
           TABS[i],
           e.title(d, i),
-          i == e.tab,
+          false,
           i == e.tab && !squad && !e.career.active() && !(e.tab == 2 && e.honours.active));
+    Brand.tab(this, "profileTabs", selectedX, 360);
     if (e.person() && e.league.basketball() && e.tab == 1)
       heading(
           Icon.INSIGHTS,
@@ -128,6 +131,15 @@ final class DirectoryPainter extends Painter {
         new Hint(Icon.RETURN, backLabel()));
   }
 
+  private boolean listedNumber() {
+    return e.careerYear == 0
+        && p != null
+        && !p.teamId.isEmpty()
+        && p.teamId.equals(e.team.id)
+        && p.sport.equals(e.league.sport())
+        && !p.jersey.isEmpty();
+  }
+
   private void header() {
     int color = blend(bg, e.team.color, dark ? .32f : .20f);
     s.gradient(
@@ -174,7 +186,9 @@ final class DirectoryPainter extends Painter {
                   ? RankingSeason.label(e.league, e.careerYear) + "    ·    "
                   : d.page == Deck.Page.DETAIL ? t("本场代表  ", "Selected  ") : t("关联球队  ", "Team  "))
               + e.team.name(en);
-      if (!e.athlete.number.isEmpty()) sub += "     #" + e.athlete.number;
+      if (!e.athlete.number.isEmpty()
+          && (e.tab != 0 || !listedNumber() || !p.jersey.equals(e.athlete.number)))
+        sub += "     #" + e.athlete.number;
       if (!e.athlete.position.isEmpty())
         sub +=
             "    ·    "
@@ -182,11 +196,6 @@ final class DirectoryPainter extends Painter {
                     ? e.athlete.position
                     : Formation.role(e.athlete, en).replaceFirst("^#[^ ]+ +", ""));
       if (e.careerYear > 0) sub += "   ·   " + ProfilePeriod.mode(d, e);
-      if (e.careerYear == 0 && p != null && !p.team.isEmpty() && !p.team.equals(e.team.en))
-        sub +=
-            t("    ·    当前所属  ", "    ·    Current  ")
-                + (en ? p.team : p.teamZh)
-                + (p.jersey.isEmpty() ? "" : " #" + p.jersey);
     } else {
       badge(e.team, 187, 151, 222, 192);
       sub = e.team.en;
@@ -252,6 +261,7 @@ final class DirectoryPainter extends Painter {
           e.careerYear > 0 ? t("档案体重", "Listed weight") : t("体重", "Weight"),
           p == null ? "" : p.weight);
       if (e.careerYear > 0) fact(5, Icon.SHIELD, t("所选球队", "Selected team"), e.team.name(en));
+      else if (listedNumber()) fact(5, Icon.JERSEY, t("档案号码", "Listed number"), "#" + p.jersey);
       else fact(5, Icon.SHIELD, t("档案球队", "Listed team"), p == null ? "" : en ? p.team : p.teamZh);
       if (e.leader != null) {
         e.leader.draw(this, e, p);
@@ -261,14 +271,7 @@ final class DirectoryPainter extends Painter {
       boolean stats = current && !p.columns.isEmpty();
       String extra = !current ? "" : p.draft.isEmpty() ? p.college : t("选秀  ", "Draft  ") + p.draft;
       if (e.count() == 0 && stats) {
-        heading(
-            Icon.INSIGHTS,
-            ProfileLabels.scope(p, e.league.basketball(), en, e.history),
-            853,
-            459,
-            917,
-            31,
-            ink);
+        heading(Icon.INSIGHTS, ProfileLabels.overview(p, e, en), 853, 459, 917, 31, ink);
         ProfileLabels.draw(this, p.columns, 845, 950, 573, 160, false);
         if (!extra.isEmpty()) heading(Icon.JERSEY, extra, 854, 799, 926, 25, ink);
         heading(

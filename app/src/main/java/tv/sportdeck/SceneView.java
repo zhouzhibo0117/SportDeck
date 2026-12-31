@@ -10,71 +10,60 @@ import android.view.animation.DecelerateInterpolator;
 /** On Android 10+ the incoming content can move on the render thread while chrome stays still. */
 @TargetApi(29)
 final class SceneView extends View {
-  // One reusable static stadium layer, clipped above the rail. A changed image, tint or
-  // theme invalidates this recording. Moving the cursor does not repaint the gradients.
   final PanelNodes panels = new PanelNodes();
-  // The photograph is already softened under a tint. Keep all text, crests and controls native.
-  private static final float PHOTO_SCALE = .75f;
 
   private static RenderNode photoLayer() {
     RenderNode node = new RenderNode("SportDeck stadium");
-    node.setPosition(0, 0, (int) (1920 * PHOTO_SCALE), (int) (816 * PHOTO_SCALE));
-    node.setPivotX(0);
-    node.setPivotY(0);
-    node.setScaleX(1 / PHOTO_SCALE);
-    node.setScaleY(1 / PHOTO_SCALE);
+    node.setPosition(0, 0, VenuePhoto.WIDTH, VenuePhoto.HEIGHT);
     node.setClipToBounds(true);
-    node.setUseCompositingLayer(true, null);
     return node;
   }
 
   private RenderNode stadium = photoLayer();
   private String stadiumKey = "";
   private Bitmap stadiumImage;
-  private boolean stadiumDark;
+  private boolean stadiumDark, arriving;
   private int leftColor, rightColor;
 
   Canvas beginStadium(Canvas output, Match m, boolean dark, Bitmap image, boolean animated) {
-    if (stadium.hasDisplayList()
-        && m.key.equals(stadiumKey)
-        && image == stadiumImage
-        && dark == stadiumDark
+    boolean ready = stadium.hasDisplayList() && stadiumDark == dark;
+    boolean same = ready && m.key.equals(stadiumKey)
         && leftColor == m.teamAt(0).color
-        && rightColor == m.teamAt(1).color) {
-      output.drawRenderNode(stadium);
+        && rightColor == m.teamAt(1).color;
+    if (same && image == stadiumImage) {
+      if (!animated) releasePrior();
+      drawStadium(output);
       return null;
     }
-    if (animated
-        && crossing
-        && image != null
-        && stadiumImage != null
-        && stadiumDark == dark
-        && stadium.hasDisplayList()
-        && !m.key.equals(stadiumKey)) {
+    boolean arrival = same && stadiumImage == null;
+    boolean change = ready && crossing && stadiumImage != null && !m.key.equals(stadiumKey);
+    if (animated && image != null && (arrival || change)) {
       RenderNode prior = old;
       old = stadium;
+      old.setAlpha(1);
       stadium = prior != null ? prior : photoLayer();
       stadium.setAlpha(1);
+      arriving = arrival;
       switched = SystemClock.uptimeMillis();
-    } else if (animated && crossing && !m.key.equals(stadiumKey)) {
-      // A missing photo still gets a short entry without blending two full screens.
-      setTranslationX(getWidth() / 120f);
-      animate().translationX(0).setDuration(165).setInterpolator(ease).start();
-    }
+    } else releasePrior();
     crossing = false;
     stadiumKey = m.key;
     stadiumDark = dark;
     stadiumImage = image;
     leftColor = m.teamAt(0).color;
     rightColor = m.teamAt(1).color;
-    Canvas recording = stadium.beginRecording();
-    recording.scale(PHOTO_SCALE, PHOTO_SCALE);
-    return recording;
+    return stadium.beginRecording();
   }
 
   void endStadium(Canvas output) {
     stadium.endRecording();
+    drawStadium(output);
+  }
+
+  // Keep a late photograph behind all labels, including the top strip and score.
+  private void drawStadium(Canvas output) {
     output.drawRenderNode(stadium);
+    if (arriving) output.drawRenderNode(old);
   }
 
   final WatchReveal watch = new WatchReveal();
@@ -99,7 +88,13 @@ final class SceneView extends View {
     content.setPosition(0, 0, 1920, 1080);
   }
 
+  // While the D-pad is held only the focus strip changes. Reuse the recorded panel on the GPU.
+  void holdPanel() {
+    if (content.hasDisplayList()) content.setUseCompositingLayer(true, null);
+  }
+
   Canvas begin() {
+    content.setUseCompositingLayer(false, null);
     return content.beginRecording();
   }
 
@@ -125,13 +120,14 @@ final class SceneView extends View {
     reset();
     if (quick) return;
     float unit = Math.min(getWidth() / 1920f, getHeight() / 1080f);
-    setTranslationX(dx * unit * 32);
+    boolean tab = large && dy == 0;
+    setTranslationX(dx * unit * (tab ? 18 : 32));
     setTranslationY(dy * unit * 21);
     // Keep glyphs at a fixed size. A fractional zoom rerasterizes dense text on low-end TVs.
     animate()
         .translationX(0)
         .translationY(0)
-        .setDuration(large ? 225 : 175)
+        .setDuration(tab ? 145 : large ? 225 : 175)
         .setInterpolator(ease)
         .start();
   }
@@ -145,7 +141,14 @@ final class SceneView extends View {
     canvas.scale(unit, unit);
     long now = SystemClock.uptimeMillis();
     if (watch.update(now)) postInvalidateOnAnimation();
-    if (old != null && old.hasDisplayList()) {
+    if (arriving) {
+      float t = (now - switched) / 190f;
+      if (t >= 1) releasePrior();
+      else {
+        old.setAlpha(1 - MotionTimeline.smooth(t));
+        postInvalidateOnAnimation();
+      }
+    } else if (old != null && old.hasDisplayList()) {
       float fraction = (now - switched) / 300f;
       if (fraction < 1) {
         canvas.save();
@@ -192,7 +195,11 @@ final class SceneView extends View {
   private boolean crossing;
 
   void releasePrior() {
-    if (old != null) old.discardDisplayList();
+    arriving = false;
+    if (old != null && old.hasDisplayList()) {
+      old.setAlpha(0);
+      old.discardDisplayList();
+    }
   }
 
   boolean lifting() {

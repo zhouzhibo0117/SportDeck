@@ -14,6 +14,7 @@ final class SpokenControls {
     final int x, y, w, h;
     final Runnable focus;
     final boolean toggle;
+    Key activate = Key.OK;
 
     Item(
         String name, int x, int y, int w, int h, boolean selected, boolean toggle, Runnable focus) {
@@ -93,9 +94,9 @@ final class SpokenControls {
       }
       button(
           d.tr("查找", "Search"),
-          343,
+          TabNavigation.FIND_X,
           55,
-          76,
+          TabNavigation.FIND_W,
           68,
           false,
           () -> {
@@ -144,7 +145,8 @@ final class SpokenControls {
       for (int i = first; i < Math.min(first + 7, u.rows.size()); i++) {
         final int j = i;
         Studio.Row r = u.rows.get(i);
-        StringBuilder info = new StringBuilder(r.name).append(" ").append(r.note);
+        StringBuilder info = new StringBuilder(r.name).append(" ")
+            .append(r.spokenNote == null ? r.note : r.spokenNote);
         if (r.metrics != null) info.append(" ").append(ProfileLabels.spoken(r.metrics, d.english));
         button(
             info.append(" ").append(r.value).toString(),
@@ -233,26 +235,28 @@ final class SpokenControls {
       int rowHeight = b.rowHeight();
       boolean teamTotals = b.totals && b.hasTeamScores();
       for (Rankings.Row row : d.rankingRows()) {
-        String[] values = row.cells;
-        if (teamTotals) {
-          values = row.cells.clone();
-          for (int k = 4; k <= 5 && k < values.length; k++) values[k] = row.value(k, true);
+        boolean teams = b.metric() == Rankings.Metric.TABLE;
+        String[] labels = RankColumns.headings(d, teams, b.totals);
+        StringBuilder values = new StringBuilder();
+        for (int k = 0; k < labels.length && k < row.cells.length; k++) {
+          String value = row.value(k, teamTotals);
+          if (RankActions.present(value)) values.append("  ").append(labels[k]).append(" ").append(value);
         }
         final int j = i++;
+        String name = row.athlete == null ? "" : row.player + "  ";
+        String rank = row.rank > 0 ? (d.english ? "Rank " + row.rank : "第 " + row.rank + " 名") : "";
+        boolean focused = !d.navigation && d.pick == j;
+        String context = focused && d.data.comparison.showProgress()
+            ? "  " + d.data.comparison.progress() : "";
         button(
-            (b.nbaPlayers() || teamTotals ? b.basis(d.english) + "  " : "")
-                + row.rank
-                + "  "
-                + row.player
-                + " "
-                + row.team.name(d.english)
-                + " "
-                + Arrays.toString(values),
+            name + rank + "  " + row.team.name(d.english) + context + "  "
+                + (b.nbaPlayers() || teamTotals ? b.basis(d.english) + "  " : "")
+                + values,
             493,
             416 + j * rowHeight,
             1339,
             rowHeight,
-            d.pick == j,
+            focused,
             () -> {
               d.navigation = false;
               d.data.view = DataHub.TABLE;
@@ -267,6 +271,16 @@ final class SpokenControls {
                 + row.team.id
                 + "/"
                 + (row.athlete == null ? "" : row.athlete.id));
+        if (focused && d.data.ranks.canCompare()) {
+          RankColumns.Header header = new RankColumns.Header(d);
+          button(
+              d.tr("对比菜单", "Compare menu") + "  " + row.player,
+              header.x, RankColumns.Header.Y, header.width, RankColumns.Header.HEIGHT, false,
+              () -> d.pickTeam = true);
+          Item shortcut = items.get(items.size() - 1);
+          shortcut.activate = Key.RIGHT;
+          identify("compare/" + b.league.key + "/" + row.athlete.id);
+        }
       }
     } else if (d.directory.current == null
         && u.screen == null
@@ -292,7 +306,14 @@ final class SpokenControls {
             });
         identify("game/" + m.key);
       }
-      if (games.isEmpty())
+      if (games.isEmpty() && d.page == FOLLOWING) {
+        button(
+            FocusLabels.emptyFollowing(d),
+            MatchCards.FOLLOW_X, MatchCards.FOLLOW_Y, MatchCards.FOLLOW_W, MatchCards.FOLLOW_H,
+            !d.navigation,
+            () -> d.navigation = false);
+        identify("following/empty");
+      } else if (games.isEmpty())
         button(FocusLabels.focusLabel(d), 493, 340, 1339, 480, true, () -> d.navigation = false);
     } else if (u.screen == null
         && d.directory.current == null
@@ -407,7 +428,8 @@ final class SpokenControls {
       int n = i;
       DataIndex.Entry entry = list.get(i);
       button(
-          entry.label(d),
+          entry.label(d) + (hub.index.at == i && hub.header < 0 && hub.comparison.showProgress()
+              ? "  " + hub.comparison.progress() : ""),
           DataHub.LIST_X,
           hub.rowTop(i),
           DataHub.LIST_WIDTH,

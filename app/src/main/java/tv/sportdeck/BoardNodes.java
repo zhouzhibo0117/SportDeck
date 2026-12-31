@@ -96,10 +96,11 @@ final class BoardNodes extends AccessibilityNodeProvider {
     Map<Integer, SpokenControls.Item> list = visible();
     if (!list.containsKey(id)) return false;
     if (action == ACTION_CLICK) {
-      Runnable r = list.get(id).focus;
+      SpokenControls.Item c = list.get(id);
+      Runnable r = c.focus;
       if (r == null) return false;
       if (r != SpokenControls.BACK) r.run();
-      actions.key(r == SpokenControls.BACK ? Deck.Key.BACK : Deck.Key.OK);
+      actions.key(r == SpokenControls.BACK ? Deck.Key.BACK : c.activate);
       focus = -1;
       host.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
       return true;

@@ -100,19 +100,16 @@ public final class DeckPainter extends Painter {
 
   private void header(boolean over) {
     s.brand(ink, false);
-    if (d.tabs.selected() >= 0) {
-      control(343, 55, 76, 68, 34, over);
-      Icon.UP.draw(s, 363, 89, 21, muted);
-      Icon.SEARCH.draw(s, 390, 89, 30, ink);
-    }
+    if (d.tabs.selected() >= 0)
+      symbol(TabNavigation.FIND_X + TabNavigation.FIND_W / 2, 89, Icon.SEARCH, false, over);
     boolean center = d.studio.atRoot();
-    if ((d.page == HOME || d.page == SCHEDULE) && !center) {
-      symbol(209, 89, Icon.LAYOUT, false, over);
-      control(259, 55, 68, 68, 34, over);
-      boolean filtered = !d.home.all();
-      if (filtered) disc(293, 89, 34, ink);
-      if (d.navigation) s.movable(Icon.FILTER, 293, 89, 35, filtered ? bg : ink);
-      else Icon.FILTER.draw(s, 293, 89, 35, filtered ? bg : ink);
+    if (d.tabs.homeTools()) {
+      symbol(d.tabs.x(Deck.LAYOUT) + 34, 89, Icon.LAYOUT, false, over);
+      int x = d.tabs.x(Deck.FILTER);
+      control(x, 55, 68, 68, 34, over);
+      if (!d.home.all()) selected(x, 55, 68, 68);
+      if (d.navigation) s.movable(Icon.FILTER, x + 34, 89, 35, ink);
+      else Icon.FILTER.draw(s, x + 34, 89, 35, ink);
     }
     float width = navWidth();
     control(960 - width / 2, 50, width, 78, 39, over);
@@ -120,7 +117,10 @@ public final class DeckPainter extends Painter {
       float step = d.tabs.w(i);
       float x = d.tabs.x(i) + step / 2;
       boolean chosen = d.tabs.active(d.tabs.selected()) == i;
-      if (chosen) s.box(x - step / 2, 56, step, 66, 33, ink);
+      if (chosen) {
+        choiceFill(x - step / 2, 56, step, 66);
+        Brand.tab(this, "sections", (int) x, 115);
+      }
       caption(
           chosen && i == 4 ? Icon.STARRED : NAV[i],
           d.tabs.name(i),
@@ -128,16 +128,19 @@ public final class DeckPainter extends Painter {
           89,
           step - (i == 0 ? 54 : 26),
           27,
-          chosen ? bg : ink,
+          chosen ? ink : muted,
           CENTER,
           true,
           d.navigation);
-      if (i == 0) Icon.DOWN.draw(s, x + 69, 89, 20, chosen ? bg : muted);
+      if (i == 0) Icon.DOWN.draw(s, x + 69, 89, 20, chosen ? ink : muted);
     }
     if (d.tabs.selected() >= 0) {
       int x = TabNavigation.CENTER_X, w = TabNavigation.CENTER_W;
       control(x, 55, w, 68, 34, over);
-      if (center) s.box(x, 55, w, 68, 34, ink);
+      if (center) {
+        choiceFill(x, 55, w, 68);
+        Brand.tab(this, "sections", x + w / 2, 115);
+      }
       caption(
           Icon.CENTER_HUB,
           d.tabs.name(TabNavigation.CENTER),
@@ -145,7 +148,7 @@ public final class DeckPainter extends Painter {
           89,
           w - 24,
           en ? 22 : 25,
-          center ? bg : ink,
+          center ? ink : muted,
           CENTER,
           true,
           d.navigation);
@@ -189,9 +192,8 @@ public final class DeckPainter extends Painter {
 
   void moveNavigationFocus() {
     if (!d.tabs.focused()) return;
-    if (d.nav == TabNavigation.FIND) ring(343, 55, 76, 68, 34);
-    else if (d.nav == Deck.FILTER) ring(259, 55, 68, 68, 34);
-    else if (d.nav == Deck.LAYOUT) ring(175, 55, 68, 68, 34);
+    if (d.nav == TabNavigation.FIND || d.nav == Deck.FILTER || d.nav == Deck.LAYOUT)
+      ring(d.tabs.x(d.nav), 55, TabNavigation.FIND_W, 68, 34);
     else if (d.nav == TabNavigation.RECAP) ring(706, 176, 324, 66, 33);
     else if (d.nav == Deck.MANAGE_FOLLOWS) ring(1050, 176, 306, 66, 33);
     else if (d.nav == Deck.ALERTS) ring(1376, 176, 260, 66, 33);
@@ -206,36 +208,22 @@ public final class DeckPainter extends Painter {
   }
 
   private void stadium(Match m) {
-    if (!s.image(m.background, 0, 0, 1920, 1035, Surface.ImageFit.BACKDROP)) ArenaArt.draw(s, m);
-
-    s.gradient(
-        0,
-        0,
-        1920,
-        825,
-        true,
-        new int[] {alpha(m.teamAt(0).color, 70), 0x00000000, alpha(m.teamAt(1).color, 70)},
-        new float[] {0, .5f, 1});
+    VenuePhoto frame = VenuePhoto.find(m.background);
+    boolean photo = frame != null && frame.draw(s);
+    if (!photo) ArenaArt.draw(s, m);
+    int height = photo ? frame.displayHeight : VenuePhoto.HEIGHT;
+    if (height < VenuePhoto.HEIGHT) s.box(0, height, 1920, VenuePhoto.HEIGHT - height, 0, bg);
     float[] stops = {0, .20f, .43f, .57f, .73f, 1};
     int[] shades =
-        dark ? new int[] {232, 167, 129, 167, 213, 255} : new int[] {247, 195, 155, 197, 230, 255};
+        dark ? new int[] {232, 167, 129, 167, 213, 255} : new int[] {237, 176, 135, 172, 213, 255};
     int[] colors = new int[shades.length];
     float contrast = dark ? s.stadiumLight() : 1 - s.stadiumLight();
     for (int i = 0; i < shades.length; i++) {
       int shade = shades[i];
-      if (i > 0 && i < 5) shade += Math.round((255 - shade) * (.10f + .37f * contrast));
+      if (i > 0 && i < 5) shade += Math.round((255 - shade) * (dark ? .10f + .37f * contrast : .06f + .31f * contrast));
       colors[i] = alpha(bg, shade);
     }
-    s.gradient(0, 0, 1920, 816, false, colors, stops);
-    int veil = alpha(bg, Math.round(22 * contrast));
-    s.gradient(
-        0,
-        0,
-        1920,
-        816,
-        true,
-        new int[] {alpha(bg, 0), veil, veil, alpha(bg, 0)},
-        new float[] {0, .18f, .82f, 1});
+    s.gradient(0, 0, 1920, height, false, colors, stops);
   }
 
   private String stat(Match m, Match.Team team) {
@@ -297,8 +285,14 @@ public final class DeckPainter extends Painter {
     String status = (live ? "" : Dates.compact(m.start, now, en) + "   ") + phaseLabel(m);
     if (ViewerDesk.overdue(m, now))
       status = t("原定 ", "Due ") + Dates.format(m.start, "HH:mm") + " · " + phaseLabel(m);
-    float statusW = Math.min(510, s.measure(status, 27, true) + 84);
-    fx.status(m, status, statusW, live);
+    if (m.live() && d.boards.stale(m, now) && !ViewerPlayback.hidden(d, m)) {
+      long fetched = d.boards.observedAt(m);
+      status =
+          fetched > 0
+              ? t("上次更新  ", "Last sync  ") + Dates.kickoff(fetched, now, en)
+              : t("暂未刷新", "Awaiting update");
+    }
+    fx.status(m, status, live);
     HeroActions row = new HeroActions(d, m, now);
     MotionTimeline.Step entrance = d.motion.change("watch/" + m.key, row.watch, 180);
     float open = row.watch && Boolean.FALSE.equals(entrance.prior) ? entrance.ease() : 1;

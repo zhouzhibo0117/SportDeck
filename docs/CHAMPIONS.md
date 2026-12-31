@@ -475,45 +475,45 @@ The individual record `medals.soccer.231828` and the season index jointly cover 
 
 ## Season awards
 
-The [catalog](../app/src/main/assets/names.tsv) contains 4,143 non-title recipient records in 706 editions of 21 competitions in 1.0.1. The numbers count people. A shared award or an XI produces several rows. An unlisted award can be missing from this catalog even if it was presented.
+The [catalog](../app/src/main/assets/names.tsv) in 1.0.1 lists 4,143 recipient records across 706 editions of 21 competitions, excluding team titles. Each joint winner or selected player has a separate record. Some awards may have been presented in years missing from the catalog.
 
-## 逐项收录范围
+## Award coverage by edition
 
-下表按赛季结束年统计。杯赛沿用赛事届次。每项只列实际收录的年份，年份之间的空档不自动补齐。球队冠军见上方独立名录。下表没有把射手榜、阵容或球队冠军推算成个人奖。
+League years mark the end of the season. Cups use the recorded edition. Gaps remain unfilled. The catalog requires an explicit award record for each recipient. Scoring tables, lineups and team titles alone do not establish individual awards.
 
-| 赛事 / Competition | 奖项和年份 / Award and edition |
+| Competition | Award and edition |
 | --- | --- |
-| 德甲 · Bundesliga | 最佳球员 / Player of the Season 2020–2026<br>最佳射手 / Top scorer 1964–2026 |
-| NBA | 常规赛 MVP / Most Valuable Player 1956–2026<br>总决赛 MVP / Finals MVP 1969–2026<br>最佳防守球员 / Defensive Player 1983–2026<br>最佳新秀 / Rookie of the Year 1953–2026<br>最佳第六人 / Sixth Man 1983–2026<br>进步最快球员 / Most Improved Player 1986–2026<br>关键球员 / Clutch Player 2023–2026<br>最佳教练 / Coach of the Year 1963–2026<br>最佳管理者 / Executive of the Year 1973–2026<br>东部决赛 MVP / East Finals MVP 2022–2026<br>西部决赛 MVP / West Finals MVP 2022–2026<br>全明星赛 MVP / All-Star Game MVP 1951–1998, 2000–2026<br>NBA 杯 MVP / NBA Cup MVP 2024–2026<br>最佳阵容 · 一阵 / All-NBA First Team 1947–2026<br>最佳阵容 · 二阵 / All-NBA Second Team 1947–2026<br>最佳阵容 · 三阵 / All-NBA Third Team 1989–2026<br>最佳防守 · 一阵 / All-Defensive First Team 1969–2026<br>最佳防守 · 二阵 / All-Defensive Second Team 1969–2026<br>最佳新秀 · 一阵 / All-Rookie First Team 1963–2026<br>最佳新秀 · 二阵 / All-Rookie Second Team 1989–2026<br>NBA 杯最佳阵容 / NBA Cup All-Tournament 2024–2026<br>最佳拼搏奖 / Hustle Award 2017–2026<br>最佳队友 / Teammate of the Year 2013–2026<br>体育道德奖 / Sportsmanship 1996–2026<br>肯尼迪公民奖 / J. Walter Kennedy Citizenship 1975–2020, 2023–2024<br>社会正义奖 / Social Justice Champion 2021–2026 |
-| 英超 · Premier League | 最佳球员 / Player of the Season 1995–2026<br>最佳教练 / Coach of the Year 1994–2026<br>金靴奖 / Golden Boot 1993–2026<br>金手套奖 / Golden Glove 2005–2026<br>助攻王 / Playmaker 2018–2026<br>最佳年轻球员 / Young Player 2020–2026 |
-| 意甲 · Serie A | 最佳球员 / Player of the Season 2019–2026<br>最佳防守球员 / Defensive Player 2019–2026<br>最佳射手 / Top scorer 1947–2026<br>最佳门将 / Goalkeeper of the Year 2019–2026<br>最佳中场 / Best Midfielder 2019–2026<br>最佳前锋 / Best Forward 2019–2026<br>最佳年轻球员 / Young Player 2019–2026 |
-| 西甲 · LaLiga | 最佳球员 / Player of the Season 2009–2016, 2024–2026<br>皮奇奇奖 / Pichichi Trophy 1929–1936, 1940–2026 |
-| 法甲 · Ligue 1 | 最佳球员 / Player of the Season 1994–2019, 2021–2026<br>最佳射手 / Top scorer 1946–2026<br>最佳门将 / Goalkeeper of the Year 2002–2019, 2021–2026<br>最佳年轻球员 / Young Player 1994–2019, 2021–2026 |
-| 欧冠 · Champions League | 最佳球员 / Player of the Season 2022–2026<br>最佳年轻球员 / Young Player 2022–2025<br>最佳突破球员 / Revelation of the Season 2026<br>最佳阵容 / Team of the Season 2024–2026 |
-| 世界杯 · World Cup | 金球奖 / Golden Ball 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>金靴奖 / Golden Boot 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>金手套奖 / Golden Glove 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>最佳年轻球员 / Young Player 2006, 2010, 2014, 2018, 2022, 2026 |
-| 欧洲杯 · EURO | 最佳球员 / Player of the Season 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024<br>金靴奖 / Golden Boot 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024<br>最佳年轻球员 / Young Player 2016, 2020, 2024 |
-| 欧联杯 · Europa League | 最佳球员 / Player of the Season 2017–2026<br>最佳年轻球员 / Young Player 2022–2025<br>最佳突破球员 / Revelation of the Season 2026 |
-| 欧协联 · Conference League | 最佳球员 / Player of the Season 2022–2026<br>最佳年轻球员 / Young Player 2022–2026<br>最佳阵容 / Team of the Season 2022–2026 |
-| 欧国联 · Nations League | 决赛阶段最佳球员 / Player of the Finals 2019, 2021, 2023, 2025<br>最佳年轻球员 / Young Player 2019 |
-| 英格兰联赛杯 · EFL Cup | 艾伦·哈达克奖 · 决赛最佳球员 / Alan Hardaker Trophy 1990–2026 |
-| 德国杯 · DFB-Pokal | 最佳射手 / Top scorer 1990–2026 |
-| 亚洲杯 · Asian Cup | 最佳球员 / Player of the Season 1972, 1976, 1984, 1988, 1992, 1996, 2000, 2004, 2007, 2011, 2015, 2019, 2023<br>最佳射手 / Top scorer 1972, 1976, 1980, 1984, 1988, 1992, 1996, 2000, 2004, 2007, 2011, 2015, 2019, 2023<br>最佳门将 / Goalkeeper of the Year 1984, 1988, 1996, 2000, 2007, 2015, 2019, 2023 |
-| 世俱杯 · Club World Cup | 金球奖 / Golden Ball 2000, 2005–2023, 2025<br>银球奖 / Silver Ball 2000, 2005–2023, 2025<br>铜球奖 / Bronze Ball 2000, 2005–2023, 2025 |
-| 美洲杯 · Copa América | 最佳球员 / Player of the Season 1987, 1989, 1991, 1993, 1995, 1997, 1999, 2001, 2004, 2007, 2011, 2016, 2019, 2021, 2024<br>最佳射手 / Top scorer 1987, 1989, 1991, 1993, 1995, 1997, 1999, 2001, 2004, 2007, 2011, 2015–2016, 2019, 2021, 2024<br>最佳门将 / Goalkeeper of the Year 2011, 2015–2016, 2019, 2021, 2024<br>最佳年轻球员 / Young Player 2007, 2011, 2015 |
-| 美职联 · MLS | 最佳球员 / Player of the Season 1996–2026<br>最佳防守球员 / Defensive Player 1996–2026<br>最佳新秀 / Rookie of the Year 1996–2019<br>金靴奖 / Golden Boot 2005–2026<br>最佳门将 / Goalkeeper of the Year 1996–2025<br>最佳新援 / Newcomer of the Year 2007–2026<br>最佳年轻球员 / Young Player 2020–2026 |
-| 英冠 · Championship | 最佳球员 / Player of the Season 2006–2026<br>最佳教练 / Coach of the Year 2021–2026<br>最佳年轻球员 / Young Player 2022–2026 |
-| 德乙 · 2. Bundesliga | 最佳射手 / Top scorer 2007–2026 |
-| 法乙 · Ligue 2 | 最佳球员 / Player of the Season 1994–2005, 2007–2019, 2021–2026<br>最佳门将 / Goalkeeper of the Year 2002–2019, 2021–2026 |
+| Bundesliga | Player of the Season 2020–2026<br>Top Scorer 1964–2026 |
+| NBA | Most Valuable Player 1956–2026<br>Finals MVP 1969–2026<br>Defensive Player of the Year 1983–2026<br>Rookie of the Year 1953–2026<br>Sixth Man of the Year 1983–2026<br>Most Improved Player 1986–2026<br>Clutch Player of the Year 2023–2026<br>Coach of the Year 1963–2026<br>Executive of the Year 1973–2026<br>Eastern Conference Finals MVP 2022–2026<br>Western Conference Finals MVP 2022–2026<br>All-Star Game MVP 1951–1998, 2000–2026<br>NBA Cup MVP 2024–2026<br>All-NBA First Team 1947–2026<br>All-NBA Second Team 1947–2026<br>All-NBA Third Team 1989–2026<br>All-Defensive First Team 1969–2026<br>All-Defensive Second Team 1969–2026<br>All-Rookie First Team 1963–2026<br>All-Rookie Second Team 1989–2026<br>NBA Cup All-Tournament Team 2024–2026<br>Hustle Award 2017–2026<br>Teammate of the Year 2013–2026<br>Sportsmanship Award 1996–2026<br>J. Walter Kennedy Citizenship Award 1975–2020, 2023–2024<br>Social Justice Champion 2021–2026 |
+| Premier League | Player of the Season 1995–2026<br>Manager of the Season 1994–2026<br>Golden Boot 1993–2026<br>Golden Glove 2005–2026<br>Playmaker of the Season 2018–2026<br>Young Player of the Season 2020–2026 |
+| Serie A | Player of the Season 2019–2026<br>Best Defender 2019–2026<br>Top Scorer 1947–2026<br>Best Goalkeeper 2019–2026<br>Best Midfielder 2019–2026<br>Best Forward 2019–2026<br>Young Player of the Season 2019–2026 |
+| LaLiga | Player of the Season 2009–2016, 2024–2026<br>Pichichi Trophy 1929–1936, 1940–2026 |
+| Ligue 1 | Player of the Season 1994–2019, 2021–2026<br>Top Scorer 1946–2026<br>Best Goalkeeper 2002–2019, 2021–2026<br>Young Player of the Season 1994–2019, 2021–2026 |
+| Champions League | Player of the Season 2022–2026<br>Young Player of the Season 2022–2025<br>Revelation of the Season 2026<br>Team of the Season 2024–2026 |
+| World Cup | Golden Ball 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>Golden Boot 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>Golden Glove 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026<br>Young Player of the Tournament 2006, 2010, 2014, 2018, 2022, 2026 |
+| EURO | Player of the Tournament 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024<br>Golden Boot 1996, 2000, 2004, 2008, 2012, 2016, 2020, 2024<br>Young Player of the Tournament 2016, 2020, 2024 |
+| Europa League | Player of the Season 2017–2026<br>Young Player of the Season 2022–2025<br>Revelation of the Season 2026 |
+| Conference League | Player of the Season 2022–2026<br>Young Player of the Season 2022–2026<br>Team of the Season 2022–2026 |
+| Nations League | Player of the Finals 2019, 2021, 2023, 2025<br>Young Player of the Tournament 2019 |
+| EFL Cup | Alan Hardaker Trophy 1990–2026 |
+| DFB-Pokal | Top Scorer 1990–2026 |
+| Asian Cup | Player of the Tournament 1972, 1976, 1984, 1988, 1992, 1996, 2000, 2004, 2007, 2011, 2015, 2019, 2023<br>Top Scorer 1972, 1976, 1980, 1984, 1988, 1992, 1996, 2000, 2004, 2007, 2011, 2015, 2019, 2023<br>Best Goalkeeper 1984, 1988, 1996, 2000, 2007, 2015, 2019, 2023 |
+| Club World Cup | Golden Ball 2000, 2005–2023, 2025<br>Silver Ball 2000, 2005–2023, 2025<br>Bronze Ball 2000, 2005–2023, 2025 |
+| Copa América | Player of the Tournament 1987, 1989, 1991, 1993, 1995, 1997, 1999, 2001, 2004, 2007, 2011, 2016, 2019, 2021, 2024<br>Top Scorer 1987, 1989, 1991, 1993, 1995, 1997, 1999, 2001, 2004, 2007, 2011, 2015–2016, 2019, 2021, 2024<br>Best Goalkeeper 2011, 2015–2016, 2019, 2021, 2024<br>Young Player of the Tournament 2007, 2011, 2015 |
+| MLS | MLS MVP 1996–2026<br>Defender of the Year 1996–2026<br>Rookie of the Year 1996–2019<br>Golden Boot 2005–2026<br>Goalkeeper of the Year 1996–2025<br>Newcomer of the Year 2007–2026<br>Young Player of the Season 2020–2026 |
+| Championship | Player of the Season 2006–2026<br>Manager of the Season 2021–2026<br>Young Player of the Season 2022–2026 |
+| 2. Bundesliga | Top Scorer 2007–2026 |
+| Ligue 2 | Player of the Season 1994–2005, 2007–2019, 2021–2026<br>Best Goalkeeper 2002–2019, 2021–2026 |
 
-**只有球队冠军的六项赛事** 为西乙、意乙、英格兰足总杯、西班牙国王杯、意大利杯和法国杯。两项欧洲区预选赛没有单独的冠军或个人奖项。部分已收录赛事也只有一种个人记录，例如德乙最佳射手、英格兰联赛杯决赛最佳球员。最佳射手只在有独立历届名单时收录，和正式金靴奖分开。
+Segunda División, Serie B, FA Cup, Copa del Rey, Coppa Italia and Coupe de France have team titles only. Neither European qualifier has a title or individual award. Some competitions list a single award, such as the 2. Bundesliga Top Scorer or the Alan Hardaker Trophy for the EFL Cup final’s best player. Top scorers require a separate historical list and remain distinct from official Golden Boot winners.
 
-**打开档案** 在「数据 → 赛季奖项」按确认。足球 1,326 条球员记录里，834 条关联 482 个在线球员 ID，492 条关联 382 个本地档案标识，可查看获奖赛季并进入当时的球队。39 条教练记录可查历届得主。NBA 有 2,262 条直达球员的记录，另 516 条包含教练、管理者及未核准球员身份的记录，保留同奖历届名单。返回时保留赛季和焦点。
+In **Data → Awards**, press **OK** to open a profile or view past recipients of the same award. **Back** restores the season and focus.
 
 ## Award sources and identities
 
-The table lists the closing years present in this checkout. Segunda División, Serie B, FA Cup, Copa del Rey, Coppa Italia and Coupe de France have team titles only. Neither European qualifier has a champion. Some player profiles have independently sourced honours that do not constitute an edition list.
+Of 1,326 football player records, 834 link to 482 online athlete IDs (`name~athleteId~teamId`). The remaining 492 use 382 local profile keys (`name~@localKey~teamId`) with optional appearances and goals. Profiles link to the award season and the player’s team at the time. Never send a local key to an online athlete or portrait service. The 39 manager records open award history.
 
-Football uses `name~athleteId~teamId` for 834 linked rows and `name~@localKey~teamId` with optional appearances and goals for 492 archival rows. Never send a local key to a remote athlete or portrait service. The 39 manager records use award history. For the NBA, 2,262 profile links have verified season and team identity. The other 516 records include coaches, executives and unverified identities. Team honours remain separate from personal awards.
+In the NBA, 2,262 records link to profiles with verified seasons and teams. The remaining 516 open award history and include coaches, executives and players whose identities remain unverified. Some profiles include independently sourced honours without a full edition list. Team titles remain separate from individual awards.
 
 Historical spellings and clubs were checked against [Spanish top scorers](https://www.rsssf.org/tabless/spantops.html). The [2025/26 Conference League selection](https://www.uefa.com/uefaconferenceleague/news/02a5-20bbaea391dc-99c028b3e7fb-1000--202526-uefa-conference-league-team-of-the-season/) includes [Shakhtar defender Pedrinho](https://shakhtar.com/en/news/2023/july/19_news/19_pedrinho-is-shakhtar-player/). Keep his profile distinct from the midfielder with the same display name.
 

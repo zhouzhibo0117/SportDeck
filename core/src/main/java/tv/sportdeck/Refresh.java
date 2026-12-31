@@ -42,7 +42,7 @@ public final class Refresh {
     if (deck.toastUntil > now) next = Math.min(next, deck.toastUntil);
     for (Match game : ViewerPlayback.games(deck)) {
       LiveMoments.Change change = deck.moments.recent(game, now);
-      if (change != null) next = Math.min(next, change.at + ScoreMotion.HOLD);
+      if (change != null) next = Math.min(next, change.expires());
       long expiry = expires(game, deck.boards.fetched(game.league));
       if (expiry > now) next = Math.min(next, expiry);
     }

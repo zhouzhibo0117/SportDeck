@@ -98,18 +98,25 @@ abstract class Painter {
 
   /** Elevated controls sample the stadium. Score and table backgrounds are opaque. */
   void control(float x, float y, float w, float h, float r, boolean over) {
-    if (!d.glass()) {
+    if (!d.glass() || !over) {
       s.box(x, y, w, h, r, soft);
       return;
     }
-    s.box(x + 2, y + 6, w - 4, h, r, alpha(BLACK, dark ? 64 : 18));
-    s.box(x - 1, y + 2, w + 2, h + 1, r, alpha(BLACK, dark ? 65 : 13));
-    if (over) s.frost(x, y, w, h, r);
-    int base = over ? (dark ? 0xcb131e31 : 0xe4f5f9ff) : soft;
-    s.tint(x, y, w, h, r, alpha(blend(base, WHITE, dark ? .13f : .44f), base >>> 24), base);
-    s.border(x + .8f, y + .8f, w - 1.6f, h - 1.6f, r, 1.6f, alpha(WHITE, dark ? 74 : 215));
-    if (w > h * 1.5f)
-      s.line(x + r, y + 1.5f, x + w - r, y + 1.5f, 1.5f, alpha(WHITE, dark ? 84 : 240));
+    s.frost(x, y, w, h, r);
+    int base = dark ? 0xd4152032 : 0xe4f5f9ff;
+    s.tint(x, y, w, h, r, alpha(blend(base, WHITE, dark ? .07f : .32f), base >>> 24), base);
+    s.border(x + 1, y + 1, w - 2, h - 2, r, 1.4f, alpha(ink, dark ? 32 : 18));
+  }
+
+  /** A short rule marks the applied value even when the remote has moved elsewhere. */
+  void selected(float x, float y, float w, float h) {
+    choiceFill(x, y, w, h);
+    float rule = Math.min(48, w * .38f);
+    s.box(x + (w - rule) / 2, y + h - 6, rule, 4, 2, blue);
+  }
+
+  void choiceFill(float x, float y, float w, float h) {
+    s.box(x, y, w, h, h / 2, blend(card, blue, dark ? .24f : .16f));
   }
 
   void mapRow(float x, float y, float w, float h, float r, boolean selected) {
@@ -182,9 +189,11 @@ abstract class Painter {
       String label,
       boolean selected,
       boolean key) {
-    if (selected || key) s.box(cx - w / 2, cy - h / 2, w, h, h / 2, selected ? ink : soft);
+    boolean hot = key && !d.menu.active();
+    if (hot) s.box(cx - w / 2, cy - h / 2, w, h, h / 2, ink);
+    else if (selected) selected(cx - w / 2, cy - h / 2, w, h);
     if (key) ring(cx - w / 2, cy - h / 2, w, h, h / 2);
-    caption(mark, label, cx, cy, w - 19, 27, selected ? bg : ink, CENTER, true, key);
+    caption(mark, label, cx, cy, w - 19, 27, hot ? bg : ink, CENTER, true, hot);
   }
 
   Icon statusIcon(Match m) {
@@ -247,7 +256,7 @@ abstract class Painter {
       Match game = d.page == Deck.Page.HOME ? d.hero() : d.current();
       if (game != null && fillStar(game, icon == Icon.STARRED, x, y, 35)) return;
     }
-    if (key || (icon == Icon.GEAR || icon == Icon.LAYOUT) && d.navigation)
+    if (key || d.navigation && (icon == Icon.GEAR || icon == Icon.LAYOUT || icon == Icon.SEARCH))
       s.movable(icon, x, y, 35, tint);
     else icon.draw(s, x, y, 35, tint);
   }
@@ -266,10 +275,15 @@ abstract class Painter {
 
   Portrait portrait(League l, Match.Player player, float cx, float cy, float size) {
     String[] urls = portraits(d, l, player);
+    boolean season = l.basketball() &&
+        (d.directory.current != null ? d.directory.current.careerYear > 0
+            : d.studio.screen != null ? d.studio.screen.view == Studio.View.COMPARE && d.studio.screen.year > 0
+            : d.page == Deck.Page.RANKINGS && d.browse.season > 0);
+    Surface.ImageFit fit = season ? Surface.ImageFit.HEADSHOT : Surface.ImageFit.PORTRAIT;
     boolean failed = false;
     for (String url : urls) {
       if (url.isEmpty()) continue;
-      if (s.image(url, cx - size / 2, cy - size / 2, size, size, Surface.ImageFit.PORTRAIT))
+      if (s.image(url, cx - size / 2, cy - size / 2, size, size, fit))
         return Portrait.READY;
       if (!s.failed(url)) return Portrait.LOADING;
       failed = true;
@@ -428,10 +442,16 @@ abstract class Painter {
   static final class Hint {
     final Icon key;
     final String label;
+    final int presses;
 
     Hint(Icon key, String label) {
+      this(key, label, 1);
+    }
+
+    Hint(Icon key, String label, int presses) {
       this.key = key;
       this.label = label;
+      this.presses = presses;
     }
   }
 
@@ -445,30 +465,8 @@ abstract class Painter {
   }
 
   void footer(Icon icon, String note, Hint... hints) {
-    if (d.tabs.focused()) {
-      hints = NavigationHints.forTab(d);
-    }
-    hints = ViewerType.shortcuts(this, hints);
-    float hintSize = d.browse.large ? 27 : 24;
-    FooterNote caption = note.isEmpty() ? null : new FooterNote(s, d, icon, note, muted);
-    float x = 88;
-    float limit = 1828 - (caption == null ? 0 : caption.width) - 64;
-    float requested = 0;
-    for (Hint hint : hints)
-      if (hint != null) requested += s.measure(hint.label, hintSize, false) + 87;
-    float scale = Math.min(1, (limit - x + 30) / Math.max(requested, 1));
-    for (Hint hint : hints) {
-      if (hint == null) continue;
-      float keyW = 46 * scale;
-      s.box(x, 1004 - 18 * scale, keyW, 36 * scale, 10, soft);
-      if (hint.key == Icon.OK) mid("OK", x + keyW / 2, 1004, keyW - 5, 20 * scale, ink);
-      else hint.key.draw(s, x + keyW / 2, 1004, 28 * scale, ink);
-      x += 57 * scale;
-      float width = s.measure(hint.label, hintSize * scale, false);
-      text(hint.label, x, 1004, width + 2, hintSize * scale, false, LEFT, muted);
-      x += width + 30 * scale;
-    }
-    if (caption != null) s.footerNote(caption);
+    if (d.tabs.focused()) hints = NavigationHints.forTab(d);
+    NavigationHints.draw(this, icon, note, hints);
   }
 
   void empty(String title, String subtitle, float x, float y, float w) {

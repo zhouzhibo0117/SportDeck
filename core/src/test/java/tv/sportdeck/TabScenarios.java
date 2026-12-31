@@ -33,27 +33,20 @@ final class TabScenarios {
     check(
         !surface.labels.contains("← 分类") && !surface.labels.contains("← Groups"),
         "inline shortcut leaked into title");
-    check(
-        surface.focusCount == 1,
-        "expected one focus ring on "
-            + d.page
-            + " bar "
-            + d.navigation
-            + " got "
-            + surface.focusCount);
+    String target = d.navigation ? "toolbar " + d.nav : "content";
+    check(surface.focusCount == 1, d.page + " " + target + " focus rings: " + surface.focusCount);
   }
 
   void tab(int index) {
-    check(d.navigation && d.nav == d.tabs.active(index), "expected tab " + index);
+    int active = d.tabs.active(index);
+    check(d.navigation && d.nav == active, "expected tab " + index);
     check(
         index == 5
             ? d.studio.atRoot() || d.page == FOLLOWING
             : d.page == Deck.SECTIONS.get(index) && d.studio.screen == null,
         "moving to tab " + index + " must display its own content");
-    check(
-        FocusLabels.focusLabel(d)
-            .equals((d.english ? FocusLabels.NAV_EN : FocusLabels.NAV_ZH)[d.tabs.active(index)]),
-        "spoken tab");
+    String[] labels = d.english ? FocusLabels.NAV_EN : FocusLabels.NAV_ZH;
+    check(FocusLabels.focusLabel(d).equals(labels[active]), "spoken tab");
     draw();
   }
 
@@ -76,7 +69,15 @@ final class TabScenarios {
     }
     keys(LEFT);
     check(d.nav == Deck.FILTER && d.page == HOME, "funnel is an action");
+    keys(LEFT);
+    check(d.nav == Deck.LAYOUT, "Layout between Filter and Search");
+    keys(LEFT, LEFT);
+    check(d.nav == TabNavigation.FIND, "Search is the left edge");
+    keys(UP);
+    check(d.studio.screen != null && d.studio.screen.view == Studio.View.FIND, "Up opens Search");
     keys(BACK);
+    check(d.tabs.focused() && d.nav == TabNavigation.FIND, "Up shortcut restores Search");
+    keys(LEFT, BACK);
     tab(0);
     keys(BACK);
     check(!d.navigation && d.page == HOME, "leave the Home bar without closing");
@@ -105,6 +106,11 @@ final class TabScenarios {
     check(d.filterFocus && d.page == SCHEDULE, "schedule Back returns to leagues");
     keys(BACK);
     tab(1);
+    keys(LEFT, LEFT, LEFT, OK);
+    check(d.studio.screen != null && d.studio.screen.view == Studio.View.FIND, "Search from schedule");
+    keys(BACK, RIGHT, RIGHT, RIGHT);
+    tab(1);
+    check(key.equals(d.current().key), "Returning across Search preserves the schedule row");
     keys(DOWN, RIGHT);
     check(
         d.page == SCHEDULE && d.timeline.league() == League.PREMIER,

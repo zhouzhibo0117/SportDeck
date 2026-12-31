@@ -73,6 +73,8 @@ The team and player directories read [competition teams](https://site.api.espn.c
 
 [SquadFeed](../core/src/main/java/tv/sportdeck/SquadFeed.java) validates the team and the requested provider year. For example, [Arsenal's 2011/12 roster](https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/roster?season=2011) uses the opening year. A dated NBA roster can be empty, so explicitly selected NBA editions use [regular-season participants](https://site.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?limit=180&isqualified=false&sort=offensive.points:desc&season=2012&seasontype=2&page=1). The app checks page numbers, stage, year and the final count of unique player IDs. These records can omit inactive signings and players missing from the provider's archive. A traded player appears in each documented squad and once in the competition-wide list.
 
+The preview retries a ranking, directory or roster page once on a socket timeout, socket error or unexpected end of stream. An interrupted worker stops before retrying. A failed current NBA directory request keeps available teams and adds missing IDs from the bundled catalog. The list remains marked partial. This fallback supplies neither players nor historical team membership.
+
 Latest and football squads are requested as needed. All teams reads up to 48 clubs per batch with two concurrent roster jobs. Further batches require a selection. The in-memory directory covers a single competition and season for ten minutes. Portraits and marks load for visible rows only.
 
 ## Scoring and eligibility
@@ -140,7 +142,7 @@ The 1.0.1 archive is keyed by competition, closing year and metric. The query se
 | S | Statbunker assists for [the 2007 Club World Cup](https://www.statbunker.com/competitions/MostAssists?comp_id=221) and [the 2003/04 FA Cup](https://statbunker.com/competitions/MostAssists?comp_id=168) | 2 |
 | B | [BeSoccer 2016 Copa América assists](https://www.besoccer.com/competition/rankings/copa_america/2016/assists) | 1 |
 
-Check [coverage and remaining gaps](EMULATOR_QA.md#历史查询复核) against the captured results. Historical factual data is separate from raw responses, media, fonts and licensing. Review the applicable terms before redistributing additional datasets.
+Check [coverage and remaining gaps](EMULATOR_QA.md#historical-coverage) against the captured results. Historical factual data is separate from raw responses, media, fonts and licensing. Review the applicable terms before redistributing additional datasets.
 
 ## Historical teams
 
@@ -223,7 +225,13 @@ Test fixtures are compact response extracts. Source links identify provenance. R
 
 Both languages display the full Latin-script venue name from the event, including diacritics. If it is unusable, SportDeck tries the short name and then omits the label. Local venue IDs still select map coordinates and photographs. Display names never determine the host.
 
-The venue index pairs each sport and venue ID with a photo URL when available. It includes 64 football grounds. NBA arenas can also use the ESPN venue image service. SportDeck draws a football stadium or basketball arena while loading and when a photo is missing. The drawings are illustrative.
+The [photo index](../core/src/main/java/tv/sportdeck/VenuePhoto.java) pairs a sport and ESPN venue ID with an original URL, pixel dimensions, a viewport and a SHA-256 digest. It covers 30 NBA home arenas and 64 football grounds. All 94 views face the playing surface or stands. The index includes 28 ESPN images, 52 from [The Stadium Guide](https://www.stadiumguide.com/sansiro/), nine from [StadiumDB](https://stadiumdb.com/stadiums/esp/estadio_la_rosaleda), one each from UEFA and OL Vallée, and the three Commons works below. Framing favours a wide view of the playing surface and stands. Small clocks and signs can remain visible in the photograph. They show details of the event pictured. SportDeck displays the selected game’s score separately. Photographs may predate renovations and naming changes. They identify the venue and can come from a different game. Unlisted venues and missing or changed photos use an illustration.
+
+Three unchanged files from Wikimedia Commons ship in the stable and viewer Beta APKs. The app crops them at display time. The file links below identify the originals and authors. The in-app credits include the same attribution and licence terms.
+
+- [San Francisco - Chase Center 002.jpg](https://commons.wikimedia.org/wiki/File:San_Francisco_-_Chase_Center_002.jpg) by Américo Toledano, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). SportDeck uses the full width of Wikimedia’s 3,840 × 2,880 version and crops the top and bottom for display. The crop retains the same licence.
+- [Toronto Raptors Court.jpg](https://commons.wikimedia.org/wiki/File:Toronto_Raptors_Court.jpg) by Aarondavis.01, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [SCOHAC.JPG](https://commons.wikimedia.org/wiki/File:SCOHAC.JPG) by M. Mouchoir, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The [former Stade Jean-Bouin](https://www.stadiumguide.com/stade-jean-bouin/) in Angers is now Stade Raymond Kopa.
 
 Offline maps use public-domain [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) coastlines, boundaries and rivers. A game uses the venue ID. A team uses its sport and provider ID. A player uses the team attached to the selected record. The 156 club entries cover the NBA, MLS and the five major European football leagues. National teams and records without a known club fall back to the competition region. No location permission or online map service is needed.
 

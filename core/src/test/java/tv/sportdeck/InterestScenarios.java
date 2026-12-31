@@ -32,6 +32,55 @@ final class InterestScenarios {
     }
   }
 
+  private void followingActions(TestData data, DesktopSurface surface, boolean english) {
+    Deck board = new Deck(data.boards);
+    board.catalog = data.names;
+    board.english = english;
+    board.appearance = english ? 1 : 2;
+    board.reduceMotion = english;
+    long at = data.now;
+    board.reconcile(at);
+    for (Deck.Key key : new Deck.Key[] {UP, RIGHT, RIGHT, RIGHT}) board.input(key, at += 180);
+    Subject absent =
+        new Subject(League.NBA, Subject.team("999999", "Test", "Test", "TST", ""), null);
+    for (Studio.View target : new Studio.View[] {Studio.View.FIND, Studio.View.FOLLOW}) {
+      if (target == Studio.View.FOLLOW) board.library.toggle(absent);
+      check(board.tabs.focused() && board.nav == 4 && board.page == Deck.Page.FOLLOWING
+          && board.list().isEmpty(), "Empty Following tab");
+      board.input(OK, at += 200);
+      check(board.studio.screen != null && board.studio.screen.view == target,
+          "One OK activates " + target + " from the Following tab");
+      new DeckPainter(surface, board, at + 200).draw();
+      check(!board.tabs.focused() && surface.focusCount == 1, "Only the opened tool has focus");
+      board.input(BACK, at += 350);
+      check(board.studio.screen == null && board.tabs.focused() && board.nav == 4,
+          "Back restores Following");
+      board.input(DOWN, at += 200);
+      check(board.nav == Deck.MANAGE_FOLLOWS && board.studio.screen == null,
+          "Down still selects the management shortcut");
+      board.input(BACK, at += 200);
+      SpokenControls.Item button =
+          new SpokenControls(board, at).items.stream()
+              .filter(item -> item.identity.equals("following/empty"))
+              .findFirst().orElseThrow(AssertionError::new);
+      check(!button.selected && button.x + button.w / 2 == 960 && button.y + button.h / 2 == 703,
+          "Empty action is distinct from the active tab");
+      button.focus.run();
+      check(button.text.equals(FocusLabels.focusLabel(board)), "Action has its own spoken label");
+      board.input(button.activate, at += 200);
+      check(board.studio.screen != null && board.studio.screen.view == target, "Same button action");
+      board.input(BACK, at += 200);
+      check(!board.navigation && board.studio.screen == null, "Back restores the in-page button");
+      board.input(BACK, at += 200);
+    }
+    String game = board.homeGames().get(0).key;
+    board.favorites.add(game);
+    board.reconcile(at);
+    board.input(OK, at += 200);
+    check(!board.navigation && board.studio.screen == null && board.current().key.equals(game),
+        "One OK enters the saved game list when populated");
+  }
+
   private void recap(DesktopSurface canvas) throws Exception {
     TestData t = new TestData();
     Deck d = t.deck;
@@ -315,6 +364,8 @@ final class InterestScenarios {
   }
 
   int run(DesktopSurface canvas) throws Exception {
+    TestData data = new TestData();
+    for (boolean english : new boolean[] {false, true}) followingActions(data, canvas, english);
     recap(canvas);
     subscriptions();
     picks(canvas);

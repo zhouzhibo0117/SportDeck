@@ -4,6 +4,8 @@ import static tv.sportdeck.EspnFeed.*;
 import static tv.sportdeck.Rankings.*;
 
 import java.io.*;
+import java.net.SocketException;
+import java.net.SocketTimeoutException;
 import java.util.*;
 import java.util.regex.*;
 import org.json.*;
@@ -12,6 +14,17 @@ import org.json.*;
 final class RankingArchive {
   interface Source {
     JSONObject read(String url) throws IOException;
+
+    // Retry only the interrupted transfer, before parsing or joining any records.
+    default JSONObject readPage(String url) throws IOException {
+      if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
+      try {
+        return read(url);
+      } catch (SocketTimeoutException | SocketException | EOFException transientFailure) {
+        if (Thread.currentThread().isInterrupted()) throw transientFailure;
+        return read(url);
+      }
+    }
   }
 
   private final Source source;
@@ -34,11 +47,6 @@ final class RankingArchive {
     parser = new RankingParser(names);
   }
 
-  private JSONObject read(String url) throws IOException {
-    if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
-    return source.read(url);
-  }
-
   Rankings load(League l, Metric metric, int edition) throws IOException {
     if (!Metric.forLeague(l).contains(metric.average())
         || (edition != 0 && (edition < 1900 || edition > 9999)))
@@ -54,7 +62,7 @@ final class RankingArchive {
     else url = base(l) + "statistics";
     if (edition != 0 && (table || !l.basketball())) url += "?season=" + year;
 
-    JSONObject root = read(url);
+    JSONObject root = source.readPage(url);
     if (edition == 0 && (table || !l.basketball())) return parser.parse(l, metric, root, 0, null);
     if (table) {
       checkTable(l, root, year);
@@ -100,7 +108,7 @@ final class RankingArchive {
       return parser.parse(l, metric, root, edition, teams);
     } catch (NbaPages.Unordered e) {
       if (!l.basketball() || edition == 0) throw e;
-      return parser.parse(l, metric, NbaPages.complete(root, url, this::read), edition, teams);
+      return parser.parse(l, metric, NbaPages.complete(root, url, source::readPage), edition, teams);
     }
   }
 
@@ -171,7 +179,7 @@ final class RankingArchive {
           throw new IOException("Conflicting leader totals");
         attempts++;
         JSONObject history =
-            read(EspnArchive.athlete(l, aid) + "/stats?league=" + l.key + "&team=" + team);
+            source.readPage(EspnArchive.athlete(l, aid) + "/stats?league=" + l.key + "&team=" + team);
         int verified = verifiedYear(history, l, team, goals, assists);
         if (verified == year) return;
         if (verified > 0) throw new IOException("Wrong year for football leaders");

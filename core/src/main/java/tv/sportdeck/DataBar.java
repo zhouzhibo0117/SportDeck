@@ -102,8 +102,19 @@ final class DataBar {
     return metrics.get(i).title(hub.d.english, b.league);
   }
 
+  boolean readingPlayers() {
+    return hub.view == TABLE && !hub.d.navigation && hub.d.pick >= 0
+        && b.metric() != Rankings.Metric.TABLE && b.hasRows();
+  }
+
   void controls(SpokenControls c) {
     Deck d = hub.d;
+    if (readingPlayers()) {
+      c.button(hub.t("返回榜单筛选", "Back to ranking controls"), 1470, TOP, 360, HEIGHT,
+          false, SpokenControls.BACK);
+      c.identify("ranking-filters");
+      return;
+    }
     for (int item : top) action(c, item, true);
     for (int i = 0; i < metrics.size(); i++) {
       int n = i;

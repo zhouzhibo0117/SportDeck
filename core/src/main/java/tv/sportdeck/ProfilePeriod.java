@@ -70,8 +70,8 @@ final class ProfilePeriod {
           });
       ui.action(
           Icon.PEOPLE,
-          d.tr("加入球员对比", "Compare players"),
-          d.data.comparison.hint(),
+          d.data.comparison.action(e.league, e.athlete),
+          d.data.comparison.detail(e.league, e.athlete),
           () -> d.data.comparison.fromProfile(e));
       if (d.directory.photoFailed)
         ui.action(
@@ -118,8 +118,8 @@ final class ProfilePeriod {
     if (year > 0 && person)
       m.add(Icon.HISTORY, modeAction(d, e), e::changePeriod).detail(mode(d, e));
     if (person) {
-      m.add(Icon.PEOPLE, d.tr("加入球员对比", "Compare players"), () -> d.data.comparison.fromProfile(e))
-          .detail(d.data.comparison.hint());
+      m.add(Icon.PEOPLE, d.data.comparison.action(e.league, e.athlete), () -> d.data.comparison.fromProfile(e))
+          .detail(d.data.comparison.detail(e.league, e.athlete));
       if (e.shownBio() != null && e.shownBio().rows() > 0)
         m.add(Icon.JERSEY, d.tr("当季队友", "Season teammates"), () -> TeamPeers.stints(d, e, now))
             .detail(d.tr("按效力经历和赛季选择", "Select team and season"));

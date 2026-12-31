@@ -33,7 +33,7 @@ final class HomeScenarios {
     press(DOWN, UP, UP, LEFT);
     check(
         d.nav == Deck.FILTER && FocusLabels.focusLabel(d).contains("筛选"),
-        "Funnel immediately left of Home");
+        "Funnel immediately left of Games");
     canvas.labels.clear();
     new DeckPainter(canvas, d, data.now).draw();
     check(
@@ -142,6 +142,7 @@ final class HomeScenarios {
     check(wall.navigation && wall.nav == 0, "First row reaches navigation");
     wall.input(LEFT, data.now);
     wall.input(OK, data.now);
+    check(wall.page == Deck.Page.HOME_FILTER, "Filter from the wall");
     wall.input(BACK, data.now);
     check(wall.hero() == focused, "No filter change preserves focused game");
     data.boards.replace(League.NBA, Collections.emptyList(), data.now + 50);

@@ -9,7 +9,7 @@ import org.json.*;
 
 /** An athlete's current profile is independent of the club and statistics of a historical match. */
 final class Profile {
-  final String name, birthday, team, teamZh, jersey;
+  final String name, birthday, team, teamZh, jersey, teamId, sport;
   final String position, origin, originZh, height, weight, draft, college, season, photo;
   private final String bornZh, bornEn;
   String games = "";
@@ -54,14 +54,15 @@ final class Profile {
 
   private Profile(JSONObject a, Catalog names) {
     team = obj(a, "team").optString("displayName");
-    String sport = a.optString("uid").startsWith("s:40~") ? "nba" : "soccer";
+    teamId = Archive.field(obj(a, "team"), "id");
+    sport = a.optString("uid").startsWith("s:40~") ? "nba" : "soccer";
     name =
         names.normalizePlayer(
                 sport.equals("nba") ? League.NBA : League.PREMIER,
                 new Match.Player(
                     a.optString("id"), PlayerNames.full(a), "", "", "", "", new String[0]))
             .en;
-    teamZh = names.get(sport + "." + obj(a, "team").optString("id"), 1, team);
+    teamZh = names.get(sport + "." + teamId, 1, team);
     jersey = a.optString("jersey");
     birthday = isoDate(a.optString("displayDOB"));
     position = obj(a, "position").optString("abbreviation");

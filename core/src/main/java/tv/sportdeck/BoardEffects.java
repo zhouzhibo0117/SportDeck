@@ -27,7 +27,7 @@ final class BoardEffects extends Painter {
     if (c == null || c.goal() < 0) return;
     int side = c.goal();
     float x = small ? 646 + 628 * side : 410 + 1100 * side, y = small ? 230 : 358;
-    float h = small ? 73 : 117;
+    float h = small ? 73 : 99;
     if (change.part < 1 && change.prior != null) {
       float wave = (float) Math.sin(change.part * Math.PI);
       int color = alpha(blue, (int) (178 * wave));
@@ -40,15 +40,19 @@ final class BoardEffects extends Painter {
         s.line(x, dy + j * wave * 3, x + h * 1.33f, dy, 2, color);
       }
     }
-    if (!small) mid(t("进球", "Goal"), x, 230, 168, 26, blue);
+    if (!small) mid(t("进球", "Goal"), x, 229, 168, 26, blue);
   }
 
-  void status(Match m, String status, float width, boolean live) {
+  void status(Match m, String status, boolean live) {
+    MatchAccent accent = MatchAccent.forGame(d, m, now);
+    if (accent == MatchAccent.CLOSE) status = t("决胜时刻  ·  ", "Close finish  ·  ") + status;
+    float width = Math.min(510, s.measure(status, ViewerType.size(d, 27), true) + 84);
     Step phase = d.motion.change("phase/" + m.key, m.state, recent(m) != null ? 240 : 0);
     boolean finish = phase.prior == Match.State.LIVE && m.state == Match.State.FINAL;
     if (finish) width = mix(404, width, phase.ease());
     s.box(960 - width / 2, 469, width, 54, 27, live ? 0xffbe1639 : card);
     centered(statusIcon(m), status, 960, 496, width - 34, 27, live ? WHITE : ink);
+    accent.trim(this, m, 496, width, false);
   }
 
   void corner(Match m, WallLayout b) {
@@ -78,7 +82,7 @@ final class BoardEffects extends Painter {
       float size = b.height == 671 ? 86 : 53;
       float scoreWidth = s.measure(String.valueOf(m.teamAt(slot).score), size, true);
       float x = b.x + b.width - (b.height == 671 ? 44 : 32) - scoreWidth - 38;
-      int tint = diff < 0 ? orange : blue;
+      int tint = c.delta(0) < 0 || c.delta(1) < 0 ? orange : blue;
       mid((diff > 0 ? "+" : "") + diff, x, y, 65, 21, tint);
       if (active && age < 300 && d.animated()) {
         float p = ribbon.part;

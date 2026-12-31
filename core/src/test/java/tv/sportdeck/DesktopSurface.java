@@ -338,7 +338,7 @@ final class DesktopSurface implements Surface {
 
   @Override
   public boolean image(String url, float x, float y, float w, float h, ImageFit fit) {
-    boolean round = fit == ImageFit.PORTRAIT, cover = round || fit == ImageFit.BACKDROP;
+    boolean round = fit.portrait(), cover = round || fit == ImageFit.BACKDROP;
     if (url.isEmpty()) return false;
     if (round) portraits.add(new Rectangle2D.Float(x, y, w, h));
     if (fit.crest()) crests.add(new Rectangle2D.Float(x, y, w, h));
@@ -359,13 +359,24 @@ final class DesktopSurface implements Surface {
       String path = media.get(url);
       if (path == null) return false;
       try {
-        image = ImageIO.read(new File(path));
+        if (fit == ImageFit.BACKDROP) {
+          VenuePhoto photo = VenuePhoto.find(url);
+          byte[] bytes = Files.readAllBytes(Paths.get(path));
+          if (photo == null || !photo.matches(bytes)) return false;
+          image = ImageIO.read(new ByteArrayInputStream(bytes));
+        } else image = ImageIO.read(new File(path));
       } catch (IOException ex) {
         return false;
       }
       if (image == null) return false;
       supply(url, image);
       image = decoded.get(url);
+    }
+    if (fit == ImageFit.BACKDROP) {
+      VenuePhoto frame = VenuePhoto.find(url);
+      if (frame == null || image.getWidth() != frame.width || image.getHeight() != frame.height)
+        return false;
+      image = image.getSubimage(frame.left, frame.top, frame.span, frame.rows);
     }
     float sx = w / image.getWidth(),
         sy = h / image.getHeight(),
@@ -400,6 +411,7 @@ final class DesktopSurface implements Surface {
           white.setRGB(col, row, image.getRGB(col, row) | 0x00ffffff);
       image = white;
     }
+    scale *= fit.zoom();
     float dw = image.getWidth() * scale, dh = image.getHeight() * scale;
     Shape old = g.getClip();
     if (round) g.clip(new Ellipse2D.Float(x, y, w, h));
@@ -407,7 +419,7 @@ final class DesktopSurface implements Surface {
     g.drawImage(
         image,
         Math.round(x + (w - dw) / 2),
-        Math.round(y + (h - dh) / 2),
+        Math.round(y + fit.top(h, dh)),
         Math.round(dw),
         Math.round(dh),
         null);

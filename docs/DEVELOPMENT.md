@@ -1,5 +1,7 @@
 # Development
 
+Coding agents follow the [project defaults for parallel work](../AGENTS.md#parallel-work-by-default). Split independent tasks early. Use separate build folders, serialize commands to each emulator and run timing comparisons on an idle host.
+
 ## Setup
 
 Use JDK 17. For an APK, install Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. Gradle 8.9 and Android Gradle Plugin 8.7.3 compile Java 8 sources.
@@ -38,7 +40,7 @@ The SDK harness reads `SPORTDECK_CRESTS` for the stable app and the viewer Beta.
 6. Set the matching signing variables for an upgrade. Run the following command with the paths to the external dependencies and the complete pack.
 
 ```sh
-NODE_PATH=/external/tools/node_modules SPORTDECK_CRESTS=/external/crests python3 tools/harness.py check
+NODE_PATH=/external/tools/node_modules SPORTDECK_CRESTS=/external/crests SPORTDECK_VENUES=/external/venues python3 tools/harness.py check
 ```
 
 For [award images](PRIZES.md) on the viewer Beta only, optionally set `SPORTDECK_BETA_PRIZES` alongside the crest variable. The separate external directory contains one `<key>.png` per row in [the digest index](../tools/beta_prizes.tsv). The converter checks its hash, dimensions and corners. Neither external pack goes into source archives. For a new image, check the actual award, design period and recipient engraving before adding the source and digest. Refresh the coverage table from `PrizeScenarios` and test the preceding and following editions.
@@ -48,6 +50,18 @@ The converter keeps simple paths as Android vectors and uses a transparent rende
 ## Live TV maintenance
 
 See [Live TV rules](LIVE_RULES.md) for signing, offline verification, mirror checks and rollback. Rule publication uses a separate worktree and key. A regular build never needs a rule signing key.
+
+## Test scope
+
+Apply the [project defaults](../AGENTS.md#test-scope-and-turnaround) to each change. Choose by behavior and risk, including shared code. The time ranges guide planning. Keep all applicable checks even when they take longer.
+
+| Scope | Typical time | Verification |
+| --- | --- | --- |
+| Icon, spacing or color | 2–4 min | Lint, run the affected desktop group and inspect emulator screenshots at the reported entry point. |
+| Interaction or logic | 3–6 min | Add a regression case, check related entry points and replay the affected routes, including focus, Back and recovery. |
+| Major feature or release | 10–20 min | Run the complete SDK check and the applicable emulator and network checks. Follow the release checklist for distribution. |
+
+Start independent work together. Keep one input driver per device. Reuse fixtures and media only after verifying their digests. Confirm the installed APK hash before a batch. Rebuild when its inputs change and keep results separate by hash. Run the identity checks for names, logos, dates, text layout or translation changes. Record skipped cases and rerun failures after fixing their cause.
 
 ## Checks
 
@@ -95,6 +109,8 @@ On Android trace the sections named SportDeck.input and SportDeck.paint. On API 
 The [font assets](SOURCES.md#typefaces) are static TrueType files for API 23 and later. Barlow Condensed Bold and ExtraBold match the upstream files. Inter uses four Latin subsets from the Google Fonts variable file (SHA-256 `29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031`). The instances use optical size 14 and weights 400, 500, 600 and 700. Retain Latin Extended, combining marks, punctuation, numeric symbols and the `tnum` feature when refreshing the subsets. Keep the notices with the fonts and update the asset list in `tools/harness.py`.
 
 ### Android TV emulator
+
+Set `SPORTDECK_VENUES` for a public release or `SPORTDECK_BETA_VENUES` for the private viewer. The directory holds the three unchanged [Commons files](SOURCES.md#venue-photos-and-maps), including Wikimedia’s 3,840-pixel-wide version of Chase Center. Name each file by its lowercase SHA-256 with no extension. The harness checks each original and the resulting assets. For the dedicated gallery test only, `tools/emulator_suite.py --build <test-apk> --venues <folder>` expects all reviewed originals in that format. Keep both input folders and the test APK outside the checkout. The viewer only decodes a visible venue. The opt-in `venue-sources` test checks the installed assets first and fetches the remaining originals. Keep the JPEG request header for the reviewed set. The Lyon host negotiates WebP when advertised, and two JPEG originals have PNG filenames.
 
 The [TV regression checklist](EMULATOR_QA.md) covers rendering and Activity navigation. [emulator_suite.py](../tools/emulator_suite.py) builds a disposable test APK from `app/emulator` and shared desktop scenarios. It requires the matching external signing pair, package, version, emulator serial and Leanback support. Keep it private and never publish the test APK. Test the installed full APK with the [offline procedure](EMULATOR_QA.md#offline-crests). The matrix checks the compiled resources. The main APK includes neither instrumentation nor fixtures.
 

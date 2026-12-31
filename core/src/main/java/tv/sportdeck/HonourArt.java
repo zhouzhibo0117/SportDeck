@@ -74,6 +74,12 @@ final class HonourArt {
   // A flat category symbol for unknown periods and offline failures, without an imitation medal.
   static void paint(
       Surface s, String url, Icon symbol, float x, float y, float side, boolean dark) {
+    boolean compact = side <= 68;
+    if (compact) {
+      // Same optical slot for a narrow trophy, a jersey, and a missing image.
+      s.box(x - side / 2, y - side / 2, side, side, side * .26f, dark ? 0xff29364a : 0xffe4ecf6);
+      side *= .82f;
+    }
     if (!url.isEmpty()) {
       // Keep the classic bronze trophy and plinth, excluding a recipient-specific plate.
       boolean plate = url.equals(PrizeArt.NBA_MVP_CLASSIC.url);
@@ -85,6 +91,6 @@ final class HonourArt {
         if (plate) s.restoreClip();
       }
     }
-    symbol.draw(s, x, y, side * .62f, dark ? 0xffcee1f5 : 0xff405773);
+    symbol.draw(s, x, y, side * (compact ? .84f : .62f), dark ? 0xffcee1f5 : 0xff405773);
   }
 }

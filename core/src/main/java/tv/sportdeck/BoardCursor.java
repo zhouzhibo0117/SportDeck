@@ -194,8 +194,7 @@ final class BoardCursor {
       if (dy < 0) d.top(now);
       else if (dx > 0 && d.filteredEmpty() && d.home.count() > 0) d.go(1, now);
       else if (ok) {
-        if (d.page == Page.FOLLOWING)
-          d.studio.open(d.library.following.isEmpty() ? Studio.View.FIND : Studio.View.FOLLOW);
+        if (d.page == Page.FOLLOWING) d.tabs.openEmptyFollowing();
         else if (d.filteredEmpty()) d.options(Page.HOME_FILTER);
         else d.retry = true;
       }

@@ -189,9 +189,36 @@ final class ProfileLabels {
     }
   }
 
+  // A selected stint and the profile team's current name are not evidence for the summary.
+  static String overview(Profile p, Directory.Entry e, boolean en) {
+    boolean nba = e.league.basketball();
+    String scope = scope(p, nba, en, e.history);
+    String fallback = (en ? "Season stats" : "赛季统计") + "  ·  " + scope;
+    if (!YEAR.matcher(p.season).find()) return scope;
+    if (!e.league.sport().equals(p.sport) || !p.teamId.matches("[1-9][0-9]*")) return fallback;
+    String caption = title(p.season, true);
+    Archive.Season match = null;
+    for (Archive.Season row : e.history) {
+      League league = League.of(row.competition);
+      if (league == null || league.basketball() != nba) continue;
+      String year = RankingSeason.label(league, RankingSeason.edition(league, row.year));
+      if (!caption.equals(year + "  ·  " + (nba ? "Regular season" : league.label(true)))) continue;
+      if (match != null
+          || row.combined
+          || !row.parts.isEmpty()
+          || !row.teamId.equals(p.teamId)
+          || row.team.isEmpty()) return fallback;
+      match = row;
+    }
+    if (match == null) return fallback;
+    String club = en || match.zh.isEmpty() ? match.team : match.zh;
+    return (en ? "Season stats" : "赛季统计") + "  ·  " + club + "  ·  " + scope;
+  }
+
   static void footer(Painter p, Directory.Entry e, Profile profile, String extra) {
-    String scope = scope(profile, e.league.basketball(), p.en, e.history);
-    p.s.line(851, 788, 1792, 788, 1.5f, p.soft);
+    String scope = overview(profile, e, p.en);
+    p.s.box(835, 789, 973, 147, 21, Painter.blend(p.card, p.blue, p.dark ? .08f : .055f));
+    p.s.line(855, 789, 1788, 789, 2, Painter.blend(p.card, p.blue, .3f));
     float detail = extra.isEmpty() ? 0 : Math.min(368, p.s.measure(extra, 22, true) + 26);
     p.heading(Icon.INSIGHTS, scope, 853, 817, 932 - detail, 24, p.ink);
     if (!extra.isEmpty()) p.right(extra, 1790, 817, detail - 18, 22, p.muted);

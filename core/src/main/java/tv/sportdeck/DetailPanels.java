@@ -186,14 +186,14 @@ final class DetailPanels extends Painter {
       String a = stat(game.sideAt(0), keys[i]), b = stat(game.sideAt(1), keys[i]);
       float x = number(a), z = number(b);
       float total = keys[i].endsWith("Pct") ? 100 : Math.max(1, x + z);
-      left(a, 1012, y, 103, 27, ink);
-      right(b, 1797, y, 103, 27, ink);
+      left(a, 1012, y, 103, 27, GameChart.team(this, 0));
+      right(b, 1797, y, 103, 27, GameChart.team(this, 1));
       mid(labels[i], 1404, y, 178, 25, muted);
       s.box(1120, y - 4, 186, 8, 4, soft);
       s.box(1503, y - 4, 186, 8, 4, soft);
       float aw = 186 * Math.min(1, x / total), bw = 186 * Math.min(1, z / total);
-      if (aw > 0) s.box(1306 - aw, y - 4, aw, 8, 4, orange);
-      if (bw > 0) s.box(1503, y - 4, bw, 8, 4, blue);
+      if (aw > 0) s.box(1306 - aw, y - 4, aw, 8, 4, GameChart.team(this, 0));
+      if (bw > 0) s.box(1503, y - 4, bw, 8, 4, GameChart.team(this, 1));
     }
   }
 
@@ -320,16 +320,14 @@ final class DetailPanels extends Painter {
         located++;
         if (a.made) made++;
       }
+    boolean filtered = d.choices.filtered(game.sideAt(i));
     panel(
         i,
         game.teamAt(i).name(en),
-        d.choices.filtered(game.sideAt(i))
-            ? d.choices.shotTitle + (located > 0 ? "    " + made + "/" + located : "")
-            : side.shots.isEmpty()
-                ? ""
-                : Advanced.locations(side, en) + t("  ·  ● 命中 ", "  ·  ● Made ") + made,
+        filtered ? d.choices.shotTitle : side.shots.isEmpty() ? "" : Advanced.locations(side, en),
         true);
-    if (d.choices.filtered(game.sideAt(i))) {
+    if (located > 0) GameChart.legend(this, xs[i], made, located - made);
+    if (filtered) {
       if (located == 0) missing(i, t("所选范围无坐标", "No locations for this filter"));
       else drawShots(i, side, true);
       return;
@@ -400,12 +398,7 @@ final class DetailPanels extends Painter {
       float cx = x + (float) a.x * unit, cy = baseY + (float) a.y * unit;
       if (cy < y - 4 || cy > y + 46 * unit + 3) continue;
       float scale = !filter ? 1 : selected ? 1 + .32f * p : 1 - .2f * p;
-      int color = blend(a.made ? blue : orange, card, selected ? 0 : .79f * p);
-      if (a.made) disc(cx, cy, 4.7f * scale, color);
-      else {
-        s.line(cx - 3 * scale, cy - 3 * scale, cx + 3 * scale, cy + 3 * scale, 2.4f * scale, color);
-        s.line(cx + 3 * scale, cy - 3 * scale, cx - 3 * scale, cy + 3 * scale, 2.4f * scale, color);
-      }
+      GameChart.shot(this, a.made, cx, cy, scale, selected ? 0 : .79f * p);
     }
   }
 
