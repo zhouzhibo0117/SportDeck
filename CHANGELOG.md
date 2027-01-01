@@ -1,5 +1,16 @@
 # Release history
 
+## 1.2.0
+
+2027-01-01 · Android TV 6.0+ · version code 53 · [Release](../../releases/tag/v1.2.0) · [Verification](docs/VERIFICATION.md#120-checks)
+
+- **Live feed availability** · Recognise basketball quarter breaks and football half-time when the provider marks a period complete. A live match and a verified feed are still required.
+- **Live TV** · The score strip shows the competition and team crests. Feed IDs line up beside commentary languages and measured resolutions. Auto Director shows switch progress. Multiview previews both slots before a swap.
+- **Games and search** · Calendar dates show game counts and followed games. Search separates shortcuts from results. Discover lets you undo a watched mark. Temporary follows show scope and expiry.
+- **Match analysis** · Charts use team colours and distinguish shot outcomes with symbols. Scoring lists align clocks and group consecutive scores. Each free throw remains selectable. Score corrections interrupt a run.
+- **Standings and profiles** · Qualification projections group fixtures. Knockout results fit on one line. Rankings identify visible groups. Player comparisons show differences by stat, and players who moved teams can have both full-season and per-team figures.
+- **Settings and feedback** · Loading, empty lists and failed requests have distinct states. Check cache usage by category, see the pairing code countdown for a LAN update and read the current highlights in About.
+
 ## 1.2.0-beta.3
 
 Private preview · version code 31 · [Scoring times](docs/BETA.md)

@@ -12,7 +12,7 @@ Run `./gradlew --configure-on-demand :core:check` for core tests or `./gradlew :
 
 ### SDK harness
 
-This branch builds **SportDeck Beta** (`tv.sportdeck.live.beta`) in `dist/beta/`. Keep its signing key separate from the stable one. Run `python3 tools/harness.py notes` to print the bilingual highlights shared with the About page. The application budget is 1,664 KiB plus the offline crest allowance. Signed stable builds require the complete pack and stay within the 64 MiB update limit. See [signing and release](#release-checklist) for the release workflow.
+This branch builds **SportDeck** (`tv.sportdeck.live`) in `dist/`. Keep release and test signing identities separate. Run `python3 tools/harness.py notes` to print the bilingual highlights shared with the About page. The base APK budget is 1,664 KiB. The harness adds separate allowances for the offline artwork and venue photos. Signed stable builds require the complete pack and stay within the 64 MiB update limit. See [signing and release](#release-checklist) for the release workflow.
 
 The harness runs without a Gradle download. Install Python 3.9 or newer. The desktop suite uses JSON-java 20250107, which the commands below fetch and verify. Run them from the repository root on Linux or WSL.
 
@@ -43,9 +43,9 @@ The SDK harness reads `SPORTDECK_CRESTS` for the stable app and the viewer Beta.
 NODE_PATH=/external/tools/node_modules SPORTDECK_CRESTS=/external/crests SPORTDECK_VENUES=/external/venues python3 tools/harness.py check
 ```
 
-For the private 1.2.0 Beta, set `SPORTDECK_BETA_PRIZES` as well to preserve all 70 reviewed award images. Compare packaged resources with the preceding Beta before starting device checks. Run `node tools/crest_colors.cjs "$SPORTDECK_CRESTS" --check` with the same Node dependencies to verify the offline chart colours. Run without `--check` to regenerate `CrestColors.java` from the verified pack after an artwork change. Check both themes, the alternate kit colour and the no-colour fallback.
+Compare packaged resources with the previous release before starting device checks. Run `node tools/crest_colors.cjs "$SPORTDECK_CRESTS" --check` with the same Node dependencies to verify the offline chart colours. Run without `--check` to regenerate `CrestColors.java` from the verified pack after an artwork change. Check both themes, the alternate kit colour and the no-colour fallback.
 
-The Beta [award image](PRIZES.md) directory contains one `<key>.png` per row in [the digest index](../tools/beta_prizes.tsv). The converter checks its hash, dimensions and corners. Neither external pack goes into source archives. For a new image, check the actual award, design period and recipient engraving before adding the source and digest. Refresh the coverage table from `PrizeScenarios` and test the preceding and following editions.
+Private Beta builds use `SPORTDECK_BETA_PRIZES` for the 70 reviewed [award images](PRIZES.md). The directory contains one `<key>.png` per row in [the digest index](../tools/beta_prizes.tsv). The converter checks its hash, dimensions and corners. Neither external pack goes into source archives. For a new image, check the actual award, design period and recipient engraving before adding the source and digest. Refresh the coverage table from `PrizeScenarios` and test the preceding and following editions.
 
 The converter keeps simple paths as Android vectors and uses a transparent rendering for SVG gradients, masks and other unsupported operations. The harness checks the complete set of drawable names. The complete pack uses the existing 24 MiB allowance plus 36 MiB for provider artwork. Raster files use lossless WebP where helpful, up to the largest requested 512 px edge. The stable updater limit stays at 64 MiB. The source archive includes the recipe and checksum index. It excludes all external team artwork. A source-only build can use the same dated network references, subject to availability.
 
@@ -82,6 +82,7 @@ The offline groups are `scores`, `home`, `visuals`, `motion`, `logos`, `video`, 
 | `python3 tools/harness.py test` | Offline fixtures, calculations, cache behavior, asynchronous transitions and remote navigation |
 | `python3 tools/harness.py check` | Offline suite, APK build, alignment, signature, TV launcher, size and asset checks |
 | `python3 tools/harness.py apk` | APK build and verification only |
+| `python3 tools/harness.py notes` | Print the bilingual highlights from the About page for the current version |
 | `python3 tools/harness.py gallery` | Render both sets of desktop previews at 1920 × 1080 in `dist/gallery` |
 | `python3 tools/harness.py bench` | Writes 768 synthetic league, team and flag files (52 KiB each), then reopens the store and counts hits. Separately measures desktop input and Java2D drawing for settings, NBA tabs and lineups over five passes after two warm-ups. |
 | `python3 tools/harness.py preview` | Shared layouts rendered at 1920 × 1080 in `dist/preview` |
@@ -183,7 +184,7 @@ The source exporter includes the wrapper, CI checks, project guides, source code
 
 ### Release checklist
 
-1. Set `versionName` and increment `versionCode` in [the app module](../app/build.gradle.kts). Keep the Android version unchanged for documentation-only commits.
+1. Set `versionName` and increment `versionCode` in [the app module](../app/build.gradle.kts). Set the same version in [ReleaseHighlights.java](../core/src/main/java/tv/sportdeck/ReleaseHighlights.java), review both languages and run `python3 tools/harness.py notes`. Keep the Android version unchanged for documentation-only commits.
 2. Run the SDK checks with the release signing configuration and the complete offline pack. Verify the package name, version, signing fingerprint and APK checksum. Record the results in [verification](VERIFICATION.md).
 3. Refresh the [README gallery](#readme-gallery), both guides, the changelog and project state. For a public release, set the release target in `docs/VERIFICATION.md` and point both guides at the new assets **before tagging**. Local builds may still link to the last public version.
 4. Stage the reviewed files. Run `git diff --cached --check` and `python3 tools/source_archive.py --check-git --tag v<versionName> --output-dir dist/check` with the actual tag name. Build the extracted ZIP in a clean directory and compare its APK payload with the signed build.

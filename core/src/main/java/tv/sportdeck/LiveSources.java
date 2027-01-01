@@ -102,6 +102,28 @@ final class LiveSources {
     return false;
   }
 
+  // A period can be over while the match is still live. Only accept entire break labels so
+  // suffixes such as 中断 or 取消 cannot make a stale listing eligible.
+  private static final Pattern QUARTER_BREAK =
+      Pattern.compile("第[一二三123]节(?:完|结束)");
+  private static final Pattern EXTRA_BREAK =
+      Pattern.compile("(?:第[四4]节|加时赛?)(?:完|结束)");
+  private static final Pattern HALF_BREAK =
+      Pattern.compile("(?:加时赛?)?上半场(?:完|结束)");
+  private static final Pattern INACTIVE =
+      Pattern.compile("[未完延期取消断待]|结束|终场|终止|腰斩|停赛");
+
+  private static boolean activeListing(Match m, String raw) {
+    String state = normalize(raw);
+    if (state.isEmpty()) return false;
+    if (m.nba()) {
+      if (QUARTER_BREAK.matcher(state).matches()) return true;
+      if (EXTRA_BREAK.matcher(state).matches())
+        return m.scored() && m.home.score == m.away.score;
+    } else if (HALF_BREAK.matcher(state).matches()) return true;
+    return !INACTIVE.matcher(state).find();
+  }
+
   static Game find(Match m, JSONArray schedule) throws JSONException {
     return find(m, schedule, LiveRules.BUNDLED, null);
   }
@@ -122,8 +144,7 @@ final class LiveSources {
           state = r.optString(4);
       if (!league.equals(m.league.zh)
           || !kickoff.equals(r.optString(1))
-          || state.isEmpty()
-          || state.matches(".*[未完延期取消断待].*")
+          || !activeListing(m, state)
           || home.equals(away)
           || !name(m.home, m.away, m.nba(), home, rules, catalog)
           || !name(m.away, m.home, m.nba(), away, rules, catalog)) continue;

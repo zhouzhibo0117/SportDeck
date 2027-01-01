@@ -2,7 +2,7 @@ package tv.sportdeck;
 
 /** The signed build and the short release notes share these exact bilingual highlights. */
 final class ReleaseHighlights {
-  static final String VERSION = "1.2.0-beta.3";
+  static final String VERSION = "1.2.0";
 
   static AboutContent page(Deck d) {
     return new AboutContent(d.tr("本版更新", "What’s new") + "    " + d.about.version())

@@ -4,28 +4,22 @@
 Track six games at once, follow playoff brackets and watch live video.</p>
 
 <p align="center">
-  <a href="../../releases/tag/v1.1.4"><kbd>v1.1.4</kbd></a>
+  <a href="../../releases/tag/v1.2.0"><kbd>v1.2.0</kbd></a>
   <a href="#install"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.zh-CN.md">Simplified Chinese</a> · <a href="../../releases/download/v1.1.4/SportDeck-1.1.4.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
+  <a href="README.zh-CN.md">Simplified Chinese</a> · <a href="../../releases/download/v1.2.0/SportDeck-1.2.0.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
-## Private preview · 1.2.0-beta.3
+## What's new in 1.2.0
 
-Scoring lists keep the game clock aligned through a scoring run. Move between consecutive free throws to see the score after each one. [Preview history](docs/BETA.md)
-
-[Eleven review changes](docs/BETA.md) bring competition marks to the score strip, centre dates in the calendar and distinguish loading from an empty list. Charts follow the teams' colours. Shot and scoring lists group repeated crests, and knockout scores fit on one line.
-
-The [69-item plan and review](docs/BETA.md) covers live scores and feeds, multiview, match analysis, search, following, season tables, profiles and settings. SportDeck Beta installs separately with its own cache and preferences. The downloads below remain on 1.1.4.
-
-## What's new in 1.1.4
-
-- **Other games** · Fixed a live video issue that cut off the left side of both cards. The cards now share a column beside the video. Each shows the teams and their crests, with the score or start time in the middle.
-- **Playback controls** · The feed list and its scrollbar stay together when you move them to either side. The score strip fades in place. Pause and buffering messages stay on the video side.
+- **Live TV and multiview** · Press **Down** during playback for the competition badge, team crests and score. Press **Up** to compare feeds. Preview both slots before swapping games in Multiview. Verified feeds stay available during quarter breaks and half-time.
+- **Find a game** · The calendar counts loaded games for each date. Search lists shortcuts separately from results. Temporary follows show what they cover and when they expire.
+- **Match analysis** · Charts use team colours. Scoring times line up in one column so you can follow a run and step through free throws at the same clock time. Knockout results keep both teams and the score on one line.
+- **Rankings and profiles** · See which groups are on the current page, compare two players stat by stat and check a traded player's full season alongside each team's figures.
 
 [Release notes](CHANGELOG.md) · [Playback controls](docs/REMOTE.md#live-video)
 
@@ -45,14 +39,14 @@ In team and player **Honours**, press **OK** on the tab to switch between **Time
 
 ## Install
 
-**SportDeck 1.1.4 (52)** · Android TV 6.0+ · [Verification](docs/VERIFICATION.md#114-checks)
+**SportDeck 1.2.0 (53)** · Android TV 6.0+ · [Verification](docs/VERIFICATION.md#120-checks)
 
 SportDeck runs on Android TV and Google TV devices that allow APK installation. Live video requires a working system WebView and support for the feed's audio and video codecs.
 
 On 0.13.0 or later, [check for updates](#check-for-updates) in the app. To upgrade manually, install over the existing release to keep your follows, layouts and settings. The private Beta stores its own data.
 
-1. Download the [signed APK](../../releases/download/v1.1.4/SportDeck-1.1.4.apk) and [SHA-256 file](../../releases/download/v1.1.4/SportDeck-1.1.4.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
-2. Transfer `SportDeck-1.1.4.apk` to the device by network or USB. Open the file and confirm installation.
+1. Download the [signed APK](../../releases/download/v1.2.0/SportDeck-1.2.0.apk) and [SHA-256 file](../../releases/download/v1.2.0/SportDeck-1.2.0.apk.sha256). [Verify the download](docs/VERIFICATION.md#release-files).
+2. Transfer `SportDeck-1.2.0.apk` to the device by network or USB. Open the file and confirm installation.
 3. Connect to the internet and open **SportDeck**. Use the gear to change language, theme or [motion and contrast](docs/ACCESSIBILITY.md#adjust-the-display).
 
 The signed APK includes [offline NBA and football crests](docs/MEDIA.md#offline-team-crests). Live scores, uncached profiles and portraits require a connection.
@@ -60,7 +54,7 @@ The signed APK includes [offline NBA and football crests](docs/MEDIA.md#offline-
 <details>
 <summary>Alternative download and ADB installation</summary>
 
-The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. With an authorized TV connected, run `adb install -r SportDeck-1.1.4.apk`.
+The [update channel](../../tree/app-updates) hosts a second copy of the signed APK. With an authorized TV connected, run `adb install -r SportDeck-1.2.0.apk`.
 
 Release builds since 0.5.0 share a [signing certificate](docs/VERIFICATION.md#release-files). Debug builds use a separate key. Uninstalling clears local data.
 
@@ -151,7 +145,7 @@ When **Watch live** appears beside **Game Details**, press **Right → OK**. Spo
 | --- | --- |
 | Left or Right in full screen | Show up to two other games. Press again to close the panel. |
 | Other games | Use Up or Down to select a game. Press OK when prompted to check for a live feed. Back cancels the check or closes the panel. |
-| Up in full screen | Open the feed list. Use Left or Right to dock the list, OK to switch feeds and Back to close. |
+| Up in full screen | Open the feed list. Focus a feed to see its measured start time when available. Use Left or Right to dock the list, OK to switch feeds and Back to close. |
 | Down in full screen | Show this game's score for three seconds. While the delay controls are visible, Left or Right adjusts the score delay by one second. |
 | OK in full screen | Pause or resume. With the other games panel open, use the Play/Pause key. |
 | Back in full screen | Return to scores. |
@@ -203,7 +197,7 @@ Search terms go to ESPN. [External services](docs/SOURCES.md) supply scores, ima
 
 [Android TV emulator tests](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[1.1.4 source ZIP](../../releases/download/v1.1.4/SportDeck-1.1.4-source.zip) · [SHA-256 checksum](../../releases/download/v1.1.4/SportDeck-1.1.4-source.zip.sha256)
+[1.2.0 source ZIP](../../releases/download/v1.2.0/SportDeck-1.2.0-source.zip) · [SHA-256 checksum](../../releases/download/v1.2.0/SportDeck-1.2.0-source.zip.sha256)
 
 The source ZIP includes the [build instructions and file checksums](docs/DEVELOPMENT.md#local-crest-library). Supply the verified artwork separately to reproduce the offline pack.
 

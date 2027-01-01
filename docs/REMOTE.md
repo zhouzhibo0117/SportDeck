@@ -6,13 +6,14 @@ The directional pad, **OK** and **Back** cover every main task. The highlight sh
 
 Lower-right captions show for one second and fade over 250 ms. The remote guide stays at the lower left. The page count appears beside profile tabs, the playback icon beside the replay clock and **Stats delayed** beside the game tabs when an earlier snapshot is still on screen.
 
-## Private preview 1.2.0-beta.2
+## SportDeck 1.2.0
 
 - In **Games**, the day grid starts on Monday. Select **Full month** separately. The centred day stays fixed. The top-right badge counts loaded games and a star identifies followed games. The director progress bar shows when the next switch is due. When placing a game in multiview, the miniature highlights the destination and any slot being swapped.
-- During video playback, **Up** opens the feed chooser. The left column keeps source identifiers in place. Focus a feed for measured start time, if available. The score strip starts with the competition mark and expands during delay adjustment. A delayed score can stay blank until a suitable sample arrives.
+- During video playback, **Up** opens the feed chooser. The left column keeps source identifiers in place. Focus a feed for measured start time, if available. Press **Down** for the competition badge, both crests and the score. The strip expands when you adjust the delay. A delayed score can stay blank until a suitable sample arrives.
 - In **Parallel matchday**, the preview distinguishes the fictional demo from games you choose. With a protected game, scoring marks and the next scorer disappear. **Left/Right** move one minute instead of seeking a scoring event.
 - In **Following**, use the filter controls above saved items. In **Discover**, the watched action can be undone. On a player’s season table, check the grouping and the per-game or totals heading before comparing splits.
 - In a match, open **Insights** for a brief lower-right hint. Press **OK** at any time on the rates page for the full definitions. The lineup time picker can jump to the previous or next recorded change.
+- Select a **Turning points** entry and press **OK** to open the scoring log. In **Scoring plays**, move **Up** or **Down** through individual scores. The first row of a group carries the team crest. The clock stays in the same column even when two free throws share the same time.
 
 ## Navigation and focus
 
@@ -22,7 +23,7 @@ Lower-right captions show for one second and fade over 250 ms. The remote guide 
 - In a player ranking, the focused column and footer count the remaining **Right** presses. The season and current basis stay visible while you read rows. **Back** restores the filters. From the player name press **Right** for the team and **Right** again to open the menu on **Compare players**. **OK** adds this player. Repeat for the second player. **Back** closes the menu on the same team cell without adding anyone.
 - After the first selection, the player's name and **Pick one more** stay in the lower right through page changes and full rankings. On another row, **Compare with** names the first player and previews both names. **Clear** names the player it removes and leaves the cursor in place. Repeating the same player or switching competitions opens a separate choice.
 - Player comparisons keep the raw values and show differences for matching rows. Read each signed value from the named player's perspective. The selected category appears first. A tie has no sign. A missing value, a failed load or a mismatched season suppresses the summary.
-- In the private preview, match the colours in two-team charts to the team labels. Similar colours trigger an alternate colour or a change of lightness. The public 1.1.4 build uses orange on the left and blue on the right. The NBA visiting team appears first. On a shot chart, the green dot counts a make and the pink cross counts a miss. Counts include only shots with coordinates in the selected range. If both teams made the same number on different attempts, an unfiltered NBA chart can show who took more shots. The map must match both sides of the current box score.
+- Match the colours in two-team charts to the team labels. Similar colours trigger an alternate colour or a change of lightness. The NBA visiting team appears first. On a shot chart, the green dot counts a make and the pink cross counts a miss. Counts include only shots with coordinates in the selected range. If both teams made the same number on different attempts, an unfiltered NBA chart can show who took more shots. The map must match both sides of the current box score.
 - A score correction stays for 2.5 seconds. A close finish, extra time, overtime or a shootout can mark the live status. Hidden, delayed and stale scores suppress the extra emphasis. The main game shows the last known update time when available.
 - Selecting a club or national team in the profile leaves the season summary in place. The summary names a team only when the season and team can be matched to one entry. An award symbol fills the slot if an image is missing.
 
@@ -60,7 +61,7 @@ The destination row responds immediately. Repeated input cancels old transitions
 
 ## Top bar
 
-**Left** and **Right** move between **Games**, **Discover**, **Data** and **Following**. With Games selected, press **Down** for the schedule or **OK** for the featured game. **Down** on Following opens shortcuts to follow management, updates and any pending recap. **OK** enters the game list. In the preview, **OK** on an empty list opens Find or Manage follows.
+**Left** and **Right** move between **Games**, **Discover**, **Data** and **Following**. With Games selected, press **Down** for the schedule or **OK** for the featured game. **Down** on Following opens shortcuts to follow management, updates and any pending recap. **OK** enters the game list. **OK** on an empty list opens Find or Manage follows.
 
 **Game Center** is a separate button immediately right of Following. Press **OK** or **Down** to open it. Choose Find, Manage follows, Edit multiview, Updates, Auto Director or Parallel matchday. Press **Up** from the first row for the current match when available. A schedule row also has a **Right** shortcut. Layout, filter and settings wait for **OK**.
 
@@ -89,7 +90,7 @@ The destination row responds immediately. Repeated input cancels old transitions
 | Open the current game | Select **Game Details** and press **OK**. |
 | Change games | Press **Down** for the score strip, then **Left** or **Right**. From Spotlight, channel buttons move directly between games. |
 | Reach the top bar | Press **Up** from the main score or top row. From the strip, press **Up** once to return to the main score, then again for navigation. |
-| Search | From the main score, press **Up** twice. In the preview, **Up → Left → Left → Left → OK** also opens Search via the magnifying glass. |
+| Search | From the main score, press **Up** twice. **Up → Left → Left → Left → OK** also opens Search via the magnifying glass. |
 | Filter Home | From the main score, press **Up → Left → OK** to open the funnel. Toggle entries with **OK**. Changes save immediately. **Back** restores focus to the funnel. Press **Down** for games. |
 | Change layout | Press **Up → Left → Left → OK** from the main score. Pick **Spotlight**, **Multiview** or **Auto Director**. |
 | Pin games | Open **Home layout → Customize multiview**. Choose a layout, assign games to slots and select **Show multiview**. Leave a slot on **Auto** to fill it from the schedule. |
@@ -119,12 +120,12 @@ Open the last row in **Settings**.
 | Left or Right | Cycle through pages in the topic |
 | OK | Advance within a multi-page topic |
 | OK in Updates & feedback | Check for a release, accept an update, pause a download or resume |
-| Right on the idle update page | Start a two-minute pairing window to receive a signed APK from a computer |
+| Right on the idle update page | Show the address, pairing code and two-minute countdown for a signed APK from a computer |
 | Back during a check or LAN transfer | Stop the operation and close any listening socket |
 | Back while downloading | Pause and keep the downloaded bytes in private cache |
 | Back | Return to page one, the About row, then the previous screen |
 
-**Overview** lists the installed version, Android version and live rules. **Service status** shows eight competitions per page in local time. A cached timestamp marks the last successful update.
+**Overview** lists the installed version, Android version and live rules. Press **Right** for **What’s new**. **Service status** counts synced, waiting and failed competitions. Move right to review up to eight competitions per page, with failures first and timestamps in local time.
 
 **Remote guide**, **Privacy & storage** and **Credits & licence** work offline. In **Updates & feedback**, press OK to [check for an app update](APP_UPDATES.md). If **Update syncing** appears, wait a few minutes and check again. Scan the project code for **Releases** or **Issues**.
 
@@ -199,7 +200,7 @@ In a game, press **Up** from the first tab to select the left team, then **Right
 
 In Search, choose a recent item, edit a query or pick a day with the direction pad. **More dates** opens the year, month and day grids. Numeric month and date searches still work.
 
-In the preview, when **Following** has no games, press **OK** on the tab once. If you follow nobody yet, Find opens. If you already follow a competition, team or player, Manage follows opens. **Back** returns to the tab. From the first row of games, press **Up** for the shortcuts. Game Center also offers these tools. Player names keep their original spelling and accents in both languages.
+When **Following** has no games, press **OK** on the tab once. If you follow nobody yet, Find opens. If you already follow a competition, team or player, Manage follows opens. **Back** returns to the tab. From the first row of games, press **Up** for the shortcuts. Game Center also offers these tools. Player names keep their original spelling and accents in both languages.
 
 ## Game Center
 
@@ -225,6 +226,6 @@ In Match center, select a scoring play to compare its score with the final resul
 
 In **Games**, open a finished game and choose **Match center → Add to parallel day**. Repeat for up to four games. Each needs a scoring timeline that agrees with the final score.
 
-Open **Center → Parallel matchday → Start together**. **OK** plays or pauses, **Left** and **Right** step through scores, and **Up** resets the clock. With only football games selected, **Down** toggles a temporary points table. Shootouts are reviewed separately.
+Open **Game Center → Parallel matchday → Start together**. **OK** plays or pauses, **Left** and **Right** step through scores, and **Up** resets the clock. With only football games selected, **Down** toggles a temporary points table. Shootouts are reviewed separately.
 
-On the shared timeline each game has its own track. **Left** and **Right** visit every scoring record, including free throws with identical clocks. The preview names the next scorer's team. Simulated standings cover only the selected football games. Equal records are marked as tied.
+On the shared timeline each game has its own track. **Left** and **Right** visit every scoring record, including free throws with identical clocks. The preview names the next scorer's team. If a game is protected, the preview hides that cue and the scoring markers. **Left** and **Right** then move one minute at a time. Simulated standings cover only the selected football games. Equal records are marked as tied.

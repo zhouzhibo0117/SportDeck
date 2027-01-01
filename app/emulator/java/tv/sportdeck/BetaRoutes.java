@@ -299,13 +299,19 @@ final class BetaRoutes {
     w.expect("open center", d -> d.studio.atRoot());
     w.key(BACK, R);
     w.expect("settings", d -> d.nav == 6);
-    w.key(OK, D, D, D, D, D, D, R, OK);
+    boolean beta = "tv.sportdeck.live.beta".equals(w.suite.getTargetContext().getPackageName());
+    w.key(OK, D, D, D, D, D, D, R);
+    int before = w.read(d -> d.about.update.generation());
+    w.key(OK);
     w.expect(
-        "isolated",
+        "update shortcut",
         d ->
-            d.about.update.isolated
-                && d.about.topic() == About.Topic.HELP
-                && !d.about.update.busy());
+            d.about.topic() == About.Topic.HELP
+                && d.about.update.isolated == beta
+                && (beta
+                    ? d.about.update.generation() == before && !d.about.update.busy()
+                    : d.about.update.generation() > before
+                        && d.about.update.phase() != UpdateState.Phase.IDLE));
     w.shot("beta-update");
     return w.presses;
   }

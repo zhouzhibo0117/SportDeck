@@ -2,6 +2,12 @@
 
 Use a dedicated Android TV emulator. Keep one input driver per AVD. Record the installed APK hash, version, resolution, language, theme, text size, animation settings and data timestamp. Save the first failure and screenshots in a separate directory for each build and route. See [verification records](VERIFICATION.md), the [remote guide](REMOTE.md) and [seven identity checks](IDENTITY_QA.md).
 
+## 1.2.0 · Live breaks and update channels
+
+- Reproduce the simultaneous Pelicans–Lakers and Thunder–Heat games with a `第二节完` listing. Keep the board live, match both sides and verify the feed. Repeat from match details and the companion list. Include a football first-half break, a tied fourth quarter, a final score, an interruption and a duplicate listing.
+- Send a remote input before waiting on a particular home match. An untouched spotlight can select another game on refresh. Record playback as covered only after first frame, advancing time, both panels and Back. Record local video separately.
+- Open the settings update shortcut on each package. Beta stays isolated. Stable starts a check without downloading or installing automatically. Verify the actual package and its SHA-256 again after an upgrade.
+
 ## 1.2.0 Beta 3 · C10
 
 - Open the scoring log from the turning points for fixture `401910132`. Compare Denver at Q1 11:06, 10:45 and both 10:16 free throws. Check the same clock position, weight, size and colour with the first, middle and last rows focused. Move down through both free throws, cross the page boundary and return with Back.

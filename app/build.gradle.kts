@@ -3,11 +3,11 @@ android {
     namespace = "tv.sportdeck"
     compileSdk = 35
     defaultConfig {
-        applicationId = "tv.sportdeck.live.beta"
+        applicationId = "tv.sportdeck.live"
         minSdk = 23
         targetSdk = 35
-        versionCode = 31
-        versionName = "1.2.0-beta.3"
+        versionCode = 53
+        versionName = "1.2.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8

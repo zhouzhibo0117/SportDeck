@@ -1,26 +1,12 @@
 # Project state
 
-## SportDeck 1.2.0-beta.3 · version code 31 · `tv.sportdeck.live.beta`
+## SportDeck 1.2.0 · version code 53 · `tv.sportdeck.live`
 
-This [private revision](BETA.md) addresses C10 in the Beta 2 review. Scoring plays share a fixed time column in chronological and reverse order. The public build remains 1.1.4. See the [Android TV checks](EMULATOR_QA.md) and [verification record](VERIFICATION.md#120-beta-3).
+2027-01-01 · [Release](../../../releases/tag/v1.2.0) · [Verification](VERIFICATION.md#120-checks) · [Updates](APP_UPDATES.md)
 
-## SportDeck 1.2.0-beta.2 · version code 30 · `tv.sportdeck.live.beta`
+The [remote guide](REMOTE.md#sportdeck-120) covers the live score strip, feed choices, multiview, calendar counts and scoring lists. Charts match the teams' colours where available. The scoring log and the newest-first list share a clock column. Rankings identify the visible groups, and profiles distinguish season totals from team splits.
 
-This private preview addresses [11 review comments](BETA.md) on Beta 1. It shares the private app's storage and signing identity. The public package, update channel and 1.1.4 download remain unchanged. [Android TV checks](EMULATOR_QA.md) cover the shared drawing code, input paths and media fixtures. The emulator cannot verify a physical TV's video compositor, panel colour or live network quality.
-
-## SportDeck 1.2.0-beta.1 · version code 29 · `tv.sportdeck.live.beta`
-
-This private build implements the [69-item visual review](BETA.md). It has a separate launcher, signing identity, settings and cache. It cannot request package installs or join the public update channel. The latest public release remains 1.1.4. See the [emulator checklist](EMULATOR_QA.md) for regression cases and the plan for evidence and coverage limits.
-
-## SportDeck 1.1.4 · version code 52 · `tv.sportdeck.live`
-
-2027-01-01 · [Release](../../../releases/tag/v1.1.4) · [Verification](VERIFICATION.md#114-checks) · [Updates](APP_UPDATES.md)
-
-Search stays beside the logo. On Games, Layout and Filter sit between Search and the selected tab. Up opens Search. Back restores the original selection. The [remote guide](REMOTE.md#navigation-and-focus) covers focus, chart legends and comparisons.
-
-The public APK includes 11,670 crest assets and three [venue photos](SOURCES.md#venue-photos-and-maps). The other 91 reviewed interiors load on demand. The viewer draws the visible area at 1920 × 816. A failed request or a digest mismatch leaves the illustration in place. Award images use the public artwork service.
-
-The [1.1.4 player checks](VERIFICATION.md#114-checks) use the TV emulator. The previous [Beta 9 hardware run](VERIFICATION.md#113-beta-9--build-28) covered a different build. The [release history](../CHANGELOG.md) covers earlier versions and private builds.
+The public app updates an existing stable installation. [Private builds](BETA.md) use a separate package, signing key, settings and cache. Their [emulator checks](VERIFICATION.md#120-beta-3) apply to the named Beta builds. See the [release history](../CHANGELOG.md) for earlier versions.
 
 ## Tournament draws
 
@@ -30,11 +16,11 @@ Open [brackets](REMOTE.md#brackets) from Data or Match Center for 19 competition
 
 A 96 MiB on-disk budget covers eligible competition, team and country logos. Other artwork retains 32 MiB. Source validators and cache exclusions still apply. Decoded badges use a separate memory pool and one working size across views. The cache screen shows usage and limits for both stores.
 
-The rankings map waits for a destination during rapid input. Earlier measurements for the reduced stadium layer appear in the [0.14.2 checks](../../../blob/v1.1.2/docs/VERIFICATION.md#0142-checks).
+The signed APK includes offline team crests and competition logos. The [venue viewer](SOURCES.md#venue-photos-and-maps) retains the illustration when a requested photo fails verification. The rankings map waits for a destination during rapid input. Earlier measurements for the reduced stadium layer appear in the [0.14.2 checks](../../../blob/v1.1.2/docs/VERIFICATION.md#0142-checks).
 
 ## Motion and playback
 
-Focus, scores, match analysis and player controls now animate on the TV. Parallel matchday and replay controls retain their prior behavior. Physical checks combined real competition data with controlled score changes and local video. [Coverage and remaining checks](../../../blob/v1.1.2/docs/VERIFICATION.md#0142-checks) distinguish the signed app from the instrumented build.
+Focus, scores, match analysis and player controls respect reduced motion. In Parallel matchday, protecting a game hides scoring markers and changes the left and right keys to one-minute steps.
 
 Results can return from a single day to its original week. Auto Director uses the same halftime test as the score label. That keeps a close second half eligible for smart rotation and late-game cues.
 
@@ -44,6 +30,7 @@ Motion state belongs to the visible board. A new key can end a transition. Curre
 
 The competition filter defaults to all 29 competitions. It applies to Home, Multiview and Auto Director. Games and Data retain the full catalogue. Focusing a top tab selects the page. Back restores the previous selection.
 
+- On the home screen, in game details and when switching games, a completed quarter or first half can still have live coverage. The app checks the live board, both teams, kickoff, listing state and feed before offering playback.
 - Spotlight and Auto Director only allocate space for Watch live after verification. The action row stays centered as feeds appear or expire.
 - NBA games show visitors first. The source model stores the home side at index zero.
 - Rankings show eight rows in standard type and six in large type.
@@ -60,13 +47,13 @@ Games groups fixtures and results by local calendar day. A new page repeats the 
 
 ## Live video
 
-The TV reads the schedule, checks eligible feeds and plays HLS natively. Down shows the score for three seconds. The score and video use independent clocks. The companion panel prioritizes pinned and live games. Up to two cards show the competition, team crests, status and local start or score. The player measures a separate column next to the same video surface. Docking the feed picker moves its layout bounds and fades its contents. Only an eligible live game offers a switch. The current game stays in place during the check.
+The TV reads the schedule, checks eligible feeds and plays HLS natively. Down shows the competition, team crests and score for three seconds. Up opens the feed list with source identifiers and measured resolutions when available. The score and video use independent clocks. The companion panel prioritizes pinned and live games. Up to two cards show the competition, team crests, status and local start or score. The player measures a separate column next to the same video surface. Docking the feed picker moves its layout bounds and fades its contents. Only an eligible live game offers a switch. The current game stays in place during the check.
 
 [Live rules](LIVE_RULES.md) use a numeric repository ID. The public key, rule format and revision checks are unchanged. The TV retains the last accepted rules after a failed check.
 
 ## App updates
 
-[Application updates](APP_UPDATES.md) use a separate signing key and the stable release manifest. Checks run on request. The TV downloads the versioned APK from [app-updates](../../../tree/app-updates) and can retry through GitHub Releases. Android handles installation and confirmation.
+[Application updates](APP_UPDATES.md) use a separate signing key and the stable release manifest. Checks run on request. The TV can reuse unchanged files with a matching delta. Full APKs are available through [app-updates](../../../tree/app-updates) and GitHub Releases. Android handles installation and confirmation.
 
 The [release workflow](APP_UPDATES.md#channel-checks) checks the signed manifest, both APK routes and the URLs used by older clients. Only the legacy Fastly branch URL can raise a warning without failing the route checks. Results reflect the runner’s network.
 
@@ -78,7 +65,7 @@ Version 0.13.2 matches the signed descriptor to the latest stable release and re
 - Latin player names and the same venue spelling in both languages.
 - Separate club and national records. [Individual honours](CHAMPIONS.md#player-honours) require a player record.
 - Team history loads up to five seasons per request. Missing records stay unreported.
-- **Settings → About SportDeck** shows the installed version name. The updater compares numeric version codes. Its QR code identifies the project by name and topic. The six topics comprise 16 pages.
+- **Settings → About SportDeck** shows the installed version name. The updater compares numeric version codes. Its QR code identifies the project by name and topic. The six topics comprise 18 pages.
 
 ## Repository
 

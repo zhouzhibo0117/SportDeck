@@ -18,6 +18,10 @@ final class VideoScenarios {
   }
 
   private Match.Team team(String id, String zh) {
+    return team(id, zh, 1);
+  }
+
+  private Match.Team team(String id, String zh, int score) {
     return new Match.Team(
         id,
         zh.equals("利物浦") ? "Liverpool" : "Tottenham Hotspur",
@@ -27,7 +31,7 @@ final class VideoScenarios {
         "",
         "",
         0xff204263,
-        1,
+        score,
         -1,
         Collections.emptyList(),
         Collections.emptyMap());
@@ -59,6 +63,38 @@ final class VideoScenarios {
         .put(page);
   }
 
+  private void intervalRows(Match football) throws Exception {
+    Match pelicans = game(League.NBA, Match.State.LIVE, team("3", "新奥尔良鹈鹕", 69), team("13", "洛杉矶湖人", 59));
+    Match thunder = game(League.NBA, Match.State.LIVE, team("25", "俄克拉荷马城雷霆"), team("14", "迈阿密热火"));
+    JSONArray first = row("NBA", "鹈鹕", "湖人").put(4, "第二节完");
+    JSONArray second = row("NBA", "雷霆", "热火").put(4, "第二节完");
+    JSONArray rows = new JSONArray().put(second).put(first);
+    check(LiveSources.find(pelicans, rows) != null, "Pelicans vs Lakers at halftime");
+    check(LiveSources.find(thunder, rows) != null, "Thunder vs Heat at the same kickoff");
+    check(LiveSources.find(pelicans, rows.put(first)) == null, "Duplicate halftime listings");
+    check(
+        LiveSources.find(game(League.NBA, Match.State.FINAL, pelicans.home, pelicans.away),
+                new JSONArray().put(first))
+            == null,
+        "An old halftime listing cannot open a finished event");
+    for (String state : new String[] {"第一节完", "第 2 节完", "第三节结束", "中场休息"})
+      check(LiveSources.find(pelicans, new JSONArray().put(first.put(4, state))) != null,
+          "NBA break " + state);
+    for (String state : new String[] {"第四节完", "加时完", "加时赛结束"})
+      check(LiveSources.find(thunder, new JSONArray().put(second.put(4, state))) != null,
+          "Tied game awaiting overtime " + state);
+    for (String state : new String[] {"上半场完", "上半场结束", "加时上半场完"})
+      check(LiveSources.find(football, new JSONArray().put(row("英超", "利物浦", "热刺").put(4, state))) != null,
+          "Football break " + state);
+    for (String state : new String[] {"第四节完", "加时完", "加时赛结束", "上半场完", "第二节完场", "第二节完 中断",
+        "第二节完延期", "第二节完待定", "取消", "完场", "全场结束", "终场", "未开始", "   "})
+      check(LiveSources.find(pelicans, new JSONArray().put(first.put(4, state))) == null,
+          "Inactive or ambiguous NBA listing " + state);
+    for (String state : new String[] {"第二节完", "下半场完", "比赛结束", "上半场完取消"})
+      check(LiveSources.find(football, new JSONArray().put(row("英超", "利物浦", "热刺").put(4, state))) == null,
+          "Inactive or ambiguous football listing " + state);
+  }
+
   int run(DesktopSurface canvas) throws Exception {
     check(VideoSelection.steady(3600, 16155 - 12688), "HLS clock after a nonzero first timestamp");
     check(!VideoSelection.steady(250, 250), "one frame is not stable playback");
@@ -69,6 +105,7 @@ final class VideoScenarios {
     count += new PlaybackScenarios().run(canvas);
     count += new RuleScenarios().run(canvas);
     Match game = game(League.PREMIER, Match.State.LIVE, team("364", "利物浦"), team("367", "托特纳姆热刺"));
+    intervalRows(game);
     JSONArray row = row("英超", "利物浦", "热刺");
     JSONArray schedule = new JSONArray().put(JSONObject.NULL).put(row);
     check(LiveSources.hasListings(schedule), "Valid schedule structure");
