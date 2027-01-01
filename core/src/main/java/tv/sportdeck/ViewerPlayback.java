@@ -197,10 +197,11 @@ final class ViewerPlayback {
         || m.original != null
         || protectedScore(m)
         || latest != null && !latest.key.equals(m.key)) return null;
+    if (latest != null && !latest.matches(m)) latest = null;
     if (!delayed(m)) return latest;
     if (!history.eligible(m, now - offset())) return null;
     if (latest != null && latest.fetched > 0 && latest.fetched <= now - offset()) return latest;
-    return history.detail(m.key, now - offset());
+    return history.detail(m, now - offset());
   }
 
   void observe(Deck d, long at) {

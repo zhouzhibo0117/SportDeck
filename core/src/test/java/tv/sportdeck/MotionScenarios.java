@@ -371,6 +371,12 @@ final class MotionScenarios {
           check(
               split ? p.column < w - p.inset - p.panelWidth : p.column == w,
               "Disjoint scores or full-screen playback");
+          PlayerLayout left = new PlayerLayout(w, h, source[0], source[1], split, true);
+          check(
+              left.offset == w - p.column && left.x == left.offset + p.x
+                  && left.width == p.width && left.height == p.height
+                  && left.x + left.width <= w && (!split || left.x > p.inset + p.panelWidth),
+              "Mirrored current game column leaves the full video visible");
           check(
               Math.abs(p.width * source[1] - p.height * source[0])
                   <= Math.max(source[0], source[1]),
@@ -447,6 +453,7 @@ final class MotionScenarios {
     kickoff();
     timeline();
     checks += new LiveMotionScenarios().run(s);
+    checks += new CrestTimelineScenarios().run();
     checks += new DesignScenarios().run(s);
     standings();
     matches();

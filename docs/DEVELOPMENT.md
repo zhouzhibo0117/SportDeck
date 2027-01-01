@@ -4,7 +4,7 @@ Coding agents follow the [project defaults for parallel work](../AGENTS.md#paral
 
 ## Setup
 
-Use JDK 17. For an APK, install Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. Gradle 8.9 and Android Gradle Plugin 8.7.3 compile Java 8 sources.
+Use JDK 17. APK builds also use Node.js 18 or newer on PATH to compile football animation tracks. For an APK, install Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. Gradle 8.9 and Android Gradle Plugin 8.7.3 compile Java 8 sources.
 
 ### Gradle
 
@@ -12,7 +12,7 @@ Run `./gradlew --configure-on-demand :core:check` for core tests or `./gradlew :
 
 ### SDK harness
 
-This branch builds **SportDeck** (`tv.sportdeck.live`) in `dist/`. Keep release and test signing identities separate. Run `python3 tools/harness.py notes` to print the bilingual highlights shared with the About page. The base APK budget is 1,664 KiB. The harness adds separate allowances for the offline artwork and venue photos. Signed stable builds require the complete pack and stay within the 64 MiB update limit. See [signing and release](#release-checklist) for the release workflow.
+This branch builds **SportDeck** (`tv.sportdeck.live`) in `dist/`. Keep release and test signing identities separate. Run `python3 tools/harness.py notes` to print the bilingual highlights shared with the About page. The base APK budget is 1,664 KiB. The harness adds separate allowances for the compiled motion asset, offline artwork and venue photos. Signed stable builds require the complete pack and stay within the 64 MiB update limit. See [signing and release](#release-checklist) for the release workflow.
 
 The harness runs without a Gradle download. Install Python 3.9 or newer. The desktop suite uses JSON-java 20250107, which the commands below fetch and verify. Run them from the repository root on Linux or WSL.
 
@@ -29,6 +29,10 @@ To test live video alongside the release, run `python3 tools/harness.py check --
 The APK appears under `dist/`. Disposable builds have a `-local.apk` suffix. Use `python3 tools/harness.py test` for offline tests without the Android SDK.
 
 ### Local crest library
+
+The Gradle and SDK builds both run [the motion compiler](../tools/motion/compile.cjs) with Node built-ins. It emits a seekable `clubs.motion` asset from [team choreography](../tools/motion/clubs.cjs) and [the timing table](../tools/motion/timing.tsv). The compiler checks balanced drawing operations and rigid badge transforms. The app loads the visible team’s commands on the badge worker. NBA layers use native drawing code. Keep original artwork outside the repository.
+
+For a pack prepared for 1.2.0, include the two additional UEFA inputs `club_7922.png` and `club_20025.png` using the exact digests in [the index](../tools/beta_crests.tsv). Older editions still resolve to their dated provider assets.
 
 The SDK harness reads `SPORTDECK_CRESTS` for the stable app and the viewer Beta. It requires the full directory for a signed stable upgrade. Without it, an unsigned-source checkout can still build a disposable development APK with on-demand media. The separate `SPORTDECK_BETA_CRESTS` variable selects the older, partial viewer pack only when the full pack is unset. Use only artwork you have permission to use.
 

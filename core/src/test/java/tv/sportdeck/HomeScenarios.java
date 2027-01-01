@@ -162,8 +162,9 @@ final class HomeScenarios {
     press(BACK, MENU);
     check(
         ViewerOptions.at(d) == ViewerOptions.LANGUAGE
-            && ViewerOptions.rows(d).length == 7
-            && ViewerOptions.rows(d)[6] == ViewerOptions.ABOUT,
+            && ViewerOptions.rows(d).length == 8
+            && ViewerOptions.rows(d)[6] == ViewerOptions.LOGO_MOTION
+            && ViewerOptions.rows(d)[7] == ViewerOptions.ABOUT,
         "Global preferences only");
     for (boolean en : new boolean[] {true, false})
       for (int theme : new int[] {1, 2}) {
@@ -173,6 +174,7 @@ final class HomeScenarios {
         new DeckPainter(canvas, d, data.now).draw();
         check(
             canvas.labels.contains(ViewerOptions.CACHE.title(d))
+                && canvas.labels.contains(ViewerOptions.LOGO_MOTION.title(d))
                 && !canvas.labels.contains(ViewerOptions.MODE.title(d)),
             "Localized global settings");
       }

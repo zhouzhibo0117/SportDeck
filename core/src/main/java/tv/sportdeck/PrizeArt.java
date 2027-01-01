@@ -307,7 +307,11 @@ enum PrizeArt {
       if (urls.put(p.url, p) != null) throw new IllegalStateException(p.name());
       Edition e = p.edition;
       if (e == null) continue;
-      List<PrizeArt> list = competitions.computeIfAbsent(e.league, l -> new ArrayList<>());
+      List<PrizeArt> list = competitions.get(e.league);
+      if (list == null) {
+        list = new ArrayList<>();
+        competitions.put(e.league, list);
+      }
       for (PrizeArt earlier : list) {
         Edition old = earlier.edition;
         if (old.kind == e.kind && old.from <= e.through && e.from <= old.through)

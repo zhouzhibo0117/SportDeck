@@ -300,7 +300,8 @@ final class BetaRoutes {
     w.key(BACK, R);
     w.expect("settings", d -> d.nav == 6);
     boolean beta = "tv.sportdeck.live.beta".equals(w.suite.getTargetContext().getPackageName());
-    w.key(OK, D, D, D, D, D, D, R);
+    w.key(OK, D, D, D, D, D, D, D, R);
+    w.expect("update action focused", d -> ViewerOptions.at(d) == ViewerOptions.ABOUT);
     int before = w.read(d -> d.about.update.generation());
     w.key(OK);
     w.expect(

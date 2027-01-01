@@ -13,6 +13,7 @@ final class PlayerHud {
   final FrameLayout screen;
   final SurfaceView surface;
   final SideScores scores;
+  final SideStats stats;
   final FeedMotion motion;
   private final BoardFonts fonts;
   private VideoSelection selection;
@@ -67,6 +68,7 @@ final class PlayerHud {
     screen.addView(surface, new FrameLayout.LayoutParams(-1, -1, Gravity.TOP | Gravity.LEFT));
     boolean animated = activity.getIntent().getBooleanExtra("motion", false);
     scores = new SideScores(activity, screen, en, dark, animated, session);
+    stats = new SideStats(activity, screen, en, dark, animated, session);
     card = column();
     card.setPadding(w / 21, h / 36, w / 24, h / 24);
     GradientDrawable fade =
@@ -214,16 +216,20 @@ final class PlayerHud {
 
   private void fit(int width, int height) {
     if (width <= 0 || height <= 0) return;
-    PlayerLayout p = new PlayerLayout(width, height, videoWidth, videoHeight, scores.open);
+    PlayerLayout p =
+        new PlayerLayout(
+            width, height, videoWidth, videoHeight, scores.open || stats.open, stats.open);
     FrameLayout.LayoutParams frame = (FrameLayout.LayoutParams) surface.getLayoutParams();
     frame.width = p.width;
     frame.height = p.height;
     frame.leftMargin = p.x;
     frame.topMargin = p.y;
     scores.fit(p);
+    stats.fit(p);
     // Buffering and the pause clock can return while the other games are open.
     FrameLayout.LayoutParams info = (FrameLayout.LayoutParams) card.getLayoutParams();
-    info.rightMargin = width - p.column;
+    info.leftMargin = p.offset;
+    info.rightMargin = width - p.column - p.offset;
   }
 
   boolean choosing() {
@@ -249,9 +255,18 @@ final class PlayerHud {
 
   void playing(String title, int index, boolean paused) {
     String hint =
-        en
-            ? "     ↑ Feeds   ↓ Score   ←→ Other games   OK Pause / resume   Back Scores"
-            : "     ↑ 选源   ↓ 比分   ←→ 旁场   确定 暂停 / 继续   返回 比分页";
+        stats.open && stats.inPlayers()
+            ? tr(
+                "     ↑↓ 选人   ←→ 换队   确定 暂停 / 继续   返回",
+                "     ↑↓ Player   ←→ Team   OK Pause / resume   Back")
+            : stats.open
+                ? tr(
+                    "     ↑↓ 翻页   确定 暂停 / 继续   返回 收起",
+                    "     ↑↓ Page   OK Pause / resume   Back Close")
+                : en
+                    ? "     ↑ Feeds   ↓ Score   ← Stats   → Other games   OK Pause / resume   Back"
+                          + " Scores"
+                    : "     ↑ 选源   ↓ 比分   ← 本场数据   → 旁场   确定 暂停 / 继续   返回 比分页";
     String measured = selection.decodedSize(index);
     info(title, (measured.isEmpty() ? tr("未实测", "Unmeasured") : measured) + hint, !paused);
     showClock = paused;
@@ -300,6 +315,13 @@ final class PlayerHud {
     bar.setVisibility(View.GONE);
     picker.removeCallbacks(refresh);
     picker.setVisibility(View.GONE);
+  }
+
+  void stop() {
+    close();
+    hide();
+    scores.stop();
+    stats.stop();
   }
 
   void hide() {

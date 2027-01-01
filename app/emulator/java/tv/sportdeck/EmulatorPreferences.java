@@ -14,6 +14,7 @@ final class EmulatorPreferences implements AutoCloseable {
           "fiveTabs",
           "largeRankings",
           "effects",
+          "logoMotion",
           "theme",
           "pace",
           "english",
@@ -34,6 +35,10 @@ final class EmulatorPreferences implements AutoCloseable {
     for (String key : KEYS) edit.remove(key);
     if (!edit.putInt("theme", 2).putBoolean("english", false).putBoolean("fiveTabs", true).commit())
       throw new AssertionError("Emulator settings not saved");
+  }
+
+  boolean logoMotionSaved(boolean enabled) {
+    return prefs.getBoolean("logoMotion", !enabled) == enabled;
   }
 
   @Override

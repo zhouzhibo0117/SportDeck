@@ -161,7 +161,7 @@ public final class Deck {
   public final Set<String> favorites = new LinkedHashSet<>();
   int previewMode;
   public int mode, defaultTab, appearance, pace = 1;
-  public boolean english, systemDark, reduceMotion;
+  public boolean english, systemDark, reduceMotion, logoMotion = true;
   public boolean paused, interacted, retry, clearImages, changed;
   long railReveal;
   public long rotatedAt, frozenElapsed, toastUntil;

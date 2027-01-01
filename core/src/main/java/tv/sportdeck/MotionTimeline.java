@@ -28,6 +28,7 @@ final class MotionTimeline {
     return a + (b - a) * t;
   }
 
+  final CrestTimeline crests = new CrestTimeline();
   private final Map<String, Step> lanes = new HashMap<>();
   private int frame;
   private long time, inputAt;
@@ -137,6 +138,7 @@ final class MotionTimeline {
 
   void reset() {
     held = "";
+    crests.reset();
     lanes.clear();
     fields.clear();
     returning = swapMain = swapSide = "";
@@ -148,6 +150,7 @@ final class MotionTimeline {
 
   void begin(Deck d, long now) {
     frame++;
+    crests.begin(d, now);
     time = now;
     running = false;
     canAnimate = d.animated() && !rapidTab && !(rapid && now - inputAt < 100);
@@ -155,6 +158,7 @@ final class MotionTimeline {
   }
 
   void end() {
+    crests.end();
     rapidTab = false;
     Iterator<Step> it = lanes.values().iterator();
     while (it.hasNext()) if (it.next().frame != frame) it.remove();

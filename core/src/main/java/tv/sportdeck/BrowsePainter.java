@@ -263,14 +263,16 @@ final class BrowsePainter extends Painter {
         mid(row.zone, 540, y + 20, 64, 16, blue);
       }
       if (table) {
-        badge(row.team, 617, y, 44);
+        CrestBadges.team(this, b.league, row.team, b.season, active && d.pick == j, 617, y, 44, 44);
         left(row.team.name(en), 658, y, first - 671, b.large ? 34 : 27, ink);
       } else {
         playerPortrait(b.league, row.athlete, 619, y, b.large ? 64 : 50);
         playerLabel(row.player, 662, y, teamX - 692, b.large ? 33 : 27, LEFT);
         if (!RankVisuals.shared(this, row.team, teamX, y, first - teamX - 13)) {
           boolean single = !row.team.id.startsWith("@");
-          if (single) badge(row.team, teamX + 20, y, 40);
+          if (single)
+            CrestBadges.team(this, b.league, row.team, b.season,
+                active && d.pick == j && d.pickTeam, teamX + 20, y, 40, 40);
           float start = teamX + (single ? 54 : 8);
           left(row.team.name(en), start, y, first - start - 13, b.large ? 29 : 24, muted);
         }

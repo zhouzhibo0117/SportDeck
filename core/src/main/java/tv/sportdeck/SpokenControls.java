@@ -204,7 +204,7 @@ final class SpokenControls {
           final int col = c;
           items.add(
               new Item(
-                  option.title(d) + " " + option.value(d, c),
+                  option.spoken(d, c),
                   option == ViewerOptions.MODE
                       ? OptionsPainter.layoutX(c)
                       : option.size == 1 ? 92 : 1516 - (option.size - 1 - c) * 282,
@@ -216,13 +216,16 @@ final class SpokenControls {
                           ? 159
                           : d.page == HOME_LAYOUT ? 142 : OptionsPainter.HEIGHT,
                   option.size > 1 && option.choice(d) == c,
-                  option == ViewerOptions.SMART || option == ViewerOptions.AUTO,
+                  option == ViewerOptions.SMART
+                      || option == ViewerOptions.AUTO
+                      || option == ViewerOptions.LOGO_MOTION,
                   () -> {
                     if (d.row != j) d.video.service.confirm = false;
                     d.row = j;
                     d.col = col;
                     if (option == ViewerOptions.MODE) d.previewMode = col;
                   }));
+          if (option == ViewerOptions.LOGO_MOTION) identify("settings/logoMotion/" + c);
         }
       }
     } else if (d.directory.current == null

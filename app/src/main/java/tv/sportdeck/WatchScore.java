@@ -11,6 +11,7 @@ import java.util.concurrent.*;
 final class WatchScore {
   private final StripView strip;
   private boolean adjusting;
+  private Runnable observer;
   private final Activity owner;
   private final boolean en;
   private final Handler ui = new Handler(Looper.getMainLooper());
@@ -97,11 +98,19 @@ final class WatchScore {
     poll();
   }
 
-  // Only an active delayed feed needs observations between deliberate presses of Down.
+  // The strip and left column must agree without starting two scoreboard requests.
+  void observe(Runnable observer) {
+    this.observer = observer;
+    if (observer == null) schedule();
+    else poll();
+  }
+
   private void schedule() {
     ui.removeCallbacks(collect);
-    if (!stopped && session.delay > 0 && match.live() && !session.viewer.protectedScore(match))
-      ui.postDelayed(collect, 11000);
+    if (!stopped
+        && (observer != null || session.delay > 0)
+        && (match.live() || match.state == Match.State.PAUSED)
+        && !session.viewer.protectedScore(match)) ui.postDelayed(collect, 11000);
   }
 
   private void poll() {
@@ -140,6 +149,7 @@ final class WatchScore {
                   session.history.remember(result, at);
                   match = result;
                   fetched = at;
+                  if (observer != null) observer.run();
                   paint();
                 }
               });
@@ -168,6 +178,7 @@ final class WatchScore {
 
   void stop() {
     stopped = true;
+    observer = null;
     ui.removeCallbacks(collect);
     ui.removeCallbacks(hide);
     worker.shutdownNow();

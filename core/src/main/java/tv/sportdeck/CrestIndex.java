@@ -41,7 +41,13 @@ final class CrestIndex {
 
   int id(String url, boolean dark) {
     PrizeArt prize = PrizeArt.lookup(url);
-    if (prize != null) return standard.computeIfAbsent(url, u -> drawables.find(prize.resource));
+    if (prize != null) {
+      Integer cached = standard.get(url);
+      if (cached != null) return cached;
+      int id = drawables.find(prize.resource);
+      standard.put(url, id);
+      return id;
+    }
     if (dark) {
       int value = find(url, night, "_night");
       if (value != 0) return value;

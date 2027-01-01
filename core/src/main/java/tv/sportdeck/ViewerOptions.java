@@ -13,6 +13,7 @@ enum ViewerOptions {
   EFFECTS(Icon.SPARK, "视觉效果", "Visual effects", 3),
   CACHE(Icon.PHOTO, "图片缓存", "Image cache", 1),
   TEXT(Icon.PEOPLE, "界面字号", "Text size", 2),
+  LOGO_MOTION(Icon.SHIELD, "球队 Logo 动效", "Team logo animations", 2),
   SERVICE(Icon.WATCH, "直播服务", "Live TV", 1),
   ABOUT(Icon.INFO, "关于 SportDeck", "About SportDeck", 2),
   CHECK(Icon.SYNC, "检查规则更新", "Check for rule updates", 1),
@@ -21,7 +22,7 @@ enum ViewerOptions {
 
   private static final ViewerOptions[][] HOME_ROWS = {{MODE}, {MODE, WALL}, {MODE, PACE, SMART}};
   private static final ViewerOptions[] GLOBAL_ROWS = {
-    LANGUAGE, THEME, EFFECTS, CACHE, SERVICE, TEXT, ABOUT
+    LANGUAGE, THEME, EFFECTS, CACHE, SERVICE, TEXT, LOGO_MOTION, ABOUT
   };
   private static final ViewerOptions[] SERVICE_ROWS = {CHECK, AUTO, RESET};
   final Icon icon;
@@ -81,6 +82,9 @@ enum ViewerOptions {
       case EFFECTS:
         d.effects = d.col;
         break;
+      case LOGO_MOTION:
+        d.logoMotion = d.col == 1;
+        break;
       case TEXT:
         d.largeRankings(d.col == 1);
         break;
@@ -126,6 +130,8 @@ enum ViewerOptions {
         return d.appearance;
       case EFFECTS:
         return d.effects;
+      case LOGO_MOTION:
+        return d.logoMotion ? 1 : 0;
       case TEXT:
         return d.browse.large ? 1 : 0;
       default:
@@ -154,6 +160,7 @@ enum ViewerOptions {
         return Deck.SPEEDS[i] + d.tr(" 秒", " sec");
       case AUTO:
       case SMART:
+      case LOGO_MOTION:
         return i == 0 ? d.tr("关闭", "Off") : d.tr("开启", "On");
       case LANGUAGE:
         return i == 0 ? "简体中文" : "English";
@@ -189,6 +196,11 @@ enum ViewerOptions {
     }
   }
 
+  String spoken(Deck d, int i) {
+    String label = title(d) + " " + value(d, i);
+    return this == LOGO_MOTION && i == 1 ? label + "  " + note(d) : label;
+  }
+
   String note(Deck d) {
     switch (this) {
       case WALL:
@@ -203,6 +215,11 @@ enum ViewerOptions {
         return "";
       case EFFECTS:
         return d.tr("动效与透明度", "Motion and transparency");
+      case LOGO_MOTION:
+        if (d.reduceMotion) return d.tr("系统已关闭动画", "System animations are off");
+        if (!d.animated())
+          return d.tr("视觉效果设为“完整”时播放", "Requires Full visual effects");
+        return d.tr("聚焦或比分变化时播放", "Play on focus or score changes");
       case SERVICE:
         return d.tr("直播规则", "Live rules");
       case TEXT:

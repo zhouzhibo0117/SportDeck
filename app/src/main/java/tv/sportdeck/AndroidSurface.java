@@ -104,6 +104,7 @@ final class AndroidSurface implements Surface {
     if (scene != null) {
       scene.matchVisible = false;
       scene.watch.begin();
+      scene.crests.begin();
     }
     focused = false;
     preview = false;
@@ -156,7 +157,10 @@ final class AndroidSurface implements Surface {
       canvas = base;
       base = null;
     }
-    if (scene != null) scene.watch.end();
+    if (scene != null) {
+      scene.watch.end();
+      scene.crests.end();
+    }
     if (!preview) previewAt = -1;
     scores.end();
     if (!focused) cursor.hide();
@@ -217,18 +221,11 @@ final class AndroidSurface implements Surface {
     canvas.drawLine(x, y, ex, ey, p);
   }
 
-  // Three small tiles (~2.2 MiB total) avoid replaying hundreds of strokes per animation frame.
-  // Published details are replaced atomically. Labels and scores remain outside the cache.
-  private static final class ChartImage {
-    final Bitmap bitmap;
-    Match.Detail data;
-    long style;
-    boolean dark;
+  private final CrestPlayer crests = new CrestPlayer();
 
-    ChartImage(Chart chart) {
-      bitmap = Bitmap.createBitmap(chart.width, chart.height, Bitmap.Config.ARGB_8888);
-      bitmap.setDensity(Bitmap.DENSITY_NONE);
-    }
+  @Override
+  public void crestMotion(CrestTimeline.Play play) {
+    crests.play = play;
   }
 
   private final java.util.EnumMap<Chart, ChartImage> charts = new java.util.EnumMap<>(Chart.class);
@@ -455,6 +452,9 @@ final class AndroidSurface implements Surface {
     scale *= fit.zoom();
     float dw = b.getWidth() * scale, dh = b.getHeight() * scale;
     rect.set(x + (w - dw) / 2, y + fit.top(h, dh), x + (w + dw) / 2, y + fit.top(h, dh) + dh);
+    if (animated && fit.crest() && !menuOpen
+        && crests.draw(images, scene, canvas, url, b, rect, w, h, fit == ImageFit.DARK_CREST))
+      return true;
     if (round) {
       canvas.drawOval(x, y, x + w, y + h, images.portrait(b, rect));
       return true;

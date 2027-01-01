@@ -1,33 +1,19 @@
 package tv.sportdeck;
 
 import android.app.Activity;
-import android.graphics.Canvas;
 import android.os.*;
-import android.view.*;
 import android.widget.FrameLayout;
 import java.io.*;
 import java.util.*;
-import java.util.concurrent.*;
 
 /** The companion column is a single measured overlay, independent of video decoding. */
-final class SideScores extends View {
+final class SideScores extends PlayerColumn {
   private final Activity owner;
   private final List<PlayerMotion.Score> games;
-  private final WatchSession session;
   private final CompanionPanel panel;
-  private Pictures pictures;
-  private AndroidSurface surface;
-  private final Runnable advance = this::bind;
   private int cursor;
   private boolean unavailable;
-  private final ExecutorService worker = Executors.newSingleThreadExecutor();
-  private final Handler main = new Handler(Looper.getMainLooper());
-  private final boolean animated;
-  private final Runnable refresh = this::update;
-  private Future<?> task;
   private long lastRequest;
-  private int generation;
-  boolean open;
 
   SideScores(
       Activity owner,
@@ -36,65 +22,26 @@ final class SideScores extends View {
       boolean dark,
       boolean animated,
       WatchSession session) {
-    super(owner);
+    super(owner, screen, session, animated, false);
     this.owner = owner;
-    this.animated = animated;
-    this.session = session;
     this.panel = new CompanionPanel(session, en, dark);
     games = session.others;
-    setVisibility(GONE);
-    screen.addView(
-        this, new FrameLayout.LayoutParams(-2, -2, Gravity.RIGHT | Gravity.CENTER_VERTICAL));
-  }
-
-  void fit(PlayerLayout layout) {
-    FrameLayout.LayoutParams box = (FrameLayout.LayoutParams) getLayoutParams();
-    box.width = layout.panelWidth;
-    box.height = layout.panelHeight;
-    box.rightMargin = layout.inset;
-  }
-
-  void toggle() {
-    generation++;
-    open = !open;
-    animate().cancel();
-    if (open) {
-      cursor = 0;
-      unavailable = false;
-      if (pictures == null) {
-        pictures = new Pictures(owner, this::invalidate);
-        surface = new AndroidSurface(pictures, BoardFonts.get(owner.getAssets()));
-      }
-      pictures.resume();
-      setVisibility(VISIBLE);
-      setAlpha(animated ? 0 : 1);
-      if (animated) animate().alpha(1).setDuration(PlayerMotion.PANEL).start();
-      bind();
-      update();
-    } else {
-      setVisibility(GONE);
-      pictures.stop();
-      cancel();
-    }
   }
 
   @Override
-  protected void onDraw(Canvas canvas) {
-    if (!open) return;
-    canvas.save();
-    float scale =
-        Math.min(
-            getWidth() / (float) PlayerLayout.PANEL_W, getHeight() / (float) PlayerLayout.PANEL_H);
-    canvas.scale(scale, scale);
-    surface.attach(canvas);
-    pictures.begin();
-    try {
-      panel.draw(surface);
-    } finally {
-      pictures.end();
-      surface.attach(null);
-      canvas.restore();
-    }
+  void visibility(boolean visible) {
+    cursor = 0;
+    unavailable = false;
+  }
+
+  @Override
+  String describe(long now) {
+    return panel.bind(cursor, unavailable, now);
+  }
+
+  @Override
+  void drawPanel(Surface s) {
+    panel.draw(s);
   }
 
   void move(int by) {
@@ -117,15 +64,8 @@ final class SideScores extends View {
     lastRequest = 0;
   }
 
-  private void bind() {
-    main.removeCallbacks(advance);
-    if (!open) return;
-    if (session.delay > 0) main.postDelayed(advance, 1000);
-    setContentDescription(panel.bind(cursor, unavailable, System.currentTimeMillis()));
-    invalidate();
-  }
-
-  private void update() {
+  @Override
+  void update() {
     if (!open || games.isEmpty()) return;
     long now = SystemClock.elapsedRealtime();
     if (lastRequest > 0 && now - lastRequest < 20000) {
@@ -171,20 +111,5 @@ final class SideScores extends View {
                     main.postDelayed(refresh, 20000);
                   });
             });
-  }
-
-  private void cancel() {
-    main.removeCallbacks(refresh);
-    main.removeCallbacks(advance);
-    if (task != null) task.cancel(true);
-  }
-
-  void stop() {
-    generation++;
-    open = false;
-    animate().cancel();
-    if (pictures != null) pictures.destroy();
-    cancel();
-    worker.shutdownNow();
   }
 }

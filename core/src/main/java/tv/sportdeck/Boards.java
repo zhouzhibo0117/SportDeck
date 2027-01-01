@@ -178,6 +178,7 @@ public final class Boards {
   public Match.Detail details(Match m) {
     if (m == null) return null;
     Match.Detail current = details.get(m.key);
-    return viewer == null ? current : viewer.detail(m, current);
+    if (viewer != null) return viewer.detail(m, current);
+    return current != null && current.matches(m) ? current : null;
   }
 }

@@ -85,10 +85,11 @@ final class DesignRoutes {
     w.hold(R, 5, 68);
     w.key(OK);
     w.expect("gear on immediate OK", d -> d.page == Deck.Page.SETTINGS && d.row == 0);
-    w.hold(D, 6, 68);
+    int steps = w.read(d -> ViewerOptions.rows(d).length - 1);
+    w.hold(D, steps, 68);
     w.expect("last setting", d -> ViewerOptions.at(d) == ViewerOptions.ABOUT);
     w.shot("bar-about");
-    w.hold(U, 6, 68);
+    w.hold(U, steps, 68);
     w.expect("first setting", d -> ViewerOptions.at(d) == ViewerOptions.LANGUAGE);
     w.key(BACK);
     w.expect("back to gear", d -> d.tabs.focused() && d.nav == 6);
@@ -97,6 +98,20 @@ final class DesignRoutes {
     w.expect("Home content", d -> d.page == Deck.Page.HOME && !d.navigation);
     w.shot("bar-home");
     return w.presses;
+  }
+
+  static void logoMotionAndAbout(RemoteWalk w) throws Exception {
+    w.expect("logo animation default",
+        d -> ViewerOptions.at(d) == ViewerOptions.LOGO_MOTION && d.logoMotion && d.col == 1);
+    w.key(L);
+    w.expect("preview Off", d -> d.logoMotion && d.col == 0);
+    w.key(OK);
+    w.expect("logo animations off",
+        d -> !d.logoMotion && d.effects == 0 && w.suite.viewer.logoMotionSaved(false));
+    w.shot("settings-logo-off");
+    w.key(R, OK);
+    w.expect("logo animations on", d -> d.logoMotion && w.suite.viewer.logoMotionSaved(true));
+    w.key(D, OK);
   }
 
   static int games(RemoteWalk w) throws Exception {

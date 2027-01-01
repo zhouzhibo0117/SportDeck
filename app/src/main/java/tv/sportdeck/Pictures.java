@@ -12,7 +12,8 @@ final class Pictures {
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Disk files;
   private final LogoCache logos;
-  private final CrestResources bundled;
+  final CrestResources bundled;
+  final ClubCache clubs;
   private final android.content.res.AssetManager assets;
   private final LruCache<String, Bitmap> memory, badges;
   // A tiny prefiltered stadium texture gives controls local colour without blurring entire frames.
@@ -50,6 +51,7 @@ final class Pictures {
   Pictures(android.content.Context context, Runnable invalidate) {
     bundled = new CrestResources(context);
     assets = context.getAssets();
+    clubs = new ClubCache(assets, badgeReader, invalidate);
     files =
         new Disk(new File(context.getCacheDir(), "art-v1"), StoragePanel.PHOTO_MIB * 1024L * 1024);
     logos = new LogoCache(new File(context.getFilesDir(), "logos-v1"));
@@ -84,6 +86,7 @@ final class Pictures {
   }
 
   void stop() {
+    clubs.clear();
     generation++;
     if (pool != null) pool.shutdownNow();
     if (crestPool != null) crestPool.shutdownNow();
@@ -96,12 +99,10 @@ final class Pictures {
     transientFrames.clear();
   }
 
-  private void forget(String key) {
-    memory.remove(key);
-    badges.remove(key);
-  }
+  private void forget(String key) { memory.remove(key); badges.remove(key); }
 
   void trim(boolean hiddenOnly) {
+    clubs.clear();
     memory.evictAll();
     frosted.clear();
     if (hiddenOnly) badges.trimToSize(badges.maxSize() / 2);
@@ -119,9 +120,7 @@ final class Pictures {
     badgeReader.shutdown();
   }
 
-  interface Cleanup {
-    void finish(boolean success);
-  }
+  interface Cleanup { void finish(boolean success); }
 
   void clear(boolean includeLogos, Cleanup done) {
     stop();

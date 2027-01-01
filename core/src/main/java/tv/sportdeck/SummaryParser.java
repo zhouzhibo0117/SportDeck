@@ -51,7 +51,7 @@ public final class SummaryParser {
       JSONObject header = obj(root, "header"), box = obj(root, "boxscore");
       if (!m.id.equals(header.optString("id", first(header, "competitions").optString("id"))))
         throw new IOException("Mismatched event");
-      Detail result = new Detail(m.key, fetched);
+      Detail result = new Detail(m.key, fetched, m.state);
       for (int i = 0; i < 2; i++) {
         String id = m.team(i).id;
         Side s = result.sides[i];

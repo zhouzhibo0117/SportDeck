@@ -41,8 +41,65 @@ final class ViewerScenarios {
         followed.navigation && followed.nav == TabNavigation.RECAP,
         "catch up returns to same action");
     navigation(data);
+    logoMotion(data.now);
     previewChecks(data);
     return checks;
+  }
+
+  private void logoMotion(long now) throws Exception {
+    DesktopSurface canvas = new DesktopSurface();
+    for (boolean en : new boolean[] {false, true})
+      for (int theme : new int[] {1, 2})
+        for (int mode : new int[] {0, 1, 2, 3}) {
+          Deck d = new Deck(new Boards());
+          d.english = en;
+          d.appearance = theme;
+          d.largeRankings(theme == 2);
+          d.reduceMotion = mode == 3;
+          d.effects = d.reduceMotion ? 0 : mode;
+          d.input(MENU, now);
+          for (int i = 0; i < 6; i++) d.input(DOWN, now);
+          ViewerOptions option = ViewerOptions.at(d);
+          check(option == ViewerOptions.LOGO_MOTION && d.logoMotion && d.col == 1,
+              "Logo animations default to On, including when temporarily suppressed");
+          String title = en ? "Team logo animations" : "球队 Logo 动效";
+          String reason = mode == 0 ? d.tr("聚焦", "focus")
+              : mode == 3 ? d.tr("系统", "System") : d.tr("完整", "Full");
+          canvas.labels.clear();
+          new DeckPainter(canvas, d, now).draw();
+          canvas.textBounds.check(153, 975);
+          check(canvas.focusCount == 1 && canvas.labels.contains(title)
+              && canvas.labels.contains(option.note(d)) && option.note(d).contains(reason),
+              "Localized setting and current animation policy fit with one focus ring");
+          List<SpokenControls.Item> choices = new ArrayList<>();
+          for (SpokenControls.Item item : new SpokenControls(d, now).items)
+            if (item.toggle && item.text.startsWith(title)) choices.add(item);
+          check(choices.size() == 2, "Two accessible choices for team logo animations");
+          SpokenControls.Item off = choices.get(0), on = choices.get(1);
+          check(on.selected && !off.selected && on.y == OptionsPainter.rowTop(d.row)
+              && on.h == OptionsPainter.HEIGHT && on.text.equals(FocusLabels.focusLabel(d))
+              && on.text.contains(reason), "Spoken state matches the selected button");
+          d.input(LEFT, now);
+          check(d.col == 0 && d.logoMotion && !d.changed, "Preview does not save");
+          d.input(BACK, now);
+          check(d.page == Deck.Page.HOME && d.logoMotion, "Back cancels an unapplied choice");
+          d.input(MENU, now);
+          off.focus.run();
+          d.input(off.activate, now);
+          check(!d.logoMotion && d.changed && d.animated() == (mode == 0),
+              "Accessible action saves Off independently of the global policy");
+          d.changed = false;
+          d.input(UP, now);
+          d.input(DOWN, now);
+          check(d.col == 0 && !d.changed, "Off persists across focus changes");
+          d.input(RIGHT, now);
+          d.input(OK, now);
+          check(d.logoMotion && d.changed && d.animated() == (mode == 0),
+              "Remote OK saves On without changing the global policy");
+          d.effects = 0;
+          d.reduceMotion = false;
+          check(d.animated() && d.logoMotion, "Restoring full effects keeps the saved choice");
+        }
   }
 
   private void previewChecks(TestData fixtures) throws Exception {
@@ -375,7 +432,7 @@ final class ViewerScenarios {
         d.data.view == DataHub.BOOK && d.page == Deck.Page.RANKINGS && !d.studio.wantsKeyboard,
         "roster without keyboard");
     d.options(Deck.Page.SETTINGS);
-    for (int i = 0; i < 6; i++) d.input(DOWN, now);
+    for (int i = 1; i < ViewerOptions.rows(d).length; i++) d.input(DOWN, now);
     d.about.update.isolated = true;
     d.input(RIGHT, now);
     d.input(OK, now);

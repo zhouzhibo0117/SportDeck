@@ -197,7 +197,7 @@ final class DirectoryPainter extends Painter {
                     : Formation.role(e.athlete, en).replaceFirst("^#[^ ]+ +", ""));
       if (e.careerYear > 0) sub += "   ·   " + ProfilePeriod.mode(d, e);
     } else {
-      badge(e.team, 187, 151, 222, 192);
+      CrestBadges.team(this, e.league, e.team, e.squadEdition, true, 187, 151, 222, 192);
       sub = e.team.en;
       if (sub.equals(e.name(en)))
         sub = e.league.label(en) + (e.team.abbr.isEmpty() ? "" : "     ·     " + e.team.abbr);

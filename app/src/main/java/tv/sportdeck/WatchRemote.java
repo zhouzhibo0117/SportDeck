@@ -117,6 +117,7 @@ final class WatchRemote {
         || adjusted
         || session.viewer.mode != ViewerPlayback.STABLE
         || session.busy()
+        || p.hud.stats.open
         || p.hud.scores.open
         || p.hud.choosing()) return false;
     int next = feeds.preferred(p.game.key, p.selection, session.viewer.mode, index, now());
@@ -130,6 +131,7 @@ final class WatchRemote {
     clear();
     check.close();
     if (p.hud.scores.open) p.hud.scores.toggle();
+    if (p.hud.stats.open) p.hud.stats.toggle();
   }
 
   void stop() {
@@ -169,6 +171,20 @@ final class WatchRemote {
     boolean side = key == Key.LEFT || key == Key.RIGHT;
     int repeat = event.getRepeatCount();
     if (event.getAction() != KeyEvent.ACTION_DOWN || !arrow && repeat > 0) return true;
+    if (p.hud.stats.open) {
+      SideStats panel = p.hud.stats;
+      if (key == Key.UP || key == Key.DOWN) panel.move(key == Key.UP ? -1 : 1);
+      else if (ok || key == Key.PAUSE) p.toggle();
+      else if (back || side && repeat == 0) {
+        if (back) panel.back();
+        else if (panel.inPlayers()) panel.team(key == Key.LEFT ? -1 : 1);
+        else if (key == Key.LEFT) panel.players();
+        else panel.toggle();
+        p.hud.hide();
+        if (p.paused) p.status();
+      }
+      return true;
+    }
     if (p.hud.scores.open) {
       companion(key, repeat);
       return true;
@@ -226,7 +242,9 @@ final class WatchRemote {
         p.cancelLookup();
         p.stopComparing();
         p.hud.hide();
-        p.hud.scores.toggle();
+        // An unavailable feed has no playing picture. Preserve both ways back to the last game.
+        if (p.rendered && key == Key.LEFT) p.hud.stats.toggle();
+        else p.hud.scores.toggle();
       }
     } else if (arrow) p.status();
     else p.toggle();

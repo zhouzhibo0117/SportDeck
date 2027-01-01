@@ -75,9 +75,9 @@ final class DataRows extends Painter {
             LIST_X, top + 2, LIST_WIDTH, heightRow - 4, 17, blend(card, tint, dark ? .21f : .13f));
         ring(LIST_X, top + 4, LIST_WIDTH, heightRow - 8, 16);
       }
-      if (titles) champion(entry, y);
-      else if (sources) source(entry, y);
-      else ranked(entry, y);
+      if (titles) champion(entry, y, hot);
+      else if (sources) source(entry, y, hot);
+      else ranked(entry, y, hot);
       if (d.library.has(entry.subject)) star(1787, y, 13, true, orange);
       else Icon.RIGHT.draw(s, 1787, y, 25, hot ? tint : muted);
     }
@@ -127,7 +127,7 @@ final class DataRows extends Painter {
     }
   }
 
-  private void ranked(DataIndex.Entry entry, float y) {
+  private void ranked(DataIndex.Entry entry, float y, boolean hot) {
     Subject who = entry.subject;
     int place = entry.rank();
     int color = place == 1 ? orange : place == 2 || place == 3 ? blue : muted;
@@ -141,7 +141,7 @@ final class DataRows extends Painter {
         left(who.team.name(en), teamX + 39, y, start - teamX - 50, large ? 32 : 26, muted);
       }
     } else {
-      badge(who.team, 240, y, badgeSize);
+      CrestBadges.team(this, who.league, who.team, b.season, hot, 240, y, badgeSize, badgeSize);
       left(who.name(en), 290, y, (grouped ? 715 : start - 15) - 290, nameSize, ink);
       if (entry.record == null) {
         left(t("近期比赛", "Recent games"), start + 16, y, 430, headSize, muted);
@@ -173,8 +173,8 @@ final class DataRows extends Painter {
     }
   }
 
-  private void source(DataIndex.Entry entry, float y) {
-    badge(entry.subject.team, 167, y, badgeSize);
+  private void source(DataIndex.Entry entry, float y, boolean hot) {
+    CrestBadges.team(this, b.league, entry.subject.team, b.season, hot, 167, y, badgeSize, badgeSize);
     left(entry.subject.name(en), 222, y, 595, nameSize, ink);
     if (entry.fromScorer()) {
       left(t("射手榜", "Top scorers"), 850, y, 262, headSize, muted);
@@ -183,9 +183,10 @@ final class DataRows extends Painter {
     } else left(t("近期比赛", "Recent games"), 850, y, 269, headSize, muted);
   }
 
-  private void champion(DataIndex.Entry entry, float y) {
+  private void champion(DataIndex.Entry entry, float y, boolean hot) {
     left(entry.season(), 135, y, 182, nameSize, orange);
-    badge(entry.subject.team, 363, y, badgeSize);
+    CrestBadges.champion(this, b.league, entry.subject.team, Integer.parseInt(entry.year),
+        hot, 363, y, badgeSize);
     left(entry.subject.name(en), 415, y, 545, nameSize, ink);
     Trophy cup = Trophy.find(b.league.key);
     if (cup != null) cup.drawForYear(s, 1034, y, badgeSize, dark, entry.year);

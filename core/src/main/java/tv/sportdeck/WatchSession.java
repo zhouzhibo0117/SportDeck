@@ -24,12 +24,12 @@ final class WatchSession {
     delay = viewer.delay;
     current = new Score(raw(d, initial), fetched);
     others = PlayerMotion.companions(d, initial);
-    copy(current);
+    copy(d, current);
     for (int i = 0; i < others.size(); i++) {
       Score s = others.get(i);
       Score raw = new Score(raw(d, s.match), s.at);
       others.set(i, raw);
-      copy(raw);
+      copy(d, raw);
     }
   }
 
@@ -37,9 +37,13 @@ final class WatchSession {
     return GameTimeline.latest(d, m);
   }
 
-  private void copy(Score s) {
+  private void copy(Deck d, Score s) {
     viewer.history.copy(s.match, history);
     history.remember(s.match, s.at);
+    if (s.accepts(d.boards.match(s.match.key))) {
+      Match.Detail cached = d.boards.details(s.match);
+      if (cached != null) history.remember(cached);
+    }
   }
 
   Score display(Score s, long now) {
@@ -47,6 +51,23 @@ final class WatchSession {
     // Kickoff is already public. Only a score needs to wait for an eligible observation.
     if (delay == 0 || s.match.state == Match.State.PRE) return s;
     return history.snapshot(s.match, now - delay * 1000L);
+  }
+
+  Match.Detail stats(long now) {
+    Score visible = display(current, now);
+    if (visible == null || visible.match.state == Match.State.PRE) return null;
+    return history.detail(visible.match, now - delay * 1000L);
+  }
+
+  boolean receive(Score requested, Match.Detail update) {
+    if (closed
+        || update == null
+        || update.fetched <= 0
+        || !current.accepts(requested.match)
+        || !update.matches(current.match)
+        || viewer.protectedScore(current.match)) return false;
+    history.remember(update);
+    return true;
   }
 
   void adjust(int step, long now) {

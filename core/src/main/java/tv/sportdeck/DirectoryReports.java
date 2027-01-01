@@ -161,6 +161,7 @@ final class DirectoryReports {
     if (shown != null
         && (shown.careerYear > 0 || shown.squadEdition > 0)
         && new Subject(shown.league, shown.team, shown.athlete).key.equals(item.key)) {
+      s.year = shown.squadEdition;
       ProfilePeriod.actions(d, shown, item);
       return;
     }

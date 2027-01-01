@@ -1,5 +1,16 @@
 # Release history
 
+## 1.2.1
+
+2027-01-01 · Android TV 6.0+ · version code 54 · [Release](../../releases/tag/v1.2.1) · [Verification](docs/VERIFICATION.md#121-checks)
+
+- **Live game panel** · Press Left during full-screen video to see team stats and game details while playback continues. Right still opens other games. Both panels respect score protection and the selected delay.
+- **Player stats** · Press Left again for NBA or football player stats. Use Up and Down to pick a player and Left and Right to switch teams. Back restores the previous page. The panel uses short names such as `L.James` and keeps full names for screen readers.
+- **Team logo animations** · Current crests for all 30 NBA teams and 457 football clubs animate once on game cards, match details, team profiles, Discover, search, Following and selected ranking rows. The independent switch in Settings defaults to on.
+- **Live moments** · Added cues for kickoff, scoring, following, wins, progression and confirmed titles. Delays, score protection, replay, stale data and corrections suppress live celebrations.
+- **Historical artwork** · Preserved previous seasons when selecting the current UEFA badges for Jablonec and Iberia 1999.
+- **Data and compatibility** · When play starts, the live panel discards pregame season averages and requests current game stats. The crest and trophy caches use lookups supported on Android 6.0.
+
 ## 1.2.0
 
 2027-01-01 · Android TV 6.0+ · version code 53 · [Release](../../releases/tag/v1.2.0) · [Verification](docs/VERIFICATION.md#120-checks)

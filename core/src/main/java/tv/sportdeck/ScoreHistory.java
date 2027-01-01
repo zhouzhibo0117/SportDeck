@@ -57,7 +57,11 @@ final class ScoreHistory {
     Long separate = independent.get(m);
     if (separate != null) destination.independently(m, separate);
     Deque<Score> q = scores.get(m.key);
-    if (q != null) for (Score s : q) if (s.accepts(m)) destination.remember(s.match, s.at);
+    if (q == null || q.isEmpty() || !q.getLast().accepts(m)) return;
+    for (Score s : q) if (s.accepts(m)) destination.remember(s.match, s.at);
+    // The player may change the delay, so preserve the original samples on both timelines.
+    Deque<Match.Detail> log = details.get(m.key);
+    if (log != null) for (Match.Detail d : log) destination.remember(d);
   }
 
   boolean has(Match m) {
@@ -94,12 +98,12 @@ final class ScoreHistory {
     mark(next.fetched);
   }
 
-  Match.Detail detail(String key, long cutoff) {
-    Deque<Match.Detail> q = details.get(key);
+  Match.Detail detail(Match game, long cutoff) {
+    Deque<Match.Detail> q = details.get(game.key);
     if (q != null)
       for (Iterator<Match.Detail> it = q.descendingIterator(); it.hasNext(); ) {
         Match.Detail value = it.next();
-        if (value.fetched <= cutoff) return value;
+        if (value.fetched <= cutoff && value.matches(game)) return value;
       }
     return null;
   }

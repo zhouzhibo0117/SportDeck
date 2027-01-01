@@ -6,6 +6,11 @@ The directional pad, **OK** and **Back** cover every main task. The highlight sh
 
 Lower-right captions show for one second and fade over 250 ms. The remote guide stays at the lower left. The page count appears beside profile tabs, the playback icon beside the replay clock and **Stats delayed** beside the game tabs when an earlier snapshot is still on screen.
 
+## SportDeck 1.2.1
+
+- During [live video](#live-video), press **Left** in full screen for team stats and game details. Press **Left** again to browse individual players on either team. **Right** from full screen opens other games.
+- Rest on a game card to see both crests move once. To disable just these animations, open [Settings → Team logo animations](#motion-and-data).
+
 ## SportDeck 1.2.0
 
 - In **Games**, the day grid starts on Monday. Select **Full month** separately. The centred day stays fixed. The top-right badge counts loaded games and a star identifies followed games. The director progress bar shows when the next switch is due. When placing a game in multiview, the miniature highlights the destination and any slot being swapped.
@@ -43,7 +48,7 @@ For the Jordan example, open Data → NBA → 1984/85 → Awards → Rookie of t
 | Data → Awards → Award list | Select an award to jump to the first recipient for the season. The count includes ties. |
 | Schedule time bar | Open a viewing night. A night starts at 18:00 local time and ends at noon the next day. Channel keys switch nights. The current-time action returns to live games first. |
 | Schedule game | Press Right to hide scores, choose a delay, open analysis, follow the game or pin it. Missing snapshots stay hidden while the delay fills. A video provider can still show scores in its own stream. |
-| Full-screen video | Use Left or Right for other games, then confirm a switch. Up and Down reach sources and scores. Only one video plays. |
+| Full-screen video | Use Right for other games, then confirm a switch. Up and Down reach sources and scores. Only one video plays. |
 | NBA player ranking | From each name press Right, Right, OK to compare two players. Left opens the usual tools when it is free of column navigation. Switch seasons from the comparison. Press Down on the last row to continue a longer list. |
 | Team or player profile | Move up from the overview to inspect an earlier era or change career scope. Open a grouped title and choose the year for available finals, brackets and rosters. Menu can return to the originating game. |
 | Following, Discover and Game Center | Open the catch-up report when available. Try a themed collection and the four-team final-day simulation. The demo uses fictional teams and leaves the previous selection intact. |
@@ -53,10 +58,14 @@ For the Jordan example, open Data → NBA → 1984/85 → Awards → Rookie of t
 
 The destination row responds immediately. Repeated input cancels old transitions. **Settings → Visual effects → Less Motion** or **Solid** keeps labels, numbers and focus available without motion. Disabling the system animator duration scale also suppresses these effects.
 
+**Settings → Team logo animations** controls the crests independently and starts enabled. Rest on a card for 200 ms. The second crest starts 100 ms later. A fast scroll cancels a pending play. Selecting the same card again within the page keeps it still. Team and match details give the artwork more time. In Discover, search, Following and rankings, pause on the team or focus the team column. Adding a team to Following gives it a star.
+
+Only a clean live change can trigger a score cue. Close NBA updates for the same team share a 3.8-second cooldown. A confirmed win, advancement or championship can play once for the recipient. Hidden or delayed scores, replays and historical marks remain still. Missing artwork keeps its usual fallback.
+
 - The Games time bar controls one list. A selected day or month limits it to that local interval. **This week** returns to the local Monday–Sunday range.
 - From a football formation, select a shirt, exit player selection with **Back** and press **Down** for the roster. In **Match center**, choose a five-minute interval for its recorded shots. With ordered penalty data, step through attempts with **Up** and **Down**.
 - In NBA **Insights**, press **Down** twice for a scoring breakdown. **OK** swaps the reference team. The page requires both box scores to reconcile with the game. The time and order of free throws are preserved.
-- During playback, **Left** or **Right** opens [other games](#live-video) from full screen, moves the open feed list to either edge or adjusts the delay while the score strip shows delay controls.
+- During [live video](#live-video), **Left** and **Right** move the open feed list to either edge or adjust the delay while the score strip shows delay controls. Close these controls to open a side panel.
 - Feed verification can leave the current picture playing. After decoder replacement the old feed is marked previous until a new first frame arrives. **Down** shows the timed score with its data timestamp. The data may lead the video.
 
 ## Top bar
@@ -138,10 +147,15 @@ While SportDeck [checks feeds](SOURCES.md#live-video), **Right** moves from **Ga
 - In Spotlight or Auto Director, move **Right** from **Game Details** to **Watch live**. From a score tile, open the game and use the toolbar above the teams.
 - Press **OK** to watch. SportDeck checks Chinese feeds first and looks for 1080p. The overlay reports the decoded frame size. An HD label alone does not establish resolution.
 - During playback, press **Up** to open the feed list. Use **Up** or **Down** to choose a feed, then **OK** to switch. A play or pause symbol identifies the current feed. **Previous** marks a released feed until the new picture arrives. Pause to see elapsed time. **Verified** means a playlist passed the check. **Unchecked** feeds are checked individually after focus settles. For more than seven feeds the scrollbar shows the visible range. Your choice takes precedence over automatic quality selection.
-- From full screen, press **Left** or **Right** to see up to two other games beside the video. The panel gives priority to pinned games, then live games from Home. Each card shows the two teams and their score or start time. **Up** and **Down** select a card. **Back**, **Left** or **Right** closes the panel.
+- Press **Left** from full screen to open one column beside the video. **Up** and **Down** switch between team stats and game details. **Right** or **Back** closes the panel.
+- Press **Left** again from either page for player stats. Use **Up** and **Down** to choose a player and **Left** or **Right** to switch teams. **Back** restores the team stats or details page you came from. Press **Back** again for full screen. Playback continues on all three pages. **OK** or **Play/Pause** pauses or resumes the video.
+- The left panel uses a first initial, a dot and the surname (`L.James`) in the roster, selected player and events. Single names stay intact. Only names that still overflow get an ellipsis. Screen readers use full names.
+- NBA player stats include minutes, points, rebounds, assists, steals, blocks, turnovers, fouls, plus/minus and makes/attempts for field goals, three-pointers and free throws. Football player stats include goals, assists, shots, shots on target, fouls drawn and committed, yellow and red cards, and saves.
+- A dash (–) marks a missing value. Available match details remain visible if stats are missing. Player stats stay hidden while the score is protected or the app is waiting for delayed data. The broadcast itself may show the score.
+- Press **Right** from full screen to see up to two other games beside the video. The panel gives priority to pinned games, then live games from Home. Each card shows the two teams and their score or start time. **Up** and **Down** select a card. **Back**, **Left** or **Right** closes the panel.
 - When a card offers **Switch** or **Previous**, press **OK** to check for a live feed. **Back** cancels the check and leaves the panel open. If the check fails, the current game stays on screen. Press **OK** on **Retry** to check again.
 - In full screen, **OK** pauses or resumes. With the other games panel open, use the **Play/Pause** key. If the video is still paused when you close the panel, the pause timer returns. Losing audio focus cancels a pending switch and pauses playback. Leaving the app ends playback.
-- From full screen, press **Down** to show the current score for three seconds. Scores can arrive ahead of video. While the delay controls are visible, **Left** reduces the delay by one second and **Right** adds one second, within a range of 0–120 seconds. Wait for the strip to disappear before using those keys for other games.
+- From full screen, press **Down** to show the current score for three seconds. Scores can arrive ahead of video. While the delay controls are visible, **Left** reduces the delay by one second and **Right** adds one second, within a range of 0–120 seconds. Wait for the strip to disappear before opening either side panel.
 - **Back** closes the feed list, cancels a pending feed check or requests the previous feed if the new decoder is waiting for its first frame. From full screen, **Back** returns to the board.
 - With the picker open, use **Left** and **Right** to move the panel. Resolutions belong to the current game and appear after a decoded frame. When a feed is missing, the focused row counts down to the next retry. **OK** leaves the picture and the list in place until the countdown expires. **Back** closes the list. A long pause reduces the overlay.
 

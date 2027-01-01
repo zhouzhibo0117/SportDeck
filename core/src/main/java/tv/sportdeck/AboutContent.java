@@ -164,8 +164,8 @@ final class AboutContent {
                 Icon.PAUSE,
                 d.tr("播放控制", "Playback"),
                 d.tr(
-                    "确定 → 暂停或继续  ·  下 → 比分  ·  左右 → 旁场",
-                    "OK → Pause or resume  ·  Down → Score  ·  Left / Right → Other games"));
+                    "左 → 本场数据  ·  右 → 旁场  ·  下 → 比分  ·  确定 → 暂停或继续",
+                    "Left → Stats  ·  Right → Other games  ·  Down → Score  ·  OK → Pause / resume"));
       case 2:
         return new AboutContent(d.tr("比赛与发现", "Games and Discover"))
             .add(

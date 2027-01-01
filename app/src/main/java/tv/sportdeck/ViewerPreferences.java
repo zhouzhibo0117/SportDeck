@@ -33,6 +33,7 @@ final class ViewerPreferences {
     if (!prefs.contains("fiveTabs") && deck.defaultTab == 3) deck.defaultTab = 4;
     deck.largeRankings(setting("largeRankings", 0) == 1);
     deck.effects = setting("effects", 0);
+    deck.logoMotion = prefs.getBoolean("logoMotion", true);
     deck.appearance = setting("theme", 0);
     deck.pace = setting("pace", 1);
     deck.english = prefs.getBoolean("english", !Locale.getDefault().getLanguage().equals("zh"));
@@ -55,6 +56,7 @@ final class ViewerPreferences {
         .putBoolean("fiveTabs", true)
         .putInt("largeRankings", deck.largeRankings() ? 1 : 0)
         .putInt("effects", deck.effects)
+        .putBoolean("logoMotion", deck.logoMotion)
         .putInt("theme", deck.appearance)
         .putInt("pace", deck.pace)
         .putBoolean("english", deck.english)

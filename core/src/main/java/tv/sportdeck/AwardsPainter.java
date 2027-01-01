@@ -91,7 +91,7 @@ final class AwardsPainter extends Painter {
     left(row.type.label(d), 194, cy, 446, size, color);
     if (who != null) {
       int dim = Math.min(61, h - 6);
-      if (title) badge(who.team, 719, cy, dim);
+      if (title) CrestBadges.champion(this, a.league, who.team, a.year, hot, 719, cy, dim);
       else {
         ViewerType.player(this, who.league, who.player, 719, cy, dim);
         badge(who.team, 1293, cy, dim - 5);

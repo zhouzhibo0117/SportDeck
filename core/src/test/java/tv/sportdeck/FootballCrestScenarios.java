@@ -89,6 +89,8 @@ final class FootballCrestScenarios {
 
   int run(Catalog names) throws Exception {
     secondDivisions(new TestData());
+    conferenceBadges(names, "7922", "62169", "Jablonec");
+    conferenceBadges(names, "20025", "2605905", "Iberia 1999");
     cutoff(names, "382", "Manchester City", 2017);
     cutoff(names, "363", "Chelsea", 2007);
     cutoff(names, "111", "Juventus", 2021);
@@ -168,6 +170,60 @@ final class FootballCrestScenarios {
     checkArtwork(names);
     checkArchive(names);
     return checks;
+  }
+
+  private void conferenceBadges(Catalog names, String id, String uefa, String name) {
+    Match.Team old = team(names, id);
+    String current = "https://img.uefa.com/imgml/TP/teams/logos/700x700/" + uefa + ".png";
+    check(
+        old.en.equals(name)
+            && names.clubBadge(CONFERENCE, id).equals(current)
+            && names.badge(CONFERENCE, id, old.logo).equals(current)
+            && names.badge(CONFERENCE, id, "").equals(current)
+            && names.badge(CONFERENCE, "382", current).isEmpty()
+            && names.badge(NBA, id, current).isEmpty()
+            && names.badge(WORLD, id, current).isEmpty(),
+        "UEFA replacement belongs to the exact club " + id);
+    check(
+        ClubMarks.matches(current, id)
+            && ClubMarks.digest(current) != null
+            && LogoCache.accepts(current)
+            && !LogoCache.accepts(current + "?year=2026")
+            && !ClubMarks.mapped(old.logo),
+        "keep provider snapshot and pinned UEFA image distinct " + id);
+    Match.Team now = FootballCrests.season(old, 2027);
+    check(
+        now.logo.equals(current)
+            && FootballCrests.season(now, 2026).logo.equals(old.logo)
+            && FootballCrests.season(now, 2027) == now
+            && FootballCrests.season(now, 2028) == now
+            && FootballCrests.game(CONFERENCE, now, Dates.parse("2026-06-30T20:00Z"), 2025)
+                .logo.equals(old.logo)
+            && FootballCrests.game(CONFERENCE, old, Dates.parse("2026-06-30T20:00Z"), 2026)
+                .logo.equals(current)
+            && FootballCrests.game(CONFERENCE, now, Dates.parse("2026-06-30T20:00Z"))
+                .logo.equals(old.logo)
+            && FootballCrests.game(CONFERENCE, old, Dates.parse("2026-07-01T00:00Z"))
+                .logo.equals(current)
+            && FootballCrests.game(WORLD, old, Dates.parse("2026-08-01T00:00Z")) == old,
+        "UEFA closing year and calendar fallback " + id);
+    CrestIndex index =
+        new CrestIndex(
+            key ->
+                key.equals("crest_club_" + id) ? 1 : key.equals("snapshot_soccer_" + id) ? 2 : 0);
+    for (boolean dark : new boolean[] {false, true})
+      check(
+          index.id(ClubMarks.forDark(id, current), dark) == 1 && index.id(old.logo, dark) == 2,
+          "offline current and previous logos " + id + " dark=" + dark);
+    for (Match.Team side : new Match.Team[] {old, now}) {
+      Subject saved = Subject.decode(new Subject(CONFERENCE, side, null).encode(), names);
+      check(
+          saved != null && saved.team.id.equals(id) && saved.team.logo.equals(side.logo),
+          "saved football crest retains its edition " + side.logo);
+    }
+    Match.Team undated = Subject.team(id, name, old.zh, old.abbr, "");
+    Subject missing = Subject.decode(new Subject(CONFERENCE, undated, null).encode(), names);
+    check(missing != null && missing.team.logo.isEmpty(), "undated favorite " + id);
   }
 
   private void checkArtwork(Catalog names) throws Exception {

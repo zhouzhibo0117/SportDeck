@@ -1,12 +1,24 @@
 # Project state
 
-## SportDeck 1.2.0 · version code 53 · `tv.sportdeck.live`
+## SportDeck 1.2.1 · version code 54 · `tv.sportdeck.live`
 
-2027-01-01 · [Release](../../../releases/tag/v1.2.0) · [Verification](VERIFICATION.md#120-checks) · [Updates](APP_UPDATES.md)
+2027-01-01 · [Release](../../../releases/tag/v1.2.1) · [Verification](VERIFICATION.md#121-checks) · [Updates](APP_UPDATES.md)
 
-The [remote guide](REMOTE.md#sportdeck-120) covers the live score strip, feed choices, multiview, calendar counts and scoring lists. Charts match the teams' colours where available. The scoring log and the newest-first list share a clock column. Rankings identify the visible groups, and profiles distinguish season totals from team splits.
+The [remote guide](REMOTE.md#sportdeck-121) covers the live game panel, player stats and team logo animations. The [1.2.0 guide](REMOTE.md#sportdeck-120) covers the live score strip, feed choices, multiview, calendar counts and scoring lists. Charts match the teams' colours where available. The scoring log and the newest-first list share a clock column. Rankings identify the visible groups, and profiles distinguish season totals from team splits.
 
 The public app updates an existing stable installation. [Private builds](BETA.md) use a separate package, signing key, settings and cache. Their [emulator checks](VERIFICATION.md#120-beta-3) apply to the named Beta builds. See the [release history](../CHANGELOG.md) for earlier versions.
+
+## Team logo animations
+
+Current marks for 30 NBA teams and 457 football clubs use [one-shot animations](REMOTE.md#motion-and-data). The board owns visibility, score history and selection. Android draws only the visible marks and returns each to its original bitmap. The football compiler runs locally at build time. See the [asset setup](DEVELOPMENT.md#local-crest-library) and [emulator checklist](EMULATOR_QA.md#team-logo-animations).
+
+The emulator checklist uses controlled scores and archived identity data. The [Android 14 TV check](VERIFICATION.md#121-checks) sampled both moving and stationary crests. The pre-Android 10 drawing path remains unmeasured. Existing missing identity references remain tracked independently of the current crest collection.
+
+## Live game panel
+
+In full-screen [live video](REMOTE.md#live-video), Left opens team stats and game details in one column. Up and Down change pages. A second Left opens player stats. Up and Down then select a player, Left and Right switch teams, and Back restores the original page. Right or Back on that page returns to full screen. OK and Play/Pause control playback throughout. Protected scores and pending delayed data hide player stats. Missing values use a dash (–).
+
+Right from full screen opens other games. The feed picker and score delay controls retain their horizontal shortcuts. See the [player checks](EMULATOR_QA.md#live-player-panels) for the emulator procedure. The [TV check](VERIFICATION.md#121-checks) covers one live NBA broadcast and recorded test data for both sports. Timing varies with the feed and connection.
 
 ## Tournament draws
 

@@ -102,7 +102,7 @@ final class Subject {
                     : names.code(l, a.optString(1), a.optString(4)),
                 names == null ? a.optString(5) : names.badge(l, a.optString(1), a.optString(5)));
     if (l.basketball()) t = HistoricalTeams.restore(t);
-    else if (!l.nationalTeams()) t = FootballCrests.restore(t, a.optString(5).isEmpty());
+    else if (!l.nationalTeams()) t = FootballCrests.restore(t, a.optString(5));
     Match.Player p =
         a.optString(6).isEmpty()
             ? null

@@ -61,7 +61,7 @@ final class FootballCrests {
       case "9720":
         return 2023; // Montréal
       default:
-        return 0;
+        return ClubMarks.replacementSince(id);
     }
   }
 
@@ -166,9 +166,18 @@ final class FootballCrests {
 
   // Preserve dated crests on return. Legacy favorites omitted the year and the badge.
   // For those records, a club name alone cannot distinguish multiple past designs.
-  static Match.Team restore(Match.Team team, boolean missingCrest) {
+  static Match.Team restore(Match.Team team, String savedLogo) {
     if (team == null) return null;
     if (first(team.id) == 0 && !ClubMarks.championsOnly(team.logo)) return team;
+    int since = ClubMarks.replacementSince(team.id);
+    if (since != 0) {
+      // Catalog resolves incoming ESPN references to the current mark. A saved reference can
+      // instead be the only surviving indication of the older design.
+      if (savedLogo.isEmpty()) return copy(team, team.en, team.zh, team.shortEn, team.abbr, "");
+      return savedLogo.equals(ClubMarks.season(team.id, since - 1))
+          ? season(team, since - 1)
+          : team;
+    }
     if (ClubMarks.matches(team.logo, team.id)) {
       String key = ClubMarks.resource(team.logo);
       int year = Integer.parseInt(key.substring(key.lastIndexOf('_') + 1));
@@ -190,7 +199,7 @@ final class FootballCrests {
       return copy(team, team.en, "堪萨斯城巫师", team.en, "KC", "");
     if (team.id.equals("9720") && team.en.equals("Montreal Impact"))
       return copy(team, team.en, "蒙特利尔冲击", team.en, "MTL", "");
-    if (!missingCrest) return team;
+    if (!savedLogo.isEmpty()) return team;
     return copy(team, team.en, team.zh, team.shortEn, team.abbr, "");
   }
 
@@ -202,6 +211,15 @@ final class FootballCrests {
   }
 
   static Match.Team season(Match.Team team, int year) {
+    int since = ClubMarks.replacementSince(team.id);
+    if (since != 0 && year > 0) {
+      String previous = ClubMarks.season(team.id, since - 1), current = ClubMarks.current(team.id);
+      if (!previous.equals(team.logo) && !current.equals(team.logo)) return team;
+      String logo = year < since ? previous : current;
+      return logo.equals(team.logo)
+          ? team
+          : copy(team, team.en, team.zh, team.shortEn, team.abbr, logo);
+    }
     if (team.id.equals("2719") && year > 0 && year < 2020)
       return copy(team, "FC Banants", "巴南茨", "Banants", "", team.logo);
     if (team.id.equals("190") && year >= 2008 && year < 2026)

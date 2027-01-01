@@ -125,14 +125,18 @@ public final class EmulatorSuite extends Instrumentation {
           record("venue credits", gallery::credits);
           record("live venue sources", gallery::sources);
         }
+        if (suite.equals("crest-motion"))
+          record("native crest animations", new CrestMotionGallery(this, folder)::run);
         if (suite.equals("crests")) record("crest slots", new CrestGallery(this, folder)::run);
-        if (suite.equals("player-panels") || suite.equals("native-player")) {
+        if (suite.equals("player-panels") || suite.equals("native-player") || suite.equals("crest-replay")) {
           try (EmulatorPreferences saved = new EmulatorPreferences(getTargetContext())) {
             viewer = saved;
             RemoteWalk walk = new RemoteWalk(this, folder);
             try {
               walk.launch();
-              if (suite.equals("native-player"))
+              if (suite.equals("crest-replay"))
+                record("GPU crest replay", new CrestReplay(walk)::run);
+              else if (suite.equals("native-player"))
                 record("native player keys", new WatchPlaybackReplay(walk)::run);
               else new PlayerOverlayReplay(walk).run();
             } finally {

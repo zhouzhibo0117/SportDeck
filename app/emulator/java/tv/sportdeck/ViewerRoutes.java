@@ -149,7 +149,8 @@ final class ViewerRoutes extends RemoteWalk {
     expect("cache confirmation", d -> d.menu.active() && !d.clearImages);
     key(OK, D, OK);
     expect("service", d -> d.video.service.open && !d.clearImages);
-    key(D, D, BACK, D, R, OK, D, OK);
+    key(D, D, BACK, D, R, OK, D);
+    DesignRoutes.logoMotionAndAbout(this);
     int pages = 0;
     for (About.Topic topic : About.TOPICS) {
       if (topic.ordinal() > 0) key(D);

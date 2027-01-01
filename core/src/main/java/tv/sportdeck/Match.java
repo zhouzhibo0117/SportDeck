@@ -420,10 +420,22 @@ public final class Match {
     final Analysis analysis = new Analysis();
     public final List<int[]> lead = new ArrayList<>();
     public final long fetched;
+    private final State parsedState;
 
     Detail(String key, long fetched) {
+      this(key, fetched, null);
+    }
+
+    Detail(String key, long fetched, State parsedState) {
       this.key = key;
       this.fetched = fetched;
+      this.parsedState = parsedState;
+    }
+
+    // Previews contain season leaders. After kickoff the same fields hold match totals.
+    boolean matches(Match game) {
+      return key.equals(game.key)
+          && (parsedState == null || (parsedState == State.PRE) == (game.state == State.PRE));
     }
 
     Player player(int side, int index) {

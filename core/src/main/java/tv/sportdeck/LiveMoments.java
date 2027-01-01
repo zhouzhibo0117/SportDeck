@@ -69,6 +69,18 @@ final class LiveMoments {
   private final Map<String, Long> corrections = new LinkedHashMap<>();
   private final Map<String, Change> changes = new HashMap<>();
 
+  // Kickoff has no score delta and must not drive the existing scoreboard or goal net.
+  private final Map<String, Change> starts = new HashMap<>();
+
+  Change crest(Match m, long now) {
+    if (ViewerPlayback.hidden(deck, m) || deck.library.playback.delayed(m)) return null;
+    Long correction = corrections.get(m.key);
+    if (correction != null && now - correction < 45000) return null;
+    Change start = starts.get(m.key);
+    if (start != null && start.to == m && now >= start.at && now < start.expires()) return start;
+    return recent(m, now);
+  }
+
   Change recent(Match m, long now) {
     if (ViewerPlayback.hidden(deck, m)) return null;
     Change c = changes.get(m.key);
@@ -102,6 +114,7 @@ final class LiveMoments {
     pendingChanges.clear();
     corrections.clear();
     changes.clear();
+    starts.clear();
     details.clear();
     warned.clear();
     marks.clear();
@@ -126,6 +139,8 @@ final class LiveMoments {
   }
 
   private void clear(League league) {
+    Iterator<Change> kicks = starts.values().iterator();
+    while (kicks.hasNext()) if (kicks.next().to.league == league) kicks.remove();
     Iterator<Change> it = changes.values().iterator();
     while (it.hasNext()) if (it.next().to.league == league) it.remove();
   }
@@ -139,6 +154,9 @@ final class LiveMoments {
         Match before = deck.boards.match(m.key);
         if (before == null || (!m.live() && !before.live())) continue;
         if (!before.home.id.equals(m.home.id) || !before.away.id.equals(m.away.id)) continue;
+        if (before.state == Match.State.PRE && m.live() && deck.library.playback.delay == 0
+            && !deck.boards.stale(before, now) && !m.home.id.isEmpty() && !m.away.id.isEmpty()
+            && !m.home.id.equals(m.away.id)) starts.put(m.key, new Change(before, m, now));
         boolean goal =
             m.scored()
                 && before.scored()
@@ -249,6 +267,7 @@ final class LiveMoments {
   private final Map<String, Boolean> marks = new LinkedHashMap<>();
 
   void privacyChanged(boolean recalibrate) {
+    starts.clear();
     for (Iterator<Notice> it = pending.iterator(); it.hasNext(); )
       if (deck.library.playback.protectedScore(it.next().game)) it.remove();
     for (Iterator<Change> it = pendingChanges.iterator(); it.hasNext(); )

@@ -266,7 +266,7 @@ public final class DeckPainter extends Painter {
     for (int i = 0; i < 2; i++) {
       Match.Team team = m.teamAt(i);
       float x = i == 0 ? 410 : 1510;
-      badge(team, x, 358, 248, 184);
+      CrestBadges.game(this, m, i, !d.navigation && !d.inRail(), x, 358, 248, 184);
       teamLabel(team.name(en), x, 500, 522, 45, CENTER, ink);
       if (!d.auto())
         caption(

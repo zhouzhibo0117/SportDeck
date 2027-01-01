@@ -227,8 +227,8 @@ final class BracketPainter extends Painter {
     if (current && view.header < 0) ring(left, top, w, h, r);
     float badgeSize = badgeSize(h);
     for (int i = 0; i < 2; i++)
-      badge(
-          tie.game.teamAt(i),
+      CrestBadges.tie(
+          this, tie, i, current && view.header < 0,
           left + 14 + badgeSize / 2,
           top + h * (i == 0 ? .25f : .75f),
           badgeSize);
@@ -350,7 +350,7 @@ final class BracketPainter extends Painter {
     float cy = series.isEmpty() ? 554 : 584;
     for (int i = 0; i < 2; i++) {
       float cx = i == 0 ? 248 : 578;
-      badge(m.teamAt(i), cx, cy, 134);
+      CrestBadges.game(this, m, i, true, cx, cy, 134, 134);
       TextFit.twoLines(s, m.teamAt(i).name(en), cx, 705, 282, 32, CENTER, ink, 28);
     }
     mid(m.state == Match.State.PRE ? "VS" : m.displayScore(), 413, cy, 175, 52, ink);

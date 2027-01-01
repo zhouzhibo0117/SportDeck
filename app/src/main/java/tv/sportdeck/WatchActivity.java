@@ -54,6 +54,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
             this, selection, tuning, english, getIntent().getBooleanExtra("dark", true), session);
     setContentView(hud.screen);
     scoreboard = new WatchScore(this, hud.screen, session, english);
+    hud.stats.scoreboard = scoreboard;
     remote = new WatchRemote(this, session);
     hud.surface.getHolder().addCallback(this);
   }
@@ -74,6 +75,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     releasePlayer();
     tuning.clear();
     hud.scores.switched();
+    if (hud.stats.open) hud.stats.toggle();
     bind(offer);
     hud.bind(selection, tuning);
     scoreboard.moved();
@@ -406,6 +408,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
   private void fail(int index) {
     hud.close();
     if (dead) return;
+    if (hud.stats.open) hud.stats.toggle();
     if (pending >= 0 && pending != index) {
       // Losing the old decoder while the newly requested feed is being verified cannot veto OK.
       session.viewer.feeds.fail(
@@ -476,11 +479,7 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     cancel();
     releasePlayer();
     if (tuning != null) tuning.clear();
-    if (hud != null) {
-      hud.close();
-      hud.hide();
-      hud.scores.stop();
-    }
+    if (hud != null) hud.stop();
     ui.removeCallbacksAndMessages(null);
   }
 

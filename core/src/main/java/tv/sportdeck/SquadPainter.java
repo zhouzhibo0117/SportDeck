@@ -67,7 +67,11 @@ final class SquadPainter extends Painter {
       }
       float cy = y + (h - 10) / 2f;
       if (book.team(i) == null) Icon.PEOPLE.draw(s, 143, cy, 37, blue);
-      else badge(book.team(i), 143, cy, h == 75 ? 46 : 57);
+      else {
+        float size = h == 75 ? 46 : 57;
+        CrestBadges.team(this, book.league, book.team(i), book.edition, chosen && list && !people,
+            143, cy, size, size);
+      }
       teamLabel(book.name(i), 186, cy, 345, h == 75 ? 28 : 32, chosen ? blue : ink);
       if (chosen) Icon.RIGHT.draw(s, 548, cy, 26, blue);
     }

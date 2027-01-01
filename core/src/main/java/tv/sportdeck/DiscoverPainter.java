@@ -105,7 +105,7 @@ final class DiscoverPainter extends Painter {
       Match.Team team = m.teamAt(side);
       float tx = cx + (side == 0 ? -1 : 1) * (main ? 333 : 220);
       float size = main ? 103 : 90;
-      badge(team, tx, y + 135, size * 1.24f, size);
+      CrestBadges.game(this, m, side, selected(i), tx, y + 135, size * 1.24f, size);
       teamLabel(team.name(en), tx, y + 224, main ? 326 : 212, main ? 31 : 27, CENTER, ink);
     }
     String result =
@@ -155,7 +155,8 @@ final class DiscoverPainter extends Painter {
     if (d.library.has(item)) star(x + w - 39, y + 36, 14, true, orange);
     else Icon.RIGHT.draw(s, x + w - 36, y + 36, 26, selected(i) ? blue : muted);
     if (item.player == null) {
-      badge(item.team, cx, y + 64, 128, 94);
+      CrestBadges.team(this, item.league, item.team, 0,
+          selected(i) && CrestTimeline.discovery(d, ui.feature.game), cx, y + 64, 128, 94);
       Icon.SHIELD.draw(s, x + 39, y + 36, 27, muted);
     } else {
       disc(cx, y + 64, 49, blend(soft, tint, .15f));
@@ -231,7 +232,9 @@ final class DiscoverPainter extends Painter {
     if (d.library.has(who)) star(x + 383, y + 33, 13, true, orange);
     else Icon.RIGHT.draw(s, x + 383, y + 33, 24, muted);
     boolean stats = who.player != null && p.ranking == null;
-    if (who.player == null) badge(who.team, cx, y + 103, 110, 87);
+    if (who.player == null)
+      CrestBadges.team(this, who.league, who.team, 0,
+          !d.navigation && i == form.cursor && CrestTimeline.discovery(d, p.game), cx, y + 103, 110, 87);
     else {
       int cy = y + (stats ? 91 : 103), r = stats ? 39 : 46;
       disc(cx, cy, r, blend(soft, who.team.color, .17f));

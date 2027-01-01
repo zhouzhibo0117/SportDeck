@@ -19,8 +19,8 @@ if TARGET not in ("tv.sportdeck.live", "tv.sportdeck.live.beta"):
     raise SystemExit("Unknown emulator target")
 PREFIX = "SPORTDECK_BETA_" if TARGET.endswith(".beta") else "SPORTDECK_"
 ENTRY = "tv.sportdeck.EmulatorSuite"
-SCENARIOS = """Viewer MatchExtras MatchReview TeamColor ReviewPolish Interest NavigationVisual DataVisual Playback Viewing Companion Cutoff ArchiveHistory ArchiveBeta Navigation Home Season FootballHistory Experience Tab Center Bracket NbaPlayoff Motion
-LiveMotion Design Video Playlist Rule DirectoryRoute Browse Calendar RankingSeason NbaTotals NbaPortrait
+SCENARIOS = """Viewer MatchExtras MatchReview TeamColor ReviewPolish Interest NavigationVisual DataVisual Playback Viewing Companion StatsPanel Cutoff ArchiveHistory ArchiveBeta Navigation Home Season FootballHistory Experience Tab Center Bracket NbaPlayoff Motion
+LiveMotion CrestTimeline Design Video Playlist Rule DirectoryRoute Browse Calendar RankingSeason NbaTotals NbaPortrait
 HistoricalTeam FootballCrest Discover Data DataBar Award Squad ArchiveSearch StatScope Studio Directory CrestIndex Prize ProfileMetric Identity"""
 
 
@@ -306,7 +306,7 @@ if __name__ == "__main__":
     parser.add_argument("--serial", default="")
     parser.add_argument(
         "--suite",
-        choices=("fixtures", "crests", "offline-crests", "editions", "arenas", "venues", "venue-sources", "remote", "tables", "matrix", "history", "draws", "outage", "player-panels", "native-player", "all"),
+        choices=("fixtures", "crests", "crest-motion", "crest-replay", "offline-crests", "editions", "arenas", "venues", "venue-sources", "remote", "tables", "matrix", "history", "draws", "outage", "player-panels", "native-player", "all"),
         default="fixtures",
     )
     parser.add_argument("--route", default="", help="Optional comma-separated remote route IDs")

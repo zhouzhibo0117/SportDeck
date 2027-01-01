@@ -79,7 +79,7 @@ final class DetailPainter extends Painter {
     teamLabel(m.teamAt(0).name(en), 553, 230, 461, 42, RIGHT, ink);
     s.beginMatch(m);
     new BoardEffects(s, d, now).net(m, true);
-    badge(m.teamAt(0), 646, 230, 146, 126);
+    CrestBadges.game(this, m, 0, true, 646, 230, 146, 126);
     boolean concealed = m.original != null;
     boolean waiting = concealed && m.phase.equals("WAIT");
     if (concealed) (waiting ? Icon.TIMER : Icon.SHIELD).draw(s, 960, 230, 77, blue);
@@ -92,7 +92,7 @@ final class DetailPainter extends Painter {
           446,
           88,
           ink);
-    badge(m.teamAt(1), 1274, 230, 146, 126);
+    CrestBadges.game(this, m, 1, true, 1274, 230, 146, 126);
     s.endMatch();
     String status = m.state == State.PRE ? m.status(en) : phase(m, false);
     String story = "";

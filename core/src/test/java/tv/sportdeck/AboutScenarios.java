@@ -18,7 +18,7 @@ final class AboutScenarios {
   private void open(Deck d) {
     d.input(MENU, now);
     for (int i = 0; i < ViewerOptions.rows(d).length - 1; i++) d.input(DOWN, now);
-    check(ViewerOptions.at(d) == ViewerOptions.ABOUT, "About follows ranking size");
+    check(ViewerOptions.at(d) == ViewerOptions.ABOUT, "About stays last in Settings");
     d.input(OK, now);
     check(d.about.topic() == About.Topic.APP && d.about.page() == 0, "open overview");
   }

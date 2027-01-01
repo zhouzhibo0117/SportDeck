@@ -49,7 +49,7 @@ final class OptionsPainter extends Painter {
     }
   }
 
-  static final int TOP = 253, HEIGHT = 99;
+  static final int TOP = 253, HEIGHT = 87;
 
   static int rowTop(int row) {
     return TOP + HEIGHT * row;

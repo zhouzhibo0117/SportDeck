@@ -30,22 +30,23 @@ final class PlayerOverlayReplay {
         String id = (en ? "en" : "zh") + (dark ? "-dark" : "-light");
         try {
           attach(dark);
+          w.suite.record(
+              id + " stats",
+              () -> {
+                edgeChecks = 0;
+                new PlayerStatsReplay(this, w, hud, session, en).run(id);
+                return edgeChecks;
+              });
           w.suite.record(id + " scores", () -> cards(id));
           w.suite.record(id + " strip", () -> strip(id));
           w.suite.record(id + " feeds", () -> picker(id));
         } finally {
-          if (hud != null)
-            ui(
-                () -> {
-                  hud.scores.stop();
-                  hud.close();
-                  hud.hide();
-                });
+          if (hud != null) ui(hud::stop);
         }
       }
   }
 
-  private void ui(Runnable r) {
+  void ui(Runnable r) {
     w.read(
         d -> {
           r.run();
@@ -131,6 +132,13 @@ final class PlayerOverlayReplay {
     SystemClock.sleep(160);
   }
 
+  View pausedCard() {
+    ArrayList<View> titles = new ArrayList<>();
+    hud.screen.findViewsWithText(titles, en ? "Paused" : "已暂停", View.FIND_VIEWS_WITH_TEXT);
+    if (titles.isEmpty()) throw new AssertionError("Pause status missing");
+    return (View) titles.get(0).getParent();
+  }
+
   private int cards(String id) throws Exception {
     edgeChecks = 0;
     ui(() -> hud.scores.toggle());
@@ -181,8 +189,7 @@ final class PlayerOverlayReplay {
           hud.expanded -= 16000;
         });
     w.await("compact pause", d -> hud.compact);
-    w.expect(
-        "paused card clears sidebar", d -> hud.screen.getChildAt(2).getRight() <= panel.getLeft());
+    w.expect("paused card clears sidebar", d -> pausedCard().getRight() <= panel.getLeft());
     checkEdges(panel);
     ui(
         () -> {
@@ -392,7 +399,7 @@ final class PlayerOverlayReplay {
         });
   }
 
-  private void checkEdges(View... boxes) {
+  void checkEdges(View... boxes) {
     Bitmap pixels = w.capture("player composite");
     try {
       for (View box : boxes) {

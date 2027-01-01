@@ -10,6 +10,7 @@ import android.view.animation.DecelerateInterpolator;
 /** On Android 10+ the incoming content can move on the render thread while chrome stays still. */
 @TargetApi(29)
 final class SceneView extends View {
+  final CrestNodes crests = new CrestNodes();
   final PanelNodes panels = new PanelNodes();
 
   private static RenderNode photoLayer() {
@@ -69,6 +70,7 @@ final class SceneView extends View {
   final WatchReveal watch = new WatchReveal();
 
   void clearStadium() {
+    crests.clear();
     watch.clear();
     panels.clear();
     stadiumImage = null;
@@ -140,6 +142,7 @@ final class SceneView extends View {
     canvas.translate((getWidth() - 1920 * unit) * .5f, (getHeight() - 1080 * unit) * .5f);
     canvas.scale(unit, unit);
     long now = SystemClock.uptimeMillis();
+    crests.update(this, now);
     if (watch.update(now)) postInvalidateOnAnimation();
     if (arriving) {
       float t = (now - switched) / 190f;

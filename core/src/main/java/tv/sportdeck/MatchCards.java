@@ -150,7 +150,7 @@ final class MatchCards extends Painter {
     for (int k = 0; k < 2; k++) {
       Match.Team team = m.teamAt(k);
       float cy = firstY + k * (large ? 91 : 68);
-      badge(team, x + pad + size / 2, cy, size + 14, size);
+      CrestBadges.game(this, m, k, active, x + pad + size / 2, cy, size + 14, size);
       String score = m.scored() ? String.valueOf(team.score) : "";
       right(
           score,
@@ -354,7 +354,7 @@ final class MatchCards extends Painter {
     for (int i = 0; i < 2; i++) {
       Match.Team team = game.teamAt(i);
       float cy = y + 242 + i * 217;
-      badge(team, x + 112, cy, 174, 136);
+      CrestBadges.game(this, game, i, active, x + 112, cy, 174, 136);
       LiveMoments.Change pulse = d.moments.recent(game, now);
       playerLabel(
           team.name(en),
@@ -397,7 +397,8 @@ final class MatchCards extends Painter {
       Match m = list.get(i);
       float y = 269 + (i - start) * 116;
       mapRow(495, y, 1337, 103, 23, false);
-      if (i == sel && !d.filterFocus && !d.navigation && d.timeline.bar < 0) {
+      boolean hot = i == sel && !d.filterFocus && !d.navigation && d.timeline.bar < 0;
+      if (hot) {
         ring(495, y, 1337, 103, 23);
         new BoardEffects(s, d, now).restore(m, 528, y + 94, 1270);
       }
@@ -439,7 +440,7 @@ final class MatchCards extends Painter {
         teamWidth = Math.min(teamWidth, 1032 - x - width - 10);
       } else s.line(546, y + (all ? 60 : 30), 546, y + (all ? 78 : 74), 2, soft);
       teamLabel(m.teamAt(0).name(en), 1032, y + 52, teamWidth, 29, RIGHT, ink);
-      badge(m.teamAt(0), 1080, y + 52, 72, 60);
+      CrestBadges.game(this, m, 0, hot, 1080, y + 52, 72, 60);
       mid(
           after != null
               ? Dates.format(after.start, "MM/dd HH:mm")
@@ -461,7 +462,7 @@ final class MatchCards extends Painter {
           195,
           21,
           m.live() ? red : muted);
-      badge(m.teamAt(1), 1361, y + 52, 72, 60);
+      CrestBadges.game(this, m, 1, hot, 1361, y + 52, 72, 60);
       teamLabel(m.teamAt(1).name(en), 1410, y + 52, 336, 29, ink);
       favoriteMark(m, 1785, y + 52, 16);
       if (!d.favorite(m)) arrow(1785, y + 52, 1, .83f, muted);

@@ -195,7 +195,8 @@ final class CenterAside extends Painter {
       if (chosen) s.border(x - 92, 483, 184, 235, 25, 3, blue);
       if (item.player != null) {
         ViewerType.player(this, item.league, item.player, x, 563, 117);
-      } else if (item.team != null) badge(item.team, x, 563, 106);
+      } else if (item.team != null)
+        CrestBadges.team(this, item.league, item.team, 0, chosen, x, 563, 106, 106);
       else rows.competition(item.league, x, 563, 109);
       playerLabel(item.name(en), x, 661, 165, 24, CENTER);
     }
@@ -235,7 +236,10 @@ final class CenterAside extends Painter {
       ViewerType.player(this, who.league, who.player, 413, 572, 260);
       if (who.team != null && !who.team.id.isEmpty())
         badgeBesidePortrait(who.team, 413, 572, 150, 84);
-    } else if (who.team != null) badge(who.team, 413, 572, 247, 209);
+    } else if (who.team != null)
+      CrestBadges.team(this, who.league, who.team, screen.year,
+          screen.view == View.PERSON || screen.view == View.SEARCH || screen.view == View.FOLLOW,
+          413, 572, 247, 209);
     else {
       Trophy trophy = Trophy.find(who.league.key);
       if (trophy == null) Icon.BALL.draw(s, 413, 572, 131, blue);
@@ -291,7 +295,8 @@ final class CenterAside extends Painter {
     for (int side = 0; side < 2; side++) {
       float x = side == 0 ? 236 : 590;
       Match.Team team = game.teamAt(side);
-      badge(team, x, 550, 146, 129);
+      CrestBadges.game(this, game, side, screen.view == View.SEARCH || screen.view == View.FOLLOW,
+          x, 550, 146, 129);
       playerLabel(team.name(en), x, 686, 246, 31, CENTER);
     }
     String display =

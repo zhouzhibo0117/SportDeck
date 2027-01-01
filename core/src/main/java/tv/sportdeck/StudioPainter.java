@@ -145,7 +145,8 @@ final class StudioPainter extends Painter {
         && row.icon != Icon.SHIELD
         && row.icon != Icon.LOADING
         && row.icon != Icon.SYNC) {
-      badge(screen.subject.team, 413, 548, 230, 218);
+      CrestBadges.champion(this, screen.league, screen.subject.team, screen.year,
+          !d.navigation, 413, 548, 218);
       teamLabel(screen.subject.team.name(en), 413, 717, 552, 37, CENTER, ink);
       centered(row.icon, row.name, 413, 814, 552, 29, ink);
       mid(row.note, 413, 870, 558, 24, muted);

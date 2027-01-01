@@ -71,7 +71,7 @@ final class FocusLabels {
     if (d.page == HOME_FILTER) return d.home.focus(d);
     if (ViewerOptions.active(d.page)) {
       ViewerOptions item = ViewerOptions.at(d);
-      String label = item.title(d) + "  " + item.value(d, d.col);
+      String label = item.spoken(d, d.col);
       if (!d.video.service.open) return label;
       if (item == ViewerOptions.CHECK)
         label += "  " + d.video.service.version(d) + "  " + d.video.service.status(d);

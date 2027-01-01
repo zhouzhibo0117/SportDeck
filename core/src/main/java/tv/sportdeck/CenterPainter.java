@@ -32,6 +32,7 @@ final class CenterPainter extends Painter {
   }
 
   private void match(Match game) {
+    boolean active = ui.screen.cursor == Studio.TOOLS && !d.navigation;
     String competition = game.league.label(en);
     float width = Math.min(560, s.measure(competition, 27, true));
     league(game, 960 - width / 2 - 23, 180, 39);
@@ -39,7 +40,7 @@ final class CenterPainter extends Painter {
     for (int side = 0; side < 2; side++) {
       float x = side == 0 ? 490 : 1430;
       Match.Team team = game.teamAt(side);
-      badge(team, x, 259, 188, 140);
+      CrestBadges.game(this, game, side, active, x, 259, 188, 140);
       teamLabel(team.name(en), x, 381, 594, 38, CENTER, ink);
     }
     mid(
@@ -56,7 +57,6 @@ final class CenterPainter extends Painter {
                 + "   ·   "
                 + (game.state == Match.State.PRE ? t("未开始", "Upcoming") : phase(game, false));
     centered(statusIcon(game), status, 960, 320, 445, 25, game.live() ? red : muted);
-    boolean active = ui.screen.cursor == Studio.TOOLS && !d.navigation;
     control(804, 371, 312, 70, 35, true);
     if (active) pill(960, 406, 306, 64, Icon.INSIGHTS, t("比赛分析", "Match center"), true, true);
     else centered(Icon.UP, t("比赛分析", "Match center"), 960, 406, 292, 27, ink);

@@ -20,7 +20,15 @@ final class ClubMarks {
 
   private ClubMarks() {}
 
+  // UEFA's 2026/27 entries use new designs. The ESPN snapshots still show the previous badges.
+  static int replacementSince(String id) {
+    return "7922".equals(id) || "20025".equals(id) ? 2027 : 0;
+  }
+
   static String season(String id, int year) {
+    int since = replacementSince(id);
+    if (since != 0 && year > 0)
+      return year < since ? ESPN + "500/" + id + ".png" : current(id);
     return years.get(id + "/" + year);
   }
 
@@ -130,8 +138,10 @@ final class ClubMarks {
     "9720,2021,2022,https://assets.logocdn.com/images/sports/mls/2021/club-de-foot-montreal@3x.png,2029130a7cef7cd39c3dbf8bf89386c251d02ec7044c60a47063650c7dc1c67d",
   };
 
-  // Replacements for the exact ESPN images with white corners or severely limited resolution.
+  // Replacements for exact ESPN images with a superseded design, white corners or low resolution.
   private static final String[] REPLACEMENTS = {
+    "7922,https://img.uefa.com/imgml/TP/teams/logos/700x700/62169.png,8140df600cb7f6f730cf4d5f967d5744533cd35ec5d4555e8a214ac092020df7",
+    "20025,https://img.uefa.com/imgml/TP/teams/logos/700x700/2605905.png,000e0712310ca155ab08859f2ea7bd7674f674bb866f3f8e18ecca1a64cdb7b8",
     "22439,https://a.espncdn.com/guid/181b12e8-1cad-3b77-82d2-2820f9e97375/logos/default.png,fa4932508b4d49d6de7310ca353bafc139474e98a6cc1f72d6d055a36a962acd",
     "2712,https://img.uefa.com/imgml/TP/teams/logos/700x700/50086.png,3e0cc7b42a0129dce48c3b3cd222115c75fe4d9ec05c11ab37d2e5971c893bc1",
     "5252,https://img.uefa.com/imgml/TP/teams/logos/700x700/52803.png,e006263be3bc36840c39dff4d50326185c05fde352607d91a26c6fd340df0494",
@@ -260,7 +270,8 @@ final class ClubMarks {
     for (String line : REPLACEMENTS) {
       String[] row = line.split(",");
       replacements.put(row[0], row[1]);
-      current.add(row[0]);
+      // Keep the previous ESPN URL bound to its own snapshot in CrestIndex.
+      if (replacementSince(row[0]) == 0) current.add(row[0]);
       drawings.put(row[1], "club_" + row[0]);
       digests.put(row[1], row[2]);
     }

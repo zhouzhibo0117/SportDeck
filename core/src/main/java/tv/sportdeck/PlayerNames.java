@@ -81,6 +81,23 @@ final class PlayerNames {
     return full.substring(space + 1, end);
   }
 
+  /** Initial and family name on the narrow video panel. Speech keeps the display name. */
+  static String onAir(String name, String family) {
+    String full = TextFit.clean(name).replace('\u00a0', ' ').trim();
+    if (full.indexOf(' ') < 1) return full;
+    String last = tail(full);
+    // Preserve a supplied compound surname but never turn a nickname into a surname.
+    if (family != null && family.length() > last.length() && full.endsWith(" " + family))
+      last = family;
+    int start = full.lastIndexOf(" " + last);
+    if (start < 1 || last.isEmpty()) return full;
+    return new StringBuilder()
+        .appendCodePoint(Character.toUpperCase(full.codePointAt(0)))
+        .append('.')
+        .append(full.substring(start + 1))
+        .toString();
+  }
+
   static String full(JSONObject athlete) {
     for (String key : new String[] {"displayName", "fullName", "shortName"}) {
       if (!athlete.isNull(key)) {

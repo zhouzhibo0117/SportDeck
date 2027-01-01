@@ -220,11 +220,11 @@ final class Studio {
       return;
     }
     d.library.toggle(s);
+    d.motion.crests.followed(s, d.library.has(s));
     d.timeline.changedFollows();
     d.changed = true;
     rebuild();
   }
-
   void person(Subject s) {
     d.library.remember(s);
     d.changed = true;

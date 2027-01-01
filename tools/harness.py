@@ -134,6 +134,9 @@ def build(work, live_test=None):
     pack = os.getenv("SPORTDECK_BETA_VENUES") if beta else os.getenv("SPORTDECK_VENUES") if stable else None
     venues = venue_assets(pack, work / "photos") if pack else []
     extra = ["-A", work / "photos"] if venues else []
+    motion = work / "motion"
+    run("node", ROOT / "tools/motion/compile.cjs", motion)
+    extra.extend(["-A", motion, "-0", "motion"])
     unsigned = work / "unsigned.apk"
     run(AAPT, "link", "-I", ANDROID, "--manifest", work / "AndroidManifest.xml", "--min-sdk-version",
         config["minSdk"], "--target-sdk-version", config["targetSdk"], "--version-code", version_code,
@@ -195,7 +198,12 @@ def build(work, live_test=None):
             raise SystemExit("Broken APK")
         assets = [n for n in apk.namelist() if n.startswith("assets/")]
         expected = ["assets/names.tsv", *("assets/fonts/" + name for name in FONT_ASSETS)]
-        budget = 1664 * 1024
+        expected.append("assets/clubs.motion")
+        reel = apk.getinfo("assets/clubs.motion")
+        if (reel.compress_type != zipfile.ZIP_STORED or reel.file_size > 3 * 1024 * 1024
+                or apk.read(reel) != (motion / "clubs.motion").read_bytes()):
+            raise SystemExit("Unexpected club motion asset")
+        budget = 1664 * 1024 + reel.file_size
         if venues:
             expected.extend(venues)
             budget += 6 * 1024 * 1024

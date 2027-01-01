@@ -36,14 +36,63 @@ final class WatchPlaybackReplay {
                   && watch.rendered
                   && watch.player != null
                   && watch.player.isPlaying()
-                  && fits(false)
+                  && fits(null)
                   && (watch.getWindow().getAttributes().flags
                           & WindowManager.LayoutParams.FLAG_SECURE)
                       != 0);
       player = w.read(d -> watch.player);
       int start = w.read(d -> player.getCurrentPosition());
+      key(L);
+      await(
+          "current game on the left",
+          () -> stats("Team stats") && playing() && player.getCurrentPosition() > start + 150);
+      key(D);
+      await("game details without changing feeds", () -> stats("Game details") && playing());
+      key(L);
+      await("first visiting player", () -> athlete("Evan Vale") && playing());
+      key(D);
+      await("next visiting player", () -> athlete("Oliver Grant") && playing());
       key(R);
-      await("first companion", () -> fits(true) && focused("991012"));
+      await("home roster starts at first player", () -> athlete("Noah Brooks") && playing());
+      key(D);
+      await("next home player", () -> athlete("Eric Lane") && playing());
+      key(OK);
+      await(
+          "pause preserves selected player",
+          () ->
+              athlete("Eric Lane")
+                  && watch.player == player
+                  && watch.paused
+                  && !player.isPlaying());
+      int playerPause = w.read(d -> player.getCurrentPosition());
+      key(OK);
+      await(
+          "resume preserves selected player",
+          () ->
+              athlete("Eric Lane") && playing() && player.getCurrentPosition() > playerPause + 150);
+      key(U);
+      await("previous home player", () -> athlete("Noah Brooks") && playing());
+      key(L);
+      await("return to visiting roster", () -> athlete("Evan Vale") && playing());
+      key(BACK);
+      await("Back restores game details", () -> stats("Game details") && playing());
+      key(U);
+      await("return to statistics", () -> stats("Team stats") && playing());
+      key(OK);
+      await(
+          "paused with statistics",
+          () ->
+              stats("Team stats") && watch.player == player && watch.paused && !player.isPlaying());
+      int statsPause = w.read(d -> player.getCurrentPosition());
+      key(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
+      await(
+          "resumed with statistics",
+          () -> stats("Team stats") && playing() && player.getCurrentPosition() > statsPause + 150);
+      key(R);
+      await("Right closes statistics only", () -> fits(null) && playing());
+      int beforeCompanion = w.read(d -> player.getCurrentPosition());
+      key(R);
+      await("first companion", () -> fits(watch.hud.scores) && focused("991012"));
       key(D);
       await("second companion", () -> focused("991013"));
       key(OK);
@@ -53,26 +102,40 @@ final class WatchPlaybackReplay {
               focused("991013")
                   && playing()
                   && watch.pending < 0
-                  && player.getCurrentPosition() > start + 200);
+                  && player.getCurrentPosition() > beforeCompanion + 200);
       key(U);
       await("up restores first", () -> focused("991012"));
       key(L);
-      await("full screen", () -> fits(false) && playing());
+      await("full screen", () -> fits(null) && playing());
       key(L);
       key(R);
       key(L);
-      await("interrupted animation", () -> fits(true) && focused("991012") && playing());
+      await("interrupted left animation", () -> stats("Team stats") && playing());
+      key(L);
+      await("second Left opens players", () -> stats("Player stats") && playing());
       key(BACK);
-      await("Back closes scores only", () -> fits(false) && playing());
+      await("Back restores team stats", () -> stats("Team stats") && playing());
+      key(BACK);
+      await("Back closes statistics only", () -> fits(null) && playing());
+      key(R);
+      key(L);
+      key(R);
+      await(
+          "interrupted right animation",
+          () -> fits(watch.hud.scores) && focused("991012") && playing());
+      key(BACK);
+      await("Back closes scores only", () -> fits(null) && playing());
       key(OK);
       await("paused", () -> watch.player == player && watch.paused && !player.isPlaying());
       int pausedAt = w.read(d -> player.getCurrentPosition());
       key(OK);
       await("resumed", () -> playing() && player.getCurrentPosition() > pausedAt + 150);
       key(D);
-      await("score strip", () -> watch.scoreboard.shown() && !watch.hud.scores.open);
+      await("score strip", () -> watch.scoreboard.shown() && fits(null));
       key(R);
-      await("delay key stays on strip", () -> watch.scoreboard.shown() && !watch.hud.scores.open);
+      await("increase delay on strip", () -> watch.scoreboard.shown() && fits(null));
+      key(L);
+      await("decrease delay on strip", () -> watch.scoreboard.shown() && fits(null));
       key(U);
       await("feed picker", () -> !watch.scoreboard.shown() && docked(false));
       key(L);
@@ -80,7 +143,7 @@ final class WatchPlaybackReplay {
       key(R);
       await("right dock", () -> docked(false));
       key(BACK);
-      await("Back closes picker only", () -> !watch.hud.choosing() && fits(false) && playing());
+      await("Back closes picker only", () -> !watch.hud.choosing() && fits(null) && playing());
       key(BACK);
       await("home restored", () -> watch.isDestroyed() && home.hasWindowFocus());
       return w.presses;
@@ -98,6 +161,7 @@ final class WatchPlaybackReplay {
     Match later = data.game(League.NBA, "991013", Match.State.PRE, data.at + 7200000, -1, -1, "");
     Deck deck = data.board(main, next, later);
     deck.catalog = TestData.catalog();
+    deck.boards.put(sampleDetail(main));
     deck.appearance = 2;
     deck.english = true;
     ActivityMonitor monitor = w.suite.addMonitor(WatchActivity.class.getName(), null, false);
@@ -117,6 +181,33 @@ final class WatchPlaybackReplay {
     }
   }
 
+  static Match.Detail sampleDetail(Match game) {
+    Match.Detail detail = new Match.Detail(game.key, System.currentTimeMillis());
+    detail.sides[0].stats = Collections.singletonMap("fieldGoalPct", "45.6");
+    detail.sides[1].stats = Collections.singletonMap("fieldGoalPct", "51.4");
+    detail.sides[0].players.add(samplePlayer("991101", "Noah Brooks", "4"));
+    detail.sides[0].players.add(samplePlayer("991102", "Eric Lane", "2"));
+    detail.sides[1].players.add(samplePlayer("991103", "Evan Vale", "3"));
+    detail.sides[1].players.add(samplePlayer("991104", "Oliver Grant", "2"));
+    return detail;
+  }
+
+  private static Match.Player samplePlayer(String id, String name, String points) {
+    return new Match.Player(
+        id,
+        name,
+        name,
+        id.substring(4),
+        "G",
+        "",
+        new String[] {points, "1", "1", "1-2", "0-0", "+1", "4", "0", "0", "0", "–", "0"});
+  }
+
+  private boolean athlete(String name) {
+    return stats("Player stats")
+        && watch.hud.stats.getContentDescription().toString().contains(name);
+  }
+
   private boolean playing() {
     return watch.player == player
         && watch.rendered
@@ -132,27 +223,44 @@ final class WatchPlaybackReplay {
         && row.match.state == Match.State.PRE;
   }
 
-  private boolean fits(boolean split) {
+  private boolean stats(String title) {
+    String description = String.valueOf(watch.hud.stats.getContentDescription());
+    return fits(watch.hud.stats)
+        && description.contains(title)
+        && (!title.equals("Team stats")
+            || description.contains("51.4") && description.contains("45.6"))
+        && !watch.hud.choosing()
+        && !watch.scoreboard.shown();
+  }
+
+  private boolean fits(View panel) {
     PlayerHud hud = watch.hud;
     SurfaceView video = hud.surface;
     int w = hud.screen.getWidth(), h = hud.screen.getHeight();
     // Check the layout bounds themselves. A visual scale alone leaves the original surface hole.
-    return w > 0
-        && h > 0
-        && hud.scores.open == split
-        && video.getHolder().getSurface().isValid()
-        && Math.abs(video.getWidth() * 9 - video.getHeight() * 16) <= 24
-        && Math.abs(video.getTop() + video.getBottom() - h) <= 2
-        && (split
-            ? video.getRight() <= w * .705f && video.getWidth() >= w * .69f
-            : Math.abs(video.getWidth() - w) <= 2
-                && Math.abs(video.getHeight() - h) <= 2
-                && Math.abs(video.getLeft()) <= 1);
+    if (w <= 0
+        || h <= 0
+        || hud.scores.open != (panel == hud.scores)
+        || hud.stats.open != (panel == hud.stats)
+        || !video.getHolder().getSurface().isValid()
+        || Math.abs(video.getWidth() * 9 - video.getHeight() * 16) > 24
+        || Math.abs(video.getTop() + video.getBottom() - h) > 2) return false;
+    if (panel == null)
+      return Math.abs(video.getWidth() - w) <= 2
+          && Math.abs(video.getHeight() - h) <= 2
+          && Math.abs(video.getLeft()) <= 1;
+    if (!panel.isShown()
+        || panel.getWidth() <= 0
+        || video.getWidth() < w * .69f
+        || video.getWidth() > w * .705f) return false;
+    return panel == hud.stats
+        ? video.getLeft() >= w * .295f && panel.getRight() < video.getLeft()
+        : video.getRight() <= w * .705f && video.getRight() < panel.getLeft();
   }
 
   private boolean docked(boolean left) {
     PlayerHud hud = watch.hud;
-    if (!hud.choosing() || hud.scores.open) return false;
+    if (!hud.choosing() || hud.scores.open || hud.stats.open) return false;
     ArrayList<View> titles = new ArrayList<>();
     hud.screen.findViewsWithText(titles, "Live feeds", View.FIND_VIEWS_WITH_TEXT);
     if (titles.isEmpty()) return false;

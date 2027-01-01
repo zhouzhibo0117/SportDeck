@@ -97,6 +97,8 @@ public interface Surface {
     border(x, y, w, h, radius, 4, color);
   }
 
+  default void crestMotion(CrestTimeline.Play play) {}
+
   default void scoreSource(LiveMoments.Change change, boolean en) {}
 
   default void scoreboard(Match game, float y, float size, float width, int tint) {

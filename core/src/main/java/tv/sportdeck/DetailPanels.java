@@ -130,63 +130,23 @@ final class DetailPanels extends Painter {
     if (facts.size() > count) left("+" + (facts.size() - count), x + 90, 517, 65, 22, muted);
   }
 
-  private String stat(int side, String key) {
-    String v = detail.sides[side].stats.get(key);
-    return v != null ? v : value(game.team(side), key);
-  }
-
-  private static float number(String value) {
-    try {
-      return Float.parseFloat(value.replace("%", ""));
-    } catch (NumberFormatException e) {
-      return 0;
-    }
-  }
-
   void stats() {
     panel(
         1,
         t("球队数据", "Team Stats"),
         game.teamAt(0).scoreLabel(en) + "  /  " + game.teamAt(1).scoreLabel(en),
         false);
-    String[] keys =
-        game.nba()
-            ? new String[] {
-              "fieldGoalPct",
-              "threePointFieldGoalPct",
-              "totalRebounds",
-              "assists",
-              "turnovers",
-              "pointsInPaint"
-            }
-            : new String[] {
-              "possessionPct",
-              "totalShots",
-              "shotsOnTarget",
-              "wonCorners",
-              "foulsCommitted",
-              "accuratePasses"
-            };
-    String[] labels =
-        (game.nba()
-                ? t(
-                    "投篮命中率|三分命中率|篮板|助攻|失误|内线得分",
-                    "FG%|3PT%|Rebounds|Assists|Turnovers|Points in paint")
-                : t(
-                    "控球率|射门|射正|角球|犯规|成功传球",
-                    "Possession|Shots|On target|Corners|Fouls|Passes completed"))
-            .split("[|]");
-    for (int i = 0; i < keys.length; i++) {
+    TeamStats[] metrics = TeamStats.forGame(game);
+    for (int i = 0; i < metrics.length; i++) {
       float y = 571 + 63 * i;
-      String a = stat(game.sideAt(0), keys[i]), b = stat(game.sideAt(1), keys[i]);
-      float x = number(a), z = number(b);
-      float total = keys[i].endsWith("Pct") ? 100 : Math.max(1, x + z);
+      TeamStats stat = metrics[i];
+      String a = stat.value(game, detail, 0), b = stat.value(game, detail, 1);
       left(a, 1012, y, 103, 27, GameChart.team(this, game, 0));
       right(b, 1797, y, 103, 27, GameChart.team(this, game, 1));
-      mid(labels[i], 1404, y, 178, 25, muted);
+      mid(stat.label(en), 1404, y, 178, 25, muted);
       s.box(1120, y - 4, 186, 8, 4, soft);
       s.box(1503, y - 4, 186, 8, 4, soft);
-      float aw = 186 * Math.min(1, x / total), bw = 186 * Math.min(1, z / total);
+      float aw = 186 * stat.fraction(a, b), bw = 186 * stat.fraction(b, a);
       if (aw > 0) s.box(1306 - aw, y - 4, aw, 8, 4, GameChart.team(this, game, 0));
       if (bw > 0) s.box(1503, y - 4, bw, 8, 4, GameChart.team(this, game, 1));
     }
