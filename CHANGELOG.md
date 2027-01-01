@@ -1,5 +1,12 @@
 # Release history
 
+## 1.2.0-beta.3
+
+Private preview · version code 31 · [Scoring times](docs/BETA.md)
+
+- Both scoring lists align clocks in one column. The clock and final score in the preview stay in place as you step through consecutive free throws.
+- Score corrections have their own label and interrupt a scoring run.
+
 ## 1.2.0-beta.2
 
 Private preview · version code 30 · [Review changes](docs/BETA.md)

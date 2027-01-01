@@ -76,7 +76,7 @@ final class ScoreStory {
   }
 
   String clock(Analysis.Play p) {
-    return (game.nba() ? LeadPlot.label(p.period) + " " : "") + p.clock;
+    return MatchVisuals.playTime(game, p);
   }
 
   String headline(boolean en) {

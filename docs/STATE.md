@@ -1,5 +1,9 @@
 # Project state
 
+## SportDeck 1.2.0-beta.3 · version code 31 · `tv.sportdeck.live.beta`
+
+This [private revision](BETA.md) addresses C10 in the Beta 2 review. Scoring plays share a fixed time column in chronological and reverse order. The public build remains 1.1.4. See the [Android TV checks](EMULATOR_QA.md) and [verification record](VERIFICATION.md#120-beta-3).
+
 ## SportDeck 1.2.0-beta.2 · version code 30 · `tv.sportdeck.live.beta`
 
 This private preview addresses [11 review comments](BETA.md) on Beta 1. It shares the private app's storage and signing identity. The public package, update channel and 1.1.4 download remain unchanged. [Android TV checks](EMULATOR_QA.md) cover the shared drawing code, input paths and media fixtures. The emulator cannot verify a physical TV's video compositor, panel colour or live network quality.

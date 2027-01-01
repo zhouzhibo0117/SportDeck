@@ -2,6 +2,7 @@ package tv.sportdeck;
 
 import java.util.HashSet;
 import java.util.Set;
+import org.json.JSONObject;
 
 /** Shared presentation of attempts and scoring plays in both directions of the event log. */
 final class MatchReviewScenarios {
@@ -26,9 +27,10 @@ final class MatchReviewScenarios {
         zones(t, surface, nba);
         zones(t, surface, football);
         attempts(t, surface, football);
+        scoreTimes(t, surface, nba);
+        scores(t, surface, nba);
       }
     }
-    scores(t, surface, nba);
     return checks;
   }
 
@@ -103,11 +105,23 @@ final class MatchReviewScenarios {
     t.deck.input(Deck.Key.DOWN, t.now);
     check(ui.selected().play != first && ui.selected().play.elapsed == first.elapsed,
         "individual same-clock free throws are accessible");
+    draw(t, surface);
+    t.deck.input(Deck.Key.BACK, t.now);
+    check(ui.rows.size() == story.markers.size(), "Back returns to the turning points");
     ui.close();
     ui.match(game);
     ui.open(Studio.View.NBA);
     draw(t, surface);
     check(grouped(ui, 1) && !grouped(ui, 2), "newest-first log shares scoring labels");
+    Set<String> previewStyles = new HashSet<>();
+    for (int i = 0; i < 3; i++) {
+      Studio.Row row = ui.rows.get(i);
+      ClockSurface preview = new ClockSurface(surface, MatchVisuals.playTime(game, row.play));
+      new PlayPanel(preview, t.deck, t.now).play(game, row);
+      check(preview.matches == 1 && preview.y == 416, "steady preview clock through both free throws");
+      previewStyles.add(preview.type);
+    }
+    check(previewStyles.size() == 1, "one preview clock style for single and repeated times");
     ui.screen.option = 1;
     ui.rebuild();
     for (int i = 1; i < ui.rows.size(); i++) {
@@ -122,5 +136,79 @@ final class MatchReviewScenarios {
   private boolean grouped(Studio ui, int i) {
     SemanticRow row = ui.rows.get(i).visual;
     return row instanceof MatchVisuals.ScoreRow && ((MatchVisuals.ScoreRow) row).continuation;
+  }
+
+  private void scoreTimes(TestData t, DesktopSurface surface, Match game) throws Exception {
+    Studio ui = t.deck.studio;
+    ui.close();
+    ui.match(game);
+    ui.open(Studio.View.NBA);
+    Set<String> styles = new HashSet<>();
+    for (String clock : new String[] {"Q1 10:45", "Q4 33.1", "OT60 04:59.999"}) {
+      ui.rows.clear();
+      Analysis.Play prior = null;
+      for (int i = 0; i < 6; i++) {
+        int period = clock.startsWith("OT") ? 64 : clock.startsWith("Q4") ? 4 : 1;
+        JSONObject source = new JSONObject().put("clock",
+            new JSONObject().put("displayValue", clock.substring(clock.indexOf(' ') + 1)));
+        Analysis.Play play = new Analysis.Play(source, period, 75, Math.min(1, i / 2),
+            Math.min(2, i + 1), i < 4 ? Math.max(0, i - 1) : i - 3, i == 4 ? 0 : 1, "",
+            i < 2 ? "" : "Shai Gilgeous-Alexander", i == 4 ? "Correction" : "Free Throw", false);
+        ui.row(Icon.PULSE, "", "", "", null);
+        MatchVisuals.score(ui, game, play, prior, MatchVisuals.playTime(game, play), false);
+        prior = play;
+      }
+      ClockSurface probe = new ClockSurface(surface, clock);
+      Painter p = new StudioPainter(probe, t.deck, t.now);
+      for (int i = 0; i < 6; i++) {
+        boolean continuation = i == 1 || i == 3;
+        check(grouped(ui, i) == continuation, "corrections split named and unnamed scoring groups");
+        float x = 784, y = 148 + i * 113, h = 99;
+        probe.matches = probe.badges = 0;
+        ui.rows.get(i).visual.draw(p, x, y, 1046, h, i == 1 || i == 2);
+        check(probe.matches == 1 && probe.y == y + h / 2 && probe.x > x + 93 && probe.x < x + 320,
+            "expected full clock " + clock + " at row centre on row " + i);
+        styles.add(probe.x + "/" + probe.type);
+        check(styles.size() == 1, "clock x, alignment, size, weight and colour stay uniform");
+        check(probe.badges == (continuation ? 0 : 1), "only the first score repeats the team badge");
+      }
+      check(probe.corrections == 1, "one localized adjustment, separate from the points column");
+    }
+  }
+
+  /** Observe final labels after text fitting, using the platform's own font measurements. */
+  private static final class ClockSurface implements Surface {
+    final Surface metrics;
+    final String clock;
+    String type;
+    float x, y;
+    int matches, badges, corrections;
+
+    ClockSurface(Surface metrics, String clock) {
+      this.metrics = metrics;
+      this.clock = clock;
+    }
+
+    public void label(String text, float x, float y, float size, boolean bold, int align, int color) {
+      if (text.equals("+0")) throw new AssertionError("correction looks like a score");
+      if (text.equals("Correction") || text.equals("比分调整")) corrections++;
+      if (!text.equals(clock)) return;
+      matches++;
+      this.x = x;
+      this.y = y;
+      type = size + "/" + bold + "/" + align + "/" + color;
+    }
+
+    public float measure(String text, float size, boolean bold) { return metrics.measure(text, size, bold); }
+    public boolean image(String url, float x, float y, float w, float h, ImageFit fit) {
+      badges++;
+      return true;
+    }
+    public void polygon(float[] xy, int color) {}
+    public void box(float x, float y, float w, float h, float r, int color) {}
+    public void border(float x, float y, float w, float h, float r, float t, int color) {}
+    public void line(float x, float y, float a, float b, float size, int color) {}
+    public void vector(VectorPath path, float x, float y, float edge, float stroke, int c, float angle) {}
+    public void gradient(float x, float y, float w, float h, boolean horizontal, int[] colors, float[] stops) {}
   }
 }

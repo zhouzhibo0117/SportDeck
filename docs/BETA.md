@@ -2,6 +2,12 @@
 
 These checks cover private builds of `tv.sportdeck.live.beta`. The Beta app uses its own settings, cache and signing key. For current controls and test procedures, see the [remote guide](REMOTE.md) and [emulator checklist](EMULATOR_QA.md).
 
+## 1.2.0 Beta 3 · C10 连续得分时间
+
+“得分记录”和“得分回合”共用时间列。首行、续行和选中行的时间都垂直居中，使用相同的字重、字号和颜色。队名、球员名及事件说明另占一列。换队、换节、翻页和比分调整会重新标示球队。
+
+切换同一时刻的多次罚球时，左侧预览保持时钟和终场比分的位置，逐次显示当时的比分。[验证记录](VERIFICATION.md#120-beta-3)
+
 ## 1.2.0 Beta 2 · 11 条评审意见
 
 本轮以独立体验版 Beta 1 为基线。先处理跨页面共用的球队身份、加载状态和配色，随后调整比赛列表与图表，最后在相同样本上对照两版。沿用原评审编号，包含已认可但有补充意见的 A01。

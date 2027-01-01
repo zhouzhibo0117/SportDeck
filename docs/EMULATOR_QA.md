@@ -2,6 +2,12 @@
 
 Use a dedicated Android TV emulator. Keep one input driver per AVD. Record the installed APK hash, version, resolution, language, theme, text size, animation settings and data timestamp. Save the first failure and screenshots in a separate directory for each build and route. See [verification records](VERIFICATION.md), the [remote guide](REMOTE.md) and [seven identity checks](IDENTITY_QA.md).
 
+## 1.2.0 Beta 3 · C10
+
+- Open the scoring log from the turning points for fixture `401910132`. Compare Denver at Q1 11:06, 10:45 and both 10:16 free throws. Check the same clock position, weight, size and colour with the first, middle and last rows focused. Move down through both free throws, cross the page boundary and return with Back.
+- Open the newest-first list. Step from the two Q4 33.1 plays to Q4 39.3. The preview clock and final score must stay in place. Check the period and clutch filters, both themes, both languages and larger text.
+- Exercise long names, missing scorers, overtime with fractional seconds and score corrections. A correction interrupts the group and must never display +0. Keep the complete timestamp visible.
+
 ## 1.2.0 Beta 2 review
 
 Keep [the 11 review IDs](BETA.md) with the before and after images. Use the same fixture and record any language or theme change. Recheck the installed package before each segment. Repeat incomplete segments even if the device appeared to progress. Never combine captures from different builds in the after column.

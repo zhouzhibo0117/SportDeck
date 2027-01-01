@@ -159,6 +159,10 @@ final class MatchVisuals {
     };
   }
 
+  static String playTime(Match game, Analysis.Play play) {
+    return game.nba() ? LeadPlot.label(play.period) + " " + play.clock.trim() : play.clock;
+  }
+
   /** A run can share a label, but each free throw stays independently selectable. */
   static final class ScoreRow implements SemanticRow {
     final Match game;
@@ -175,7 +179,8 @@ final class MatchVisuals {
       // Always start with an identity at the top of the visible page. A filter can
       // hide an intervening opponent score, so compare with the source neighbour too.
       Studio.Row prior = i % ui.pageSize() == 0 ? null : ui.rows.get(i - 1);
-      continuation = prior != null && prior.visual instanceof ScoreRow && prior.play == adjacent
+      continuation = play.points > 0 && adjacent != null && adjacent.points > 0
+          && prior != null && prior.visual instanceof ScoreRow && prior.play == adjacent
           && adjacent.period == play.period && adjacent.side == play.side;
       if (continuation) ((ScoreRow) prior.visual).more = true;
     }
@@ -191,22 +196,27 @@ final class MatchVisuals {
         p.badge(game.team(play.side), cx, cy, 66);
       }
       if (more) p.s.line(cx, continuation ? cy : cy + 35, cx, y + h - 3, 3, track);
+      // Keep the clock independent of names, focus, and the number of lines of event detail.
+      TextFit.fixed(p.s, time, x + 108, cy, 252, ViewerType.size(p.d, 27), Surface.LEFT, p.muted);
+      p.mid(game.displayScore(play), x + w - 113, cy, 180, 32, p.ink);
+      float nameX = x + 376, room = w - 716;
+      if (play.points <= 0) {
+        p.heading(Icon.SYNC, p.t("比分调整", "Correction"), nameX, cy, room, 27, p.ink);
+        return true;
+      }
       String team = continuation ? "" : game.team(play.side).name(p.en);
       String who = play.player.isEmpty() ? team : play.player;
       String event = game.nba() ? "" : EventNames.event(play.label, p.en);
       if (!play.player.isEmpty() && !team.isEmpty())
         event = event.isEmpty() ? team : team + "   ·   " + event;
-      if (who.isEmpty()) {
-        p.left(time, x + 117, cy, 201, 29, p.ink);
-        p.left(event, x + 331, cy, w - 714, 26, p.muted);
-      } else {
-        p.left(who, x + 117, cy - 18, w - 510, 30, p.ink);
-        p.left(time + (event.isEmpty() ? "" : "   ·   " + event),
-            x + 117, cy + 19, w - 510, 24, p.muted);
+      if (who.isEmpty()) p.left(event, nameX, cy, room, 26, p.muted);
+      else if (event.isEmpty()) p.left(who, nameX, cy, room, 30, p.ink);
+      else {
+        p.left(who, nameX, cy - 18, room, 30, p.ink);
+        p.left(event, nameX, cy + 19, room, 24, p.muted);
       }
-      p.s.box(x + w - 356, cy - 25, 94, 50, 15, Painter.alpha(tone, 35));
-      p.mid("+" + play.points, x + w - 309, cy, 83, 32, tone);
-      p.mid(game.displayScore(play), x + w - 132, cy, 208, 32, p.ink);
+      p.s.box(x + w - 318, cy - 25, 94, 50, 15, Painter.alpha(tone, 35));
+      p.mid("+" + play.points, x + w - 271, cy, 83, 32, tone);
       return true;
     }
   }
@@ -216,9 +226,9 @@ final class MatchVisuals {
     Studio.Row row = ui.rows.get(ui.rows.size() - 1);
     row.play = play;
     int side = play.side;
-    if (play.points <= 0 || side < 0 || side > 1) return;
+    if (side < 0 || side > 1) return;
     row.visual = new ScoreRow(ui, m, play, adjacent, time);
-    if (preview) row.aside = p -> {
+    if (preview && play.points > 0) row.aside = p -> {
       if (ViewerPlayback.hidden(p.d, m)) return false;
       int left = m.sideAt(0) == 0 ? play.home : play.away;
       int right = m.sideAt(1) == 0 ? play.home : play.away;

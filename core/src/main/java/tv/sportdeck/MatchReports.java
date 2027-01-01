@@ -435,7 +435,7 @@ final class MatchReports {
       Analysis.Play p = a.plays.get(i);
       if (s.option == 1 && !p.clutch || s.option >= 2 && s.option - 1 != p.period) continue;
       String who = p.player.isEmpty() ? m.team(p.side).scoreLabel(d.english) : p.player;
-      String clock = (p.period <= 4 ? "Q" + p.period : "OT" + (p.period - 4)) + "   " + p.clock;
+      String clock = MatchVisuals.playTime(m, p);
       info(
           Icon.BASKETBALL,
           clock + "    " + who,

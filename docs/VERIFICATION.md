@@ -1,5 +1,13 @@
 # Release verification
 
+## 1.2.0 Beta 3
+
+The private [C10 revision](BETA.md) uses version code 31. The signed APK is 65,741,642 bytes with SHA-256 `64ccc1737c174846e79f8ade500b66cc98b9d34ae668256b533595a00f13de33`. A 1920 × 1080 Android TV emulator read back that digest. All 1,773 asset and resource entries matched Beta 2 by size and CRC. The public package stayed unchanged.
+
+- A trial build clipped the fractional seconds of a synthetic OT60 clock in large text on desktop and Android. The final layout gives clocks 252 design pixels. The same fixtures now pass, including single and repeated times, scorer names, group changes, corrections and Back.
+- The desktop harness passed 88,769 checks. The Android fixtures passed 16 groups, including 1,048 match insight checks. The home remote route passed 47 key events. A separate replay produced 22 frames for the scoring log, newest-first list, free throws, page transition, runs and turning points. Five matching Beta 2 and Beta 3 views supplied the comparison.
+- The [identity replay](IDENTITY_QA.md) matched all nine reference files across 418,273 layout checks. It retained six unavailable queries and 602 missing artwork entries. This was a focused emulator check with recorded data. It did not include physical TV tests or a new survey of live feeds.
+
 ## 1.2.0 Beta 2
 
 The private [11-item revision](BETA.md) uses version code 30. The signed APK is 65,741,642 bytes with SHA-256 `66b47174b49bd56b046466006adc6e9e211fd116acc41bb4d3ccae9c4d1a9553`. All four 1920 × 1080 Android TV emulators read back that digest. The desktop build and the installed build matched in every uncompressed ZIP entry. Only the installed build supplied the after images. Public packages were unchanged.

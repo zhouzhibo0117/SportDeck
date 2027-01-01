@@ -2,7 +2,7 @@ package tv.sportdeck;
 
 /** The signed build and the short release notes share these exact bilingual highlights. */
 final class ReleaseHighlights {
-  static final String VERSION = "1.2.0-beta.2";
+  static final String VERSION = "1.2.0-beta.3";
 
   static AboutContent page(Deck d) {
     return new AboutContent(d.tr("本版更新", "What’s new") + "    " + d.about.version())
@@ -24,8 +24,8 @@ final class ReleaseHighlights {
             Icon.INSIGHTS,
             d.tr("看分析", "Explore stats"),
             d.tr(
-                "图表采用球队配色，分组查看出手区域和连续得分",
-                "Compare team colours across charts and review grouped shot zones and scoring"
-                    + " plays."));
+                "连续得分的时间上下对齐，同一时刻的每次罚球都可单独查看",
+                "Scan scoring times in one column and review each free throw at the same clock"
+                    + " time."));
   }
 }

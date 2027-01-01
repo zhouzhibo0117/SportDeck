@@ -14,7 +14,9 @@ Track six games at once, follow playoff brackets and watch live video.</p>
   <a href="README.zh-CN.md">Simplified Chinese</a> · <a href="../../releases/download/v1.1.4/SportDeck-1.1.4.apk"><strong>Download APK</strong></a> · <a href="#install">Install</a> · <a href="docs/REMOTE.md">Remote</a>
 </p>
 
-## Private preview · 1.2.0-beta.2
+## Private preview · 1.2.0-beta.3
+
+Scoring lists keep the game clock aligned through a scoring run. Move between consecutive free throws to see the score after each one. [Preview history](docs/BETA.md)
 
 [Eleven review changes](docs/BETA.md) bring competition marks to the score strip, centre dates in the calendar and distinguish loading from an empty list. Charts follow the teams' colours. Shot and scoring lists group repeated crests, and knockout scores fit on one line.
 

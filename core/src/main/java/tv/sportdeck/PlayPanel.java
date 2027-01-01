@@ -14,15 +14,15 @@ final class PlayPanel extends Painter {
     if (detail == null && d.studio.screen.data != null)
       detail = d.library.playback.detail(m, d.studio.screen.data.detail);
     if (row.first != null && detail != null && run(m, detail.analysis, row)) return;
+    centered(Icon.TIMER, MatchVisuals.playTime(m, p), 413, 416, 560, 32, blue);
+    mid(m.status(en) + "     " + m.displayScore(), 413, 853, 570, 32, muted);
     if (detail != null && sameClock(m, detail.analysis.plays, p)) return;
-    centered(Icon.TIMER, LeadPlot.label(p.period) + "    " + p.clock, 413, 416, 560, 32, blue);
     for (int i = 0; i < 2; i++) {
       float x = 256 + 314 * i;
       badge(m.teamAt(i), x, 536, 150, 115);
       mid(m.teamAt(i).scoreLabel(en), x, 633, 240, 30, GameChart.team(this, m, i));
     }
     mid(m.displayScore(p), 413, 722, 580, 83, ink);
-    mid(m.status(en) + "     " + m.displayScore(), 413, 853, 570, 32, muted);
   }
 
   private boolean sameClock(Match m, List<Analysis.Play> plays, Analysis.Play selected) {
@@ -42,14 +42,6 @@ final class PlayPanel extends Painter {
       if (before >= begin && before <= Math.min(begin + 3, last))
         chosen = MotionTimeline.mix(before, index, marker.ease());
     }
-    centered(
-        Icon.TIMER,
-        LeadPlot.label(selected.period) + "    " + selected.clock,
-        413,
-        410,
-        560,
-        31,
-        blue);
     int selectedTint = GameChart.bySide(this, m, selected.side);
     float top = 615 - 40 * Math.min(3, last - begin);
     s.line(174, top, 174, top + 80 * Math.min(3, last - begin), 3, muted);
@@ -68,7 +60,6 @@ final class PlayPanel extends Painter {
       right(m.displayScore(entry), 652, y, 219, 35, i == index ? ink : muted);
     }
     disc(174, top + 80 * (chosen - begin), 13, selectedTint);
-    mid(m.status(en) + "     " + m.displayScore(), 413, 855, 570, 30, muted);
     return true;
   }
 
