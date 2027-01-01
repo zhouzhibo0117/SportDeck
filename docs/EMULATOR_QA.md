@@ -4,6 +4,8 @@ Use a dedicated Android TV emulator. Keep one input driver per AVD. Record the i
 
 ## 1.2.1 · Team logos and live game stats
 
+Run `tools/emulator_smoke.py --check-update` on the previous and current builds in both languages. The animation switch adds one row in 1.2.1. Navigate by the visible labels, verify the installed version in Overview and return to Home without changing the switch. After publication, expect the previous version to offer the new release and the current version to show *Up to date*. Record any *Latest version unconfirmed* response separately and retry.
+
 Run [team logo animations](#team-logo-animations) and [live player panels](#live-player-panels) against the same installed APK. Check an upgrade from 1.2.0 for saved follows, layout and score protection. Verify the new animation switch starts enabled and respects reduced motion.
 
 ## Team logo animations

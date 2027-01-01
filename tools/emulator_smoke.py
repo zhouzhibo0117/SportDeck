@@ -36,6 +36,26 @@ def home_actions(nodes):
     print(f"Home actions: {len(row)}, spacing OK")
 
 
+def menu_steps(nodes, first, target):
+    """Count visible rows, treating multiple choices on one line as a single D-pad stop."""
+    rows = {}
+    for node in nodes:
+        label = node.get("text", "")
+        bounds = re.fullmatch(r"\[\d+,(\d+)\]\[\d+,\d+\]", node.get("bounds", ""))
+        if label and bounds:
+            rows.setdefault(int(bounds[1]), []).append(label)
+
+    def index(labels):
+        matches = [i for i, top in enumerate(sorted(rows))
+                   if any(text.startswith(labels) for text in rows[top])]
+        require(len(matches) == 1, f"Missing or ambiguous menu row: {labels}")
+        return matches[0]
+
+    steps = index(target) - index(first)
+    require(steps > 0, f"Unexpected menu order: {first}, {target}")
+    return steps
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", required=True, help="Explicit emulator serial from adb devices")
@@ -92,11 +112,15 @@ def main():
     time.sleep(3)
     home_actions(screen("home"))
     keys("MENU")
-    keys(*(["DPAD_DOWN"] * 6), "DPAD_CENTER")
-    overview = text("overview")
+    steps = menu_steps(screen("settings"), ("界面语言", "Language"),
+                       ("关于 SportDeck", "About SportDeck"))
+    keys(*(["DPAD_DOWN"] * steps), "DPAD_CENTER")
+    topics = screen("overview")
+    overview = "\n".join(node.get("text", "") for node in topics)
     require(version in overview and not re.search(re.escape(version) + r"\s*\(\d+\)", overview),
             "Unexpected installed version on Overview")
-    keys(*(["DPAD_DOWN"] * 5))
+    steps = menu_steps(topics, ("应用信息", "Overview"), ("更新与反馈", "Updates & feedback"))
+    keys(*(["DPAD_DOWN"] * steps))
     updates = text("updates")
     isolated = package.endswith(".beta")
     check_button = "检查应用更新" in updates or "Check for updates" in updates
