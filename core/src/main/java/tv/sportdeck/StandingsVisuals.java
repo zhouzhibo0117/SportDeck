@@ -32,11 +32,12 @@ final class StandingsVisuals {
       float cy = y + h / 2;
       p.mid(row.rank > 0 ? "#" + row.rank : "–", x + 55, cy, 83, 26,
           selected ? p.blue : p.muted);
-      p.badge(row.team, x + 139, cy, 56);
+      p.badge(row.team, x + 139, cy, h > 110 ? 66 : 56);
       String description = line.isEmpty() ? context : context.isEmpty() ? line : line + " · " + context;
-      p.left(row.team.name(p.en), x + 189, description.isEmpty() ? cy : cy - 15,
+      float gap = h > 110 ? 22 : 18;
+      p.left(row.team.name(p.en), x + 189, description.isEmpty() ? cy : cy - gap,
           w - 547, 30, selected ? p.blue : p.ink);
-      if (!description.isEmpty()) p.left(description, x + 189, cy + 18, w - 525, 22,
+      if (!description.isEmpty()) p.left(description, x + 189, cy + gap, w - 525, 22,
           line.isEmpty() ? p.muted : p.blue);
       if (selected) Icon.CHECK.draw(p.s, x + w - 319, cy, 29, p.blue);
       p.right(selected && action ? p.t("所选球队", "Selected team") : value,
@@ -50,13 +51,14 @@ final class StandingsVisuals {
   static SemanticRow own(Match.Team team, int points) {
     return (p, x, y, w, h, active) -> {
       float cy = y + h / 2;
-      p.badge(team, x + 60, cy, 58);
+      float gap = h > 110 ? 23 : 18;
+      p.badge(team, x + 60, cy, h > 110 ? 70 : 58);
       p.left(p.t("本队赛后积分", "Projected team points"), x + 108, cy, w - 591, 28, p.ink);
       String[] labels = p.t("胜|平|负", "Win|Draw|Loss").split("[|]");
       for (int i = 0; i < 3; i++) {
         float cx = x + w - 382 + 125 * i;
-        p.mid(labels[i], cx, cy - 18, 108, 22, p.muted);
-        p.mid(String.valueOf(project(points, 0, i)), cx, cy + 16, 108, 30, p.blue);
+        p.mid(labels[i], cx, cy - gap, 108, 23, p.muted);
+        p.mid(String.valueOf(project(points, 0, i)), cx, cy + gap, 108, 31, p.blue);
       }
       return true;
     };
@@ -86,15 +88,22 @@ final class StandingsVisuals {
       row.game = game;
       row.visual = (p, x, y, w, h, active) -> {
         float cy = y + h / 2;
-        p.mid(game.live() ? p.t("进行中", "Live") : time, x + 86, cy - 15, 140, 26, p.blue);
-        p.mid(Dates.shortDate(game.start, p.en), x + 86, cy + 16, 140, 21, p.muted);
-        if (!game.live())
-          p.left(p.t("赛后积分", "Projected points"), x + 220, cy - 31, w - 687, 20, p.muted);
+        p.mid(game.live() ? p.t("进行中", "Live") : time, x + 86, cy - 20, 140, 28, p.blue);
+        p.mid(Dates.shortDate(game.start, p.en), x + 86, cy + 20, 140, 22, p.muted);
+        int divider = Painter.alpha(p.muted, 56);
+        p.s.line(x + 163, y + 20, x + 163, y + h - 20, 2, divider);
+        // Both club columns and the outcome matrix share the same two row centres.
+        float header = y + 25, first = game.live() ? cy - 26 : y + 69;
+        float second = game.live() ? cy + 26 : y + 115;
+        if (!game.live()) {
+          p.left(p.t("赛后积分", "Projected points"), x + 187, header, w - 637, 22, p.muted);
+          p.s.line(x + 187, y + 46, x + w - 72, y + 46, 1, divider);
+        }
         for (int side = 0; side < 2; side++) {
           Match.Team club = side == 0 ? game.home : game.away;
-          float baseline = game.live() ? cy + (side == 0 ? -21 : 21) : cy - 2 + side * 32;
-          p.badge(club, x + 188, baseline, game.live() ? 38 : 31);
-          p.left(club.name(p.en), x + 220, baseline, w - 687, 25, p.ink);
+          float baseline = side == 0 ? first : second;
+          p.badge(club, x + 207, baseline, 38);
+          p.left(club.name(p.en), x + 242, baseline, w - 707, 27, p.ink);
         }
         if (game.live()) {
           p.mid(p.t("积分榜可能已更新", "Table may include this game"),
@@ -103,12 +112,15 @@ final class StandingsVisuals {
           for (int k = 0; k < 3; k++) {
             float cx = x + w - 382 + k * 125;
             p.mid(k == 0 ? p.t("主胜", "Home") : k == 1 ? p.t("平", "Draw") : p.t("客胜", "Away"),
-                cx, cy - 30, 107, 20, p.muted);
+                cx, header, 107, 22, p.muted);
             for (int side = 0; side < 2; side++) {
               int value = project(scores[side], side, k);
-              String suffix = value == base ? " =" : value > base && scores[side] <= base ? " ↑" : "";
-              p.mid(value < 0 ? "–" : value + suffix, cx, cy - 2 + side * 32, 112, 24,
-                  suffix.isEmpty() ? p.ink : p.blue);
+              String mark = value == base ? "=" : value > base && scores[side] <= base ? "↑" : "";
+              float baseline = side == 0 ? first : second;
+              // Symbols must not switch the number's typeface or shift its column.
+              p.mid(value < 0 ? "–" : String.valueOf(value), cx, baseline, 64, 26,
+                  mark.isEmpty() ? p.ink : p.blue);
+              if (!mark.isEmpty()) p.mid(mark, cx + 42, baseline, 27, 22, p.blue);
             }
           }
         }

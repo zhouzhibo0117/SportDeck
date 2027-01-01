@@ -177,7 +177,8 @@ final class DiscoverPainter extends Painter {
         508,
         41,
         ink);
-    text(form.coverage(), 623, 207, 844, 25, false, LEFT, muted);
+    if (form.refreshing()) heading(Icon.LOADING, form.coverage(), 623, 207, 844, 25, muted);
+    else text(form.coverage(), 623, 207, 844, 25, false, LEFT, muted);
     control(1508, 177, 324, 65, 33, false);
     pill(1670, 209.5f, 324, 65, Icon.SYNC, form.label(-1), false, form.cursor < 0 && !d.navigation);
     heading(Icon.SHIELD, t("球队", "Teams"), 88, 269, 380, 30, ink);

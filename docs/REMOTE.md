@@ -6,13 +6,13 @@ The directional pad, **OK** and **Back** cover every main task. The highlight sh
 
 Lower-right captions show for one second and fade over 250 ms. The remote guide stays at the lower left. The page count appears beside profile tabs, the playback icon beside the replay clock and **Stats delayed** beside the game tabs when an earlier snapshot is still on screen.
 
-## Private preview 1.2.0-beta.1
+## Private preview 1.2.0-beta.2
 
-- In **Games**, the day grid starts on Monday. Select **Full month** separately. Counts and stars reflect loaded games. When placing a game in multiview, the miniature highlights the destination and any slot being swapped.
-- During video playback, **Up** opens the feed chooser. The left column keeps source identifiers in place. Focus a feed for measured start time, if available. The score strip expands during delay adjustment. A delayed score can stay blank until a suitable sample arrives.
+- In **Games**, the day grid starts on Monday. Select **Full month** separately. The centred day stays fixed. The top-right badge counts loaded games and a star identifies followed games. The director progress bar shows when the next switch is due. When placing a game in multiview, the miniature highlights the destination and any slot being swapped.
+- During video playback, **Up** opens the feed chooser. The left column keeps source identifiers in place. Focus a feed for measured start time, if available. The score strip starts with the competition mark and expands during delay adjustment. A delayed score can stay blank until a suitable sample arrives.
 - In **Parallel matchday**, the preview distinguishes the fictional demo from games you choose. With a protected game, scoring marks and the next scorer disappear. **Left/Right** move one minute instead of seeking a scoring event.
 - In **Following**, use the filter controls above saved items. In **Discover**, the watched action can be undone. On a player’s season table, check the grouping and the per-game or totals heading before comparing splits.
-- In a match, open **Insights** and press **OK** for definitions. The lineup time picker can jump to the previous or next recorded change.
+- In a match, open **Insights** for a brief lower-right hint. Press **OK** at any time on the rates page for the full definitions. The lineup time picker can jump to the previous or next recorded change.
 
 ## Navigation and focus
 
@@ -22,7 +22,7 @@ Lower-right captions show for one second and fade over 250 ms. The remote guide 
 - In a player ranking, the focused column and footer count the remaining **Right** presses. The season and current basis stay visible while you read rows. **Back** restores the filters. From the player name press **Right** for the team and **Right** again to open the menu on **Compare players**. **OK** adds this player. Repeat for the second player. **Back** closes the menu on the same team cell without adding anyone.
 - After the first selection, the player's name and **Pick one more** stay in the lower right through page changes and full rankings. On another row, **Compare with** names the first player and previews both names. **Clear** names the player it removes and leaves the cursor in place. Repeating the same player or switching competitions opens a separate choice.
 - Player comparisons keep the raw values and show differences for matching rows. Read each signed value from the named player's perspective. The selected category appears first. A tie has no sign. A missing value, a failed load or a mismatched season suppresses the summary.
-- On two-team charts, orange follows the left team and blue follows the right. The NBA visiting team appears first. On a shot chart, the green dot counts a make and the pink cross counts a miss. Counts include only shots with coordinates in the selected range. If both teams made the same number on different attempts, an unfiltered NBA chart can show who took more shots. The map must match both sides of the current box score.
+- In the private preview, match the colours in two-team charts to the team labels. Similar colours trigger an alternate colour or a change of lightness. The public 1.1.4 build uses orange on the left and blue on the right. The NBA visiting team appears first. On a shot chart, the green dot counts a make and the pink cross counts a miss. Counts include only shots with coordinates in the selected range. If both teams made the same number on different attempts, an unfiltered NBA chart can show who took more shots. The map must match both sides of the current box score.
 - A score correction stays for 2.5 seconds. A close finish, extra time, overtime or a shootout can mark the live status. Hidden, delayed and stale scores suppress the extra emphasis. The main game shows the last known update time when available.
 - Selecting a club or national team in the profile leaves the season summary in place. The summary names a team only when the season and team can be matched to one entry. An award symbol fills the slot if an image is missing.
 

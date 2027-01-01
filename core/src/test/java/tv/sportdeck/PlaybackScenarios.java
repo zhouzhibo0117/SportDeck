@@ -30,6 +30,7 @@ final class PlaybackScenarios {
     companion();
     checks += new CompanionScenarios(this).run(canvas);
     checks += new ViewingScenarios(this, canvas).run();
+    checks += new ReviewPolishScenarios().run(this);
     return checks;
   }
 

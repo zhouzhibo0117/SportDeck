@@ -4,28 +4,29 @@ package tv.sportdeck;
 final class GameChart {
   private GameChart() {}
 
-  static int team(Painter p, int slot) {
-    return slot == 0 ? p.orange : p.blue;
+  static int team(Painter p, Match game, int slot) {
+    return game.chartColors(p.dark).slot(slot);
   }
 
   static int bySide(Painter p, Match game, int side) {
-    return team(p, side == game.sideAt(0) ? 0 : 1);
+    return side == 0 || side == 1 ? team(p, game, side == game.sideAt(0) ? 0 : 1) : p.muted;
   }
 
-  static int advantage(Painter p, int reference, int difference) {
-    return difference == 0 ? p.muted : team(p, difference > 0 ? reference : 1 - reference);
+  static int advantage(Painter p, Match game, int reference, int difference) {
+    return difference == 0 ? p.muted : team(p, game, difference > 0 ? reference : 1 - reference);
   }
 
   // Split at the zero line so a change of lead never paints over the other team's half.
-  static void step(Painter p, float x, float y, float next, float level, float zero, float stroke) {
-    int before = y == zero ? p.muted : team(p, y < zero ? 0 : 1);
+  static void step(
+      Painter p, Match game, float x, float y, float next, float level, float zero, float stroke) {
+    int before = y == zero ? p.muted : team(p, game, y < zero ? 0 : 1);
     p.s.line(x, y, next, y, stroke, before);
     if (y == level) return;
     if ((y - zero) * (level - zero) < 0) {
       p.s.line(next, y, next, zero, stroke, before);
       y = zero;
     }
-    p.s.line(next, y, next, level, stroke, team(p, Math.min(y, level) < zero ? 0 : 1));
+    p.s.line(next, y, next, level, stroke, team(p, game, Math.min(y, level) < zero ? 0 : 1));
   }
 
   // Outcome is a separate dimension. Use the very same geometry for map and key.

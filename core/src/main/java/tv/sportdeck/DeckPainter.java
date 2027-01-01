@@ -168,7 +168,15 @@ public final class DeckPainter extends Painter {
       int split = state.indexOf("  ");
       int tint = stale ? red : muted;
       caption(
-          stale ? Icon.WARNING : Icon.SYNC,
+          stale
+              ? Icon.WARNING
+              : (browse
+                      ? d.browse.pending > 0
+                      : d.page == SCHEDULE && d.timeline.period != null
+                          ? d.timeline.pending > 0
+                          : updatePending())
+                  ? Icon.LOADING
+                  : Icon.SYNC,
           split < 0 ? state : state.substring(0, split),
           1590,
           split < 0 ? 89 : 71,
@@ -352,27 +360,20 @@ public final class DeckPainter extends Painter {
     return deck.seconds() - (int) (deck.rotationElapsed(time) / 1000);
   }
 
-  String timerLabel(int seconds) {
-    if (seconds == -1) return t("决胜时刻 · 停留", "Close finish · Holding");
-    return (d.paused ? t("已暂停  ", "Paused  ") : "") + seconds + t(" 秒", " s");
-  }
-
-  void countdown(String label) {
-    heading(
-        d.paused || label.equals(timerLabel(-1)) ? Icon.PAUSE : Icon.TIMER,
-        label,
-        1280,
-        953,
-        545,
-        24,
-        muted);
-  }
-
   private void director(Match m) {
     List<Match> others = d.others();
-    heading(Icon.DIRECTOR, mode(2), 90, 825, 445, 29, muted);
-    left(
-        t("每 " + d.seconds() + " 秒切换", "Every " + d.seconds() + " Seconds"), 90, 894, 440, 40, ink);
+    boolean hold = d.motion.holding(d, now);
+    boolean stopped = hold || d.paused;
+    heading(Icon.DIRECTOR, mode(2), 90, stopped ? 830 : 866, 440, 37, ink);
+    if (stopped)
+      heading(
+          Icon.PAUSE,
+          d.paused ? t("已暂停", "Paused") : t("决胜时刻，停留本场", "Holding a close finish"),
+          91,
+          902,
+          440,
+          26,
+          muted);
     boolean pre = m.state == Match.State.PRE;
     if (pre || m.scored()) {
       for (int i = 0; i < 2; i++) badge(m.teamAt(i), 604 + i * 517, 866, 75);
@@ -401,18 +402,16 @@ public final class DeckPainter extends Painter {
           Icon.NEXT,
           n.key.equals(m.key) ? t("留在本场", "Holding") : t("下一场", "Up next"),
           1280,
-          802,
+          821,
           530,
           26,
           muted);
       for (int i = 0; i < 2; i++) {
         int cx = 1308 + i * 282;
-        badge(n.teamAt(i), cx, 877, 64);
-        teamLabel(n.teamAt(i).name(en), cx + 44, 877, 191, 27, ink);
+        badge(n.teamAt(i), cx, 902, 64);
+        teamLabel(n.teamAt(i).name(en), cx + 44, 902, 191, 27, ink);
       }
     } else heading(Icon.ARENA, t("暂无其他比赛", "No other games"), 1280, 872, 535, 28, muted);
-    boolean hold = d.motion.holding(d, now);
-    if (!separateProgress) countdown(timerLabel(hold ? -1 : remaining(d, now)));
     s.box(90, 996, 1740, 8, 4, soft);
     if (!separateProgress)
       s.box(90, 996, (float) (1740 * (hold ? d.motion.heldProgress : d.progress(now))), 8, 4, ink);
@@ -427,7 +426,7 @@ public final class DeckPainter extends Painter {
     double l = Double.parseDouble(a.replace("%", "")), r = Double.parseDouble(b.replace("%", ""));
     if (!(l + r > 0 && l + r < Double.MAX_VALUE)) return;
     float split = (float) (382 * l / (l + r));
-    if (split > 0) s.box(669, y + 25, split, 8, 4, blue);
-    if (split < 382) s.box(673 + split, y + 25, 382 - split, 8, 4, orange);
+    if (split > 0) s.box(669, y + 25, split, 8, 4, GameChart.team(this, m, 0));
+    if (split < 382) s.box(673 + split, y + 25, 382 - split, 8, 4, GameChart.team(this, m, 1));
   }
 }

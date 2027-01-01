@@ -351,7 +351,7 @@ final class DiscoverScenarios {
       draw(d, canvas);
       press(d, NEXT);
       engine.check(System.currentTimeMillis());
-      check(form.leaders.pending.isEmpty() && !form.picks[4].classic, "cached players on refresh");
+      check(!form.refreshing() && form.leaders.pending.isEmpty() && !form.picks[4].classic, "cached players on refresh");
       long expired = System.currentTimeMillis() + 301000L;
       for (int sport : new int[] {FOOTBALL, NBA}) {
         press(d, BACK);

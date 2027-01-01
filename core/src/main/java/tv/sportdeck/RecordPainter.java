@@ -176,7 +176,8 @@ final class RecordPainter extends Painter {
     String count = t("共 " + entries + " 项", entries + (entries == 1 ? " record" : " records"));
     if (e.busy()) count += t("   ·   正在补充", "   ·   Loading more");
     else if (e.failed()) count += t("   ·   部分资料暂不可用", "   ·   Some records unavailable");
-    left(count, 562, 451, 680, 25, muted);
+    if (e.busy()) heading(Icon.LOADING, count, 562, 451, 680, 25, muted);
+    else left(count, 562, 451, 680, 25, muted);
     s.box(1298, 421, 494, 59, 30, soft);
     for (int k = 0; k < 2; k++) {
       float x = 1423 + k * 244;

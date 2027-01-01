@@ -255,8 +255,12 @@ final class InForm {
     leaders = new Leaders();
   }
 
+  boolean refreshing() {
+    return leaders.started && !leaders.pending.isEmpty();
+  }
+
   String coverage() {
-    if (leaders.started && !leaders.pending.isEmpty())
+    if (refreshing())
       return d.tr("正在更新球员榜单…", "Updating player leaders…");
     int classic = 0, leaders = 0;
     for (Pick p : picks) {

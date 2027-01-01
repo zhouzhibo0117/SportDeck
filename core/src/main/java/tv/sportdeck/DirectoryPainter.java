@@ -98,7 +98,7 @@ final class DirectoryPainter extends Painter {
     if (e.busy()) source += "   ·   " + t("读取中", "Loading");
     else if (e.failed()) source += "   ·   " + t("部分资料暂不可用", "Some data unavailable");
     footer(
-        e.busy() ? Icon.SYNC : e.failed() ? Icon.WARNING : e.tab == 2 ? Icon.CUP : Icon.INFO,
+        e.busy() ? Icon.LOADING : e.failed() ? Icon.WARNING : e.tab == 2 ? Icon.CUP : Icon.INFO,
         source,
         e.tab != 0
             ? null
@@ -169,7 +169,7 @@ final class DirectoryPainter extends Painter {
                 || e.pending.contains("profile")
                 || e.pending.contains("identity");
         heading(
-            loading ? Icon.SYNC : Icon.PHOTO,
+            loading ? Icon.LOADING : Icon.PHOTO,
             loading
                 ? t("头像加载中", "Loading photo")
                 : status == Portrait.FAILED
@@ -275,7 +275,7 @@ final class DirectoryPainter extends Painter {
         ProfileLabels.draw(this, p.columns, 845, 950, 573, 160, false);
         if (!extra.isEmpty()) heading(Icon.JERSEY, extra, 854, 799, 926, 25, ink);
         heading(
-            Icon.HISTORY,
+            e.busy() ? Icon.LOADING : Icon.HISTORY,
             e.busy() ? t("加载中…", "Loading…") : t("暂无效力经历", "No team history available"),
             854,
             892,
@@ -289,7 +289,8 @@ final class DirectoryPainter extends Painter {
       else {
         heading(Icon.HISTORY, t("效力经历", "Team history"), 853, 459, 876, 31, ink);
         if (e.count() == 0)
-          mid(
+          statusCenter(
+              e.busy(),
               e.busy() ? t("加载中…", "Loading…") : t("暂无效力经历", "No team history available"),
               1321,
               681,
@@ -341,7 +342,8 @@ final class DirectoryPainter extends Painter {
           e.awards.isEmpty() ? "" : String.valueOf(HonourList.count(e.awards)));
       heading(Icon.JERSEY, t("阵容构成", "Squad by position"), 853, 459, 833, 31, ink);
       if (r == null || r.players.isEmpty()) {
-        mid(
+        statusCenter(
+            e.busy(),
             e.busy() ? t("正在读取名单", "Loading squad") : t("暂无名单", "No squad data"),
             1321,
             673,
@@ -391,7 +393,8 @@ final class DirectoryPainter extends Painter {
     Archive.Season selected = null;
     for (Archive.Season row : e.history) if (row.year == e.badgeYear) selected = row;
     if (selected == null) {
-      mid(
+      statusCenter(
+          e.busy(),
           e.busy() ? t("正在读取战绩", "Loading record") : t("暂无该赛季战绩", "Season record unavailable"),
           1321,
           673,
@@ -433,7 +436,7 @@ final class DirectoryPainter extends Painter {
         e.tab == 1
             ? t("暂无赛季统计", "No season stats")
             : e.tab == 2 ? t("暂无荣誉记录", "No honours available") : t("阵容资料暂缺", "Squad unavailable");
-    if (e.busy()) empty(t("正在获取资料", "Loading records"), e.name(en), 960, 677, 1500);
+    if (e.busy()) empty(Icon.LOADING, t("正在获取资料", "Loading records"), e.name(en), 960, 677, 1500);
     else if (e.tab == 1 && !e.person())
       empty(
           e.failed() ? t("赛季数据读取失败", "Could not load seasons") : title,

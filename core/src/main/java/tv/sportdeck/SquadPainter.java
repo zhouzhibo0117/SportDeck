@@ -34,13 +34,8 @@ final class SquadPainter extends Painter {
       int x = SquadBook.toolX(i);
       boolean hot = !d.navigation && book.header == i;
       if (i == 2 && !book.more()) {
-        right(
-            book.busy() ? book.label(i) : book.rows.size() + t(" 人", " players"),
-            x + 200,
-            207,
-            194,
-            25,
-            muted);
+        if (book.busy()) centered(Icon.LOADING, book.label(i), x + 106, 207, 200, 25, muted);
+        else right(book.rows.size() + t(" 人", " players"), x + 200, 207, 194, 25, muted);
         continue;
       }
       s.box(x, 169, 212, 76, 38, hot ? ink : card);
@@ -85,7 +80,7 @@ final class SquadPainter extends Painter {
     right(page(book.at, book.rows.size()), 1805, 302, 145, 24, muted);
     if (book.rows.isEmpty()) {
       if (list && people) ring(640, 565, 1164, 105, 26);
-      centered(book.busy() ? Icon.SYNC : Icon.INFO, book.empty(), 1222, 617, 1060, 31, muted);
+      centered(book.waitingForRows() ? Icon.LOADING : Icon.INFO, book.empty(), 1222, 617, 1060, 31, muted);
     }
     for (int i = book.first(book.at);
         i < book.first(book.at) + book.size() && i < book.rows.size();

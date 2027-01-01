@@ -30,10 +30,10 @@ final class FindPanels {
   }
 
   static void empty(Painter p, Studio.Screen screen) {
-    boolean loading = screen.query != null && screen.data == null && !screen.error;
+    boolean loading = screen.waiting();
     boolean filtered = screen.option != 0 && p.d.studio.personal.searchCounts[0] > 0;
     p.centered(
-        loading ? Icon.SYNC : Icon.SEARCH,
+        loading ? Icon.LOADING : Icon.SEARCH,
         loading
             ? p.t("正在查询网络", "Searching online")
             : filtered
@@ -131,7 +131,7 @@ final class FindPanels {
       }
     } else Icon.CALENDAR.draw(p.s, 413, 667, 103, p.blue);
     p.centered(
-        pending ? Icon.SYNC : partial ? Icon.WARNING : Icon.CALENDAR,
+        pending ? Icon.LOADING : partial ? Icon.WARNING : Icon.CALENDAR,
         pending
             ? p.t("正在同步", "Updating")
             : partial

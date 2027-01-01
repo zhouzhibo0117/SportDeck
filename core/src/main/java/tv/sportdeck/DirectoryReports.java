@@ -74,7 +74,7 @@ final class DirectoryReports {
     Arrays.fill(ui.personal.searchCounts, 0);
     ui.caption = s.text;
     ui.action(
-        Icon.SEARCH,
+        s.waiting() ? Icon.LOADING : Icon.SEARCH,
         ui.t("编辑原词", "Edit search") + "   ·   " + s.text,
         s.error
             ? ui.t("当前可查本机内容", "Offline · device results")

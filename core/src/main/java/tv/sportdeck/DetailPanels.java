@@ -75,7 +75,7 @@ final class DetailPanels extends Painter {
       float y = events.time(game, shown, i, first);
       boolean goal = e.scoring;
       String score = goal ? goalScore(e) : "";
-      int tint = goal ? blue : EventNames.tint(this, e.kind);
+      int tint = EventNames.tint(this, goal ? "Goal" : e.kind);
       heading(goal ? Icon.BALL : EventNames.mark(e.kind), EventNames.compact(e.kind, en),
           248, y, 193, 24, tint);
       badge(game.team(e.side), 476, y, 40);
@@ -181,14 +181,14 @@ final class DetailPanels extends Painter {
       String a = stat(game.sideAt(0), keys[i]), b = stat(game.sideAt(1), keys[i]);
       float x = number(a), z = number(b);
       float total = keys[i].endsWith("Pct") ? 100 : Math.max(1, x + z);
-      left(a, 1012, y, 103, 27, GameChart.team(this, 0));
-      right(b, 1797, y, 103, 27, GameChart.team(this, 1));
+      left(a, 1012, y, 103, 27, GameChart.team(this, game, 0));
+      right(b, 1797, y, 103, 27, GameChart.team(this, game, 1));
       mid(labels[i], 1404, y, 178, 25, muted);
       s.box(1120, y - 4, 186, 8, 4, soft);
       s.box(1503, y - 4, 186, 8, 4, soft);
       float aw = 186 * Math.min(1, x / total), bw = 186 * Math.min(1, z / total);
-      if (aw > 0) s.box(1306 - aw, y - 4, aw, 8, 4, GameChart.team(this, 0));
-      if (bw > 0) s.box(1503, y - 4, bw, 8, 4, GameChart.team(this, 1));
+      if (aw > 0) s.box(1306 - aw, y - 4, aw, 8, 4, GameChart.team(this, game, 0));
+      if (bw > 0) s.box(1503, y - 4, bw, 8, 4, GameChart.team(this, game, 1));
     }
   }
 
@@ -249,7 +249,7 @@ final class DetailPanels extends Painter {
     }
     for (int i = 0; i < 2; i++) {
 
-      left(game.teamAt(i).scoreLabel(en), 1084, 705 + i * 109, 99, 25, ink);
+      left(game.teamAt(i).scoreLabel(en), 1084, 705 + i * 109, 99, 25, GameChart.team(this, game, i));
     }
     s.line(1013, 650, 1798, 650, 1.5f, soft);
     s.line(1013, 760, 1798, 760, 1.5f, soft);

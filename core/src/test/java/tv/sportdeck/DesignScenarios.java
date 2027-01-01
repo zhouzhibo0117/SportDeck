@@ -207,21 +207,22 @@ final class DesignScenarios {
     d.input(RIGHT, data.now + 250);
     Painter p = new DeckPainter(s, d, data.now);
     check(
-        GameChart.advantage(p, 0, 1) == GameChart.advantage(p, 1, -1)
-            && GameChart.advantage(p, 0, 0) == p.muted,
+        GameChart.advantage(p, d.current(), 0, 1) == GameChart.advantage(p, d.current(), 1, -1)
+            && GameChart.advantage(p, d.current(), 0, 0) == p.muted,
         "Swap reference without changing team tint");
     Set<Integer> colors =
         new HashSet<>(
             Arrays.asList(
-                GameChart.team(p, 0),
-                GameChart.team(p, 1),
+                GameChart.team(p, d.current(), 0),
+                GameChart.team(p, d.current(), 1),
                 GameChart.result(p, false),
                 GameChart.result(p, true)));
     check(colors.size() == 4, "Outcomes distinct from teams");
     check(
-        GameChart.bySide(p, d.current(), 1) == p.orange
-            && GameChart.bySide(p, d.current(), 0) == p.blue,
+        GameChart.bySide(p, d.current(), 1) == GameChart.team(p, d.current(), 0)
+            && GameChart.bySide(p, d.current(), 0) == GameChart.team(p, d.current(), 1),
         "NBA away first in every chart");
+    TeamColorScenarios.run(p, d.current());
     for (int period : new int[] {0, 1, 63}) {
       d.choices.period = period;
       d.choices.shotTitle = "Q" + period;

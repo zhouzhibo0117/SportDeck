@@ -8,7 +8,7 @@ import org.json.*;
 final class LogoScenarios {
   private static final String TEAM = "https://a.espncdn.com/i/teamlogos/soccer/500/132.png";
   private static final String FLAG = "https://a.espncdn.com/i/teamlogos/countries/500/esp.png";
-  private static final String LEAGUE = "https://a.espncdn.com/i/leaguelogos/soccer/500/10.png";
+  private static final String LEAGUE = "https://a.espncdn.com/i/leaguelogos/soccer/500/1932.png";
   private int checks;
 
   private void check(boolean ok, String why) {
@@ -44,8 +44,7 @@ final class LogoScenarios {
         "single competition image in both themes");
     check(
         t.cupWithLogos(new JSONObject(), new JSONObject().put("href", JSONObject.NULL), plain)
-            .competitionLogo(true)
-            .equals(TEAM),
+            .competitionLogo(true).equals(TEAM),
         "unlabelled image after missing entries");
     check(
         t.cupWithLogos(
@@ -53,8 +52,7 @@ final class LogoScenarios {
                     .put("href", "http://invalid.test/badge")
                     .put("rel", dark.get("rel")),
                 normal)
-            .competitionLogo(true)
-            .equals(LEAGUE),
+            .competitionLogo(true).equals(LEAGUE),
         "skip unusable dark image");
     check(t.cupWithLogos().competitionLogo(true).isEmpty(), "missing competition image");
     String root = "https://a.espncdn.com/combiner/i?img=/i/";
@@ -64,14 +62,28 @@ final class LogoScenarios {
         LogoCache.accepts(nba) && LogoCache.accepts(asian), "NBA and Asian Cup CDN image formats");
     for (String bad :
         Arrays.asList(
-            nba + "&other=1",
-            asian + "#bad",
-            asian + "?x=1",
-            asian.replace("2243", "../3"),
-            nba.replace("leagues", "nba")))
+            nba + "&other=1", asian + "#bad", asian + "?x=1",
+            asian.replace("2243", "../3"), nba.replace("leagues", "nba")))
       check(!LogoCache.accepts(bad), "only exact competition image formats enter the logo cache");
 
     DesktopSurface s = new DesktopSurface();
+    check(
+        "league_nba_dark".equals(CompetitionMarks.resource(nba))
+            && "league_nba_dark".equals(CompetitionMarks.resource(
+                "https://a.espncdn.com/i/teamlogos/leagues/500-dark/nba.png"))
+            && "league_2243".equals(CompetitionMarks.resource(asian))
+            && CompetitionMarks.resource(TEAM) == null
+            && CompetitionMarks.resource(nba + "&other=1") == null,
+        "exact combiner aliases and shared night pixels");
+    Match mismatched =
+        t.cupWithLogos(new JSONObject().put("href", CompetitionMarks.fallback(League.BUNDESLIGA, false)));
+    String edition = LEAGUE.replace("1932", "99001");
+    Match dated = t.cupWithLogos(new JSONObject().put("href", edition));
+    check(
+        LEAGUE.equals(CompetitionMarks.select(League.CLUB_WORLD, mismatched, s, false))
+            && edition.equals(CompetitionMarks.select(League.CLUB_WORLD, dated, s, true))
+            && nba.equals(CompetitionMarks.select(League.NBA, dated, s, true)),
+        "never borrow another competition or replace an explicit historical mark");
     int surface = 0xff262e43, day = 0xff331044, night = 0xffddf4ff;
     s.supply(LEAGUE, circle(day));
     s.supply(DARK, circle(night));

@@ -1,10 +1,14 @@
 package tv.sportdeck;
 
 final class EventNames {
+  static boolean scored(String type) {
+    return type.equals("Goal") || type.startsWith("Goal - ") || type.equals("Penalty - Scored");
+  }
+
   static Icon mark(String type) {
     if (type.contains("Card")) return Icon.CARD;
     if (type.equals("Substitution")) return Icon.SWAP;
-    if (type.contains("Goal") || type.equals("Penalty - Scored")) return Icon.BALL;
+    if (scored(type) || type.equals("Own Goal")) return Icon.BALL;
     if (type.contains("Blocked") || type.contains("Saved")) return Icon.SHIELD;
     if (type.contains("Off Target") || type.contains("Missed")) return Icon.PASS;
     return Icon.TARGET;
@@ -13,7 +17,17 @@ final class EventNames {
   static int tint(Painter p, String type) {
     if (type.contains("Red") || type.contains("Second Yellow")) return p.red;
     if (type.contains("Yellow")) return p.dark ? 0xffffd666 : 0xff885709;
-    return mark(type) == Icon.BALL || type.equals("Shot On Target") ? p.blue : p.muted;
+    // Outcome colours are independent of the team colours on the location map.
+    if (mark(type) == Icon.BALL) return GameChart.result(p, true);
+    switch (type) {
+      case "Shot On Target": return p.blue;
+      case "Shot Off Target":
+      case "Penalty - Missed": return GameChart.result(p, false);
+      case "Shot Blocked":
+      case "Penalty - Saved": return p.dark ? 0xffceb4ff : 0xff6432a4;
+      case "Shot Hit Woodwork": return p.orange;
+      default: return p.muted;
+    }
   }
 
   static String compact(String type, boolean en) {

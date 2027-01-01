@@ -115,6 +115,8 @@ final class NbaPlayoffCorrections {
         Integer.parseInt(points),
         -1,
         Collections.emptyList(),
-        Collections.emptyMap());
+        Collections.emptyMap(),
+        team.former,
+        team.alternateColor);
   }
 }

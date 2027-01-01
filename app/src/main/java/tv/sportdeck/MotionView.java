@@ -71,9 +71,7 @@ final class MotionView extends View {
   }
 
   private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-  private DeckPainter overlay;
-  private int seconds = -1;
-  private boolean paused;
+  private boolean holding;
   long inputAt;
   private int prior = -1;
   private long sampleAt;
@@ -86,8 +84,6 @@ final class MotionView extends View {
       android.os.Trace.setCounter("SportDeck.inputToDrawMs", now - inputAt);
     inputAt = 0;
   }
-
-  private String timeLabel;
 
   MotionView(MainActivity owner, AndroidSurface surface, Deck deck, View content) {
     super(owner);
@@ -158,7 +154,7 @@ final class MotionView extends View {
           scores.draw(surface, uptime, deck.animated());
           canvas.restore();
         }
-        if (noteOpacity > 0) notice.draw(surface, noteOpacity);
+        if (noteOpacity > 0) notice.draw(surface, noteOpacity, deck.animated() ? uptime : 0);
         // Keep the outline and key response while a score update owns the emphasis.
         if (sliding) cursor.icons(surface, uptime, false);
         else glow = cursor.draw(surface, uptime, deck.glass() && remaining == 0, deck.animated());
@@ -167,28 +163,11 @@ final class MotionView extends View {
       }
     }
     if (director && deck.toastUntil <= now) {
-      surface.attach(canvas);
-      try {
-        int left = deck.motion.holding(deck, now) ? -1 : DeckPainter.remaining(deck, now);
-        if (left != seconds
-            || paused != deck.paused
-            || overlay == null
-            || overlay.dark != deck.dark()
-            || overlay.en != deck.english) {
-          overlay = new DeckPainter(surface, deck, now, true);
-          seconds = left;
-          paused = deck.paused;
-          timeLabel = overlay.timerLabel(left);
-        }
-        overlay.countdown(timeLabel);
-      } finally {
-        surface.attach(null);
-      }
+      holding = deck.motion.holding(deck, now);
       stroke.setColor(deck.dark() ? 0xfff7f9fc : 0xff1a548e);
-      boolean hold = seconds == -1;
-      float edge = 90 + (float) (1740 * (hold ? deck.motion.heldProgress : deck.progress(now)));
+      float edge = 90 + (float) (1740 * (holding ? deck.motion.heldProgress : deck.progress(now)));
       canvas.drawRoundRect(90, 996, edge, 1004, 4, 4, stroke);
-      if (hold) {
+      if (holding) {
         float p = deck.animated() ? deck.motion.brake(now) : 1;
         for (int side = -1; side <= 1; side += 2) {
           float x = edge + side * 9 * p;
@@ -212,9 +191,9 @@ final class MotionView extends View {
         && !deck.navigation
         && deck.action == 0
         && deck.toastUntil <= now
-        && (seconds != -1 || animate && deck.motion.brake(now) < 1))
+        && (!holding || animate && deck.motion.brake(now) < 1))
       wait = Math.min(wait, animate ? 35 : 500);
-    if (glow || live) wait = Math.min(wait, 52);
+    if (glow || live || (animate && noteOpacity > 0 && notice.loading())) wait = Math.min(wait, 52);
     if (wait != Long.MAX_VALUE) postInvalidateDelayed(wait);
   }
 }

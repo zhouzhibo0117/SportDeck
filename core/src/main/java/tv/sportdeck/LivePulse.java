@@ -3,6 +3,12 @@ package tv.sportdeck;
 /** One slow, shared beat for the live marks on the current screen. No per-frame allocations. */
 final class LivePulse {
   static final int PERIOD_MS = 2800;
+  static final int SPIN_MS = 1040;
+
+  static void loading(Surface s, float x, float y, float size, int color, long now) {
+    Icon ring = Icon.LOADING;
+    s.vector(ring.path, x, y, size, ring.stroke, color, now % SPIN_MS * 360f / SPIN_MS);
+  }
 
   private static final class Mark {
     Icon icon;
@@ -50,6 +56,10 @@ final class LivePulse {
     float beat = intensity(now);
     for (int i = 0; i < count; i++) {
       Mark m = marks.get(i);
+      if (m.icon == Icon.LOADING) {
+        loading(s, m.x, m.y, m.size, m.color, now);
+        continue;
+      }
       float level = m.strong ? beat : beat * .19f;
       float r = m.size * (.48f + .19f * level);
       s.box(m.x - r, m.y - r, r * 2, r * 2, r, Painter.alpha(m.color, (int) (38 * level)));

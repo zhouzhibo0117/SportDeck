@@ -16,10 +16,20 @@ final class DataVisualScenarios {
   }
 
   private void render(SemanticRow visual) {
+    render(visual, 99);
+  }
+
+  private void render(SemanticRow visual, int height) {
     surface.beginFrame(false);
     surface.labels.clear();
-    check(visual.draw(new DeckPainter(surface, d, 0), 784, 148, 1046, 99, true), "custom row");
-    surface.textBounds.check(146, 249);
+    check(visual.draw(new DeckPainter(surface, d, 0), 784, 148, 1046, height, true), "custom row");
+    surface.textBounds.check(146, 150 + height);
+  }
+
+  private DesktopSurface.Rect label(String text) {
+    int index = surface.textBounds.text.indexOf(text);
+    check(index >= 0, "expected label " + text);
+    return surface.textBounds.boxes.get(index);
   }
 
   private Rankings table(League league, int end) {
@@ -62,14 +72,24 @@ final class DataVisualScenarios {
     check(
         row.note.contains("30 / 28 / 27") && row.note.contains("29 / 30 / 32"),
         "home and away found by ID, independent of standings order");
-    render(StandingsVisuals.own(home, 28));
+    render(StandingsVisuals.own(home, 28), CenterRows.height(5));
     check(
         surface.labels.contains("31")
             && surface.labels.contains("29")
             && surface.labels.contains("28"),
         "own win, draw and loss");
-    render(row.visual);
-    check(surface.labels.contains("30 =") && surface.labels.contains("32 ↑"), "equality and lead");
+    render(row.visual, CenterRows.height(5));
+    check(label("=").getMinX() > label("30").getMaxX()
+        && label("↑").getMinX() > label("32").getMaxX(), "equality and lead beside values");
+    DesktopSurface.Rect first = label(home.name(d.english)), second = label(away.name(d.english));
+    check(second.getMinY() - first.getMaxY() > 19, "clear gap between fixture teams");
+    check(Math.abs(first.getCenterY() - label("30").getCenterY()) < .01
+        && Math.abs(second.getCenterY() - label("32").getCenterY()) < .01,
+        "points follow team baseline");
+    check(Math.abs(label("30").getCenterX() - label("29").getCenterX()) < .01,
+        "highlight marker cannot move the point column");
+    check(second.getMaxY() <= 148 + CenterRows.height(5) - 16, "bottom safe area");
+    racePages(row, table);
     d.studio.rows.clear();
     StandingsVisuals.fixtures(d.studio, table, "H", "1", 30, Collections.singletonList(game));
     check(d.studio.rows.isEmpty(), "no cross-group projections");
@@ -77,6 +97,77 @@ final class DataVisualScenarios {
     check(surface.labels.contains(d.tr("暂无本场数据", "No game stats yet")), "no fake progress");
     render(PlayerVisuals.target("PTS 20", true, true, true, 16));
     check(surface.labels.contains("16 / 20"), "actual progress");
+  }
+
+  private void racePages(Studio.Row fixture, Rankings table) {
+    Studio ui = d.studio;
+    ui.screen = new Studio.Screen(Studio.View.RACE);
+    ui.screen.league = table.league;
+    ui.rows.clear();
+    for (int i = 0; i < 12; i++) ui.rows.add(fixture);
+    check(ui.pageSize() == 5, "football impact fits five tall cards");
+    String section = SceneKey.section(d);
+    ui.screen.cursor = 4;
+    String prior = SceneKey.frame(d, section);
+    ui.input(Deck.Key.DOWN, 900);
+    check(ui.screen.cursor == 5 && !prior.equals(SceneKey.frame(d, section)), "page follows cursor");
+    SpokenControls controls = new SpokenControls(d, 0);
+    check(controls.items.size() == 6 && controls.items.get(5).focus == SpokenControls.BACK,
+        "five visible fixtures plus Back");
+    for (int i = 0; i < 5; i++) {
+      SpokenControls.Item item = controls.items.get(i);
+      check(item.h == 145 && item.y == 145 + 162 * i && item.selected == (i == 0),
+          "spoken bounds match the selected fixture");
+    }
+    surface.beginFrame(false);
+    new CenterRows(surface, d, 0).draw(5, false);
+    surface.textBounds.check(140, 948);
+    check(surface.focusCount == 1 && surface.focusBounds.height >= 145, "full row focus");
+    ui.input(Deck.Key.RIGHT, 950);
+    ui.input(Deck.Key.RIGHT, 960);
+    check(ui.screen.cursor == 10 && new SpokenControls(d, 0).items.size() == 3,
+        "last partial page retains focus");
+    ui.input(Deck.Key.LEFT, 980);
+    ui.input(Deck.Key.PREV, 990);
+    check(ui.screen.cursor == 0, "both page keys use the fixture stride");
+    ui.screen.league = League.NBA;
+    check(ui.pageSize() == 7, "NBA rank list keeps standard density");
+    ui.input(Deck.Key.BACK, 1000);
+    check(ui.screen == null, "return from standings");
+  }
+
+  private Match.Team club(String name, String zh, int score, int pens) {
+    return new Match.Team(name, name, zh, name, "", "", "", 0xff245a67, score, pens,
+        Collections.emptyList(), Collections.emptyMap());
+  }
+
+  private void knockout() {
+    for (boolean nba : new boolean[] {false, true}) {
+      Match game = new Match(nba ? League.NBA : League.CHAMPIONS, "788", 1000, Match.State.FINAL,
+          "", "", 0,
+          nba ? club("Los Angeles Lakers", "洛杉矶湖人", 103, -1)
+              : club("Paris Saint-Germain", "巴黎圣日耳曼", 1, 4),
+          nba ? club("Minnesota Timberwolves", "明尼苏达森林狼", 116, -1)
+              : club("Atlético Madrid", "马德里竞技", 1, 3),
+          "", "", "", "", new GameInfo(2025, "semifinals", nba ? 0 : 2, nba ? 2 : 3, 3, "", ""));
+      String date = Dates.full(game.start, d.english);
+      String round = nba ? d.tr("第 5 场", "Game 5") : d.tr("第 2 回合", "Leg 2");
+      render(KnockoutVisuals.result(game, null, date, round, game.displayScore(), true));
+      DesktopSurface.Rect a = label(game.teamAt(0).name(d.english));
+      DesktopSurface.Rect b = label(game.teamAt(1).name(d.english));
+      DesktopSurface.Rect score = label(nba ? "116 – 103" : "1 – 1");
+      check(Math.abs(a.getCenterY() - b.getCenterY()) < .01
+          && Math.abs(a.getCenterY() - score.getCenterY()) < .01
+          && a.getMaxX() < score.getMinX() && score.getMaxX() < b.getMinX(),
+          "both teams share one scoreline in sport order");
+      String extra = nba ? d.tr("系列赛 3–2", "Series 3–2")
+          : d.tr("总比分 3–3 · 点球 4–3", "Aggregate 3–3 · Pens 4–3");
+      check(label(extra).getMaxY() < score.getMinY(), "independent tie-break and series labels");
+      Match masked = new Match(game, false);
+      render(KnockoutVisuals.result(masked, null, date, "", masked.displayScore(), false));
+      check(surface.labels.contains(masked.status(d.english)) && !surface.labels.contains(extra)
+          && !surface.labels.contains(game.displayScore()), "protected result does not leak");
+    }
   }
 
   private void career() throws Exception {
@@ -244,7 +335,11 @@ final class DataVisualScenarios {
     for (boolean en : new boolean[] {true, false}) {
       d.english = en;
       d.appearance = en ? 2 : 1;
-      standings();
+      for (boolean large : new boolean[] {true, false}) {
+        d.browse.large = large;
+        standings();
+        knockout();
+      }
       career();
       early();
     }

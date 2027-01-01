@@ -14,7 +14,7 @@ final class DesktopSurface implements Surface {
   Graphics2D g = frame.createGraphics();
   final ListBounds textBounds = new ListBounds();
   final java.util.List<Rectangle2D.Float> portraits = new ArrayList<>();
-  final java.util.List<Rectangle2D.Float> crests = new ArrayList<>();
+  final java.util.List<Rect> crests = new ArrayList<>();
   private final java.util.Deque<Graphics2D> clips = new java.util.ArrayDeque<>();
 
   @Override
@@ -38,8 +38,14 @@ final class DesktopSurface implements Surface {
   final Rectangle2D.Float focusBounds = new Rectangle2D.Float();
 
   /** Check foreground text in a single, unobscured band of the current frame. */
+  static final class Rect extends Rectangle2D.Float {
+    Rect(float x, float y, float w, float h) {
+      super(x, y, w, h);
+    }
+  }
+
   static final class ListBounds {
-    final java.util.List<Rectangle2D.Float> boxes = new ArrayList<>();
+    final java.util.List<Rect> boxes = new ArrayList<>();
     final java.util.List<String> text = new ArrayList<>();
 
     void clear() {
@@ -315,7 +321,7 @@ final class DesktopSurface implements Surface {
     if (pos < -.1 || pos + width > 1920.1 || y < 0 || y > 1080)
       throw new AssertionError("Out of frame: " + text);
     if (!text.trim().isEmpty() && (c >>> 24) > 70) {
-      textBounds.boxes.add(new Rectangle2D.Float(pos, y - .38f * size, width, .76f * size));
+      textBounds.boxes.add(new Rect(pos, y - .38f * size, width, .76f * size));
       textBounds.text.add(text);
     }
     if (!measureOnly) layout.draw(g, pos, y + (layout.getAscent() - layout.getDescent()) / 2f);
@@ -341,7 +347,7 @@ final class DesktopSurface implements Surface {
     boolean round = fit.portrait(), cover = round || fit == ImageFit.BACKDROP;
     if (url.isEmpty()) return false;
     if (round) portraits.add(new Rectangle2D.Float(x, y, w, h));
-    if (fit.crest()) crests.add(new Rectangle2D.Float(x, y, w, h));
+    if (fit.crest()) crests.add(new Rect(x, y, w, h));
     if (fit == ImageFit.DARK_CREST) {
       String key = SeasonMarks.resource(url);
       String local = "crest_" + key + "_night";

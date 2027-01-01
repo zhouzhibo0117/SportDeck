@@ -241,7 +241,7 @@ final class DataPainter extends Painter {
       boolean filtered = hub.ranks.minimum() > 0 && b.hasRows();
       boolean resolved = b.ranking != null && b.failed == 0 && b.pending == 0 && !b.hasRows();
       empty(
-          filtered ? Icon.FILTER : b.pending > 0 ? Icon.SYNC : b.failed > 0 ? Icon.WARNING : Icon.TABLE,
+          filtered ? Icon.FILTER : b.pending > 0 ? Icon.LOADING : b.failed > 0 ? Icon.WARNING : Icon.TABLE,
           filtered
               ? t("没有符合出场条件的记录", "No matches for the selected minimum")
               : resolved

@@ -239,11 +239,15 @@ public final class EspnFeed implements Feed {
         played ? c.optInt("score", obj(c, "score").optInt("value", -1)) : -1,
         c.optInt("shootoutScore", -1),
         quarters,
-        stats(c, "statistics"));
+        stats(c, "statistics"),
+        false,
+        color(t.optString("alternateColor")));
   }
 
   static int color(String value) {
-    return value.matches("[a-fA-F0-9]{6}") ? 0xff000000 | Integer.parseInt(value, 16) : 0xff465365;
+    if (value.startsWith("#")) value = value.substring(1);
+    return value.matches("[a-fA-F0-9]{6}")
+        ? 0xff000000 | Integer.parseInt(value, 16) : TeamColors.UNKNOWN;
   }
 
   static JSONObject obj(JSONObject p, String k) {

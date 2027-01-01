@@ -54,7 +54,7 @@ public interface Surface {
   default void prepareChart(
       Chart chart, Match.Detail data, int period, boolean dark, Runnable draw) {}
 
-  default void chart(Chart chart, Match.Detail data, int period, boolean dark, Runnable draw) {
+  default void chart(Chart chart, Match.Detail data, long style, boolean dark, Runnable draw) {
     draw.run();
   }
 

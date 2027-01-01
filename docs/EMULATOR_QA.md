@@ -2,6 +2,16 @@
 
 Use a dedicated Android TV emulator. Keep one input driver per AVD. Record the installed APK hash, version, resolution, language, theme, text size, animation settings and data timestamp. Save the first failure and screenshots in a separate directory for each build and route. See [verification records](VERIFICATION.md), the [remote guide](REMOTE.md) and [seven identity checks](IDENTITY_QA.md).
 
+## 1.2.0 Beta 2 review
+
+Keep [the 11 review IDs](BETA.md) with the before and after images. Use the same fixture and record any language or theme change. Recheck the installed package before each segment. Repeat incomplete segments even if the device appeared to progress. Never combine captures from different builds in the after column.
+
+- **A01**. Compare both languages and themes with a visible score, a protected score and the expanded delay controls. On a cold cache, verify all 29 competition keys against the correct themed assets. Compare the packaged file list to the previous Beta and confirm the 70 prize resources are present.
+- **B03, B04 and B08**. Check active rotation, pause and resume. Confirm the progress bar advances without a numeric countdown. Compare empty and populated dates, weekday offsets, starred dates and counts over 99. Observe two different spinner phases and the static reduced-motion variant. Test local results with a remote search pending, a live filter with no matches, offline recovery and a true empty list.
+- **C08–C11**. Compare chart colours in both themes and with missing, identical and very dark kit colours. Check NBA away-first and football home-first ordering against the header and actual possession pixels. Verify one pair of zone headings, shot outcomes and the square focus cue. Step through scoring streaks across team, period and page boundaries. Retain independent selection of each score.
+- **C15**. Sample the lower-right note at entry, during fade and after dismissal. Verify the formulas open with OK after the hint clears. Repeat with stale data and reduced motion.
+- **F02 and F04**. Exercise first and last rows of five-card standings projections and seven-card results, long English names, aggregate and penalty labels, large text, selected-row bounds, spoken labels and Back.
+
 ## 1.2.0 Beta 1 review
 
 Use the [69 items](BETA.md) as a route index. For this preview, set both `SPORTDECK_CRESTS` and `SPORTDECK_BETA_PRIZES` to the verified packs before building. The `crests` suite expects all 70 prize resources. Retain each installer digest alongside its own screenshots. Repeat the following on the final build.
@@ -70,7 +80,7 @@ Run `fixtures` and `editions` first. For `editions`, build instrumentation with 
 - Return to the team column and verify both names before comparing with Kevin Durant. Clear Durant while focused on Kobe Bryant. Stay on Bryant's row. Collapsed filters retain season and average/total mode. Back reopens the filter. Select two players, verify the prompt clears, open a season profile and return to the same row. Check Left in both text sizes.
 - Activate the comparison entry through the Android accessibility tree. Verify names, rank, mode, row after paging, clear target and Back. The 2011/12 comparison exposes raw scoring averages 28.0 and 27.9, a 0.1 point difference, 2.6 rebound difference and 1.1 assist difference in the opposite direction. Log nodes, focus events, synthesis and audible TalkBack checks separately.
 - On the 2021 Premier League scoring list, check source notes and the comparison button in both languages and list sizes. Move between names and teams. Keep headings clear and the accessibility bounds aligned. Replay historical tables including other notes and empty states.
-- Compare `design-*-lead`, `shots` and `filter`. The NBA away team appears left. Match orange and blue to scoreboard positions and switch colors at zero. Check the counts for made shots (dots) and misses (crosses) after each filter change. Empty filters clear the legend. Both teams made 43 shots and Atlanta attempted eight more than Denver. Suppress full-game conclusions for filtered, late or inconsistent stats. Check comparison columns and the football `possession` bar.
+- Compare `design-*-lead`, `shots` and `filter`. The NBA away team appears left. Match both line colours to the corresponding team labels and switch at zero. Check the counts for made shots (dots) and misses (crosses) after each filter change. Empty filters clear the legend. Both teams made 43 shots and Atlanta attempted eight more than Denver. Suppress full-game conclusions for filtered, late or inconsistent stats. Check comparison columns and the football `possession` bar.
 - Inspect `baseline`, `goal`, `correction`, `close` and `stale`. Check net clearance, correction visibility at two seconds and expiry. Use `extra`, `overtime`, `pens` and `protected` for extra time, overtime, shootouts and hidden scores. Compare `transition` tab markers at 0, 90 and 180 ms. Repeat shortcuts and comparisons with system animations off.
 
 ### Motion and venue images

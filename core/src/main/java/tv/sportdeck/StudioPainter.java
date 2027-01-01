@@ -47,7 +47,8 @@ final class StudioPainter extends Painter {
     }
     if (screen.view == View.FIND) heading(Icon.SEARCH, ui.title, 88, 188, 655, 54, ink);
     else playerLabel(ui.title, 88, 188, 655, 57, LEFT);
-    boolean filtered = screen.view == View.NBA && screen.matches >= 0;
+    boolean header = CenterRows.hasHeader(ui);
+    boolean filtered = screen.view == View.NBA && header;
     if (filtered) {
       String label =
           screen.option == 0
@@ -81,9 +82,11 @@ final class StudioPainter extends Painter {
       FindPanels.filters(this, ui.personal.searchCounts, screen.option, screen.error);
     } else left(rows.caption(), 88, 278, 666, 29, muted);
     if (screen.view == View.UNITS) MatchVisuals.unitHeader(this, screen.option == 1);
-    int begin = screen.cursor / 7 * 7;
+    if (header && screen.extra instanceof ShotZones)
+      MatchVisuals.zoneHeader(this, ((ShotZones) screen.extra).game);
+    int count = ui.pageSize(), begin = screen.cursor / count * count;
     right(
-        (begin / 7 + 1) + "  /  " + Math.max(1, (ui.rows.size() + 6) / 7),
+        (begin / count + 1) + "  /  " + Math.max(1, (ui.rows.size() + count - 1) / count),
         1628,
         84,
         287,
@@ -91,7 +94,7 @@ final class StudioPainter extends Painter {
         muted);
     panelBox(88, 344, 650, 580, 38);
     feature(ui.selected());
-    rows.draw(begin, filtered);
+    rows.draw(begin, header);
     footer(
         ui.tip.isEmpty() ? Icon.INFO : Icon.LEFTRIGHT,
         ui.tip.isEmpty() || screen.view == View.FOLLOW && screen.cursor == 0
@@ -99,7 +102,7 @@ final class StudioPainter extends Painter {
             : filtered ? t("切换节次", "Change period") : ui.tip,
         ui.rows.size() > 1 ? hint(Icon.UPDOWN, "选择", "Select") : null,
         horizontalHint(),
-        screen.bracket != null && screen.bracket.mode != BracketView.GAMES && ui.rows.size() > 7
+        screen.bracket != null && screen.bracket.mode != BracketView.GAMES && ui.rows.size() > count
             ? hint(Icon.GRID, "频道键翻页", "CH ± Page")
             : null,
         confirmHint(ui.selected()),
@@ -114,7 +117,7 @@ final class StudioPainter extends Painter {
     if (screen.bracket != null && screen.bracket.mode != BracketView.GAMES)
       return hint(Icon.LEFTRIGHT, "切换赛季", "Season");
     if (!ui.tip.isEmpty()) return hint(Icon.LEFTRIGHT, "切换", "Switch");
-    return ui.rows.size() > 7 ? hint(Icon.LEFTRIGHT, "翻页", "Page") : null;
+    return ui.rows.size() > ui.pageSize() ? hint(Icon.LEFTRIGHT, "翻页", "Page") : null;
   }
 
   private Hint confirmHint(Row row) {
@@ -140,6 +143,7 @@ final class StudioPainter extends Painter {
         && screen.subject.team != null
         && row != null
         && row.icon != Icon.SHIELD
+        && row.icon != Icon.LOADING
         && row.icon != Icon.SYNC) {
       badge(screen.subject.team, 413, 548, 230, 218);
       teamLabel(screen.subject.team.name(en), 413, 717, 552, 37, CENTER, ink);
@@ -229,7 +233,8 @@ final class StudioPainter extends Painter {
     if (new CenterAside(s, d, now, rows).preview(row)) return;
     if (row == null) return;
     disc(413, 540, 123, blend(soft, blue, .15f));
-    row.icon.draw(s, 413, 540, 126, blue);
+    if (row.icon == Icon.LOADING) loadingGlyph(413, 540, 126, blue);
+    else row.icon.draw(s, 413, 540, 126, blue);
     playerLabel(row.name, 413, 745, 558, 40, CENTER);
     mid(row.note, 413, 846, 565, 25, muted);
   }
@@ -264,11 +269,11 @@ final class StudioPainter extends Painter {
         s.border(cx - r, cy - r, 2 * r, 2 * r, r, 3, alpha(color, (int) (255 * (1 - halo))));
       }
       if (ui.selected() != null && ui.selected().attempt == p)
-        s.border(cx - 20, cy - 20, 40, 40, 20, 3, ink);
+        s.border(cx - 18, cy - 18, 36, 36, 5, 3, ink);
       count[p.side]++;
       if (p.side == 0) disc(cx, cy, 7, color);
       else s.box(cx - 6, cy - 6, 12, 12, 1, color);
-      if (p.kind.equals("Goal") || p.kind.equals("Penalty - Scored"))
+      if (EventNames.scored(p.kind))
         s.border(cx - 11, cy - 11, 22, 22, 11, 2, ink);
     }
     left(
@@ -277,14 +282,14 @@ final class StudioPainter extends Painter {
         843,
         224,
         26,
-        GameChart.team(this, 0));
+        GameChart.team(this, screen.game, 0));
     right(
         "■  " + screen.game.teamAt(1).scoreLabel(en) + "   " + count[1],
         690,
         843,
         224,
         26,
-        GameChart.team(this, 1));
+        GameChart.team(this, screen.game, 1));
     mid(t("有坐标", "Mapped"), 413, 843, 160, 22, muted);
     mid(t("外圈表示进球", "Ring = goal"), 413, 883, 520, 23, muted);
   }

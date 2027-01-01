@@ -222,7 +222,7 @@ final class AndroidSurface implements Surface {
   private static final class ChartImage {
     final Bitmap bitmap;
     Match.Detail data;
-    int period;
+    long style;
     boolean dark;
 
     ChartImage(Chart chart) {
@@ -246,21 +246,21 @@ final class AndroidSurface implements Surface {
   }
 
   @Override
-  public void chart(Chart chart, Match.Detail data, int period, boolean dark, Runnable draw) {
-    prepareChart(chart, data, period, dark, draw);
+  public void chart(Chart chart, Match.Detail data, long style, boolean dark, Runnable draw) {
+    renderChart(chart, data, style, dark, draw);
     paint(Color.WHITE, 0);
     canvas.drawBitmap(charts.get(chart).bitmap, chart.x, chart.y, p);
   }
 
   @Override
-  public void prepareChart(
-      Chart chart, Match.Detail data, int period, boolean dark, Runnable draw) {
+  public void prepareChart(Chart chart, Match.Detail data, int period, boolean dark, Runnable draw) {
+    renderChart(chart, data, period, dark, draw);
+  }
+
+  private void renderChart(Chart chart, Match.Detail data, long style, boolean dark, Runnable draw) {
     ChartImage tile = charts.get(chart);
-    if (tile == null) {
-      tile = new ChartImage(chart);
-      charts.put(chart, tile);
-    }
-    if (tile.data != data || tile.period != period || tile.dark != dark) {
+    if (tile == null) charts.put(chart, tile = new ChartImage(chart));
+    if (tile.data != data || tile.style != style || tile.dark != dark) {
       Canvas output = canvas;
       try {
         tile.bitmap.eraseColor(Color.TRANSPARENT);
@@ -269,7 +269,7 @@ final class AndroidSurface implements Surface {
         draw.run();
         tile.bitmap.prepareToDraw();
         tile.data = data;
-        tile.period = period;
+        tile.style = style;
         tile.dark = dark;
       } finally {
         canvas = output;

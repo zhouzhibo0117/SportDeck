@@ -423,6 +423,6 @@ final class MatchExtrasScenarios {
     field(canvas);
     zones(canvas);
     qualification();
-    return checks + new InterestScenarios().run(canvas);
+    return checks + new MatchReviewScenarios().run(canvas) + new InterestScenarios().run(canvas);
   }
 }

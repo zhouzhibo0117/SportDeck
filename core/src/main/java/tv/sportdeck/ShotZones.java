@@ -51,11 +51,7 @@ final class ShotZones implements MatchExtras.Page {
               depth <= 6 && lateral <= 14
                   ? 0
                   : depth <= 16 && lateral <= 30 ? 1 : depth <= 16 ? 2 : 3;
-          boolean goal =
-              p.kind.equals("Goal")
-                  || p.kind.startsWith("Goal - ")
-                  || p.kind.equals("Penalty - Scored");
-          add(new Dot(side, zone, p.x / 100, p.y / 100, goal));
+          add(new Dot(side, zone, p.x / 100, p.y / 100, EventNames.scored(p.kind)));
         }
         missing[side] = Math.max(0, detail.analysis.totalShots[side] - mapped[side]);
       }
@@ -128,40 +124,48 @@ final class ShotZones implements MatchExtras.Page {
       row.bucket = z;
       row.visual = MatchVisuals.zone(this, z, row.name);
     }
-    for (int slot = 0; slot < 2; slot++) {
-      int i = game.sideAt(slot);
-      String text =
-          u.t("有坐标 ", "Mapped ")
-              + mapped[i]
-              + u.t("   ·   无坐标 ", "   ·   Unmapped ")
-              + (mapped[i] + missing[i] == 0 && total[i] < 0 ? "—" : missing[i]);
-      if (outside[i] > 0)
-        text += u.t("   ·   图外或超远 ", "   ·   Outside chart / heaves ") + outside[i];
-      u.row(Icon.INFO, game.team(i).name(en), text, "", null).visual = coverage(i);
+    // Keep the same team columns for location coverage and the zone breakdown.
+    coverage(u, true);
+    coverage(u, false);
+  }
+
+  private void coverage(Studio u, boolean plotted) {
+    boolean split = game.nba() && !plotted;
+    String label = plotted ? u.t("图内出手", "Mapped shots") : u.t("无坐标", "Unmapped");
+    String extra = u.t("图外或超远", "Outside / heaves");
+    int[] values = plotted ? mapped : missing;
+    StringBuilder note = new StringBuilder();
+    for (int i = 0; i < 2; i++) {
+      int side = game.sideAt(i);
+      note.append(game.team(side).name(u.d.english)).append(' ');
+      if (split) note.append(label).append(' ');
+      note.append(count(side, values));
+      if (split) note.append("  ").append(extra).append(' ').append(count(side, outside));
+      if (i == 0) note.append("   ·   ");
+    }
+    Studio.Row row = u.row(Icon.INFO, split ? u.t("未入图", "Not plotted") : label, note.toString(), "", null);
+    row.visual = (p, x, y, w, h, active) -> {
+      float cy = y + h / 2;
+      coverageLine(p, x, split ? cy - 19 : cy, w, plotted ? Icon.LOCATION : Icon.INFO,
+          label, values, split ? 24 : 27);
+      if (split) coverageLine(p, x, cy + 19, w, Icon.PASS, extra, outside, 24);
+      return true;
+    };
+  }
+
+  private void coverageLine(Painter p, float x, float cy, float w, Icon icon,
+      String label, int[] values, int size) {
+    p.heading(icon, label, x + 32, cy, w - 760, size, p.muted);
+    for (int i = 0; i < 2; i++) {
+      int side = game.sideAt(i);
+      int tone = values == mapped ? p.ink : values[side] > 0 ? p.orange : p.muted;
+      p.mid(count(side, values), MatchVisuals.zoneColumn(x + w, i), cy, 252, size + 2, tone);
     }
   }
 
-  private SemanticRow coverage(int side) {
-    return (p, x, y, w, h, active) -> {
-      float cy = y + h / 2;
-      p.badge(game.team(side), x + 59, cy, 58);
-      p.teamLabel(game.team(side).name(p.en), x + 107, cy, w - 720, 28, p.ink);
-      boolean known = mapped[side] + missing[side] + outside[side] > 0 || total[side] >= 0;
-      int columns = game.nba() ? 3 : 2;
-      float step = 597f / columns;
-      for (int col = 0; col < columns; col++) {
-        float border = x + w - 609 + col * step;
-        float cx = border + step / 2;
-        p.s.line(border, y + 20, border, y + h - 20, 2, p.soft);
-        String label = col == 0 ? p.t("有坐标", "Mapped")
-            : col == 1 ? p.t("无坐标", "Unmapped") : p.t("图外或超远", "Outside / heaves");
-        int count = col == 0 ? mapped[side] : col == 1 ? missing[side] : outside[side];
-        p.mid(label, cx, cy - 18, 183, 22, p.muted);
-        p.mid(known ? Integer.toString(count) : "—", cx, cy + 17, 160, 28,
-            count == 0 ? p.muted : col == 0 ? p.ink : p.orange);
-      }
-      return true;
-    };
+  private String count(int side, int[] values) {
+    boolean known = mapped[side] + missing[side] + outside[side] > 0 || total[side] >= 0;
+    return known ? Integer.toString(values[side]) : "—";
   }
 
   public boolean preview(ExtraPainter painter, Studio.Row row) {

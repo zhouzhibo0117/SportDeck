@@ -12,7 +12,7 @@ final class DesktopSurface implements Surface {
   static int frames, labelsDrawn;
   final AndroidSurface out = new AndroidSurface(null, fonts);
   private final Picture picture = new Picture();
-  final java.util.List<String> crests = new ArrayList<>();
+  final java.util.List<Rect> crests = new ArrayList<>();
   final Set<String> labels = new HashSet<>(),
       requested = new HashSet<>(),
       unavailable = new HashSet<>();
@@ -35,6 +35,14 @@ final class DesktopSurface implements Surface {
       width = w;
       height = h;
     }
+
+    float getMinX() { return x; }
+
+    float getMinY() { return y; }
+
+    float getMaxX() { return x + width; }
+
+    float getMaxY() { return y + height; }
 
     float getCenterX() {
       return x + width / 2;
@@ -186,7 +194,7 @@ final class DesktopSurface implements Surface {
   }
 
   public boolean image(String url, float x, float y, float w, float h, ImageFit fit) {
-    if (fit.crest()) crests.add(url);
+    if (fit.crest()) crests.add(new Rect(x, y, w, h));
     if (!url.isEmpty()) requested.add(url);
     return false;
   }

@@ -378,6 +378,21 @@ final class FootballCrestScenarios {
         archive++;
       }
     }
+    Set<String> competitions = new HashSet<>();
+    for (League league : League.values()) {
+      String key = CompetitionMarks.resource(CompetitionMarks.fallback(league, false));
+      check(competitions.add(key), "unique artwork per competition " + league);
+      for (boolean dark : new boolean[] {false, true}) {
+        String url = CompetitionMarks.fallback(league, dark);
+        String resource = SeasonMarks.resource(url);
+        check(
+            LogoCache.accepts(url)
+                && keys.contains(resource)
+                && (key.equals(resource) || dark && (key + "_dark").equals(resource))
+                && CompetitionMarks.resource(url + "&unexpected=1") == null,
+            "packaged, exact competition artwork " + league + " " + dark);
+      }
+    }
     check(archive >= 63, "archived qualifying and group badges included");
     for (String opaque : new String[] {"2712", "5252", "6733", "303"}) {
       String original = team(names, opaque).logo;

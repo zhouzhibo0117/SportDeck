@@ -19,7 +19,7 @@ if TARGET not in ("tv.sportdeck.live", "tv.sportdeck.live.beta"):
     raise SystemExit("Unknown emulator target")
 PREFIX = "SPORTDECK_BETA_" if TARGET.endswith(".beta") else "SPORTDECK_"
 ENTRY = "tv.sportdeck.EmulatorSuite"
-SCENARIOS = """Viewer MatchExtras Interest NavigationVisual DataVisual Playback Viewing Companion Cutoff ArchiveHistory ArchiveBeta Navigation Home Season FootballHistory Experience Tab Center Bracket NbaPlayoff Motion
+SCENARIOS = """Viewer MatchExtras MatchReview TeamColor ReviewPolish Interest NavigationVisual DataVisual Playback Viewing Companion Cutoff ArchiveHistory ArchiveBeta Navigation Home Season FootballHistory Experience Tab Center Bracket NbaPlayoff Motion
 LiveMotion Design Video Playlist Rule DirectoryRoute Browse Calendar RankingSeason NbaTotals NbaPortrait
 HistoricalTeam FootballCrest Discover Data DataBar Award Squad ArchiveSearch StatScope Studio Directory CrestIndex Prize ProfileMetric Identity"""
 

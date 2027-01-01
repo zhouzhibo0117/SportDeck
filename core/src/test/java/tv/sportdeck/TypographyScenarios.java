@@ -59,7 +59,11 @@ final class TypographyScenarios {
     data.deck.input(Deck.Key.LEFT, data.now);
     canvas.labels.clear();
     new DeckPainter(canvas, data.deck, data.now).draw();
-    check(canvas.labels.contains("Boards / chances"), "concise rebound context");
+    check(
+        !canvas.labels.contains("Boards / chances")
+            && canvas.labels.contains("18/53")
+            && canvas.labels.contains("8/41"),
+        "Keep the raw rebound counts without repeating the definition on the card");
     canvas.textBounds.check(436, 952);
     data.deck.input(Deck.Key.OK, data.now);
     check(data.deck.menu.active() && data.deck.menu.readOnly, "open metric definitions");

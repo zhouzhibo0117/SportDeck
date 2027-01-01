@@ -19,7 +19,7 @@ final class PlayPanel extends Painter {
     for (int i = 0; i < 2; i++) {
       float x = 256 + 314 * i;
       badge(m.teamAt(i), x, 536, 150, 115);
-      mid(m.teamAt(i).scoreLabel(en), x, 633, 240, 30, GameChart.team(this, i));
+      mid(m.teamAt(i).scoreLabel(en), x, 633, 240, 30, GameChart.team(this, m, i));
     }
     mid(m.displayScore(p), 413, 722, 580, 83, ink);
     mid(m.status(en) + "     " + m.displayScore(), 413, 853, 570, 32, muted);
@@ -50,12 +50,13 @@ final class PlayPanel extends Painter {
         560,
         31,
         blue);
+    int selectedTint = GameChart.bySide(this, m, selected.side);
     float top = 615 - 40 * Math.min(3, last - begin);
     s.line(174, top, 174, top + 80 * Math.min(3, last - begin), 3, muted);
     for (int i = begin; i <= last && i < begin + 4; i++) {
       Analysis.Play entry = plays.get(i);
       float y = top + 80 * (i - begin);
-      if (i == index) s.box(203, y - 32, 475, 64, 19, blend(card, blue, .18f));
+      if (i == index) s.box(203, y - 32, 475, 64, 19, blend(card, selectedTint, .13f));
       disc(174, y, 7, muted);
       left(
           (i - first + 1) + "/" + (last - first + 1) + "   " + m.team(entry.side).scoreLabel(en),
@@ -63,10 +64,10 @@ final class PlayPanel extends Painter {
           y,
           184,
           27,
-          i == index ? blue : muted);
+          i == index ? selectedTint : muted);
       right(m.displayScore(entry), 652, y, 219, 35, i == index ? ink : muted);
     }
-    disc(174, top + 80 * (chosen - begin), 13, blue);
+    disc(174, top + 80 * (chosen - begin), 13, selectedTint);
     mid(m.status(en) + "     " + m.displayScore(), 413, 855, 570, 30, muted);
     return true;
   }
@@ -108,7 +109,7 @@ final class PlayPanel extends Painter {
       mid(Integer.toString(j + 1), 266 + (j - first) * step, 477, step - 4, 22, muted);
     for (int i = 0; i < 2; i++) {
       float y = 535 + i * 99;
-      left(m.teamAt(i).scoreLabel(en), 127, y, 103, 30, ink);
+      left(m.teamAt(i).scoreLabel(en), 127, y, 103, 30, GameChart.team(this, m, i));
       int j = 0;
       for (Analysis.Play p : kicks)
         if (p.side == i) {
@@ -118,7 +119,7 @@ final class PlayPanel extends Painter {
             float z = n == selected ? progress : 1;
             if (n > selected || z < .04f) s.border(x - 12, y - 12, 24, 24, 12, 2, muted);
             else if (p.points > 0) {
-              disc(x, y, 14 * z, GameChart.team(this, i));
+              disc(x, y, 14 * z, GameChart.team(this, m, i));
               Icon.CHECK.draw(s, x, y, 22 * z, bg);
             } else mid("×", x, y, 36, 37 * z, red);
             if (selected < kicks.size() && p == kicks.get(selected))
@@ -151,7 +152,7 @@ final class PlayPanel extends Painter {
     int max = 1;
     for (Analysis.Play play : a.plays) max = Math.max(max, Math.abs(play.away - play.home));
     float x = 143, y = 628;
-    mid(row.name, 413, 428, 531, 32, blue);
+    mid(row.name, 413, 428, 531, 32, GameChart.bySide(this, m, row.play.side));
     s.line(143, y, 683, y, 2, soft);
     for (int j = 0; j < a.plays.size(); j++) {
       Analysis.Play play = a.plays.get(j);
@@ -178,7 +179,7 @@ final class PlayPanel extends Painter {
             782,
             435,
             25,
-            GameChart.advantage(this, 0, diff));
+            GameChart.advantage(this, m, 0, diff));
       }
     }
     mid(

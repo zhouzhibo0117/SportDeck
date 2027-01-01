@@ -314,6 +314,8 @@ final class FootballCrests {
         team.score,
         team.pens,
         team.periods,
-        team.stats);
+        team.stats,
+        team.former,
+        team.alternateColor);
   }
 }

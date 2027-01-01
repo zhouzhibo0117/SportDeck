@@ -18,7 +18,7 @@ final class SceneKey {
   static String frame(Deck d, String section) {
     if (d.studio.screen != null) {
       BracketView draw = d.studio.screen.bracket;
-      return section + (draw == null ? d.studio.screen.cursor / 7 : draw.frame());
+      return section + (draw == null ? d.studio.screen.cursor / d.studio.pageSize() : draw.frame());
     }
     Directory.Entry entry = d.directory.current;
     if (entry != null) return section + entry.tab + "/" + entry.offset();

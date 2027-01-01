@@ -1,5 +1,9 @@
 # Project state
 
+## SportDeck 1.2.0-beta.2 · version code 30 · `tv.sportdeck.live.beta`
+
+This private preview addresses [11 review comments](BETA.md) on Beta 1. It shares the private app's storage and signing identity. The public package, update channel and 1.1.4 download remain unchanged. [Android TV checks](EMULATOR_QA.md) cover the shared drawing code, input paths and media fixtures. The emulator cannot verify a physical TV's video compositor, panel colour or live network quality.
+
 ## SportDeck 1.2.0-beta.1 · version code 29 · `tv.sportdeck.live.beta`
 
 This private build implements the [69-item visual review](BETA.md). It has a separate launcher, signing identity, settings and cache. It cannot request package installs or join the public update channel. The latest public release remains 1.1.4. See the [emulator checklist](EMULATOR_QA.md) for regression cases and the plan for evidence and coverage limits.

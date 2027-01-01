@@ -264,8 +264,9 @@ for (const [key,hash,recipe] of rows('beta_night.tsv')) {
   night.set(key,{hash,recipe});
 }
 for (const [key,last,hash,url] of rows('beta_crests.tsv')) {
-  if (!/^(?:nba_[a-z]{3}_\d{4}|flag_\d+|league_\d+(?:_dark)?|club_\d+(?:_dark|_\d{4})?)$/.test(key)) throw Error(key);
-  const ext = path.extname(url);
+  if (!/^(?:nba_[a-z]{3}_\d{4}|flag_\d+|league_(?:\d+|nba)(?:_dark)?|club_\d+(?:_dark|_\d{4})?)$/.test(key)) throw Error(key);
+  // ESPN combiner sources carry resizer options after the literal image path.
+  const ext = path.extname(key.startsWith('league_') ? url.split('&',1)[0] : url);
   const bytes = read(key,ext,hash);
   const base = ext === '.svg' ? new Resvg(bytes,prefs) : bytes;
   emit(key,last,'',clean(key,base,base));

@@ -178,7 +178,7 @@ final class FieldView implements MatchExtras.Page {
       String label = game.team(i).scoreLabel(p.en);
       FieldList field = detail.sides[i].field;
       String count = valid[i] ? Integer.toString(field.at.floorEntry(time).getValue().size()) : "—";
-      p.mid(label + "   ·   " + count, x, 690, 266, 29, GameChart.team(p, i));
+      p.mid(label + "   ·   " + count, x, 690, 266, 29, GameChart.bySide(p, game, i));
       if (!valid[i] || time == 0 || !field.at.containsKey(time)) {
         p.mid(!valid[i] ? p.t("名单未知", "Unavailable")
             : time == 0 ? p.t("首发", "Starters") : p.t("本分钟无变化", "No change this minute"),

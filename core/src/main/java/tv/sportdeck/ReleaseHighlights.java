@@ -2,7 +2,7 @@ package tv.sportdeck;
 
 /** The signed build and the short release notes share these exact bilingual highlights. */
 final class ReleaseHighlights {
-  static final String VERSION = "1.2.0-beta.1";
+  static final String VERSION = "1.2.0-beta.2";
 
   static AboutContent page(Deck d) {
     return new AboutContent(d.tr("本版更新", "What’s new") + "    " + d.about.version())
@@ -10,19 +10,22 @@ final class ReleaseHighlights {
             Icon.LIVE,
             d.tr("看直播", "Live TV"),
             d.tr(
-                "比分条突出队徽和比赛钟，按上键按编号选源",
-                "See both crests and the game clock. Press Up to choose a numbered feed."))
+                "比分条增添赛事标志，自动导播用进度条提示切换",
+                "See the competition badge on the score strip and follow the Auto Director progress"
+                    + " bar."))
         .add(
             Icon.CALENDAR,
             d.tr("找比赛", "Find a game"),
             d.tr(
-                "按星期查看已载场次，星标标出关注的比赛",
-                "Browse by weekday. Stars mark followed games in the loaded schedule."))
+                "日历右上角标出场次，淘汰赛双方队名与比分同排显示",
+                "Find games by count badges on the calendar. See each knockout result on one"
+                    + " line."))
         .add(
             Icon.INSIGHTS,
             d.tr("看分析", "Explore stats"),
             d.tr(
-                "对照双方数据，查看射门分布、球员表现和赛季荣誉",
-                "Compare teams, shot locations, player stats and season honours."));
+                "图表采用球队配色，分组查看出手区域和连续得分",
+                "Compare team colours across charts and review grouped shot zones and scoring"
+                    + " plays."));
   }
 }

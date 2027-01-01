@@ -246,6 +246,7 @@ final class HistoricalTeams {
         t.pens,
         t.periods,
         t.stats,
-        old);
+        old,
+        old ? 0 : t.alternateColor);
   }
 }

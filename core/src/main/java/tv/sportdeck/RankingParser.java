@@ -90,7 +90,9 @@ final class RankingParser {
             -1,
             -1,
             Collections.emptyList(),
-            Collections.emptyMap());
+            Collections.emptyMap(),
+            false,
+            color(t.optString("alternateColor")));
     if (league.basketball()) return HistoricalTeams.season(record, year);
     return league.nationalTeams()
         ? FootballCrests.national(record, year)

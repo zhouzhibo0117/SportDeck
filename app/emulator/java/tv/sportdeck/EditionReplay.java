@@ -369,8 +369,10 @@ final class EditionReplay {
           throw new AssertionError("Venue texture " + name + " " + min + "–" + max);
       }
       if (name.endsWith("-possession")) {
-        Painter p = new DeckPainter(surface, d, at);
-        if (bitmap.getPixel(167, 854) != p.orange || bitmap.getPixel(655, 854) != p.blue)
+        Match game = d.studio.screen.game;
+        TeamColors expected = new TeamColors(game.home, game.away, d.dark());
+        int home = bitmap.getPixel(167, 854), away = bitmap.getPixel(655, 854);
+        if (home == away || home != expected.left || away != expected.right)
           throw new AssertionError("Possession order " + name);
       }
       files.save(bitmap, name);

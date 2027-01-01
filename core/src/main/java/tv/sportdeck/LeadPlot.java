@@ -36,7 +36,7 @@ final class LeadPlot extends Painter {
     for (int side = 0; side < 2; side++) {
       Match.Team team = game.teamAt(side);
       String name = team.scoreLabel(en).isEmpty() ? CardNames.nba(team, en) : team.scoreLabel(en);
-      mid(name, 144, side == 0 ? 623 : 745, 62, 21, GameChart.team(this, side));
+      mid(name, 144, side == 0 ? 623 : 745, 62, 21, GameChart.team(this, game, side));
     }
     for (int i = 1; i <= end; i++) {
       float x = 180 + 717f * GameClock.end(i) / duration;
@@ -46,7 +46,8 @@ final class LeadPlot extends Painter {
       if (x - start > 45 || i == d.leadPeriod)
         mid(label(i), (start + x) / 2, 838, 72, 21, i == d.leadPeriod ? blue : muted);
     }
-    s.chart(Chart.LEAD, detail, end, dark, () -> drawLine(detail, max, duration));
+    s.chart(Chart.LEAD, detail, game.chartColors(dark).lineKey(end), dark,
+        () -> drawLine(game, detail, max, duration));
     if (d.leadPeriod > 0 && d.leadPeriod <= end) {
       Analysis.Play selected = null;
       for (Analysis.Play play : detail.analysis.plays)
@@ -72,22 +73,22 @@ final class LeadPlot extends Painter {
           903,
           356,
           24,
-          GameChart.team(this, 0));
+          GameChart.team(this, game, 0));
       right(
           game.teamAt(1).scoreLabel(en) + t(" 最大领先 ", " max lead ") + (-low),
           897,
           903,
           356,
           24,
-          GameChart.team(this, 1));
+          GameChart.team(this, game, 1));
     }
   }
 
-  private void drawLine(Match.Detail detail, float max, float duration) {
+  private void drawLine(Match game, Match.Detail detail, float max, float duration) {
     float prev = 180, baseline = 686;
     for (int[] p : detail.lead) {
       float x = 180 + 717 * Math.min(1, p[0] / duration), y = 686 + 115 * p[1] / max;
-      GameChart.step(this, prev, baseline, x, y, 686, 4);
+      GameChart.step(this, game, prev, baseline, x, y, 686, 4);
       prev = x;
       baseline = y;
     }

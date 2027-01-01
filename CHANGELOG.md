@@ -1,5 +1,15 @@
 # Release history
 
+## 1.2.0-beta.2
+
+Private preview · version code 30 · [Review changes](docs/BETA.md)
+
+- The live score strip includes competition marks for all 29 competitions. Automatic switching uses its progress bar, and calendar counts have their own corner badges.
+- Active requests have a loading indicator that respects reduced motion. Empty lists and failed requests stay still.
+- Two-team charts use team colours with contrast adjustments. Shot charts group column headers, shot results use distinct symbols and colours, and scoring lists repeat identity only at group boundaries.
+- Metric explanations fade from the bottom right. Press OK to reopen the full definitions.
+- Qualification projections show five fixtures per page. Knockout results put both teams and the score on one line.
+
 ## 1.2.0-beta.1
 
 Private preview · version code 29 · [Implementation and verification](docs/BETA.md)

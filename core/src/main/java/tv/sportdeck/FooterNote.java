@@ -56,9 +56,15 @@ final class FooterNote {
   }
 
   void draw(Surface s, int opacity) {
+    draw(s, opacity, 0);
+  }
+
+  private void draw(Surface s, int opacity, long phase) {
     if (opacity <= 0) return;
     int color = Painter.alpha(tint, opacity);
-    icon.draw(s, RIGHT - width + ICON / 2f, Y, ICON, color);
+    if (icon == Icon.LOADING)
+      LivePulse.loading(s, RIGHT - width + ICON / 2f, Y, ICON, color, phase);
+    else icon.draw(s, RIGHT - width + ICON / 2f, Y, ICON, color);
     s.label(text, RIGHT, Y, size, false, Surface.RIGHT, color);
   }
 
@@ -90,8 +96,16 @@ final class FooterNote {
           && now - start < HOLD_MS + FADE_MS;
     }
 
+    boolean loading() {
+      return current != null && current.icon == Icon.LOADING;
+    }
+
     void draw(Surface s, int opacity) {
-      if (current != null) current.draw(s, opacity);
+      draw(s, opacity, 0);
+    }
+
+    void draw(Surface s, int opacity, long phase) {
+      if (current != null) current.draw(s, opacity, phase);
     }
   }
 }

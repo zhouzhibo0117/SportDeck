@@ -57,12 +57,15 @@ final class BracketView {
     List<Match> games = savedMode == GAMES && fixtures != null ? fixtures : s.data.games;
     for (Match m : games) {
       if (laterRound(m)) continue;
+      Row row;
       if (scoreOnly(m)) {
         Match safe = ViewerPlayback.visible(d, m);
-        ui.row(Icon.CUP, ui.pair(safe), date(safe, d.english, false), safe.displayScore(), null)
-                .game =
-            safe;
-      } else ui.game(m);
+        row = ui.row(Icon.CUP, ui.pair(safe), date(safe, d.english, false), safe.displayScore(), null);
+        row.game = safe;
+      } else row = ui.game(m);
+      // Bind the presentation copy only. Never pass a visible row its concealed series.
+      row.visual = KnockoutVisuals.result(row.game, null, date(row.game, d.english, true),
+          "", row.value, row.select != null);
     }
     return true;
   }
@@ -226,8 +229,10 @@ final class BracketView {
                       game.scored() ? game.displayScore() : Dates.format(game.start, "HH:mm"),
                       only ? null : () -> d.visit(game));
           row.game = game;
-          row.visual = KnockoutVisuals.result(game, graph.byGame.get(game.key), date, round,
-              row.value, !only);
+          Bracket.Tie tie = graph.byGame.get(game.key);
+          row.spokenNote = KnockoutVisuals.stage(game, round, english) + "   ·   " + date
+              + "   ·   " + KnockoutVisuals.extra(game, tie, english);
+          row.visual = KnockoutVisuals.result(game, tie, date, round, row.value, !only);
         }
       }
       if (ui.rows.size() == 2 && mode != GAMES && !incomplete())

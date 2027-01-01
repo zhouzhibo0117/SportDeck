@@ -443,7 +443,8 @@ final class MatchReports {
               + "  ·  "
               + (p.points == 0 ? t("比分调整", "Correction") : "+" + p.points),
           m.displayScore(p));
-      MatchVisuals.score(ui.rows.get(ui.rows.size() - 1), m, p, clock, false);
+      Analysis.Play prior = i + 1 < a.plays.size() ? a.plays.get(i + 1) : null;
+      MatchVisuals.score(ui, m, p, prior, clock, false);
     }
   }
 

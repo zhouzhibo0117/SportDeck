@@ -56,11 +56,15 @@ final class NavigationVisualScenarios {
       u.input(BACK, t.now);
       check(u.screen.text.equals("fixture-missing-item"), "retain original search after example");
       u.results("NBA");
+      check(u.screen.waiting() && u.rows.get(0).icon == Icon.LOADING,
+          "show an active lookup even with local matches");
+      paint(d, t.now);
       u.screen.error = true;
       u.rebuild();
       paint(d, t.now);
       check(
-          u.rows.get(1).icon == Icon.SYNC && u.rows.get(1).select != null,
+          !u.screen.waiting() && u.rows.get(0).icon == Icon.SEARCH
+              && u.rows.get(1).icon == Icon.SYNC && u.rows.get(1).select != null,
           "retry is next to search even when results span pages");
       u.close();
       Match game = t.boards.match("nba:401910132");

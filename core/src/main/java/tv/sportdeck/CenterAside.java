@@ -41,6 +41,7 @@ final class CenterAside extends Painter {
         && (ui.personal.searchCounts[screen.option] == 0
             || row.icon == Icon.SEARCH
             || row.icon == Icon.SYNC
+            || row.icon == Icon.LOADING
             || row.icon == Icon.INFO)) {
       if (ui.personal.searchCounts[screen.option] == 0) FindPanels.empty(this, screen);
       else summary(true);
@@ -135,10 +136,10 @@ final class CenterAside extends Painter {
                 : t("按确定添加关注", "Press OK to find more")
             : screen.error && screen.cursor == 1
                 ? t("按确定重试", "Press OK to retry")
-                : screen.query != null && screen.data == null && !screen.error
+                : screen.waiting()
                     ? t("正在查询网络", "Searching online")
                     : t("按确定修改搜索词", "Press OK to edit your search");
-    mid(hint, 413, 860, 561, 26, muted);
+    statusCenter(search && screen.waiting(), hint, 413, 860, 561, 26, muted);
   }
 
   private void examples(Row row) {
@@ -326,12 +327,12 @@ final class CenterAside extends Painter {
         && second >= 0
         && second <= 100
         && Math.abs(first + second - 100) < .11f)) return false;
-    left(a, 136, 801, 135, 29, GameChart.team(this, 0));
+    left(a, 136, 801, 135, 29, GameChart.team(this, game, 0));
     mid(t("控球率", "Possession"), 413, 801, 240, 25, ink);
-    right(b, 690, 801, 135, 29, GameChart.team(this, 1));
+    right(b, 690, 801, 135, 29, GameChart.team(this, game, 1));
     float split = 554 * first / (first + second);
-    if (split > 2) s.box(136, 847, split - 2, 15, 7, GameChart.team(this, 0));
-    if (split < 552) s.box(138 + split, 847, 552 - split, 15, 7, GameChart.team(this, 1));
+    if (split > 2) s.box(136, 847, split - 2, 15, 7, GameChart.team(this, game, 0));
+    if (split < 552) s.box(138 + split, 847, 552 - split, 15, 7, GameChart.team(this, game, 1));
     return true;
   }
 
@@ -363,7 +364,7 @@ final class CenterAside extends Painter {
         boolean leader =
             Integer.parseInt(points) > Integer.parseInt(m.teamAt(1 - side).periods.get(i));
         int y = 828 + 45 * side;
-        int tint = GameChart.team(this, side);
+        int tint = GameChart.team(this, m, side);
         if (i == 0) left(team.scoreLabel(en), 136, y, 91, 24, tint);
         if (leader) s.box(x - step * .4f, y - 19, step * .8f, 38, 11, alpha(tint, 38));
         mid(points, x, y, step - 8, 26, leader ? tint : ink);

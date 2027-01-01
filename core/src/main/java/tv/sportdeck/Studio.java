@@ -50,8 +50,7 @@ final class Studio {
     boolean fromTab;
     Subject subject;
     League league;
-    int cursor, option, year;
-    int matches = -1, interval = -1;
+    int cursor, option, year, matches = -1, interval = -1;
     Match.State opening;
     String text = "";
     GamePeriod window;
@@ -61,9 +60,9 @@ final class Studio {
     long due, refresh;
     boolean error;
 
-    Screen(View view) {
-      this.view = view;
-    }
+    Screen(View view) { this.view = view; }
+
+    boolean waiting() { return query != null && data == null && !error; }
   }
   static final class Row {
     final Icon icon;
@@ -153,6 +152,10 @@ final class Studio {
     return screen == null || screen.cursor >= rows.size() ? null : rows.get(screen.cursor);
   }
 
+  int pageSize() {
+    return screen.view == View.RACE && screen.league != null && !screen.league.basketball() ? 5 : 7;
+  }
+
   void open(View view) {
     Screen s = new Screen(view);
     s.parent = screen;
@@ -240,7 +243,7 @@ final class Studio {
     rebuild();
   }
 
-  void game(Match source) {
+  Row game(Match source) {
     Match m = ViewerPlayback.visible(d, source);
     Row r =
         row(
@@ -254,6 +257,7 @@ final class Studio {
             m.original != null ? "–" : m.scored() ? m.displayScore() : t("赛前", "Upcoming"),
             () -> d.visit(m));
     r.game = m;
+    return r;
   }
 
   void entity(Subject s) {
@@ -337,13 +341,12 @@ final class Studio {
     }
     if (dx != 0 && screen.extra != null && screen.extra.move(this, screen, dx)) return;
     if (dx != 0 && reports.change(screen, dx)) return;
-    // Left/right pages only when a page exists in that direction. Keep focus on a
-    // single-page list and preserve the selected row at either boundary.
-    if (dx != 0 && (dx < 0 ? screen.cursor < 7 : screen.cursor / 7 * 7 + 7 >= rows.size())) return;
+    int size = pageSize();
+    if (dx != 0 && (dx < 0 ? screen.cursor < size : (screen.cursor / size + 1) * size >= rows.size())) return;
     int delta =
         key == DOWN
             ? 1
-            : key == UP ? -1 : key == NEXT || dx == 1 ? 7 : key == PREV || dx == -1 ? -7 : 0;
+            : key == UP ? -1 : key == NEXT || dx == 1 ? size : key == PREV || dx == -1 ? -size : 0;
     if (delta != 0) {
       personal.readVisible();
       screen.cursor = Math.max(0, Math.min(rows.size() - 1, screen.cursor + delta));
@@ -457,7 +460,7 @@ final class Studio {
             s.due = 0;
             rebuild();
           });
-    else if (s.query != null && s.data == null) info(Icon.SYNC, t("正在读取", "Loading"), "ESPN", "");
+    else if (s.waiting()) info(Icon.LOADING, t("正在读取", "Loading"), "ESPN", "");
     if (rows.isEmpty() && !replaying())
       info(Icon.INFO, t("暂无记录", "No records"), t("返回选择其他内容", "Go back to choose another view"), "");
     if (s.view == View.SEARCH && s.error && s.query != null && rows.size() > 2) rows.add(1, rows.remove(rows.size() - 1));

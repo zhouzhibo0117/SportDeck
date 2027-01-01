@@ -38,7 +38,7 @@ final class BrowsePainter extends Painter {
                   : d.data.emptyAction()
                       ? d.data.guide.next()
                       : t("可切换赛季、赛事或榜单", "Try another season, competition or category");
-      empty(b.pending > 0 ? Icon.SYNC : b.failed > 0 ? Icon.WARNING : Icon.TABLE,
+      empty(b.pending > 0 ? Icon.LOADING : b.failed > 0 ? Icon.WARNING : Icon.TABLE,
           title, sub, 1166, 566, 1220);
     }
     if (d.data.view == HUB && d.data.cursor >= 0) {
@@ -76,7 +76,7 @@ final class BrowsePainter extends Painter {
         b.failed > 0
             ? Icon.WARNING
             : loading
-                ? Icon.SYNC
+                ? Icon.LOADING
                 : b.metric() == Rankings.Metric.TABLE ? Icon.TABLE : Icon.forMetric(b.metric());
     String note =
         b.failed > 0

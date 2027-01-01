@@ -100,18 +100,22 @@ final class DatePicker {
           (p, x, y, w, h, active) -> {
             float cy = y + h / 2;
             int count = counts[day];
-            p.mid(
-                String.valueOf(day),
-                x + (count == 0 ? w / 2 : 37),
-                cy,
-                54,
-                31,
-                active ? p.blue : p.ink);
+            // The date anchor never moves with a count, star, focus or text-size setting.
+            p.mid(String.valueOf(day), x + w / 2, cy, 48, 31, active ? p.blue : p.ink);
             if (count > 0) {
-              int hue = marks[day] == 2 ? p.orange : p.blue;
-              p.s.box(x + w - 62, cy - 19, 55, 38, 13, Painter.blend(p.card, hue, .13f));
-              p.mid(String.valueOf(count), x + w - 35, cy, 49, 22, hue);
-              if (marks[day] == 2) Icon.STARRED.draw(p.s, x + 14, y + 14, 19, p.orange);
+              boolean favorite = marks[day] == 2;
+              int hue = favorite ? p.orange : p.blue;
+              float badge = count < 10 ? 28 : count < 100 ? 34 : 40;
+              float right = x + w - 4, top = y + 3;
+              p.s.box(right - badge, top, badge, 28, 14, hue);
+              p.mid(
+                  count > 99 ? "99+" : Integer.toString(count),
+                  right - badge / 2,
+                  top + 14,
+                  badge - 4,
+                  count > 99 ? 16 : 19,
+                  p.bg);
+              if (favorite) Icon.STARRED.draw(p.s, x + 19, y + 18, 21, p.orange);
             }
             return true;
           };

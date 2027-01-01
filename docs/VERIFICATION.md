@@ -1,5 +1,17 @@
 # Release verification
 
+## 1.2.0 Beta 2
+
+The private [11-item revision](BETA.md) uses version code 30. The signed APK is 65,741,642 bytes with SHA-256 `66b47174b49bd56b046466006adc6e9e211fd116acc41bb4d3ccae9c4d1a9553`. All four 1920 × 1080 Android TV emulators read back that digest. The desktop build and the installed build matched in every uncompressed ZIP entry. Only the installed build supplied the after images. Public packages were unchanged.
+
+- The desktop harness passed 88,373 checks. The [identity replay](IDENTITY_QA.md) matched nine Beta 1 files across 152,296 references, 45 width profiles and 418,273 layout checks. Some long labels still use an ellipsis. This replay does not establish every historical colour or translation.
+- The emulator covered all 29 competitions, 640 season choices including Latest, 2,420 season and metric combinations, 12,544 directional inputs, 1,076 virtual clicks and 1,484 title-to-profile round trips. The 2,331 archived queries returned 119,288 rows with the same 230 empty and six unavailable results. The draw replay covered the NBA, 4,678 Champions League matches and Copa América. The 89 online queries covered 621 pages. The 2027 Asian Cup and 2028 European qualifiers each returned empty goals and assists tables.
+- All 53 standard remote paths passed with 1,945 key events across three groups. An interrupted controller left four unfinished reports. The repeated segments passed after each previous input driver had stopped. The app's network access and the emulator animation setting were restored.
+- Each motion mode passed three rapid tab runs with zero missed callback reports. In normal, reduced and system-disabled order, median run p95 dispatch took 2.537, 2.002 and 2.262 ms. Median run p95 frame times were 30.629, 19.471 and 19.127 ms. Respectively, 218 of 224, 176 of 183 and 182 of 185 frames exceeded 16.67 ms. Shared emulator load varied. These functional results show frame-time variation. Physical TV frame rates remain unmeasured.
+- The four language and theme pairs passed player panels, feed changes, delay and score-strip checks. A silent local clip covered 18 native playback key events. The 225 Android render samples and 32 player images include the 36 comparisons in the private review. B08 uses 16 sampled phases. C15 uses the production note timeline at 0, 1,125 and 1,251 ms.
+- A trial package lacked the optional trophy pack. The final package preserved the prior resources and added 34 competition files. Offline checks covered 70 award images in both themes and sizes, 3,374 NBA season/theme aliases, Hornets transparency, eight cold profile views, 30 offline classics and 12,948 crest loads from 3,237 distinct references without a network request. The 602 records lacking an image reference remain outside that load count.
+- This run excluded physical TV playback, live-provider reliability, audio sync and audible TalkBack. No public release or update was published.
+
 ## 1.2.0 Beta 1
 
 This private Android TV build implements [69 review items](BETA.md). The 64,407,383-byte signed APK has SHA-256 `8e83e4185c3b5a864a2e45af956e97442ba1a428fc20412cc85834aad7b18e82`. Four dedicated TV emulators read back that digest from the installed Beta. The stable package on the primary AVD retained its original digest.

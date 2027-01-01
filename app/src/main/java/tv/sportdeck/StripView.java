@@ -4,7 +4,10 @@ import android.app.Activity;
 import android.graphics.Canvas;
 import android.view.View;
 
-/** Lazily loads just the two visible teams, using the same pipeline as the companion panel. */
+/**
+ * Lazily loads the competition and two visible teams, using the same pipeline as the companion
+ * panel.
+ */
 final class StripView extends View {
   private Pictures images;
   private AndroidSurface surface;

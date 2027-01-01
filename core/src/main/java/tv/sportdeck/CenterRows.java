@@ -3,7 +3,7 @@ package tv.sportdeck;
 import static tv.sportdeck.Studio.*;
 import static tv.sportdeck.Surface.*;
 
-/** Binds only the seven visible records. Competition trophies belong to the large preview. */
+/** Binds only the visible records. Drawing and accessibility use the same row bounds. */
 final class CenterRows extends Painter {
   private final Studio ui;
   private final Screen screen;
@@ -59,20 +59,35 @@ final class CenterRows extends Painter {
     return ui.caption;
   }
 
-  void draw(int begin, boolean filtered) {
-    for (int i = begin; i < Math.min(ui.rows.size(), begin + 7); i++) {
+  static boolean hasHeader(Studio ui) {
+    return ui.screen.view == View.NBA && ui.screen.matches >= 0
+        || ui.screen.extra instanceof ShotZones && !ui.rows.isEmpty() && ui.rows.get(0).bucket >= 0;
+  }
+
+  static int height(int pageSize) {
+    return pageSize == 5 ? 145 : 99;
+  }
+
+  static int top(int pageSize, int slot, boolean header) {
+    return header ? 224 + slot * 105 : 145 + slot * (height(pageSize) + 17);
+  }
+
+  void draw(int begin, boolean header) {
+    int count = ui.pageSize(), height = height(count);
+    for (int i = begin; i < Math.min(ui.rows.size(), begin + count); i++) {
       Row row = ui.rows.get(i);
-      float x = 784, y = filtered ? 224 + (i - begin) * 105 : 145 + (i - begin) * 116, w = 1046;
+      float x = 784, y = top(count, i - begin, header), w = 1046;
       boolean active = i == screen.cursor;
       int accent = tone(row);
       if (active) {
-        control(x, y, w, 99, 26, false);
-        if (d.glass()) s.box(x, y, w, 99, 26, alpha(accent, dark ? 28 : 15));
-        ring(x, y, w, 99, 26);
+        control(x, y, w, height, 26, false);
+        if (d.glass()) s.box(x, y, w, height, 26, alpha(accent, dark ? 28 : 15));
+        ring(x, y, w, height, 26);
       } else {
-        s.box(x, y, w, 99, 26, card);
+        s.box(x, y, w, height, 26, card);
       }
-      if (row.visual != null && row.visual.draw(this, x, y, w, 99, active)) continue;
+      if (row.visual != null && row.visual.draw(this, x, y, w, height, active)) continue;
+      y += (height - 99) / 2f;
       int inset = mark(row, i, x, y + 50, active, accent);
       float valueW = row.value.isEmpty() ? 0 : Math.min(294, s.measure(row.value, 31, true) + 10);
       float textW = w - inset - (valueW == 0 ? 65 : valueW + 61);
@@ -81,8 +96,9 @@ final class CenterRows extends Painter {
         ProfileLabels.draw(this, row.metrics, x + inset + textW - width, width, y + 13, 74, true);
         textW -= width + 15;
       }
-      left(row.name, x + inset, y + (row.note.isEmpty() ? 50 : 34), textW, 32, ink);
-      if (!row.note.isEmpty()) text(row.note, x + inset, y + 71, textW, 24, false, LEFT, muted);
+      left(row.name, x + inset, y + (row.note.isEmpty() ? 50 : height > 99 ? 27 : 34), textW, 32, ink);
+      if (!row.note.isEmpty())
+        text(row.note, x + inset, y + (height > 99 ? 73 : 71), textW, 24, false, LEFT, muted);
       if (valueW > 0) right(row.value, x + w - 34, y + 50, valueW, 31, ink);
       else if (row.select != null)
         Icon.RIGHT.draw(s, x + w - 37, y + 50, 27, active ? blue : muted);
@@ -90,6 +106,13 @@ final class CenterRows extends Painter {
   }
 
   private int tone(Row row) {
+    if (row.attempt != null) return EventNames.tint(this, row.attempt.kind);
+    if (row.visual instanceof MatchVisuals.ScoreRow) {
+      MatchVisuals.ScoreRow score = (MatchVisuals.ScoreRow) row.visual;
+      return GameChart.bySide(this, score.game, score.play.side);
+    }
+    if (screen.view == View.NBA && screen.game != null && row.play != null && row.play.points > 0)
+      return GameChart.bySide(this, screen.game, row.play.side);
     switch (row.icon) {
       case PULSE:
       case LIVE:
@@ -127,7 +150,8 @@ final class CenterRows extends Painter {
       else competition(who.league, cx, cy, 63);
     } else {
       disc(cx, cy, 32, alpha(accent, active ? 41 : 24));
-      if (active) s.movable(row.icon, cx, cy, 39, accent);
+      if (row.icon == Icon.LOADING) loadingGlyph(cx, cy, 39, accent);
+      else if (active) s.movable(row.icon, cx, cy, 39, accent);
       else row.icon.draw(s, cx, cy, 37, accent);
     }
     return 100;

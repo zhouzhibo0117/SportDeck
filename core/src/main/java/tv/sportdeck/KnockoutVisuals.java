@@ -26,22 +26,41 @@ final class KnockoutVisuals {
   static SemanticRow result(Match game, Bracket.Tie tie, String date, String round,
       String score, boolean open) {
     return (p, x, y, w, h, active) -> {
-      float cy = y + h / 2;
+      // Keep both names, crests and the single-game score on the same reading line.
+      // Reserve the full upper strip for dates, round/leg and secondary results.
+      float meta = y + 24, cy = y + h - 34, center = x + w / 2 - 16;
       String label = stage(game, round, p.en);
-      String detail = extra(game, tie, p.en);
-      p.left(date, x + 28, label.isEmpty() ? cy : cy - 16, 268, 24, p.muted);
-      if (!label.isEmpty()) p.left(label, x + 28, cy + 18, 268, 23, p.blue);
-      for (int i = 0; i < 2; i++) {
-        float yTeam = cy + (i == 0 ? -21 : 21);
-        Match.Team club = game.teamAt(i);
-        p.badge(club, x + 328, yTeam, 38);
-        p.left(club.name(p.en), x + 361, yTeam, w - 707, 26, p.ink);
-      }
-      p.mid(score, x + w - 194, cy - 16, 257, 32, p.ink);
-      p.mid(detail, x + w - 194, cy + 19, 285, 22, p.muted);
-      if (open) Icon.RIGHT.draw(p.s, x + w - 30, cy, 25, active ? p.blue : p.muted);
+      String detail = game.original != null ? game.status(p.en) : extra(game, tie, p.en);
+      float dateWidth = Math.max(124, Math.min(250, p.s.measure(date, ViewerType.size(p.d, 22), true) + 4));
+      p.left(date, x + 29, meta, dateWidth, 22, p.muted);
+      p.left(label, x + 55 + dateWidth, meta, w - 534 - dateWidth, 22, p.blue);
+      p.right(detail, x + w - 59, meta, 400, 22, p.muted);
+      fixture(p, game, center, cy, w / 2 - 191, score);
+      if (open) Icon.RIGHT.draw(p.s, x + w - 30, y + h / 2, 25, active ? p.blue : p.muted);
       return true;
     };
+  }
+
+  private static void fixture(Painter p, Match game, float cx, float y, float width, String score) {
+    Match.Team left = game.teamAt(0), right = game.teamAt(1);
+    String a = left.name(p.en), b = right.name(p.en);
+    // Keep the original pair unless a long name would force small or wrapped text.
+    if (Math.max(p.s.measure(a, 23, true), p.s.measure(b, 23, true)) > width) {
+      String first = CardNames.compact(left, game.nba(), p.en);
+      String second = CardNames.compact(right, game.nba(), p.en);
+      if (!Subject.fold(first).equals(Subject.fold(second))) {
+        a = first;
+        b = second;
+      }
+    }
+    float size = ViewerType.size(p.d, 28);
+    float widest = Math.max(p.s.measure(a, size, true), p.s.measure(b, size, true));
+    if (widest > width) size = Math.max(20, size * width / widest * .99f);
+    TextFit.fixed(p.s, a, cx - 143, y, width, size, Surface.RIGHT, p.ink);
+    p.badge(left, cx - 105, y, 46);
+    p.mid(score, cx, y, 143, 32, p.ink);
+    p.badge(right, cx + 105, y, 46);
+    TextFit.fixed(p.s, b, cx + 143, y, width, size, Surface.LEFT, p.ink);
   }
 
   static String format(Bracket.Tie tie, boolean en) {

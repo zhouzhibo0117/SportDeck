@@ -225,6 +225,10 @@ final class SquadBook {
     return t("正在加载", "Loading…");
   }
 
+  boolean waitingForRows() {
+    return applied.isEmpty() && busy();
+  }
+
   String empty() {
     if (!applied.isEmpty())
       return t("已载入名单中无匹配 · 确认撤销上次筛选", "No matches in loaded squads · OK to undo last filter");

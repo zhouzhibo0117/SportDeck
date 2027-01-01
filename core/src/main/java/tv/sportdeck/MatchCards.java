@@ -113,7 +113,7 @@ final class MatchCards extends Painter {
       caption(
           d.video.verified(m, now)
               ? Icon.WATCH
-              : d.video.checking(m, now) ? Icon.SYNC : statusIcon(m),
+              : d.video.checking(m, now) ? Icon.LOADING : statusIcon(m),
           label,
           x + w - pad,
           top,
@@ -208,7 +208,7 @@ final class MatchCards extends Painter {
       return;
     }
     Match adjacent = d.page == SCHEDULE ? d.timeline.nearby() : null;
-    empty(waiting ? Icon.SYNC : failed ? Icon.WARNING : Icon.CALENDAR,
+    empty(waiting ? Icon.LOADING : failed ? Icon.WARNING : Icon.CALENDAR,
         waiting
             ? t("正在读取赛程", "Loading games")
             : failed ? t("更新失败", "Update failed") : t("暂无比赛", "No games available"),
@@ -246,19 +246,17 @@ final class MatchCards extends Painter {
     }
     if (list.isEmpty() && d.page == FOLLOWING) {
       boolean known = !d.library.following.isEmpty();
-      empty(Icon.STARRED,
-          known
-              ? d.library.following.values().iterator().next().name(en)
-                  + "   ·   "
-                  + d.library.following.size()
-                  + t(" 项关注", " followed")
-              : t("暂无关注比赛", "No games from followed teams"),
-          known
-              ? nextFollow()
-              : t("在比赛详情页点亮星标，或在上方管理关注", "Star a game in details or manage your follows above."),
-          960,
-          510,
-          1400);
+      String next = known ? nextFollow() : "";
+      boolean pending = next == null && d.boards.pending();
+      String names = known ? d.library.following.values().iterator().next().name(en)
+          + "   ·   " + d.library.following.size() + t(" 项关注", " followed")
+          : t("暂无关注比赛", "No games from followed teams");
+      String sub = !known
+          ? t("在比赛详情页点亮星标，或在上方管理关注", "Star a game in details or manage your follows above.")
+          : next == null ? t("暂无赛程", "No scheduled games") : next;
+      empty(pending ? Icon.LOADING : Icon.STARRED,
+          pending ? t("正在更新赛程", "Schedule updating") : names,
+          pending ? names : sub, 960, 510, 1400);
       pill(
           FOLLOW_X + FOLLOW_W / 2,
           FOLLOW_Y + FOLLOW_H / 2,
@@ -333,7 +331,7 @@ final class MatchCards extends Painter {
     panelBox(x, y, w, 671, 34);
     if (active) s.box(x + 2, y + 2, w - 4, 667, 32, alpha(blue, 22));
     for (int i = 0; i < 2; i++)
-      s.box(x + 11, y + 182 + i * 217, 6, 120, 3, blend(card, game.teamAt(i).color, .78f));
+      s.box(x + 11, y + 182 + i * 217, 6, 120, 3, GameChart.team(this, game, i));
     if (active) ring(x, y, w, 671, 34);
     league(game, x + 65, y + 64, 55);
     boolean finish = GameClock.late(game) && !d.boards.stale(game, now);
@@ -456,7 +454,7 @@ final class MatchCards extends Painter {
               ? Icon.CALENDAR
               : d.video.verified(m, now)
                   ? Icon.WATCH
-                  : d.video.checking(m, now) ? Icon.SYNC : statusIcon(m),
+                  : d.video.checking(m, now) ? Icon.LOADING : statusIcon(m),
           after != null ? t("改期至 · 确认跳转", "Moved · OK") : phaseLabel(m),
           1220,
           y + 75,
@@ -493,7 +491,7 @@ final class MatchCards extends Painter {
     for (Match m : d.boards.games())
       if (m.start > now && d.library.match(m) && (next == null || next.start > m.start)) next = m;
     return next == null
-        ? d.boards.pending() ? t("正在更新赛程", "Schedule updating") : t("暂无赛程", "No scheduled games")
+        ? null
         : Dates.kickoff(next.start, now, en) + "    "
             + next.teamAt(0).name(en) + " – " + next.teamAt(1).name(en);
   }

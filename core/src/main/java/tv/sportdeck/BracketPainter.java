@@ -46,7 +46,8 @@ final class BracketPainter extends Painter {
           loading
               ? t("正在读取对阵", "Loading bracket")
               : v.incomplete() ? t("赛果未完整载入", "Results unavailable") : v.emptyTitle();
-      empty(title, loading ? v.season() : "", 960, 535, 1320);
+      Icon mark = loading ? Icon.LOADING : v.incomplete() ? Icon.WARNING : Icon.INFO;
+      empty(mark, title, loading ? v.season() : "", 960, 535, 1320);
       if (!loading) {
         boolean hot = v.header < 0;
         control(774, 610, 372, 72, 36, false);

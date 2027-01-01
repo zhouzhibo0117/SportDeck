@@ -21,7 +21,7 @@ final class MatchVisuals {
     for (int i = 0; i < 2; i++) {
       float x = 258 + i * 310;
       Match.Team t = m.teamAt(i);
-      int color = GameChart.team(p, i);
+      int color = GameChart.team(p, m, i);
       p.badge(t, x, y, 137, 106);
       p.teamLabel(t.name(p.en), x, y + 88, 270, 26, Surface.CENTER,
           highlighted == m.sideAt(i) ? color : p.ink);
@@ -43,7 +43,7 @@ final class MatchVisuals {
         for (int i = 0; i < 2; i++) {
           int wins = m.sideAt(i) == 0 ? m.context.home : m.context.away;
           float step = 216f / q.seriesTarget;
-          int tone = GameChart.team(p, i);
+          int tone = GameChart.team(p, m, i);
           for (int j = 0; j < q.seriesTarget; j++)
             p.s.box(150 + i * 310 + j * step, 715, step - 7, 13, 6,
                 j < wins ? tone : Painter.alpha(tone, 44));
@@ -91,6 +91,21 @@ final class MatchVisuals {
     };
   }
 
+  static float zoneColumn(float right, int slot) {
+    return right - 536 + slot * 344;
+  }
+
+  static void zoneHeader(Painter p, Match game) {
+    p.s.box(784, 137, 1046, 69, 22, Painter.blend(p.card, p.blue, .09f));
+    p.heading(Icon.TARGET, p.t("区域", "Zone"), 816, 172, 255, 26, p.muted);
+    for (int i = 0; i < 2; i++) {
+      Match.Team team = game.teamAt(i);
+      float cx = zoneColumn(1830, i);
+      p.badge(team, cx - 120, 172, 54);
+      p.teamLabel(team.name(p.en), cx - 76, 172, 233, 26, p.ink);
+    }
+  }
+
   static SemanticRow zone(ShotZones zones, int zone, String name) {
     Match m = zones.game;
     String[] percentages = new String[2];
@@ -104,16 +119,15 @@ final class MatchVisuals {
       for (int i = 0; i < 2; i++) {
         int side = m.sideAt(i);
         int total = zones.shots[side][zone], made = zones.made[side][zone];
-        float start = x + w - 708 + i * 344;
-        p.badge(m.team(side), start + 35, y + h / 2, 52);
+        float cx = zoneColumn(x + w, i);
         if (total == 0) {
-          p.mid(zones.stat(side, zone, p.en), start + 192, y + h / 2, 213, 25, p.muted);
+          p.mid(zones.stat(side, zone, p.en), cx, y + h / 2, 268, 25, p.muted);
           continue;
         }
-        int tone = GameChart.team(p, i);
-        p.mid(made + "/" + total, start + 139, y + 39, 113, 29, p.ink);
-        p.mid(percentages[side], start + 267, y + 39, 118, 27, tone);
-        bar(p, start + 87, y + 69, 230, made, total, tone);
+        int tone = GameChart.team(p, m, i);
+        p.left(made + "/" + total, cx - 134, y + 39, 128, 29, p.ink);
+        p.right(percentages[side], cx + 134, y + 39, 128, 27, tone);
+        bar(p, cx - 134, y + 69, 268, made, total, tone);
       }
       return true;
     };
@@ -135,7 +149,7 @@ final class MatchVisuals {
       for (int i = 0; i < 2; i++) {
         float cy = y + 29 + 40 * i;
         int side = m.sideAt(i);
-        int color = GameChart.team(p, i);
+        int color = GameChart.team(p, m, i);
         p.mid(m.team(side).scoreLabel(p.en), x + 371, cy, 92, 22, color);
         bar(p, x + 431, cy, w - 703, shots[side], scale, color);
       }
@@ -145,24 +159,65 @@ final class MatchVisuals {
     };
   }
 
-  static void score(Studio.Row row, Match m, Analysis.Play play, String time, boolean preview) {
+  /** A run can share a label, but each free throw stays independently selectable. */
+  static final class ScoreRow implements SemanticRow {
+    final Match game;
+    final Analysis.Play play;
+    final String time;
+    final boolean continuation;
+    boolean more;
+
+    ScoreRow(Studio ui, Match game, Analysis.Play play, Analysis.Play adjacent, String time) {
+      this.game = game;
+      this.play = play;
+      this.time = time;
+      int i = ui.rows.size() - 1;
+      // Always start with an identity at the top of the visible page. A filter can
+      // hide an intervening opponent score, so compare with the source neighbour too.
+      Studio.Row prior = i % ui.pageSize() == 0 ? null : ui.rows.get(i - 1);
+      continuation = prior != null && prior.visual instanceof ScoreRow && prior.play == adjacent
+          && adjacent.period == play.period && adjacent.side == play.side;
+      if (continuation) ((ScoreRow) prior.visual).more = true;
+    }
+
+    public boolean draw(Painter p, float x, float y, float w, float h, boolean active) {
+      float cy = y + h / 2, cx = x + 60;
+      int tone = GameChart.bySide(p, game, play.side), track = Painter.alpha(tone, 138);
+      if (continuation) {
+        p.s.line(cx, y + 3, cx, cy, 3, track);
+        p.s.line(cx, cy, cx + 25, cy, 3, track);
+        p.disc(cx, cy, active ? 10 : 7, tone);
+      } else {
+        p.badge(game.team(play.side), cx, cy, 66);
+      }
+      if (more) p.s.line(cx, continuation ? cy : cy + 35, cx, y + h - 3, 3, track);
+      String team = continuation ? "" : game.team(play.side).name(p.en);
+      String who = play.player.isEmpty() ? team : play.player;
+      String event = game.nba() ? "" : EventNames.event(play.label, p.en);
+      if (!play.player.isEmpty() && !team.isEmpty())
+        event = event.isEmpty() ? team : team + "   ·   " + event;
+      if (who.isEmpty()) {
+        p.left(time, x + 117, cy, 201, 29, p.ink);
+        p.left(event, x + 331, cy, w - 714, 26, p.muted);
+      } else {
+        p.left(who, x + 117, cy - 18, w - 510, 30, p.ink);
+        p.left(time + (event.isEmpty() ? "" : "   ·   " + event),
+            x + 117, cy + 19, w - 510, 24, p.muted);
+      }
+      p.s.box(x + w - 356, cy - 25, 94, 50, 15, Painter.alpha(tone, 35));
+      p.mid("+" + play.points, x + w - 309, cy, 83, 32, tone);
+      p.mid(game.displayScore(play), x + w - 132, cy, 208, 32, p.ink);
+      return true;
+    }
+  }
+
+  static void score(Studio ui, Match m, Analysis.Play play, Analysis.Play adjacent,
+      String time, boolean preview) {
+    Studio.Row row = ui.rows.get(ui.rows.size() - 1);
     row.play = play;
     int side = play.side;
     if (play.points <= 0 || side < 0 || side > 1) return;
-    row.visual = (p, x, y, w, h, active) -> {
-      float cy = y + h / 2;
-      int tone = GameChart.bySide(p, m, side);
-      p.badge(m.team(side), x + 60, cy, 66);
-      p.left(play.player.isEmpty() ? m.team(side).name(p.en) : play.player,
-          x + 117, cy - 17, w - 510, 30, p.ink);
-      String event = m.nba() ? m.team(side).name(p.en) : EventNames.event(play.label, p.en);
-      p.left(time + (play.player.isEmpty() && m.nba() ? "" : "   ·   " + event),
-          x + 117, cy + 18, w - 510, 24, p.muted);
-      p.s.box(x + w - 356, cy - 25, 94, 50, 15, Painter.alpha(tone, 35));
-      p.mid("+" + play.points, x + w - 309, cy, 83, 32, tone);
-      p.mid(m.displayScore(play), x + w - 132, cy, 208, 32, p.ink);
-      return true;
-    };
+    row.visual = new ScoreRow(ui, m, play, adjacent, time);
     if (preview) row.aside = p -> {
       if (ViewerPlayback.hidden(p.d, m)) return false;
       int left = m.sideAt(0) == 0 ? play.home : play.away;
@@ -185,7 +240,7 @@ final class MatchVisuals {
     p.mid(a + " – " + b, 373, cy, 218, 36, after ? p.ink : p.muted);
     String lead = a == b ? p.t("平局", "Tied")
         : m.teamAt(a > b ? 0 : 1).scoreLabel(p.en) + " +" + Math.abs(a - b);
-    p.mid(lead, 599, cy, 191, 27, GameChart.advantage(p, 0, a - b));
+    p.mid(lead, 599, cy, 191, 27, GameChart.advantage(p, m, 0, a - b));
   }
 
   static SemanticRow run(Match m, Studio.Row row, int points, int[] peak) {

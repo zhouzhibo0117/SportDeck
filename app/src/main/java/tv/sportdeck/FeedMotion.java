@@ -85,6 +85,7 @@ final class FeedMotion {
           released ? hud.tr("上一路", "Previous") : hud.tr("当前线路", "Current"));
       if (released) marks[previous - offset].setText("◁");
     }
+    LoadingMark.bind(details[target - offset], true, animate);
     details[target - offset].setText(
         released ? hud.tr("加载中…", "Loading…") : hud.tr("连接中…", "Connecting…"));
     hint.setText(
@@ -95,6 +96,7 @@ final class FeedMotion {
 
   void finish(boolean failed, boolean paused) {
     if (target < 0) return;
+    LoadingMark.bind(details[target - offset], false, animate);
     rollback = failed;
     if (visible(previous))
       details[previous - offset].setText(
@@ -155,6 +157,7 @@ final class FeedMotion {
     picker.removeCallbacks(change);
     target = -1;
     for (int i = 0; i < marks.length; i++) {
+      LoadingMark.bind(details[i], false, animate);
       marks[i].setScaleX(1);
       marks[i].setScaleY(1);
       details[i].setClipBounds(null);

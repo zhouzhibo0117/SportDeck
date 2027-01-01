@@ -26,6 +26,15 @@ public final class Match {
   final Match original; // Only a presentation copy has an original.
 
   final String darkLogo;
+  private volatile TeamColors chartColors;
+
+  // Immutable inputs. A refreshed match has its own cache, even for the same event and detail.
+  TeamColors chartColors(boolean dark) {
+    TeamColors pair = chartColors;
+    if (pair == null || pair.dark != dark)
+      chartColors = pair = new TeamColors(teamAt(0), teamAt(1), dark);
+    return pair;
+  }
 
   Match(
       League league,
@@ -132,7 +141,8 @@ public final class Match {
         -1,
         Collections.emptyList(),
         Collections.emptyMap(),
-        t.former);
+        t.former,
+        t.alternateColor);
   }
 
   String competitionLogo(boolean dark) {
@@ -230,6 +240,7 @@ public final class Match {
     public final String id, en, zh, shortEn, abbr, logo, record;
     public final int color, score, pens;
     final boolean former;
+    final int alternateColor;
     public final List<String> periods;
     public final Map<String, String> stats;
 
@@ -263,6 +274,25 @@ public final class Match {
         List<String> periods,
         Map<String, String> stats,
         boolean former) {
+      this(id, en, zh, shortEn, abbr, logo, record, color, score, pens, periods, stats, former, 0);
+    }
+
+    Team(
+        String id,
+        String en,
+        String zh,
+        String shortEn,
+        String abbr,
+        String logo,
+        String record,
+        int color,
+        int score,
+        int pens,
+        List<String> periods,
+        Map<String, String> stats,
+        boolean former,
+        int alternateColor) {
+      this.alternateColor = alternateColor;
       this.former = former;
       this.id = id;
       this.en = en;

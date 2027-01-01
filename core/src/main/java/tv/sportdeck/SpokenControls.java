@@ -141,8 +141,9 @@ final class SpokenControls {
         u.screen.bracket.controls(this);
         return;
       }
-      int first = u.screen.cursor / 7 * 7;
-      for (int i = first; i < Math.min(first + 7, u.rows.size()); i++) {
+      int size = u.pageSize(), first = u.screen.cursor / size * size;
+      boolean header = CenterRows.hasHeader(u);
+      for (int i = first; i < Math.min(first + size, u.rows.size()); i++) {
         final int j = i;
         Studio.Row r = u.rows.get(i);
         StringBuilder info = new StringBuilder(r.name).append(" ")
@@ -153,11 +154,9 @@ final class SpokenControls {
             r.reports != null ? 88 : 784,
             r.reports != null
                 ? 306 + (i - first) * 93
-                : u.screen.view == Studio.View.NBA && u.screen.matches >= 0
-                    ? 224 + 105 * (i - first)
-                    : 145 + (i - first) * 116,
+                : CenterRows.top(size, i - first, header),
             r.reports != null ? 1744 : 1046,
-            r.reports != null ? 83 : 100,
+            r.reports != null ? 83 : CenterRows.height(size),
             j == u.screen.cursor,
             r.select == null ? null : () -> u.screen.cursor = j);
         identify(

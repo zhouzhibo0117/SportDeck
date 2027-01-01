@@ -154,7 +154,8 @@ abstract class Painter {
     float measured = s.measure(label, ViewerType.size(d, size), bold);
     float length = Math.min(room, measured);
     float left = x - (align + 1) * .5f * (length + side + gap);
-    if (d.animated() && (icon == Icon.LIVE || icon == Icon.WATCH))
+    if (icon == Icon.LOADING) loadingGlyph(left + side / 2, y, side, color);
+    else if (d.animated() && (icon == Icon.LIVE || icon == Icon.WATCH))
       s.live(icon, left + side / 2, y, side, color);
     else if (movable) s.movable(icon, left + side / 2, y, side, color);
     else icon.draw(s, left + side / 2, y, side, color);
@@ -444,13 +445,23 @@ abstract class Painter {
     NavigationHints.draw(this, icon, note, hints);
   }
 
+  void loadingGlyph(float x, float y, float size, int color) {
+    if (d.animated()) s.live(Icon.LOADING, x, y, size, color);
+    else Icon.LOADING.draw(s, x, y, size, color);
+  }
+
+  void statusCenter(boolean busy, String label, float x, float y, float w, float size, int color) {
+    if (busy) centered(Icon.LOADING, label, x, y, w, size, color);
+    else mid(label, x, y, w, size, color);
+  }
+
   void empty(String title, String subtitle, float x, float y, float w) {
     empty(Icon.INFO, title, subtitle, x, y, w);
   }
 
   void empty(Icon kind, String title, String subtitle, float x, float y, float w) {
     int accent=kind==Icon.WARNING?orange:blue;
-    if (kind==Icon.SYNC) {
+    if (kind == Icon.LOADING) {
       for (int i=0; i<3; i++) {
         float cx=x+(i-1)*142;
         s.box(cx-64,y-132,128,88,16,alpha(ink,24));
@@ -462,7 +473,7 @@ abstract class Painter {
       disc(x,y-91,54,alpha(accent,33));
       kind.draw(s,x,y-91,59,accent);
     }
-    mid(title, x, y, w, 40, ink);
+    statusCenter(kind == Icon.LOADING, title, x, y, w, 40, ink);
     text(subtitle, x, y + 65, w, 27, false, CENTER, muted);
   }
 

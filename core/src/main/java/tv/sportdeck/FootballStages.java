@@ -84,7 +84,9 @@ final class FootballStages {
         team.score,
         pens,
         team.periods,
-        team.stats);
+        team.stats,
+        team.former,
+        team.alternateColor);
   }
 
   private static String mls(String stage, int year) {

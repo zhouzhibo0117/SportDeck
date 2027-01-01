@@ -275,6 +275,7 @@ final class PlayerHud {
             : decoding ? (en ? "Back Restore" : "返回 原线路") : (en ? "Back Cancel" : "返回 取消切换");
     String line = selection.name(target, en) + "    ·    " + back;
     info(stage, line, false);
+    LoadingMark.bind(heading, true, motion.animate);
     long start = android.os.SystemClock.elapsedRealtime();
     wait =
         new Runnable() {
@@ -289,6 +290,7 @@ final class PlayerHud {
   }
 
   private void endWait() {
+    LoadingMark.bind(heading, false, false);
     if (wait != null) card.removeCallbacks(wait);
     wait = null;
   }
@@ -391,6 +393,10 @@ final class PlayerHud {
       row.setTypeface(fonts.face(focus ? TypeStyle.LABEL : TypeStyle.BODY));
       row.setTextColor(focus == dark ? 0xff101c2e : 0xfff7faff);
       details[i].setTextColor(row.getCurrentTextColor());
+      LoadingMark.bind(
+          details[i],
+          current != index && !selection.unavailable(index, now) && tuning.loading(index),
+          motion.animate);
       marks[i].setTextColor(row.getCurrentTextColor());
       numbers[i].setTextColor(focus == dark ? 0xff0c568b : 0xffa2deff);
       row.setAlpha(missing && !focus ? .72f : 1f);

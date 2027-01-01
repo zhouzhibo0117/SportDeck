@@ -101,8 +101,17 @@ final class DetailPainter extends Painter {
       if (q.beneficiary >= 0) {
         boolean first = q.beneficiary == m.sideAt(0);
         boolean title = !q.winner.isEmpty() && Qualification.titleRound(m.context.stage);
-        caption(title ? Icon.CUP : Icon.BRACKET, q.outlook, first ? 553 : 1367, 283,
-            461, 24, title ? orange : blue, first ? RIGHT : LEFT, true, false);
+        caption(
+            title ? Icon.CUP : Icon.BRACKET,
+            q.outlook,
+            first ? 553 : 1367,
+            283,
+            461,
+            24,
+            title ? orange : blue,
+            first ? RIGHT : LEFT,
+            true,
+            false);
       }
       if (q.line().isEmpty()) {
         if (d.tab == 0) story = MatchExtras.headline(d, m, detail);
@@ -147,11 +156,18 @@ final class DetailPainter extends Painter {
       mid(waiting ? m.status(en) : t("比分已隐藏", "Score hidden"), 960, 617, 1024, 48, ink);
       if (!d.tools) {
         s.box(763, 682, 394, 74, 37, blend(card, blue, .15f));
-        centered(Icon.OK, waiting ? t("观赛设置", "Viewing options") : t("揭晓选项", "Reveal options"),
-            960, 719, 348, 29, blue);
+        centered(
+            Icon.OK,
+            waiting ? t("观赛设置", "Viewing options") : t("揭晓选项", "Reveal options"),
+            960,
+            719,
+            348,
+            29,
+            blue);
       }
     } else if (detail == null) {
       empty(
+          d.boards.detailError.equals(m.key) ? Icon.WARNING : Icon.LOADING,
           d.boards.detailError.equals(m.key)
               ? t("详情加载失败", "Couldn’t load details")
               : t("正在读取比赛数据", "Loading game details"),
@@ -191,7 +207,12 @@ final class DetailPainter extends Painter {
           footIcon = Icon.INSIGHTS;
           reusable(PanelStamp.Slot.RATES, m, detail, insights::rates);
           more = hint(Icon.DOWN, "球队荣誉", "Team honours");
-          foot = t("本场数据", "This game");
+          foot =
+              m.nba()
+                  ? t(
+                      "有效命中率计入三分加成，真实命中率还计入罚球",
+                      "Effective FG% weights threes. TS% includes free throws.")
+                  : t("射正率和进球转化率均按总射门次数计算", "Shot accuracy and conversion use all attempts.");
           select = hint(Icon.OK, "指标说明", "Definitions");
         } else {
           footIcon = Icon.CUP;

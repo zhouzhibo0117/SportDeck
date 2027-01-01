@@ -18,7 +18,8 @@ final class PitchLayer extends Painter {
           for (int i = 0; i < 2; i++) {
             Side side = detail.sides[i];
             int[][] shape = Formation.positions(side);
-            if (shape != null && side.starters.size() == 11) field(i, side, shape, entry);
+            if (shape != null && side.starters.size() == 11)
+              field(i, side, shape, entry, GameChart.bySide(this, game, i));
           }
         };
     if (entry < 1) fieldLayer.run();
@@ -47,20 +48,20 @@ final class PitchLayer extends Painter {
     return 721 + (index - (size - 1) * .5f) * Math.min(108, 380f / size);
   }
 
-  void transfer(
-      int side, int index, int[][] shape, Match.Player player, float x, float y, float p) {
+  private void transfer(
+      int side, int index, int[][] shape, Match.Player player, float x, float y, float p, int tone) {
     for (int col = 0; col < shape.length; col++)
       for (int row = 0; row < shape[col].length; row++)
         if (shape[col][row] == index) {
           float cx = MotionTimeline.mix(horizontal(side, col, shape.length), x, p);
           float cy = MotionTimeline.mix(vertical(row, shape[col].length), y, p);
-          disc(cx, cy, 22, side == 0 ? 0xffa91d39 : 0xff13598a);
-          mid(player.number, cx, cy, 42, 24, WHITE);
+          disc(cx, cy, 22, tone);
+          mid(player.number, cx, cy, 42, 24, bg);
           return;
         }
   }
 
-  private void field(int i, Side a, int[][] formation, float entry) {
+  private void field(int i, Side a, int[][] formation, float entry, int tone) {
     int x = xs[i];
     int green = dark ? 0xff102e2d : 0xffe1f0eb, grid = dark ? 0xff34645b : 0xff91b7aa;
     s.box(x + 25, 543, 805, 387, 18, green);
@@ -72,8 +73,8 @@ final class PitchLayer extends Painter {
         float cy = vertical(j, line.length);
         Player p = a.starters.get(line[j]);
         float amount = MotionTimeline.smooth((entry - .62f * k / (formation.length - 1)) / .38f);
-        disc(cx, cy, 22, blend(green, i == 0 ? 0xffa91d39 : 0xff13598a, amount));
-        mid(p.number, cx, cy, 42, 25, blend(green, WHITE, amount));
+        disc(cx, cy, 22, blend(green, tone, amount));
+        mid(p.number, cx, cy, 42, 25, blend(green, bg, amount));
         float slot = Math.min(181, 617f / (formation.length - 1) - 4);
         // Allow for the focus stroke around either this shirt or the one below.
         boolean tight = line.length >= 5;
@@ -146,7 +147,8 @@ final class PitchLayer extends Painter {
           side.starters.get(moving),
           x + 53 + (moving / 6) * 405,
           573 + (moving % 6) * 63,
-          view.ease());
+          view.ease(),
+          GameChart.bySide(this, game, i));
   }
 
   private String line(String role) {

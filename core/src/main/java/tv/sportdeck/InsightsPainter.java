@@ -26,15 +26,15 @@ final class InsightsPainter extends Painter {
 
   private static String[] metrics(Deck d, Match m) {
     return (m.nba()
-                ? d.tr(
-                    "有效命中率|真实命中率|进攻篮板率|罚球出手率|估算回合|百回合得分 · 估算",
-                    "Effective FG %|True shooting %|Off. rebound %|Free throw rate|Est."
-                        + " possessions|Est. points / 100")
-                : d.tr(
-                    "射正率|进球转化率|传球成功率|长传成功率|传中成功率|抢断成功率",
-                    "Shot accuracy|Goal conversion|Pass completion|Long ball accuracy|Cross"
-                        + " accuracy|Tackle success"))
-            .split("[|]");
+            ? d.tr(
+                "有效命中率|真实命中率|进攻篮板率|罚球出手率|估算回合|百回合得分 · 估算",
+                "Effective FG %|True shooting %|Off. rebound %|Free throw rate|Est."
+                    + " possessions|Est. points / 100")
+            : d.tr(
+                "射正率|进球转化率|传球成功率|长传成功率|传中成功率|抢断成功率",
+                "Shot accuracy|Goal conversion|Pass completion|Long ball accuracy|Cross"
+                    + " accuracy|Tackle success"))
+        .split("[|]");
   }
 
   static void definitions(Deck d, Match m) {
@@ -61,48 +61,37 @@ final class InsightsPainter extends Painter {
   void rates() {
     Advanced a = new Advanced(m, detail);
     String[] names = metrics(d, m);
-    String[] note = (m.nba()
-        ? t("三分按 1.5 倍计|计入罚球|前场篮板 / 机会|罚球 / 投篮出手|进攻回合数|每 100 回合",
-            "3PM weighted × 1.5|Includes free throws|Boards / chances|FTA / FGA|Team possessions|Per 100 possessions")
-        : t("射正 / 射门|进球 / 射门|成功 / 总传球|成功 / 总长传|成功 / 总传中|成功 / 尝试",
-            "On target / shots|Goals / shots|Completed / total|Accurate / total|Accurate / total|Won / attempts"))
-        .split("[|]");
-    int firstColor = GameChart.team(this, 0), secondColor = GameChart.team(this, 1);
+    int firstColor = GameChart.team(this, m, 0), secondColor = GameChart.team(this, m, 1);
     for (int i = 0; i < 6; i++) {
       float x = 88 + i % 3 * 587, y = 444 + i / 3 * 258f;
       panelBox(x, y, 569, 242, 28);
       centered((m.nba() ? BASKET : FOOTBALL)[i], names[i], x + 284, y + 42, 378, 28, ink);
       left(m.teamAt(0).scoreLabel(en), x + 31, y + 42, 65, 21, firstColor);
       right(m.teamAt(1).scoreLabel(en), x + 538, y + 42, 65, 21, secondColor);
-      left(a.display(m.sideAt(0), i), x + 31, y + 108, 245, 45, firstColor);
-      right(a.display(m.sideAt(1), i), x + 538, y + 108, 245, 45, secondColor);
+      String first = a.samples[m.sideAt(0)][i], second = a.samples[m.sideAt(1)][i];
+      boolean samples = first != null || second != null;
+      float valueY = y + (samples ? 95 : 112);
+      left(a.display(m.sideAt(0), i), x + 31, valueY, 245, 45, firstColor);
+      right(a.display(m.sideAt(1), i), x + 538, valueY, 245, 45, secondColor);
+      if (first != null) left(first, x + 31, y + 141, 229, 23, muted);
+      if (second != null) right(second, x + 538, y + 141, 229, 23, muted);
       double v = a.values[m.sideAt(0)][i], w = a.values[m.sideAt(1)][i];
       double scale = m.nba() && i >= 4 ? 150 : 100;
       if (v > scale) scale = v;
       if (w > scale) scale = w;
       for (int side = 0; side < 2; side++) {
-        float yBar = y + 146 + side * 18;
+        float yBar = y + 175 + side * 23;
         double amount = side == 0 ? v : w;
-        s.box(x + 31, yBar, 507, 9, 4, soft);
+        s.box(x + 31, yBar, 507, 12, 6, soft);
         if (amount > 0)
           s.box(
               x + 31,
               yBar,
               (float) (507 * amount / scale),
-              9,
-              4,
+              12,
+              6,
               side == 0 ? firstColor : secondColor);
       }
-      String first = a.samples[m.sideAt(0)][i], second = a.samples[m.sideAt(1)][i];
-      float room = 506;
-      if (first != null) {
-        float edge =
-            Math.min(125, Math.max(s.measure(first, 26, true), s.measure(second, 26, true)));
-        left(first, x + 31, y + 202, edge, 23, firstColor);
-        right(second, x + 538, y + 202, edge, 23, secondColor);
-        room = 506 - 2 * (edge + 12);
-      }
-      text(note[i], x + 284, y + 202, room, 24, false, CENTER, muted);
     }
   }
 
@@ -141,11 +130,11 @@ final class InsightsPainter extends Painter {
         504,
         326,
         36,
-        GameChart.team(this, side));
+        GameChart.team(this, m, side));
     s.line(1060, 562, 1060, 884, 2, muted);
     for (int i = 0; i < 3; i++) {
       int diff = scores[0][i] - scores[1][i];
-      int tint = GameChart.advantage(this, side, diff);
+      int tint = GameChart.advantage(this, m, side, diff);
       float y = 612 + i * 112, w = 485f * Math.abs(diff * p) / max;
       left(
           i == 0 ? t("两分球", "2PT") : i == 1 ? t("三分球", "3PT") : t("罚球", "FT"),
@@ -260,7 +249,8 @@ final class InsightsPainter extends Painter {
           25,
           muted);
       if (p == null) {
-        mid(
+        statusCenter(
+            d.profilePending.contains(key),
             d.profilePending.contains(key)
                 ? t("正在读取球员资料", "Loading profile")
                 : t("暂无资料", "No profile"),

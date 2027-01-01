@@ -77,7 +77,8 @@ final class OptionsPainter extends Painter {
     else if (service.open) {
       heading(Icon.WATCH, t("直播线路规则", "Live feed rules"), 88, 204, 1250, 49, ink);
       panelBox(88, 274, 1744, 140, 34);
-      heading(Icon.SHIELD, service.version(d), 139, 319, 754, 34, ink);
+      heading(Icon.SHIELD, service.loading ? t("本地规则", "Saved rules") : service.version(d),
+          139, 319, 754, 34, ink);
       left(
           t("最近验证成功  ", "Last verified  ")
               + (service.state.verified > 0 ? Dates.stamp(service.state.verified, en) : "—"),
@@ -94,7 +95,7 @@ final class OptionsPainter extends Painter {
                   || status == RuleState.Result.FALLBACK);
       Icon badge =
           service.checking || service.loading
-              ? Icon.SYNC
+              ? Icon.LOADING
               : warn ? Icon.WARNING : status == RuleState.Result.BUNDLED ? Icon.CLOCK : Icon.CHECK;
       centered(badge, service.status(d), 1450, 344, 654, 30, warn ? ink : blue);
     } else heading(Icon.GEAR, t("设置", "Settings"), 88, 204, 1250, 49, ink);
