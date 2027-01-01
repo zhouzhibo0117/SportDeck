@@ -205,7 +205,8 @@ final class DetailPainter extends Painter {
           more = hint(Icon.UP, "球队荣誉", "Team honours");
         } else if (index == 0 && m.scored()) {
           footIcon = Icon.INSIGHTS;
-          reusable(PanelStamp.Slot.RATES, m, detail, insights::rates);
+          if (insights.moving()) insights.rates();
+          else reusable(PanelStamp.Slot.RATES, m, detail, insights::rates);
           more = hint(Icon.DOWN, "球队荣誉", "Team honours");
           foot =
               m.nba()
@@ -259,11 +260,8 @@ final class DetailPainter extends Painter {
         else {
           if (m.nba()) {
             more = hint(Icon.DOWN, "区域对比", "Compare zones");
-            if (!statsDelayed && !d.choices.filtered() && !d.tools && m.scored()) {
-              String insight = StatGaps.shots(m, detail, en);
-              if (!insight.isEmpty()) mid(insight, 960, 424, 1570, 24, blue);
-            }
-            if (d.choices.filtered()) {
+
+            if (panels.movingShots()) {
               panels.court(0);
               panels.court(1);
             } else
@@ -309,11 +307,12 @@ final class DetailPainter extends Painter {
         panels.recent(1);
       } else if (m.nba()) {
         if (!detail.lead.isEmpty()) select = hint(Icon.OK, "选择节次", "Pick period");
-        if (d.leadPeriod == 0 && !d.detailControls.periods)
+        if (!panels.movingLead() && d.leadPeriod == 0 && !d.detailControls.periods)
           reusable(PanelStamp.Slot.LEAD, m, detail, panels::lead);
         else panels.lead();
         if (index == 0) {
-          reusable(PanelStamp.Slot.PERIODS, m, detail, panels::periods);
+          if (panels.movingPoints()) panels.periods();
+          else reusable(PanelStamp.Slot.PERIODS, m, detail, panels::periods);
           if (!m.teamAt(0).periods.isEmpty() || !m.teamAt(1).periods.isEmpty())
             for (int j = 0; j < 2; j++) badge(m.teamAt(j), 1038, 705 + j * 109, 53);
         } else panels.stats();

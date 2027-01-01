@@ -49,18 +49,13 @@ final class ClassicPanels {
   static SemanticAside picks(Match m, int remaining, String scope, boolean watched) {
     return p -> {
       p.centered(Icon.FILTER, scope, 413, 412, 566, 26, p.muted);
+      BrowseCues cues = new BrowseCues(p);
+      cues.selection(remaining);
       p.mid("" + remaining, 413, 507, 310, 72, p.ink);
       p.mid(p.t("剩余场次", remaining == 1 ? "Game left" : "Games left"), 413, 576, 540, 25, p.blue);
       p.s.line(131, 619, 695, 619, 2, p.soft);
       if (!ViewerPlayback.hidden(p.d, m)) {
-        p.centered(
-            watched ? Icon.CHECK : Icon.HISTORY,
-            watched ? p.t("已看过 · 可撤销", "Watched · Undo available") : p.t("当前比赛", "Current game"),
-            413,
-            663,
-            540,
-            25,
-            watched ? p.blue : p.muted);
+        cues.history(m,watched);
         fixture(p, m, 756);
       } else hidden(p, 88, 631, 650, 270);
       return true;

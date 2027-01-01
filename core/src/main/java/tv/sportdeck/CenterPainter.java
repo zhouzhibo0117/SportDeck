@@ -115,7 +115,7 @@ final class CenterPainter extends Painter {
     float cx = x + 447, cy = y + 82 + extra * .42f;
     switch (row.icon) {
       case SEARCH:
-        finder(cx, cy, accent);
+        finder(cx, cy, accent, active);
         break;
       case STAR:
         followers(cx, cy, accent);
@@ -137,11 +137,12 @@ final class CenterPainter extends Painter {
     }
   }
 
-  private void finder(float cx, float cy, int color) {
+  private void finder(float cx, float cy, int color, boolean active) {
     s.box(cx - 77, cy - 41, 112, 76, 15, alpha(color, 45));
     s.box(cx - 65, cy - 29, 112, 76, 15, blend(card, color, .35f));
     s.box(cx - 53, cy - 16, 55, 50, 10, card);
     Icon.JERSEY.draw(s, cx - 26, cy + 9, 37, color);
+    if (active && new BrowseCues(this).lens(cx,cy,color)) return;
     s.line(cx + 46, cy + 3, cx + 73, cy + 34, 13, color);
     disc(cx + 24, cy - 16, 37, card);
     s.border(cx - 13, cy - 53, 74, 74, 37, 7, color);
@@ -171,15 +172,7 @@ final class CenterPainter extends Painter {
   }
 
   private void layout(float cx, float cy, int color) {
-    int n = d.library.capacity();
-    for (int i = 0; i < n; i++) {
-      WallLayout v = new WallLayout(n, i);
-      float x = cx + (v.x - 960) * .094f, y = cy + (v.y - 614) * .135f;
-      float width = v.width * .094f - 3, height = v.height * .135f - 3;
-      boolean pinned = i < d.library.pins.size() && !d.library.pins.get(i).isEmpty();
-      s.box(x, y, width, height, 7, alpha(color, pinned ? 255 : i == 0 ? 185 : 70));
-      if (pinned) Icon.PIN.draw(s, x + width / 2, y + height / 2, 25, card);
-    }
+    new WallCues(this).small(cx, cy, color);
   }
 
   private void pulse(float cx, float cy, int color) {
@@ -195,11 +188,7 @@ final class CenterPainter extends Painter {
   }
 
   private void rotation(float cx, float cy, int color) {
-    boolean on = d.library.smart;
-    int track = on ? color : blend(card, muted, .55f);
-    s.box(cx - 69, cy - 36, 138, 72, 36, track);
-    disc(cx + (on ? 33 : -33), cy, 29, WHITE);
-    (on ? Icon.CHECK : Icon.PAUSE).draw(s, cx + (on ? -28 : 28), cy, 34, card);
+    WallCues.director(this, cx, cy, color);
   }
 
   private void parallel(float cx, float cy, int color) {

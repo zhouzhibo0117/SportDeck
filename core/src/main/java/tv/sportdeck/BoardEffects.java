@@ -51,7 +51,8 @@ final class BoardEffects extends Painter {
     boolean finish = phase.prior == Match.State.LIVE && m.state == Match.State.FINAL;
     if (finish) width = mix(404, width, phase.ease());
     s.box(960 - width / 2, 469, width, 54, 27, live ? 0xffbe1639 : card);
-    centered(statusIcon(m), status, 960, 496, width - 34, 27, live ? WHITE : ink);
+    if (!new ClockCues(this, m).paint(status, width, live))
+      centered(statusIcon(m), status, 960, 496, width - 34, 27, live ? WHITE : ink);
     accent.trim(this, m, 496, width, false);
   }
 

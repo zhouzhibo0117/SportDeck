@@ -93,6 +93,7 @@ final class StudioPainter extends Painter {
         26,
         muted);
     panelBox(88, 344, 650, 580, 38);
+    if (screen.view == View.SLOT) new WallCues(this);
     feature(ui.selected());
     rows.draw(begin, header);
     footer(
@@ -159,23 +160,7 @@ final class StudioPainter extends Painter {
     }
 
     if (screen.view == View.WALL) {
-      int n = d.library.capacity();
-      for (int i = 0; i < n; i++) {
-        WallLayout slot = new WallLayout(n, i);
-        float x = 121 + (slot.x - 88) * .335f, y = 489 + (slot.y - 279) * .335f;
-        float width = slot.width * .335f, height = slot.height * .335f;
-        boolean chosen = i == screen.cursor - 2;
-        s.box(x, y, width, height, 15, chosen ? blue : soft);
-        boolean pinned = i < d.library.pins.size() && !d.library.pins.get(i).isEmpty();
-        centered(
-            pinned ? Icon.PIN : Icon.GRID,
-            String.valueOf(i + 1),
-            x + width / 2,
-            y + height / 2,
-            width - 16,
-            30,
-            chosen ? bg : ink);
-      }
+      new WallCues(this).editor();
       mid(ui.rows.get(0).value, 413, 807, 544, 31, ink);
       return;
     }
@@ -244,6 +229,8 @@ final class StudioPainter extends Painter {
     int bucket = ui.selected() == null ? -1 : ui.selected().bucket;
     mid(bucket < 0 ? t("射门位置", "Shot locations") : ui.selected().name, 413, 404, 574, 32, ink);
     new ReportEffects(s, d, now).histogram(a, bucket);
+    if (screen.interval < 0 && bucket >= 0)
+      new PlayCue(this).clock(screen.game, bucket, ui.selected().name);
     float halo = d.motion.change("bucket/" + screen.game.key, bucket, 230).ease();
     if (!a.mapAvailable || a.attempts.isEmpty()) {
       Icon.TACTICS.draw(s, 413, 566, 122, muted);
@@ -277,6 +264,10 @@ final class StudioPainter extends Painter {
       if (EventNames.scored(p.kind))
         s.border(cx - 11, cy - 11, 22, 22, 11, 2, ink);
     }
+    Analysis.Attempt selected = ui.selected() == null ? null : ui.selected().attempt;
+    if (selected != null && a.attempts.contains(selected))
+      new PlayCue(this).minute(screen.game, selected, x + (float) selected.x * w / 100,
+          y + (float) selected.y * h / 100);
     left(
         "●  " + screen.game.teamAt(0).scoreLabel(en) + "   " + count[0],
         136,
@@ -335,7 +326,9 @@ final class StudioPainter extends Painter {
         RIGHT,
         true,
         false);
-    if (projected) {
+    ReplayCues animation = new ReplayCues(this, day, protectedGame, projected);
+    boolean moving = animation.reshaping();
+    if (!moving && animation.showTable()) {
       left(
           day.demo
               ? t("模拟初始积分 · A、B 各 70，C、D 各 40", "Demo · A & B start on 70, C & D on 40")
@@ -348,19 +341,8 @@ final class StudioPainter extends Painter {
       right(t("进球  /  失球", "Goals for  /  against"), 1350, 258, 440, 26, muted);
       right(t("净胜球", "GD"), 1555, 258, 165, 26, muted);
       right(t("积分", "Points"), 1777, 258, 160, 26, blue);
-      float cy = 323;
-      java.util.List<ParallelDay.Points> ranking = day.standings(), before = day.previous();
-      for (ParallelDay.Points p : ranking) {
-        s.box(88, cy - 32, 1742, 65, 16, card);
-        badge(p.team, 146, cy, 48);
-        ReplayTicks.teamTracks(this, day, p.team, cy);
-        right(day.change(ranking, before, p.team.id, en), 1042, cy, 115, 27, blue);
-        right(p.scored + " / " + p.allowed, 1350, cy, 235, 30, ink);
-        right(String.format(Locale.US, "%+d", p.differential()), 1555, cy, 140, 30, ink);
-        right("" + p.points, 1777, cy, 150, 35, blue);
-        cy += 72;
-      }
-    } else
+      animation.rankings(day.standings(), day.previous());
+    } else if (!moving)
       for (int i = 0; i < day.games.size(); i++) {
         ParallelDay.Track track = day.games.get(i);
         Match m = track.game;
@@ -388,10 +370,12 @@ final class StudioPainter extends Painter {
           float cy = y + 123 + side * 99;
           badge(m.teamAt(side), x + 79, cy, 88, 72);
           left(m.teamAt(side).name(en), x + 149, cy, 487, 36, ink);
-          right(protectedScore ? "–" : "" + score[m.sideAt(side)], x + 807, cy, 135, 55, ink);
+          right(protectedScore ? "–" : "" + animation.displayed(m, side, score[m.sideAt(side)]),
+              x + 807, cy, 135, 55, ink);
         }
       }
-    new ReplayTicks(s, d, now).draw(day, protectedGame);
+    new ReplayTicks(s, d, now).draw(day, protectedGame, animation);
+    if (!moving) animation.transfer();
     footer(
         day.playing ? Icon.PLAY : Icon.PAUSE,
         day.playing ? t("播放中", "Playing") : t("已暂停", "Paused"),

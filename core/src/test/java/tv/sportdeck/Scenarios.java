@@ -478,7 +478,7 @@ public final class Scenarios {
                 + new AboutScenarios().run()
                 + new UpdateScenarios().run()
                 + new ExperienceScenarios().run());
-    suites.put("motion", () -> new MotionScenarios(t.canvas).run());
+    suites.put("motion", () -> new MotionScenarios(t.canvas).run() + MicroScenarios.run());
     suites.put("logos", () -> new LogoScenarios().run());
     suites.put(
         "video", () -> new DirectoryRouteScenarios().run() + new VideoScenarios().run(t.canvas));

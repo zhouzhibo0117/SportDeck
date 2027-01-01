@@ -30,6 +30,14 @@ abstract class Painter {
     orange = dark ? 0xffffb471 : 0xffa74108;
   }
 
+  final float cue(int id, String key, int durationMs, boolean onEnter) {
+    return d.motion.cue(id, key, durationMs, onEnter);
+  }
+
+  final String previousCue(int id) {
+    return d.motion.previousCue(id);
+  }
+
   void reusable(PanelStamp.Slot slot, Match m, Match.Detail detail, Runnable draw) {
     s.panel(new PanelStamp(slot, m, detail, d, s), draw);
   }
@@ -330,9 +338,7 @@ abstract class Painter {
       (m.nba() ? Icon.BASKETBALL : Icon.BALL).draw(s, x, y, size * .82f, ink);
   }
 
-  String mode(int i) {
-    return ViewerOptions.MODE.value(d, i);
-  }
+  String mode(int i) { return ViewerOptions.MODE.value(d, i); }
 
   String tab(int i) {
     return tabLabel(d, i);
@@ -340,16 +346,11 @@ abstract class Painter {
 
   static String tabLabel(Deck deck, int i) {
     switch (i) {
-      case 0:
-        return deck.tr("赛况", "Overview");
-      case 1:
-        return deck.tr("战术", "Tactics");
-      case 2:
-        return deck.tr("球员", "Players");
-      case 3:
-        return deck.tr("深度分析", "Insights");
-      default:
-        return deck.tr("技术统计", "Box Score");
+      case 0: return deck.tr("赛况", "Overview");
+      case 1: return deck.tr("战术", "Tactics");
+      case 2: return deck.tr("球员", "Players");
+      case 3: return deck.tr("深度分析", "Insights");
+      default: return deck.tr("技术统计", "Box Score");
     }
   }
 

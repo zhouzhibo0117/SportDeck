@@ -121,6 +121,11 @@ final class ScoreStory {
     MatchExtras.open(d, new Plot(), cursor);
   }
 
+  static boolean fromTurn(Studio.Screen screen) {
+    return screen.view == Studio.View.EXTRA && screen.parent != null
+        && screen.parent.extra instanceof Plot;
+  }
+
   private class Plot implements MatchExtras.Page {
     public void build(Studio u, Studio.Screen s) {
       u.title = u.t("比赛转折点", "Turning points");

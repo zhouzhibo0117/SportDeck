@@ -25,6 +25,7 @@ final class WatchScore {
   private final Runnable hide = this::hide, frame = this::frame;
   private final boolean animate;
   private long start;
+  private static final int OPEN = 436;
 
   private void frame() {
     long at = SystemClock.elapsedRealtime();
@@ -35,9 +36,10 @@ final class WatchScore {
     float part = PlayerMotion.strip(at - start, animate);
     strip.setAlpha(part);
     if (!animate) return;
-    if (at - start < PlayerMotion.EDGE || until - at <= PlayerMotion.EDGE)
+    strip.expose(CueInk.unit(Math.min(at - start, until - at)/(float)OPEN));
+    if (at - start < OPEN || until - at <= OPEN)
       strip.postOnAnimation(frame);
-    else ui.postDelayed(frame, until - at - PlayerMotion.EDGE);
+    else ui.postDelayed(frame, until - at - OPEN);
   }
 
   WatchScore(Activity context, FrameLayout root, WatchSession session, boolean english) {
@@ -71,7 +73,9 @@ final class WatchScore {
   }
 
   void adjust(int step) {
+    int previous = session.delay;
     session.adjust(step, System.currentTimeMillis());
+    if (previous != session.delay && animate) strip.adjust(previous);
     open(true);
   }
 
@@ -93,7 +97,8 @@ final class WatchScore {
     paint();
     if (repeat) {
       strip.setAlpha(1);
-      if (animate) ui.postDelayed(frame, PlayerMotion.STRIP - PlayerMotion.EDGE);
+      strip.expose(1);
+      if (animate) ui.postDelayed(frame, PlayerMotion.STRIP - OPEN);
     } else frame();
     poll();
   }

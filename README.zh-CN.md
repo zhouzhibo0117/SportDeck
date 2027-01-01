@@ -4,23 +4,29 @@
 六场比分同屏，追踪淘汰赛晋级路线，切换多路直播。</p>
 
 <p align="center">
-  <a href="../../releases/tag/v1.2.1"><kbd>v1.2.1</kbd></a>
+  <a href="../../releases/tag/v1.2.2"><kbd>v1.2.2</kbd></a>
   <a href="#安装"><kbd>Android TV 6.0+</kbd></a>
   <a href="LICENSE"><kbd>MIT</kbd></a>
   <a href="../../actions/workflows/check.yml"><kbd>CI</kbd></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="../../releases/download/v1.2.1/SportDeck-1.2.1.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
+  <a href="README.md">English</a> · <a href="../../releases/download/v1.2.2/SportDeck-1.2.2.apk"><strong>下载 APK</strong></a> · <a href="#安装">安装</a> · <a href="#遥控器速查">按键</a>
 </p>
 
-## 1.2.1 更新
+## 1.2.2 更新
+
+- **比赛动效** · 新增 120 项短动效，覆盖比赛、赛程、统计、排名、对阵图、档案、发现和直播控件。追平时，比分之间的横线短暂变为等号。
+- **NBA 投篮图和排名** · 新出手在实际位置标记命中或未中。一颗球区分整场和半场胜差。连胜或连败达到 8 场时，台阶只画首尾各三级，保留完整数字。
+- **遥控器操作** · 方向键和返回键立即生效。可在**设置 → 视觉效果**中减少动态。队徽动效保留独立开关。
+
+[完整更新记录](CHANGELOG.md) · [直播按键](#视频直播)
+
+### 1.2.1 更新回顾
 
 - **直播看本场数据**　全屏按**左**，在视频旁查看球队统计和比赛详情。再按一次**左**看球员数据。上下选人，左右换队，按返回逐层收起。全屏按**右**仍可切换比赛。
 - **球队 Logo 动效**　在比赛卡片上停留片刻，双方队徽会先后动一次。实时得分时，得分方会有一个更短的动作。动效覆盖 NBA 30 队和 457 家足球俱乐部的当前队徽，也可在球队档案、搜索、关注和榜单中看到。
 - **动效设置**　在**设置 → 球队 Logo 动效**可单独关闭。减少动态和防剧透设置优先。
-
-[完整更新记录](CHANGELOG.md) · [直播按键](#视频直播)
 
 ### 1.2.0 更新回顾
 
@@ -45,14 +51,14 @@
 
 ## 安装
 
-**SportDeck 1.2.1（54）** · Android TV 6.0 及以上 · [测试记录](docs/VERIFICATION.md#121-checks)
+**SportDeck 1.2.2（55）** · Android TV 6.0 及以上 · [测试记录](docs/VERIFICATION.md#122-checks)
 
 适用于支持安装 APK 的 Android TV 和 Google TV 设备。直播需要系统 WebView 和相应的音视频解码能力。
 
 从 0.13.0 起可在应用内[检查更新](#检查更新)。手动升级时直接覆盖安装，保留关注、布局和设置。独立测试版和正式版各自保存数据。
 
-1. 下载[正式版 APK](../../releases/download/v1.2.1/SportDeck-1.2.1.apk) 和 [SHA-256 校验文件](../../releases/download/v1.2.1/SportDeck-1.2.1.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
-2. 通过局域网或 U 盘将 `SportDeck-1.2.1.apk` 传到设备，打开文件并确认安装。
+1. 下载[正式版 APK](../../releases/download/v1.2.2/SportDeck-1.2.2.apk) 和 [SHA-256 校验文件](../../releases/download/v1.2.2/SportDeck-1.2.2.apk.sha256)，按[校验说明](docs/VERIFICATION.md#release-files)核对文件。
+2. 通过局域网或 U 盘将 `SportDeck-1.2.2.apk` 传到设备，打开文件并确认安装。
 3. 联网后打开 **SportDeck**。从右上角齿轮进入设置，调整语言、主题、[动态效果与对比度](docs/ACCESSIBILITY.md#adjust-the-display)。
 
 正式版内置[篮球和足球队徽](docs/MEDIA.md#offline-team-crests)。实时比分、未缓存的档案和头像需要联网。
@@ -60,7 +66,7 @@
 <details>
 <summary>备用下载与 ADB 安装</summary>
 
-[更新分支](../../tree/app-updates)提供备用下载。电视已授权 ADB 时，运行 `adb install -r SportDeck-1.2.1.apk`。
+[更新分支](../../tree/app-updates)提供备用下载。电视已授权 ADB 时，运行 `adb install -r SportDeck-1.2.2.apk`。
 
 自 0.5.0 起，正式版使用同一份[签名证书](docs/VERIFICATION.md#release-files)。调试版使用独立签名。卸载会清除本机数据。
 
@@ -233,7 +239,7 @@ NBA 球员数据包括上场分钟、得分、篮板、助攻、抢断、盖帽�
 
 [Android TV 模拟器回归测试](docs/DEVELOPMENT.md#android-tv-emulator)
 
-[1.2.1 源码 ZIP](../../releases/download/v1.2.1/SportDeck-1.2.1-source.zip) · [SHA-256 校验文件](../../releases/download/v1.2.1/SportDeck-1.2.1-source.zip.sha256)
+[1.2.2 源码 ZIP](../../releases/download/v1.2.2/SportDeck-1.2.2-source.zip) · [SHA-256 校验文件](../../releases/download/v1.2.2/SportDeck-1.2.2-source.zip.sha256)
 
 源码包提供[构建说明和文件校验清单](docs/DEVELOPMENT.md#local-crest-library)。复现正式版的离线队徽功能时，需另行提供已核验的图稿。
 

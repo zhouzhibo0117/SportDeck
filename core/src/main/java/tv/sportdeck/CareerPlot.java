@@ -76,6 +76,20 @@ final class CareerPlot extends Painter {
                 + e.rangeEnd,
             400);
     float front = draw.ease() * Math.max(count - 1, 1);
+    String context = e.key + "/" + e.trend + "/" + e.selectedSide() + "/" + e.totals + "/"
+        + e.rangeStart + "/" + e.rangeEnd + "/";
+    float move = cue(59, context + focus, 710, false);
+    String priorKey = previousCue(59);
+    int old = -1;
+    if (move < 1 && priorKey.startsWith(context)) {
+      old = Integer.parseInt(priorKey.substring(context.length()));
+      if (old < first || old >= first + count || Math.abs(old - focus) != 1) old = -1;
+    }
+    Archive.Season from = old < 0 ? null : rows.get(old);
+    boolean linked = old >= 0 && connected(rows.get(Math.max(old,focus)),
+        rows.get(Math.min(old,focus)),e.trend);
+    float out = old < 0 ? 0 : 1 - CueInk.part(move,.02f,linked ? .68f:.45f);
+    float in = old < 0 ? 1 : CueInk.part(move,linked ? .28f:.53f,.97f);
     Archive.Season last = null;
     float prior = 0;
     for (int i = 0; i < count; i++) {
@@ -83,7 +97,8 @@ final class CareerPlot extends Painter {
       Archive.Season row = rows.get(index);
       double n = value(row, e.trend);
       float x = count == 1 ? 960 : 160 + step * i;
-      if (index == focus) s.box(x - 57, 547, 114, 375, 19, blend(card, blue, .14f));
+      if (index == focus || index == old)
+        s.box(x - 57, 547, 114, 375, 19, blend(card,blue,.14f * (index==focus ? in:out)));
       mid("" + row.year, x, 891, 112, 26, index == focus ? blue : muted);
       if (!Double.isNaN(n)) {
         float y = (float) (842 - 248 * n / max);
@@ -91,13 +106,32 @@ final class CareerPlot extends Painter {
           float p = Math.min(1, front - i + 1);
           s.line(x - step, prior, x - step * (1 - p), MotionTimeline.mix(prior, y, p), 4, blue);
         }
-        disc(x, y, index == focus ? 12 : 6, front >= i ? blue : muted);
+        float emphasis = linked ? 0 : index==focus ? in : index==old ? out : 0;
+        disc(x, y, 6 + 6 * emphasis, front >= i ? blue : muted);
         prior = y;
         mid(row.values[e.trend], x, y - 33, 120, 23, ink);
       } else mid("—", x, 764, 96, 28, muted);
       if (last != null && row.year > last.year + 1)
         mid(t("暂无", "Gap"), x - step / 2, 552, Math.min(151, step - 8), 21, muted);
       last = row;
+    }
+    if (from != null) {
+      float x = 160 + step * (first + count - 1 - old);
+      float next = 160 + step * (first + count - 1 - focus);
+      if (linked) {
+        float u = CueInk.part(move,.11f,.89f);
+        float y = (float) (842 - 248 * value(from,e.trend)/max);
+        float nextY = (float) (842 - 248 * value(selected,e.trend)/max);
+        disc(CueInk.lerp(x,next,u),CueInk.lerp(y,nextY,u),12,blue);
+      } else if (Math.abs(from.year-selected.year)>1) {
+        float h = CueInk.part(move,.18f,.45f)*(1-CueInk.part(move,.57f,.86f));
+        for(int sign=-1;sign<=1;sign+=2) {
+          float z = (x+next)/2 + sign*37;
+          int color = CueInk.fade(blue,h);
+          s.line(z,552-13*h,z,552+13*h,2.4f,color);
+          for(int dir=-1;dir<=1;dir+=2)s.line(z,552+dir*13*h,z-sign*6,552+dir*13*h,2.4f,color);
+        }
+      }
     }
     footer(
         Icon.CALENDAR,

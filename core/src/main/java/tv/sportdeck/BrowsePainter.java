@@ -226,6 +226,7 @@ final class BrowsePainter extends Painter {
           blend(card, blue, dark ? .22f : .10f));
       mid((d.pickTeam ? "→  " : "→ →  ") + t("对比", "Compare"),
           header.x + header.width / 2f, 385, header.width - 7, 23, blue);
+      RankCues.shortcut(this, header);
     }
     if (sliding) fx.data(null, 385, h);
     else
@@ -293,5 +294,7 @@ final class BrowsePainter extends Painter {
               i == primary ? blue : ink);
       fx.shade(j, y, rowH);
     }
+    if (active && d.pick >= 0 && d.pick < page.rows.size())
+      new RankCues(fx, page, stepCell, rowH, 416 + (d.pick + .5f) * rowH).draw();
   }
 }

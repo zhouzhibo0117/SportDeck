@@ -10,6 +10,7 @@ final class SideStats extends PlayerColumn {
   private final StatsPanel panel;
   WatchScore scoreboard;
   private boolean failed;
+  private final boolean animated;
 
   SideStats(
       Activity owner,
@@ -19,6 +20,7 @@ final class SideStats extends PlayerColumn {
       boolean animated,
       WatchSession session) {
     super(owner, screen, session, animated, true);
+    this.animated = animated;
     panel = new StatsPanel(session, en, dark);
   }
 
@@ -31,12 +33,14 @@ final class SideStats extends PlayerColumn {
 
   @Override
   String describe(long now) {
-    return panel.bind(now, failed);
+    return animated ? panel.bind(now, failed, android.os.SystemClock.uptimeMillis())
+        : panel.bind(now, failed);
   }
 
   @Override
   void drawPanel(Surface s) {
-    panel.draw(s);
+    if (!animated) panel.draw(s);
+    else if (panel.draw(s, android.os.SystemClock.uptimeMillis())) postInvalidateOnAnimation();
   }
 
   void move(int by) {

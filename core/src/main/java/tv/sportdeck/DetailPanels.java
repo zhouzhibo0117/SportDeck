@@ -57,6 +57,33 @@ final class DetailPanels extends Painter {
     mid(msg, xs[i] + 427, 727, 748, 29, muted);
   }
 
+  private MatchCueState courtMotion, leadMotion, scoreMotion;
+  private boolean landing;
+  private float filterPart = 1;
+
+  boolean movingShots() {
+    if (d.choices.filtered()) {
+      filterPart = cue(26, game.key + "/" + d.choices.period + "/"
+          + d.choices.side + "/" + d.choices.athlete, 530, true);
+      return true;
+    }
+    courtMotion = MatchCueState.lane(this, game, "shot");
+    landing = courtMotion.court(this, detail);
+    return landing;
+  }
+
+  boolean movingLead() {
+    leadMotion = MatchCueState.lane(this, game, "lead");
+    if (leadMotion.trace(this, detail)) return true;
+    leadMotion = null;
+    return false;
+  }
+
+  boolean movingPoints() {
+    scoreMotion = MatchCueState.lane(this, game, "period");
+    return scoreMotion.score(this, game);
+  }
+
   void moments(int page) {
     List<Moment> shown = d.detailControls.events(detail);
     panel(
@@ -69,6 +96,7 @@ final class DetailPanels extends Painter {
       return;
     }
     ReportEffects events = new ReportEffects(s, d, now);
+    FootballCue eventCue = new FootballCue(this);
     int first = page * 5;
     for (int i = first; i < Math.min(first + 5, shown.size()); i++) {
       Moment e = shown.get(i);
@@ -76,11 +104,10 @@ final class DetailPanels extends Painter {
       boolean goal = e.scoring;
       String score = goal ? goalScore(e) : "";
       int tint = EventNames.tint(this, goal ? "Goal" : e.kind);
-      heading(goal ? Icon.BALL : EventNames.mark(e.kind), EventNames.compact(e.kind, en),
-          248, y, 193, 24, tint);
+      boolean swap = eventCue.header(game, detail, e, y, tint, i == first);
       badge(game.team(e.side), 476, y, 40);
       String who = e.en.isEmpty() ? game.team(e.side).name(en) : e.en;
-      playerLabel(who, 516, y, score.isEmpty() ? 389 : 262, 26, LEFT);
+      if (!swap) playerLabel(who, 516, y, score.isEmpty() ? 389 : 262, 26, LEFT);
       if (!score.isEmpty()) {
         s.box(790, y - 24, 117, 48, 16, blend(card, blue, .13f));
         mid(score, 848, y, 106, 28, blue);
@@ -137,6 +164,8 @@ final class DetailPanels extends Painter {
         game.teamAt(0).scoreLabel(en) + "  /  " + game.teamAt(1).scoreLabel(en),
         false);
     TeamStats[] metrics = TeamStats.forGame(game);
+    MatchCueState bars = game.nba() ? null : MatchCueState.lane(this, game, "stats");
+    if (bars != null) bars.balance(this, game, detail, metrics);
     for (int i = 0; i < metrics.length; i++) {
       float y = 571 + 63 * i;
       TeamStats stat = metrics[i];
@@ -147,6 +176,10 @@ final class DetailPanels extends Painter {
       s.box(1120, y - 4, 186, 8, 4, soft);
       s.box(1503, y - 4, 186, 8, 4, soft);
       float aw = 186 * stat.fraction(a, b), bw = 186 * stat.fraction(b, a);
+      if (bars != null) {
+        aw = bars.extent(this, i * 2, aw, 1306, y, GameChart.team(this, game, 0));
+        bw = bars.extent(this, i * 2 + 1, bw, 1503, y, GameChart.team(this, game, 1));
+      }
       if (aw > 0) s.box(1306 - aw, y - 4, aw, 8, 4, GameChart.team(this, game, 0));
       if (bw > 0) s.box(1503, y - 4, bw, 8, 4, GameChart.team(this, game, 1));
     }
@@ -211,6 +244,7 @@ final class DetailPanels extends Painter {
 
       left(game.teamAt(i).scoreLabel(en), 1084, 705 + i * 109, 99, 25, GameChart.team(this, game, i));
     }
+    if (scoreMotion != null) scoreMotion.underline(this, game, count, step);
     s.line(1013, 650, 1798, 650, 1.5f, soft);
     s.line(1013, 760, 1798, 760, 1.5f, soft);
   }
@@ -221,15 +255,16 @@ final class DetailPanels extends Painter {
       missing(0, t("暂无逐球记录", "No play-by-play yet"));
       return;
     }
-    new LeadPlot(s, d, now).draw(game, detail);
+    new LeadPlot(s, d, now).draw(game, detail, leadMotion);
   }
 
-  private MotionTimeline.Step view;
+  private float view;
 
   void tactics(boolean roster) {
-    view = d.motion.change("lineup/" + game.key, roster, 260);
+    view = cue(9, game.key + "/" + roster, 680, false);
+    if (!previousCue(9).equals(game.key + "/" + !roster) || d.pick >= 0) view = 1;
     for (int i = 0; i < 2; i++) pitch(i, roster);
-    if (roster) return;
+    if (roster || view < 1) return;
     new PitchLayer(s, d, now, xs).draw(game, detail);
   }
 
@@ -257,10 +292,10 @@ final class DetailPanels extends Painter {
       return;
     }
     // An unrecognized formation gets a roster, never guessed coordinates.
-    if (roster || formation == null || a.starters.size() != 11) {
-      new PitchLayer(s, d, now, xs).roster(game, a, i, formation, view, roster);
-      return;
-    }
+    PitchLayer layer = new PitchLayer(s, d, now, xs);
+    if (formation == null || a.starters.size() != 11) layer.roster(game, a, i, 1);
+    else if (view < 1) layer.transfer(game, a, i, formation, roster ? view : 1 - view);
+    else if (roster) layer.roster(game, a, i, 1);
   }
 
   void court(int i) {
@@ -291,6 +326,10 @@ final class DetailPanels extends Painter {
           "0-0".equals(side.stats.get("fieldGoalsMade-fieldGoalsAttempted"))
               ? t("暂无出手", "No attempts")
               : t("暂无出手坐标", "Shot locations unavailable"));
+      return;
+    }
+    if (landing) {
+      drawShots(i, side, false);
       return;
     }
     s.chart(
@@ -335,23 +374,17 @@ final class DetailPanels extends Painter {
       py = ny;
     }
     s.line(px, py, px, y, 1.9f, grid);
-    float p =
-        filter
-            ? d.motion
-                .reveal(
-                    "court/" + game.key + "/" + i,
-                    d.choices.athlete + "/" + d.choices.side + "/" + d.choices.period,
-                    210)
-                .ease()
-            : 1;
+    CourtCue cue = new CourtCue(this);
     for (Shot a : side.shots) {
       if (!a.visible()) continue;
       boolean selected = !filter || d.choices.include(game.sideAt(i), a);
       if (!selected && !d.animated()) continue;
       float cx = x + (float) a.x * unit, cy = baseY + (float) a.y * unit;
       if (cy < y - 4 || cy > y + 46 * unit + 3) continue;
-      float scale = !filter ? 1 : selected ? 1 + .32f * p : 1 - .2f * p;
-      GameChart.shot(this, a.made, cx, cy, scale, selected ? 0 : .79f * p);
+      float hit = courtMotion == null ? 1 : courtMotion.shot(a);
+      if (hit < 1) cue.land(a, cx, cy, hit);
+      else if (filter) cue.filter(a, cx, cy, filterPart, selected);
+      else GameChart.shot(this, a.made, cx, cy, 1, 0);
     }
   }
 
@@ -407,6 +440,7 @@ final class DetailPanels extends Painter {
     for (int i = 0; i < labels.length; i++) {
       float y = pre ? 692 : 575 + i * 63;
       mid(labels[i], 960, y, 214, 25, muted);
+      if (!pre && game.nba() && i == 3 && PlayerCues.percent(this, game, pair, index, y)) continue;
       for (int j = 0; j < 2; j++) {
         String value = pair[j] == null || i >= pair[j].stats.length ? "–" : pair[j].stats[i];
         mid(value, 762 + 396 * j, y, 153, pre ? 48 : 30, ink);

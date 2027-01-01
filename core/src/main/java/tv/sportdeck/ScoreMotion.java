@@ -54,11 +54,15 @@ final class ScoreMotion {
   long nextFrame(long now, boolean animate) {
     long left = remaining(now);
     if (!animate || left == 0) return left;
-    if (now - at < (delta[0] < 0 || delta[1] < 0 ? 260 : 180)) return 0;
+    if (now - at < (delta[0] < 0 || delta[1] < 0 ? 260 : (detail ? 180 : 375))) return 0;
     return Math.max(0, left - 185);
   }
 
   void bind(Surface s, Match m, float cy, float size, float width, int color, long time) {
+    bind(s, m, cy, size, width, color, time, true);
+  }
+
+  void bind(Surface s, Match m, float cy, float size, float width, int color, long time, boolean dash) {
     attached = true;
     boolean same =
         m.key.equals(key)
@@ -87,7 +91,7 @@ final class ScoreMotion {
     float extent = Math.max(s.measure(numbers[0], size, true), s.measure(numbers[1], size, true));
     font = size * Math.min(1, width / (extent * 2 + size * .92f));
     gap = font * .46f;
-    s.label("–", 960, y, font, true, Surface.CENTER, ink);
+    if (dash) s.label("–", 960, y, font, true, Surface.CENTER, ink);
     if (remaining(time) == 0) delta[0] = delta[1] = 0;
     for (int i = 0; i < 2; i++) if (delta[i] == 0) number(s, i, 0);
   }
@@ -112,7 +116,9 @@ final class ScoreMotion {
 
       boolean correction = delta[0] < 0 || delta[1] < 0;
       float x = 960 + (i == 0 ? -1 : 1) * (gap + s.measure(numbers[i], font, true) * .5f);
-      if (!correction && animate && age < 180) roll(s, i, MotionTimeline.smooth(age / 180f));
+      if (!detail && animate && age < (correction ? 260 : 375))
+        flip(s, i, age / (correction ? 260f : 375f), delta[i] < 0);
+      else if (!correction && animate && age < 180) roll(s, i, MotionTimeline.smooth(age / 180f));
       else number(s, i, 0);
       if (left == 0) continue;
       int tint =
@@ -137,6 +143,65 @@ final class ScoreMotion {
           s.line(labelX - half, cy + 15, labelX + half, cy + 15, 3, tint);
         }
       } else if (!animate) s.line(x - 17, cy + 14, x + 17, cy + 14, 3, tint);
+    }
+  }
+
+  // 02 / 87. Keep the outer edges of the number aligned. A correction runs backwards.
+  private void flip(Surface s, int side, float p, boolean rewind) {
+    String a = previous[side], b = numbers[side];
+    if (a == null) { number(s, side, 0); return; }
+    float edge = 960 + (side == 0 ? -gap : gap);
+    float w = s.measure(b, font, true), old = s.measure(a, font, true);
+    float left = side == 0 ? edge - w : edge;
+    float prior = side == 0 ? edge - old : edge;
+    int length = Math.max(a.length(), b.length());
+    float height = font * .86f;
+    for (int i = 0; i < length; i++) {
+      int j = side == 0 ? i - length + a.length() : i;
+      int k = side == 0 ? i - length + b.length() : i;
+      String out = j < 0 || j >= a.length() ? "" : a.substring(j, j + 1);
+      String in = k < 0 || k >= b.length() ? "" : b.substring(k, k + 1);
+      float x0 = prior + (j > 0 ? s.measure(a.substring(0, j), font, true) : 0);
+      float x = left + (k > 0 ? s.measure(b.substring(0, k), font, true) : 0);
+      if (out.isEmpty()) x0 = x;
+      if (in.isEmpty()) x = x0;
+      if (out.equals(in) && Math.abs(x0 - x) < .1f) {
+        s.label(in, x, y, font, true, Surface.LEFT, ink);
+        continue;
+      }
+      float t = MotionTimeline.smooth((p - .055f * (length - 1 - i)) / .86f);
+      float seam = rewind ? 1 - t : t;
+      float start = y - height / 2;
+      if (seam > 0) {
+        s.clip(560, start, 800, height * seam);
+        s.label(rewind ? out : in, rewind ? x0 : x, y, font, true, Surface.LEFT, ink);
+        s.restoreClip();
+      }
+      if (seam < 1) {
+        s.clip(560, start + seam * height, 800, height * (1 - seam));
+        s.label(rewind ? in : out, rewind ? x : x0, y, font, true, Surface.LEFT, ink);
+        s.restoreClip();
+      }
+      if (t > 0 && t < 1) {
+        float a1 = Math.min(x0, x), a2 = Math.max(x + s.measure(in, font, true),
+            x0 + s.measure(out, font, true));
+        s.line(a1, start + height * seam, a2, start + height * seam, 3,
+            Painter.alpha(ink == Painter.BLACK ? Painter.WHITE : Painter.BLACK, 223));
+      }
+    }
+    if (rewind) {
+      float h = height * .5f;
+      int color = Painter.alpha(ink == Painter.BLACK ? 0xff934500 : 0xffffbd65,
+          (int) (245 * Math.sin(Math.PI * p)));
+      for (int i = 0; i < 2; i++) {
+        float x = i == 0 ? left - 8 : left + w + 8;
+        for (int dir = -1; dir <= 1; dir += 2) {
+          s.line(x, y + dir*h, x + (i == 0 ? 14 : -14), y + dir*h, 3, color);
+          s.line(x, y + dir*h, x, y + dir*(h-14), 3, color);
+        }
+        float u = left+w/2+i*15;
+        s.polygon(new float[]{u-12,y-h-14,u,y-h-22,u,y-h-6},color);
+      }
     }
   }
 

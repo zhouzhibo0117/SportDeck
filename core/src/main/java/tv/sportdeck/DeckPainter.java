@@ -251,6 +251,7 @@ public final class DeckPainter extends Painter {
   }
 
   private void hero(Match m) {
+    HeroCues cues = new HeroCues(this, m);
     String league = m.league.label(en), venue = m.venue;
     float w = Math.min(460, s.measure(league, 30, true)),
         v = Math.min(650, s.measure(venue, 28, false));
@@ -259,16 +260,17 @@ public final class DeckPainter extends Painter {
     left(league, start + 67, 206, w + 3, 30, ink);
     if (!venue.isEmpty()) {
       s.line(start + w + 96, 193, start + w + 96, 219, 2, alpha(ink, 170));
-      caption(Icon.LOCATION, venue, start + w + 118, 206, v + 46, 28, ink, LEFT, false, false);
+      cues.location(venue, start + w + 118, v + 46);
     }
     BoardEffects fx = new BoardEffects(s, d, now);
     fx.net(m, false);
+    float share = cues.shares();
     for (int i = 0; i < 2; i++) {
       Match.Team team = m.teamAt(i);
       float x = i == 0 ? 410 : 1510;
       CrestBadges.game(this, m, i, !d.navigation && !d.inRail(), x, 358, 248, 184);
       teamLabel(team.name(en), x, 500, 522, 45, CENTER, ink);
-      if (!d.auto())
+      if (!d.auto() && cues.showStats() && !cues.possession(team, stat(m, team), x, i, share))
         caption(
             m.scored() ? Icon.INSIGHTS : Icon.PODIUM,
             stat(m, team),
@@ -288,9 +290,11 @@ public final class DeckPainter extends Painter {
       }
     }
     String score = m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore();
-    if (m.scored() && m.state != Match.State.PRE)
-      s.scoreboard(m, 347, m.nba() ? 144 : 188, 570, ink);
-    else mid(score, 960, 347, 570, 144, ink);
+    if (!cues.score()) {
+      if (m.scored() && m.state != Match.State.PRE) {
+        s.scoreboard(m, 347, m.nba() ? 144 : 188, 570, ink, cues.nativeDash());
+      } else mid(score, 960, 347, 570, 144, ink);
+    }
     boolean live = m.live() && !d.boards.stale(m, now);
     String status = (live ? "" : Dates.compact(m.start, now, en) + "   ") + phaseLabel(m);
     if (ViewerDesk.overdue(m, now))
@@ -318,17 +322,7 @@ public final class DeckPainter extends Painter {
       s.box(detailX, row.top(), bw, HeroActions.HEIGHT, 37, ink);
       ring(detailX, row.top(), bw, HeroActions.HEIGHT, 37);
     }
-    caption(
-        Icon.PULSE,
-        t("比赛详情", "Game details"),
-        c - 13,
-        cy,
-        bw - 58,
-        29,
-        hot ? bg : ink,
-        CENTER,
-        true,
-        hot);
+    cues.details(c - 13, cy, bw - 58, hot ? bg : ink, hot);
     arrow(c + bw / 2 - 32, cy, 1, .78f, hot ? bg : ink);
     if (row.watch) {
       float watchX = row.watchX + row.watchWidth * .5f;
@@ -339,12 +333,9 @@ public final class DeckPainter extends Painter {
         s.restoreClip();
       } else watchButton(watchX, cy, row.watchWidth, active && d.action == Deck.WATCH);
     }
-    symbol(
-        row.starX - shift + HeroActions.ICON / 2,
-        cy,
-        d.favorite(m) ? Icon.STARRED : Icon.STAR,
-        active && d.action == 1,
-        true);
+    float starX = row.starX - shift + HeroActions.ICON / 2;
+    if (!cues.star(starX, cy, active && d.action == 1))
+      symbol(starX, cy, d.favorite(m) ? Icon.STARRED : Icon.STAR, active && d.action == 1, true);
     if (row.rotation) {
       symbol(
           row.rotationX - shift + HeroActions.ICON / 2,
@@ -352,7 +343,7 @@ public final class DeckPainter extends Painter {
           d.paused ? Icon.PLAY : Icon.PAUSE,
           active && d.action == 2,
           true);
-      director(m);
+      director(m, cues);
     } else new MatchCards(s, d, now).rail();
   }
 
@@ -360,7 +351,7 @@ public final class DeckPainter extends Painter {
     return deck.seconds() - (int) (deck.rotationElapsed(time) / 1000);
   }
 
-  private void director(Match m) {
+  private void director(Match m, HeroCues cues) {
     List<Match> others = d.others();
     boolean hold = d.motion.holding(d, now);
     boolean stopped = hold || d.paused;
@@ -375,7 +366,7 @@ public final class DeckPainter extends Painter {
           26,
           muted);
     boolean pre = m.state == Match.State.PRE;
-    if (pre || m.scored()) {
+    if (pre || m.scored() && cues.showStats()) {
       for (int i = 0; i < 2; i++) badge(m.teamAt(i), 604 + i * 517, 866, 75);
       if (pre) {
         mid(t("赛季战绩", "Record"), 862, 867, 143, 24, muted);
@@ -413,8 +404,9 @@ public final class DeckPainter extends Painter {
       }
     } else heading(Icon.ARENA, t("暂无其他比赛", "No other games"), 1280, 872, 535, 28, muted);
     s.box(90, 996, 1740, 8, 4, soft);
-    if (!separateProgress)
-      s.box(90, 996, (float) (1740 * (hold ? d.motion.heldProgress : d.progress(now))), 8, 4, ink);
+    double progress = hold ? d.motion.heldProgress : d.progress(now);
+    if (!separateProgress) s.box(90, 996, (float) (1740 * progress), 8, 4, ink);
+    cues.paused(progress, stopped);
   }
 
   private void metric(Match m, String key, String label, int y) {

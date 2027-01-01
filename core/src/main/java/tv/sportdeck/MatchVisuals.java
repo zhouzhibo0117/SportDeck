@@ -146,6 +146,8 @@ final class MatchVisuals {
     return (p, x, y, w, h, active) -> {
       p.left(row.name, x + 35, y + 33, 300, 31, p.ink);
       p.left(row.note, x + 35, y + 69, 300, 24, p.muted);
+      if (p instanceof CenterRows)
+        ((CenterRows) p).cues().corner(m, row, a.corners[row.bucket], x, y);
       for (int i = 0; i < 2; i++) {
         float cy = y + 29 + 40 * i;
         int side = m.sideAt(i);
@@ -303,6 +305,8 @@ final class MatchVisuals {
         }
         p.mid(labels[i], cx, y + h / 2, 104, 26, added[i] ? tone : p.ink);
       }
+      if (active && p instanceof CenterRows)
+        ((CenterRows) p).cues().lineup(m, lineup, x, y, tone);
       p.mid(duration, x + w - 243, y + h / 2, 134, 29, p.ink);
       p.mid(signed(unit.net), x + w - 89, y + h / 2, 115, 30, signColor(p, unit.net));
       return true;
@@ -318,8 +322,9 @@ final class MatchVisuals {
       p.badgeBesidePortrait(m.team(side), x + 49, y + h / 2, 35, 30);
       p.left(player.en, x + 142, y + h / 2, w - 652, 29, p.ink);
       p.mid(duration, x + w - 420, y + h / 2, 136, 28, p.muted);
-      net(p, x + w - 260, y, net, span[0]);
-      net(p, x + w - 100, y, off, span[0]);
+      float progress = p instanceof CenterRows ? ((CenterRows) p).cues().onOff(y) : 1;
+      net(p, x + w - 260, y, net, span[0], progress);
+      net(p, x + w - 100, y, off, span[0], progress);
       return true;
     };
   }
@@ -332,11 +337,15 @@ final class MatchVisuals {
     return n < 0 ? p.red : n > 0 ? p.blue : p.muted;
   }
 
-  private static void net(Painter p, float x, float y, int net, int span) {
+  private static void net(Painter p, float x, float y, int net, int span, float progress) {
     int tone = signColor(p, net);
     p.mid(signed(net), x, y + 36, 130, 29, tone);
     p.s.box(x - 61, y + 64, 122, 7, 3, Painter.alpha(p.muted, 49));
-    float width = 61f * net / span;
+    float width = 61f * net * progress / span;
+    if (net != 0 && progress < 1) {
+      float h = 6 * (float) Math.sin(progress * Math.PI);
+      p.s.line(x + width, y + 67 - h, x + width, y + 67 + h, 3, tone);
+    }
     if (net != 0) p.s.box(x + Math.min(0, width), y + 64, Math.abs(width), 7, 3, tone);
     p.s.line(x, y + 59, x, y + 76, 2, p.ink);
   }

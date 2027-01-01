@@ -230,7 +230,7 @@ final class DesignScenarios {
       boolean dataPresent = period != 63;
       String insight = StatGaps.shots(d.current(), d.boards.details(d.current()), en);
       check(insight.contains("43") && insight.contains("8"), "Same makes, different attempts " + insight);
-      check(s.labels.contains(insight) == (period == 0), "Full map summary only " + period);
+      check(!s.labels.contains(insight), "No crowded line above either court " + period);
       check(
           s.labels.contains(en ? "Made" : "命中") == dataPresent
               && s.labels.contains(en ? "Missed" : "未中") == dataPresent,

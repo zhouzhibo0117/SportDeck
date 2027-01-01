@@ -36,6 +36,8 @@ final class KnockoutVisuals {
       p.left(label, x + 55 + dateWidth, meta, w - 534 - dateWidth, 22, p.blue);
       p.right(detail, x + w - 59, meta, 400, 22, p.muted);
       fixture(p, game, center, cy, w / 2 - 191, score);
+      if (tie != null && game.nba() && game.original == null)
+        BracketCues.margin(p, tie, game, x, y, w, meta, label, dateWidth, detail);
       if (open) Icon.RIGHT.draw(p.s, x + w - 30, y + h / 2, 25, active ? p.blue : p.muted);
       return true;
     };

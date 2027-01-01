@@ -2,6 +2,17 @@
 
 Use a dedicated Android TV emulator. Keep one input driver per AVD. Record the installed APK hash, version, resolution, language, theme, text size, animation settings and data timestamp. Save the first failure and screenshots in a separate directory for each build and route. See [verification records](VERIFICATION.md), the [remote guide](REMOTE.md) and [seven identity checks](IDENTITY_QA.md).
 
+## Game and navigation motion
+
+For 1.2.2, first verify an upgrade from 1.2.1. Check the saved language, motion preferences and follows before starting the replays. Run the following groups with the same verified app and instrumentation packages on an isolated 1920 × 1080 Android TV AVD. Supply a separate screen folder for each run.
+
+- `micro` exercises the score flip, tie, lead change, correction, buzzer, shot chart, period selection and ranking rows. Check that the equals sign and arrow replace the dash. At 06 the added attempt must resolve at its real coordinates. No extra summary may cover the court. Inspect 54 and 55 at integer and half-game gaps, W33 and L20. Count at most six steps plus a break on a long streak. Verify zero motion in the reduced sample, light English rows and Back.
+- `video-cues` samples the live overlays, detail and player sheets, score protection, signal changes and retry. Its frame callback is controlled by the replay. Pair this with `native-player` and `player-panels` for playback and remote interaction. Confirm live timing separately against a broadcast.
+- On `Pedri` and `PedriZh`, confirm club and national team focus and Back. If the live summary has no metrics, verify the raw response for that athlete and club before exercising the empty layout. Inspect the separate five-column replay from the 2026/27 profile capture. Keep the two results separate from current season evidence.
+- Run `fixtures`, `matrix` and the remote routes. Check focus retention across rapid direction changes, theme changes and return from a detail screen. Verify missing data and avoid substituting a guessed event. Reserve decoder switching, HDMI and physical remote timing for hardware runs.
+
+When revisiting a game with a stopped clock, check that an old and-one does not play again. In the basic NBA player table, compare a points/assists double-double with a triple-double and a row with missing steals or blocks.
+
 ## 1.2.1 · Team logos and live game stats
 
 Run `tools/emulator_smoke.py --check-update` on the previous and current builds in both languages. The animation switch adds one row in 1.2.1. Navigate by the visible labels, verify the installed version in Overview and return to Home without changing the switch. After publication, expect the previous version to offer the new release and the current version to show *Up to date*. Record any *Latest version unconfirmed* response separately and retry.

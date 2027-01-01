@@ -60,6 +60,8 @@ final class HomePickerPainter extends Painter {
         pill(cx, 286, 568, 70, ACTIONS[i], home.label(d, i), hot, hot);
       }
     }
+    GuideCues cues = new GuideCues(this);
+    float batch = cues.batch();
     for (int i = 0; i < League.ALL.size(); i++) {
       League l = League.ALL.get(i);
       boolean checked = home.includes(l);
@@ -80,7 +82,8 @@ final class HomePickerPainter extends Painter {
         else Icon.BALL.draw(s, x + 43, y + 34, 37, muted);
       }
       left(l.label(en), x + 84, y + 34, 264, 28, checked ? ink : muted);
-      if (checked) {
+      if (batch < 1) cues.check(batch, i, checked, x + 376, y + 34);
+      else if (checked) {
         disc(x + 376, y + 34, 18, blue);
         Icon.CHECK.draw(s, x + 376, y + 34, 26, bg);
       } else s.border(x + 359, y + 17, 34, 34, 17, 2, muted);

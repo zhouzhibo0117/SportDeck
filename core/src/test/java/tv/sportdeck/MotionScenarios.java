@@ -26,7 +26,7 @@ final class MotionScenarios {
   }
 
   private void frames(Deck d, long at) {
-    for (int delta : new int[] {0, 95, 190, 301, 501}) draw(d, at + delta);
+    for (int delta : new int[] {0, 95, 190, 301, 501, 735, 1100}) draw(d, at + delta);
     check(!d.motion.running, "Animation stops at the final frame");
   }
 

@@ -39,8 +39,12 @@ final class RosterPainter extends Painter {
           || group != ArchiveTools.position(nba, e.squad().get(i - 1).position);
       if (change && i != e.offset()) s.line(125, y - 37, 1784, y - 37, 2, soft);
       if (change) s.box(127, y - 18, 5, 36, 2, blue);
-      mid(a.number.isEmpty() ? "–" : a.number, 173, y, 83, 26, muted);
-      PlayerVisuals.roster(this, e.league, a, 264, y, 58);
+      boolean placeholder = PlayerVisuals.roster(this, e.league, a, 264, y, 58);
+      String identity = e.key + "/" + e.squadEdition + "/" + a.id + "/" + i;
+      if (!hot || !placeholder || !ArchiveCues.jersey(this,identity,a.number,y))
+        mid(a.number.isEmpty() ? "–" : a.number, 173, y, 83, 26, muted);
+      if (hot && !nba && group<5 && s.measure(a.en,ViewerType.size(d,30),true)<795)
+        ArchiveCues.pitch(this,identity,group,y);
       playerLabel(a.en, 330, y, 975, 30, LEFT);
       left(a.position.isEmpty() ? "–" : a.position, 1340, y, 114, 27, muted);
       if (change || hot)

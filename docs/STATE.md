@@ -1,5 +1,11 @@
 # Project state
 
+## SportDeck 1.2.2 · version code 55 · `tv.sportdeck.live`
+
+2027-01-01 · [Release](../../../releases/tag/v1.2.2) · [Verification](VERIFICATION.md#122-checks) · [Updates](APP_UPDATES.md)
+
+The 120 short transitions use native drawing and the existing video overlays. The [remote guide](REMOTE.md#sportdeck-122) covers controls. New NBA shots are marked at their recorded location. Standings keep the full numeric gap and streak length. The [emulator checklist](EMULATOR_QA.md#game-and-navigation-motion) covers the two motion replays and distinguishes controlled video from live broadcasts.
+
 ## SportDeck 1.2.1 · version code 54 · `tv.sportdeck.live`
 
 2027-01-01 · [Release](../../../releases/tag/v1.2.1) · [Verification](VERIFICATION.md#121-checks) · [Updates](APP_UPDATES.md)

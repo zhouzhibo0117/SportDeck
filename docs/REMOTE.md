@@ -6,6 +6,10 @@ The directional pad, **OK** and **Back** cover every main task. The highlight sh
 
 Lower-right captions show for one second and fade over 250 ms. The remote guide stays at the lower left. The page count appears beside profile tabs, the playback icon beside the replay clock and **Stats delayed** beside the game tabs when an earlier snapshot is still on screen.
 
+## SportDeck 1.2.2
+
+Pause on a game, standings row or calendar date for its short transition. In full-screen playback use **Left** for the statistics sheet, **Left** again for player rows and **Back** to return. Animations do not add a key or delay the selection. [Less Motion](#motion-and-data) applies separately from the team logo switch.
+
 ## SportDeck 1.2.1
 
 - During [live video](#live-video), press **Left** in full screen for team stats and game details. Press **Left** again to browse individual players on either team. **Right** from full screen opens other games.
@@ -28,7 +32,7 @@ Lower-right captions show for one second and fade over 250 ms. The remote guide 
 - In a player ranking, the focused column and footer count the remaining **Right** presses. The season and current basis stay visible while you read rows. **Back** restores the filters. From the player name press **Right** for the team and **Right** again to open the menu on **Compare players**. **OK** adds this player. Repeat for the second player. **Back** closes the menu on the same team cell without adding anyone.
 - After the first selection, the player's name and **Pick one more** stay in the lower right through page changes and full rankings. On another row, **Compare with** names the first player and previews both names. **Clear** names the player it removes and leaves the cursor in place. Repeating the same player or switching competitions opens a separate choice.
 - Player comparisons keep the raw values and show differences for matching rows. Read each signed value from the named player's perspective. The selected category appears first. A tie has no sign. A missing value, a failed load or a mismatched season suppresses the summary.
-- Match the colours in two-team charts to the team labels. Similar colours trigger an alternate colour or a change of lightness. The NBA visiting team appears first. On a shot chart, the green dot counts a make and the pink cross counts a miss. Counts include only shots with coordinates in the selected range. If both teams made the same number on different attempts, an unfiltered NBA chart can show who took more shots. The map must match both sides of the current box score.
+- Match the colours in two-team charts to the team labels. Similar colours trigger an alternate colour or a change of lightness. The NBA visiting team appears first. On a shot chart, the green dot counts a make and the pink cross counts a miss. Counts include only shots with coordinates in the selected range. A new NBA shot is marked at its recorded location. A ring closes around a make and a cross marks a miss.
 - A score correction stays for 2.5 seconds. A close finish, extra time, overtime or a shootout can mark the live status. Hidden, delayed and stale scores suppress the extra emphasis. The main game shows the last known update time when available.
 - Selecting a club or national team in the profile leaves the season summary in place. The summary names a team only when the season and team can be matched to one entry. An award symbol fills the slot if an image is missing.
 

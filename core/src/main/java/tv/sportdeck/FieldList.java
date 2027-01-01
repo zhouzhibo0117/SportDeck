@@ -24,6 +24,7 @@ final class FieldList {
   }
 
   final Set<String> dismissed = new HashSet<>();
+  final Map<String, Match.Player[]> exchanges = new HashMap<>();
   final TreeMap<Integer, List<Match.Player>> at = new TreeMap<>();
   final Map<String, Integer> in = new HashMap<>(), out = new HashMap<>();
   private final Map<String, Match.Player> known = new LinkedHashMap<>();
@@ -98,6 +99,7 @@ final class FieldList {
             || !playing.remove(a)
             || !playing.add(b)) return false;
         in.put(b, time);
+        if (!id.isEmpty()) exchanges.put(id, new Match.Player[] {known.get(a), known.get(b)});
       }
       out.put(a, time);
       snapshot(time, playing);

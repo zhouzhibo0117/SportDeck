@@ -5,14 +5,15 @@ final class PlayerVisuals {
   private PlayerVisuals() {}
 
   // The adjacent column owns the shirt number, including while a portrait is loading.
-  static void roster(Painter p, League league, Match.Player who, int x, float y, int size) {
+  static boolean roster(Painter p, League league, Match.Player who, int x, float y, int size) {
     if (who.number.isEmpty()) {
       p.playerPortrait(league, who, x, y, size);
-      return;
+      return false;
     }
     p.disc(x, y, size * .5f, Painter.blend(p.card, p.blue, .10f));
-    if (p.portrait(league, who, x, y, size) != Painter.Portrait.READY)
-      Icon.JERSEY.draw(p.s, x, y, size * .64f, p.muted);
+    Painter.Portrait status = p.portrait(league, who, x, y, size);
+    if (status != Painter.Portrait.READY) Icon.JERSEY.draw(p.s, x, y, size * .64f, p.muted);
+    return status == Painter.Portrait.ABSENT || status == Painter.Portrait.FAILED;
   }
 
   static void winner(QuickMenu.Choice choice, Subject who) {
@@ -140,7 +141,23 @@ final class PlayerVisuals {
       } else if (active) {
         p.mid(p.t("暂无本场数据", "No game stats yet"), x + 641, cy, 292, 24, p.muted);
       }
-      if (tracking) Icon.CHECK.draw(p.s, x + w - 197, cy, 32, p.blue);
+      float check = active && value >= limit && p.d.studio.screen != null
+          && p.d.studio.screen.subject != null ? p.cue(60,p.d.studio.screen.subject.key + "/" + option + "/" + tracking,590,false) : 1;
+      if (tracking) {
+        float to = x+w-197;
+        if (check < 1 && p.previousCue(60).endsWith("/"+option+"/false")) {
+          float u = CueInk.part(check,0,.12f)*(1-CueInk.part(check,.61f,.77f));
+          float q = CueInk.unit((check-.08f)/.59f);
+          float dx = CueInk.lerp(x+783,to-4,q), dy=cy+17-11*q-136*q*(1-q);
+          Icon ball = p.d.studio.screen.subject.league.basketball() ? Icon.BASKETBALL : Icon.BALL;
+          if (u>0) ball.draw(p.s,dx,dy,20*u,p.blue);
+          if (check>.63f) {
+            p.s.clip(to-16,cy-16,32*CueInk.part(check,.63f,.91f),32);
+            Icon.CHECK.draw(p.s,to,cy,32,p.blue);
+            p.s.restoreClip();
+          }
+        } else Icon.CHECK.draw(p.s,to,cy,32,p.blue);
+      }
       if (active || tracking)
         p.right(tracking ? active ? p.t("取消追踪", "Stop tracking") : p.t("追踪中", "Tracking")
             : replacing ? p.t("更换目标", "Switch target") : p.t("设为目标", "Set target"),

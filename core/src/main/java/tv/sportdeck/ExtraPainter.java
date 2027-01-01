@@ -33,9 +33,12 @@ final class ExtraPainter extends Painter {
         s.border(x + .94f * side * w, y + .36f * h, w * .06f, h * .28f, 0, 2, muted);
       }
     }
+    float focus = nba && (z == 1 || z == 2) && !zones.dots.isEmpty()
+        ? cue(63, zones.game.key + "/" + z, 625, true) : 1;
+    if (focus < 1) new CourtCue(this).highlight(z, focus);
     for (int pass = 0; pass <= 1; pass++) {
       for (ShotZones.Dot dot : zones.dots) {
-        boolean active = z == -1 || z == dot.zone;
+        boolean active = z == -1 || z == dot.zone && CourtCue.reached(dot, focus);
         if (active != (pass == 1)) continue;
         boolean first = dot.side == zones.game.sideAt(0);
         int color = active ? GameChart.bySide(this, zones.game, dot.side) : alpha(muted, 75);

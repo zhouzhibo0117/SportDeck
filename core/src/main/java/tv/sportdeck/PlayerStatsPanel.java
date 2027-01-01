@@ -119,35 +119,50 @@ final class PlayerStatsPanel {
     return text.toString();
   }
 
+  int slot() {
+    return slot;
+  }
+
+  String focusKey() {
+    if (list.isEmpty() || order != BASKETBALL) return "";
+    Player p = list.get(index);
+    return teamId + "/" + (p.id == null || p.id.isEmpty() ? index + "/" + p.en : p.id)
+        + "/" + value(p, 6) + "/" + value(p, 7) + "/" + value(p, 8);
+  }
+
   void draw(
       Surface s,
       CompanionScore score,
       Catalog names,
       TeamColors colors,
       String notice,
-      String empty) {
+      String empty,
+      boolean relay,
+      float shots) {
     int color = colors.slot(slot);
     Match game = score.game;
-    for (int i = 0; i < 2; i++) {
-      int x = i == 0 ? 36 : 338;
-      if (slot == i) {
-        s.box(x - 16, 21, 158, 71, 18, Painter.alpha(colors.slot(i), 34));
-        s.border(x - 16, 21, 158, 71, 18, 2, colors.slot(i));
+    if (!relay) {
+      for (int i = 0; i < 2; i++) {
+        int x = i == 0 ? 36 : 338;
+        if (slot == i) {
+          s.box(x - 16, 21, 158, 71, 18, Painter.alpha(colors.slot(i), 34));
+          s.border(x - 16, 21, 158, 71, 18, 2, colors.slot(i));
+        }
+        if (!BadgePainter.crest(s, names, dark, game.teamAt(i), x + 14, 56, 48, 48))
+          Icon.JERSEY.draw(s, x + 14, 56, 40, muted);
+        line(
+            s,
+            i == 0 ? score.left : score.right,
+            x + 86,
+            56,
+            88,
+            25,
+            CENTER,
+            slot == i ? color : muted);
       }
-      if (!BadgePainter.crest(s, names, dark, game.teamAt(i), x + 14, 56, 48, 48))
-        Icon.JERSEY.draw(s, x + 14, 56, 40, muted);
-      line(
-          s,
-          i == 0 ? score.left : score.right,
-          x + 86,
-          56,
-          88,
-          25,
-          CENTER,
-          slot == i ? color : muted);
+      line(s, score.center, 250, 44, 118, 34, CENTER, ink);
+      line(s, score.status, 250, 80, 138, 20, CENTER, muted);
     }
-    line(s, score.center, 250, 44, 118, 34, CENTER, ink);
-    line(s, score.status, 250, 80, 138, 20, CENTER, muted);
     line(s, title, 30, notice.isEmpty() ? 132 : 119, 190, notice.isEmpty() ? 26 : 23, LEFT, ink);
     if (!notice.isEmpty()) line(s, notice, 30, 144, 194, 20, LEFT, muted);
     if (list.isEmpty()) {
@@ -185,7 +200,10 @@ final class PlayerStatsPanel {
         float x = 250 + (i % 3 - 1) * 149;
         float y = 418 + (i / 3 - .5f) * 238 / rows;
         line(s, headers[i], x, y - 17, 140, 21, CENTER, muted);
-        line(s, value(p, i), x, y + 15, 141, 30, CENTER, ink);
+        String number = value(p, i);
+        line(s, number, x, y + 15, 141, 30, CENTER, ink);
+        if (order == BASKETBALL && i >= 6 && i <= 8)
+          PanelCues.attempts(s, number, x, y+15, shots, track, color);
       }
     }
     Icon.UPDOWN.draw(s, 28, 724, 32, 0xffbad6f3);

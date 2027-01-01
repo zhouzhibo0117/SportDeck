@@ -90,7 +90,11 @@ final class CompetitionRail extends Painter {
           selected || i == 6 && d.timeline.followingOnly,
           !d.navigation && d.timeline.bar == i);
     }
-    if (period != null) left(period.label(en), 1210, 207, 480, 26, ink);
+    if (period != null) {
+      boolean night = period.unit == GamePeriod.Unit.NIGHT;
+      if (night) new GuideCues(this).night(period, 1236, 207, 454, 26);
+      left(period.label(en), night ? 1236 : 1210, 207, night ? 454 : 480, 26, ink);
+    }
   }
 
   void hints() {

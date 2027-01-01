@@ -2,6 +2,12 @@
 
 Coding agents follow the [project defaults for parallel work](../AGENTS.md#parallel-work-by-default). Split independent tasks early. Use separate build folders, serialize commands to each emulator and run timing comparisons on an idle host.
 
+## Game and navigation motion
+
+Keep the projected match and visible row as the only data sources for motion. Use stable team and game keys. A new selection can cancel a cue, and a discarded view must release its animation state. Do not start a scoring cue from a cold snapshot. Score protection, delayed scores, stale data and reduced motion take precedence over live cues.
+
+Run `python3 tools/harness.py test --suite motion` for the desktop transition checks. The [TV groups](EMULATOR_QA.md#game-and-navigation-motion) drive the installed board and player controls with test-only snapshots. The release APK contains no replay event generator.
+
 ## Setup
 
 Use JDK 17. APK builds also use Node.js 18 or newer on PATH to compile football animation tracks. For an APK, install Android SDK Platform 35 and Build Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. Gradle 8.9 and Android Gradle Plugin 8.7.3 compile Java 8 sources.

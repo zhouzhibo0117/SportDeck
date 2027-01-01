@@ -8,7 +8,7 @@ import android.widget.*;
 /** The decoder owns the playing state. This class only moves visible labels. */
 final class FeedMotion {
   final boolean animate;
-  private final View picker;
+  private final FeedPicker picker;
   private final TextView[] marks, details;
   private final TextView hint;
   private boolean left, destination;
@@ -22,7 +22,7 @@ final class FeedMotion {
 
   FeedMotion(
       PlayerHud hud,
-      View picker,
+      FeedPicker picker,
       TextView[] marks,
       TextView[] details,
       TextView hint,
@@ -44,17 +44,18 @@ final class FeedMotion {
   }
 
   private void move() {
-    float t =
-        animate ? PlayerMotion.fraction(SystemClock.uptimeMillis(), dockAt, PlayerMotion.DOCK) : 1;
-    if (t >= .5f && left != destination) hud.place(left = destination);
-    // Fade between measured edges. Translating a sibling over SurfaceView clips its far edge.
-    picker.setAlpha(PlayerMotion.dockAlpha(t));
+    float t = animate ? CueInk.unit((SystemClock.uptimeMillis()-dockAt)/250f) : 1;
+    if (t >= .44f && left != destination) hud.place(left = destination);
+    float side = left ? -1 : 1;
+    float body = t<.44f ? CueInk.part(t,0,.44f) : 1-CueInk.part(t,.49f,.98f);
+    float focus = t<.44f ? body : 1-CueInk.part(t,.44f,.87f);
+    picker.dock(side * body, side * focus);
     if (t < 1) picker.postOnAnimation(move);
   }
 
   private void cancelDock() {
     picker.removeCallbacks(move);
-    picker.setAlpha(1);
+    picker.dock(0,0);
   }
 
   void begin(int before, int index, int count) {
@@ -68,14 +69,6 @@ final class FeedMotion {
 
   private boolean visible(int index) {
     return index >= offset && index < offset + marks.length;
-  }
-
-  private void mark(int index, float part) {
-    if (!visible(index)) return;
-    TextView mark = marks[index - offset];
-    mark.setText("▶");
-    mark.setScaleX(part);
-    mark.setScaleY(part);
   }
 
   void waiting(boolean released) {
@@ -107,6 +100,8 @@ final class FeedMotion {
         failed ? hud.tr("线路暂不可用", "Unavailable") : hud.tr("正在播放", "Playing"));
     hint.setText(
         failed ? hud.tr("切换未完成   ↑↓ 选源    返回 关闭", "Switch failed    ↑↓ Feed    Back Close") : "");
+    if (!failed && animate)
+      hud.received(target,target-offset,visible(previous)?marks[previous-offset]:null,marks[target-offset]);
     started = SystemClock.uptimeMillis();
     change();
   }
@@ -114,14 +109,11 @@ final class FeedMotion {
   private void change() {
     float p =
         animate
-            ? PlayerMotion.fraction(
-                SystemClock.uptimeMillis(),
-                started,
-                rollback ? PlayerMotion.ROLLBACK : PlayerMotion.HANDOFF)
+            ? rollback ? PlayerMotion.fraction(SystemClock.uptimeMillis(), started, PlayerMotion.ROLLBACK)
+                : CueInk.unit((SystemClock.uptimeMillis()-started)/477f)
             : 1;
     if (!rollback) {
-      mark(previous, Math.max(0, 1 - 2 * p));
-      mark(target, Math.max(0, 2 * p - 1));
+      picker.advance(p);
     } else {
       if (visible(previous)) {
         TextView status = details[previous - offset];
@@ -155,6 +147,7 @@ final class FeedMotion {
     if (left != destination) hud.place(left = destination);
     cancelDock();
     picker.removeCallbacks(change);
+    picker.reset();
     target = -1;
     for (int i = 0; i < marks.length; i++) {
       LoadingMark.bind(details[i], false, animate);

@@ -1,5 +1,27 @@
 # Release verification
 
+## 1.2.2 checks
+
+2027-01-01 · Android TV · version code 55 · [Files and signature](#release-files)
+
+- The signed APK has SHA-256 `31d88947caf37691dc5acc8d20c63cdfc3f432470de298f28387ab75d394bba3`. The signing certificate and all 1,706 resource and asset files match 1.2.1.
+- The desktop suite passed 98,350 checks, including 2,693 motion and 15,719 playback checks. Regression tests cover stopped clocks, revisiting an old and-one, late details, score corrections and the difference between a double-double and a triple-double.
+- The [identity replay](IDENTITY_QA.md) checked 152,296 references and 418,273 layouts. All nine comparison files matched 1.2.1. The six unavailable historical queries and 602 missing artwork references are unchanged. The APK resolved 3,402 drawable aliases. Schedule probes reached 29 competitions through a proxy.
+- The Android TV matrix covered 640 season choices, 2,420 season and metric combinations, 12,544 directional inputs, 1,078 virtual clicks and 1,484 champion profile round trips. The archive replay returned 119,288 rows across 2,331 queries.
+- The motion replays captured score changes, shot placement, period switching, large games-behind values, W33 and L20, and the live overlay controls. Both selected ranking effects showed zero changed pixels with reduced motion.
+- Five temporary Android TV emulators read back the same signed build. An upgrade from 1.2.1 retained the language, appearance, motion settings and a saved game. The main 1080p run completed 57 remote routes with 2,186 key events. Six of 89 live standings and scoring queries had empty results. Pedri’s current summary had no metrics. The test verified the player and club IDs, then exercised the empty layout and the recorded five-column layout separately.
+- Both themes passed 14,610 crest animation checks for 30 NBA teams and 457 football clubs. With app networking blocked, 12,956 offline crest loads made zero network attempts. Networking was restored.
+- At 1080p and 720p, the player replay captured 84 overlay states and exercised 40 native player keys at each resolution in two languages and themes. The 720p run also checked the home and compact routes. The emulator returned to 1080p.
+- Playback overlays used controlled callbacks and a test background. Native playback used a silent local H.264 clip. The tests sampled individual transitions and did not include a live broadcast or physical TV. Hardware frame pacing, speaker sync, actual remote latency and decoder handoffs remain unmeasured for this version.
+
+The first concurrent navigation runs recorded frame p95 of 36.468 ms with full motion and 79.200 ms with Less Motion. The table shows the separate rerun after other workloads ended. Each mode used three runs of 60 directional inputs at 68 ms intervals, following a warm-up. Times are the median run p95. Frame counts cover all three runs. These emulator results do not establish a constant 60 fps.
+
+| 1080p Android TV emulator | Dispatch (ms) | Frame (ms) | Over 16.67 ms | Missed callbacks |
+| --- | ---: | ---: | ---: | ---: |
+| Full motion | 2.071 | 18.626 | 224/225 | 0 |
+| Less Motion | 1.833 | 18.928 | 187/187 | 0 |
+| System animations off | 2.038 | 19.134 | 184/185 | 0 |
+
 ## 1.2.1 checks
 
 2027-01-01 · Android TV · version code 54 · [Files and signature](#release-files)
@@ -236,22 +258,22 @@ The working tree keeps the 1.1.2 release configuration. A separate build directo
 
 ## Release files
 
-Release links target `1.2.1`.
+Release links target `1.2.2`.
 
-[1.2.1 release](../../../releases/tag/v1.2.1) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
+[1.2.2 release](../../../releases/tag/v1.2.2) · Checksums refer to the named APK and source ZIP. The ZIP includes the Gradle wrapper.
 
 | File | Verification |
 | --- | --- |
-| [SportDeck-1.2.1.apk](../../../releases/download/v1.2.1/SportDeck-1.2.1.apk) · 65,743,970 bytes | [SHA-256](../../../releases/download/v1.2.1/SportDeck-1.2.1.apk.sha256) |
-| [SportDeck-1.2.1-source.zip](../../../releases/download/v1.2.1/SportDeck-1.2.1-source.zip) | [SHA-256](../../../releases/download/v1.2.1/SportDeck-1.2.1-source.zip.sha256) · generated from the tag |
+| [SportDeck-1.2.2.apk](../../../releases/download/v1.2.2/SportDeck-1.2.2.apk) · 65,817,698 bytes | [SHA-256](../../../releases/download/v1.2.2/SportDeck-1.2.2.apk.sha256) |
+| [SportDeck-1.2.2-source.zip](../../../releases/download/v1.2.2/SportDeck-1.2.2-source.zip) | [SHA-256](../../../releases/download/v1.2.2/SportDeck-1.2.2-source.zip.sha256) · generated from the tag |
 
 ```sh
-sha256sum -c SportDeck-1.2.1.apk.sha256
-sha256sum -c SportDeck-1.2.1-source.zip.sha256
-apksigner verify --print-certs SportDeck-1.2.1.apk
+sha256sum -c SportDeck-1.2.2.apk.sha256
+sha256sum -c SportDeck-1.2.2-source.zip.sha256
+apksigner verify --print-certs SportDeck-1.2.2.apk
 ```
 
-In PowerShell, use `Get-FileHash .\SportDeck-1.2.1.apk -Algorithm SHA256`.
+In PowerShell, use `Get-FileHash .\SportDeck-1.2.2.apk -Algorithm SHA256`.
 
 The signing certificate SHA-256 is `a3199c2fae3b3b40d0d308c029c7d3e9de0cac4d2d29f219d1788d42f876c871`, unchanged from 0.5.0. The APK passes v1, v2 and v3 signature checks and ZIP alignment. The TV APK declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`. [App updates](APP_UPDATES.md) require an explicit check and Android confirmation.
 

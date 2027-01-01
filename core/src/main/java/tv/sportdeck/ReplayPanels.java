@@ -14,7 +14,9 @@ final class ReplayPanels {
       p.mid("40", 489, cy, 65, 31, p.blue);
       p.mid(i == 0 ? p.t("C 队", "Team C") : p.t("D 队", "Team D"), 601, cy, 153, 30, p.ink);
     }
-    p.centered(Icon.PLAY, p.t("从第 82 分钟开始", "Start at 82′"), 413, 837, 542, 27, p.blue);
+    String start = p.t("从第 82 分钟开始", "Start at 82′");
+    p.centered(Icon.PLAY, start, 413, 837, 542, 27, p.blue);
+    ReplayCues.align(p, start);
     return true;
   }
 

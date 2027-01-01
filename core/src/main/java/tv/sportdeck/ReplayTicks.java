@@ -11,23 +11,28 @@ final class ReplayTicks extends Painter {
     p.mid("" + (index + 1), x, y, 35, 24, p.blue);
   }
 
-  static void teamTracks(Painter p, ParallelDay day, Match.Team team, float y) {
+  static void teamTracks(Painter p, ParallelDay day, Match.Team team, float y, float dx) {
     int n = 0;
     for (int i = 0; i < day.games.size(); i++) {
       Match game = day.games.get(i).game;
       if (game.home.id.equals(team.id) || game.away.id.equals(team.id))
-        marker(p, i, 216 + (n++ * 47), y);
+        marker(p, i, 216 + dx + (n++ * 47), y);
     }
-    p.left(team.name(p.en), 208 + n * 47, y, 704 - n * 47, 30, p.ink);
+    p.left(team.name(p.en), 208 + dx + n * 47, y, 704 - n * 47, 30, p.ink);
   }
 
   void draw(ParallelDay day, boolean masked) {
+    draw(day, masked, new ReplayCues(this, day, masked, false));
+  }
+
+  void draw(ParallelDay day, boolean masked, ReplayCues motion) {
     if (day.duration <= 0) return;
     ParallelDay.Track next = masked || day.playing ? null : day.nextTrack();
     float w = next == null ? 1740 : 992;
     s.box(89, 909, w, 8, 4, soft);
-    if (day.elapsed > 0) s.box(89, 909, w * day.elapsed / day.duration, 8, 4, blue);
-    disc(89 + w * day.elapsed / day.duration, 913, 9, blue);
+    float cursor = motion.cursor(w);
+    if (cursor > 89) s.box(89, 909, cursor - 89, 8, 4, blue);
+    disc(cursor, 913, 9, blue);
     if (masked) return;
     for (int i = 0; i < day.games.size(); i++) {
       ParallelDay.Track track = day.games.get(i);
@@ -51,6 +56,7 @@ final class ReplayTicks extends Painter {
           right(game.displayScore(play), 1819, 913, 142, 29, ink);
           next = null;
         }
+        if (play.elapsed == day.elapsed) motion.catchMark(x, y);
         if (x - last < 9) continue;
         disc(x, y, 4, GameChart.bySide(this, track.game, play.side));
         last = x;

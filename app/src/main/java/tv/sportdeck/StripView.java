@@ -12,6 +12,20 @@ final class StripView extends View {
   private Pictures images;
   private AndroidSurface surface;
   private ScoreStrip strip;
+  private float exposure = 1;
+  private int previous;
+  private long changedAt = -1;
+
+  void expose(float amount) {
+    exposure = amount;
+    invalidate();
+  }
+
+  void adjust(int before) {
+    previous = before;
+    changedAt = android.os.SystemClock.uptimeMillis();
+    invalidate();
+  }
 
   StripView(Activity owner) {
     super(owner);
@@ -34,6 +48,8 @@ final class StripView extends View {
   void hide() {
     if (strip != null) images.stop();
     strip = null;
+    exposure = 1;
+    changedAt = -1;
     setVisibility(GONE);
   }
 
@@ -60,7 +76,10 @@ final class StripView extends View {
     surface.attach(canvas);
     images.begin();
     try {
-      strip.draw(surface);
+      float t = changedAt < 0 ? 1 : (android.os.SystemClock.uptimeMillis() - changedAt) / 405f;
+      strip.draw(surface, exposure, previous, t);
+      if (t < 1) postInvalidateOnAnimation();
+      else changedAt = -1;
     } finally {
       images.end();
       surface.attach(null);

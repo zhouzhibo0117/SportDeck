@@ -66,9 +66,9 @@ final class AndroidSurface implements Surface {
   }
 
   @Override
-  public void scoreboard(Match game, float y, float size, float width, int tint) {
+  public void scoreboard(Match game, float y, float size, float width, int tint, boolean dash) {
     if (menuOpen) scores.reset();
-    scores.bind(this, game, y, size, width, tint, android.os.SystemClock.uptimeMillis());
+    scores.bind(this, game, y, size, width, tint, android.os.SystemClock.uptimeMillis(), dash);
   }
 
   @Override

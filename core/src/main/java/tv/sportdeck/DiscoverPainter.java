@@ -34,13 +34,48 @@ final class DiscoverPainter extends Painter {
       }
       pill(x + w / 2f, y + h / 2f, w, h, MARKS[i], ui.control(i), chosen, active);
     }
-    game(ViewerPlayback.visible(d, ui.feature.game), FEATURE);
-    game(ViewerPlayback.visible(d, ui.other), OTHER);
+    MotionTimeline.Step swap = d.motion.change("classic", ui.feature, 650);
+    Classics.Entry prior = swap.prior instanceof Classics.Entry ? (Classics.Entry) swap.prior : null;
+    if (prior != null && (ViewerPlayback.hidden(d, prior.game) || ViewerPlayback.hidden(d, ui.feature.game)))
+      prior = null;
+    float cut = prior == null ? 1 : swap.portion(0, .73f);
+    float boundary = X[FEATURE] + WIDTH[FEATURE] * cut;
+    if (cut < 1) {
+      s.clip(boundary, top(FEATURE) - 10, 1146 - boundary, height(FEATURE) + 20);
+      game(ViewerPlayback.visible(d, prior.game), FEATURE, prior.headline(en));
+      s.restoreClip();
+      s.clip(X[FEATURE] - 10, top(FEATURE) - 10, boundary - X[FEATURE] + 10, height(FEATURE) + 20);
+    }
+    game(ViewerPlayback.visible(d, ui.feature.game), FEATURE, ui.headline());
+    if (cut < 1) {
+      s.restoreClip();
+      if (cut > .02f && cut < .98f) {
+        s.clip(X[FEATURE]+3, top(FEATURE)+3, WIDTH[FEATURE]-6, height(FEATURE)-6);
+        for (int side=0; side<2; side++) {
+          float x=boundary + (side==0?-10:10);
+          s.polygon(new float[]{x-19,273,x,273,x+38,599,x+19,599},
+              alpha(blend(blue,ui.feature.game.teamAt(side).color,.68f),180));
+        }
+        s.restoreClip();
+      }
+    }
+    game(ViewerPlayback.visible(d, ui.other), OTHER, "");
     heading(
         Icon.PEOPLE, t("经典之战 · 球队与球员", "Teams & players from the classic"), 90, 646, 890, 32, ink);
     Match m = ui.feature.game;
     right(m.teamAt(0).name(en) + "   ·   " + m.teamAt(1).name(en), 1830, 646, 820, 25, muted);
-    for (int i = FIRST; i <= LAST; i++) profile(ui.feature.cards[i - FIRST], i);
+    for (int i = FIRST; i <= LAST; i++) {
+      float k = .36f + (i-FIRST)*.105f;
+      float u = prior == null ? 1 : swap.portion(k, k+.315f);
+      if (u < 1) {
+        s.clip(X[i]-8,top(i)-8,WIDTH[i]+16,height(i)*(1-u)+8);
+        profile(prior.cards[i-FIRST],i);
+        s.restoreClip();
+        s.clip(X[i]-8,top(i)+height(i)*(1-u),WIDTH[i]+16,height(i)*u+8);
+      }
+      profile(ui.feature.cards[i-FIRST],i);
+      if (u < 1) s.restoreClip();
+    }
     int c = ui.cursor;
     footer(
         Icon.INFO,
@@ -67,7 +102,7 @@ final class DiscoverPainter extends Painter {
     return competition + m.context.suffix(en);
   }
 
-  private void game(Match m, int i) {
+  private void game(Match m, int i, String headline) {
     boolean main = i == FEATURE;
     int x = X[i], y = top(i), w = WIDTH[i], h = height(i), cx = x + w / 2;
     boolean archived = main || ui.archivedOther();
@@ -116,7 +151,7 @@ final class DiscoverPainter extends Painter {
     String status = archived && m.context.series() ? m.context.seriesLabel(m, en) : phaseLabel(m);
     if (archived && m.nba() && m.period > 4) status += t("  ·  加时", "  ·  OT");
     centered(statusIcon(m), status, cx, y + 217, main ? 302 : 214, 25, m.live() ? red : muted);
-    if (main) centered(Icon.INSIGHTS, ui.headline(), cx, y + 287, w - 108, 33, accent);
+    if (main) centered(Icon.INSIGHTS, headline, cx, y + 287, w - 108, 33, accent);
     else {
       String title = archived ? edition(m) : m.league.label(en);
       float span = Math.min(493, s.measure(title, 28, true));

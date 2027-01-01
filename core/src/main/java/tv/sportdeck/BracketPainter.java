@@ -9,6 +9,7 @@ final class BracketPainter extends Painter {
   private BracketView view;
   private BracketLayout layout;
   private float progress, slide;
+  private BracketCues cues;
   private BracketLayout prior;
 
   BracketPainter(Surface surface, Deck deck, long now) {
@@ -70,6 +71,8 @@ final class BracketPainter extends Painter {
         slide = Math.signum(layout.first - prior.first) * 56 * (1 - progress);
       } else prior = null;
       boolean moving = prior != null && !layout.sameWindow(prior);
+      if (v.header < 0 && !current.incomplete)
+        cues = new BracketCues(this, v, layout);
       if (moving) s.clip(40, 139, 1840, 710);
       for (int i = layout.first; i < layout.end; i++) column(i);
       for (int i = layout.first; i < layout.end; i++)
@@ -84,6 +87,7 @@ final class BracketPainter extends Painter {
         labels();
         s.restoreClip();
       } else s.panel(new PanelStamp(layout, d, s), this::labels);
+      if (cues != null) cues.tree();
       strip(current);
     }
     footer(
@@ -99,11 +103,11 @@ final class BracketPainter extends Painter {
         hint(Icon.RETURN, "返回", "Back"));
   }
 
-  private float x(int column) {
+  float x(int column) {
     return layout.x(column) + slide;
   }
 
-  private float y(Bracket.Tie tie) {
+  float y(Bracket.Tie tie) {
     float top = layout.y(tie);
     if (prior == null || tie.column < prior.first || tie.column >= prior.end) return top;
     float shift = Math.signum(prior.y(tie) - top) * 9 * (1 - progress);
@@ -179,6 +183,11 @@ final class BracketPainter extends Painter {
       return;
     }
     float tx = x(target.column) - dir * layout.width / 2, ty = y(target);
+    if (selected && cues != null && cues.growing(source)) {
+      color = alpha(muted, dark ? 98 : 125);
+      stroke = 2;
+      selected = false;
+    }
     if (Math.abs(source.column - target.column) > 1) {
       // A bye or consolation round can sit between these columns. Route via the gutter.
       if (!selected && target != layout.focus && source.secondChance == null) return;
@@ -265,6 +274,9 @@ final class BracketPainter extends Painter {
                 + 2);
     float tx = left + badgeSize + 24, right = left + w - 16;
     float room = right - scoreWidth - 13 - tx;
+    // Labels are cached. Keep the penalty column clear before and during the reveal.
+    if (tie.penalties() && tie.score[0] == tie.score[1] && tie.score[0] >= 0)
+      room = Math.min(room, left + w - 94 - tx);
     for (int i = 0; i < 2; i++) {
       Match.Team team = tie.game.teamAt(i);
       float cy = top + h * (i == 0 ? .25f : .75f);
@@ -357,6 +369,8 @@ final class BracketPainter extends Painter {
     s.line(130, 772, 696, 772, 1, alpha(muted, 63));
     mid(BracketView.date(m, en, true), 413, 818, 559, 28, muted);
     mid(BracketView.resultLabel(m, en), 413, 878, 551, 28, blue);
+    if (v.mode == BracketView.GAMES && v.graph != null && m.original == null)
+      BracketCues.games(this, v.graph.byGame.get(m.key), m, !series.isEmpty());
   }
 
   private void tag(String text, float cy) {

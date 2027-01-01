@@ -306,7 +306,7 @@ if __name__ == "__main__":
     parser.add_argument("--serial", default="")
     parser.add_argument(
         "--suite",
-        choices=("fixtures", "crests", "crest-motion", "crest-replay", "offline-crests", "editions", "arenas", "venues", "venue-sources", "remote", "tables", "matrix", "history", "draws", "outage", "player-panels", "native-player", "all"),
+        choices=("fixtures", "crests", "crest-motion", "crest-replay", "offline-crests", "editions", "arenas", "venues", "venue-sources", "remote", "tables", "matrix", "history", "draws", "outage", "player-panels", "native-player", "micro", "video-cues", "all"),
         default="fixtures",
     )
     parser.add_argument("--route", default="", help="Optional comma-separated remote route IDs")

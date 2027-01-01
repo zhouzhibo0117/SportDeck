@@ -1,5 +1,14 @@
 # Release history
 
+## 1.2.2
+
+2027-01-01 · Android TV 6.0+ · version code 55 · [Release](../../releases/tag/v1.2.2) · [Verification](docs/VERIFICATION.md#122-checks)
+
+- Added 120 short, event-driven transitions in native game, schedule, competition, discovery and video views. Existing controls and motion preferences apply.
+- Updated the NBA shot chart to mark the new attempt without a central summary. Games behind use one ball, and streaks of eight or more use three steps on each side of a break.
+- Kept stopped-clock and-one cues tied to fresh score changes. Player badges account for additional double-digit categories, including triple-doubles.
+- Added desktop motion checks and Android TV replays for live score changes, shot location, large standings values and video overlays.
+
 ## 1.2.1
 
 2027-01-01 · Android TV 6.0+ · version code 54 · [Release](../../releases/tag/v1.2.1) · [Verification](docs/VERIFICATION.md#121-checks)

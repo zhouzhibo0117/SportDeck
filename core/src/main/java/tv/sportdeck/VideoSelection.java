@@ -63,6 +63,10 @@ final class VideoSelection {
     retryAt[i] = now + LiveTuning.TTL;
   }
 
+  long retryDeadline(int i) {
+    return retryAt[i];
+  }
+
   boolean unavailable(int i, long now) {
     return retryAt[i] > now;
   }

@@ -271,12 +271,13 @@ public final class WatchActivity extends Activity implements SurfaceHolder.Callb
     if (mp != player || dead) return true;
     if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
       timer.stop();
-      if (!rendered && hud.motion.target == index) hud.motion.finish(false, false);
+      boolean first = !rendered && hud.motion.target == index;
       boolean recalibrate = !rendered && (restore >= 0 || !session.previous.isEmpty());
       if (!rendered) remote.frame(index, mp.getVideoWidth(), mp.getVideoHeight());
       rendered = true;
       restore = -1;
       selection.rendered(index, mp.getVideoWidth(), mp.getVideoHeight());
+      if (first) hud.motion.finish(false, false);
       if (recovering == index && !hold)
         hud.info(
             hud.tr("切换失败 · 已恢复原线路", "Switch failed · Previous feed restored"),

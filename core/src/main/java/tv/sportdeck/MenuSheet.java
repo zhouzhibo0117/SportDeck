@@ -40,6 +40,7 @@ final class MenuSheet extends Painter {
         mid(names[day], 960 + (day - 3) * bounds.step, y + 217, 122, 25, day < 5 ? muted : blue);
     } else counter(y + 61);
     MotionTimeline.Step reveal = menu.yearAwards ? d.motion.awards(menu.revision) : null;
+    float turn = bounds.weekday >= 0 ? cue(25, menu.title, 560, true) : 1;
     for (int k = 0; k < bounds.count; k++) {
       int index = bounds.first + k;
       QuickMenu.Choice item = menu.items.get(index);
@@ -53,6 +54,12 @@ final class MenuSheet extends Painter {
         else s.box(x, top, w, height, r, soft);
         focusRing(x, top, w, height, r);
       } else s.box(x, top, w, height, r, alpha(dark ? WHITE : BLACK, dark ? 10 : 9));
+      if (item.visual != null && turn < 1 && index > 0) {
+        int week = (index - 1 + bounds.weekday) / 7;
+        float u = CueInk.part(turn, week * .112f, week * .112f + .43f);
+        new GuideCues(this).day(item, x, top, w, height, active, u);
+        continue;
+      }
       if (item.visual != null && item.visual.draw(this, x, top, w, height, active)) continue;
       if (bounds.grid) {
         mid(item.label, x + w / 2, cy, w - (item.current ? 68 : 22), 31, active ? blue : ink);

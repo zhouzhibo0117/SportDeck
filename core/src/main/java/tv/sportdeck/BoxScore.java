@@ -161,11 +161,7 @@ final class BoxScore extends Painter {
         || "-".equals(p.stats[j]);
   }
 
-  private void players(int side, int page) {
-    boolean nba = game.nba();
-    Side data = detail.sides[side];
-    Team team = game.team(side);
-    boolean shooting = nba && d.shooting;
+  private PlayerCues.Sheet sheet(boolean nba, Side data, boolean shooting) {
     String[] headers =
         (nba
                 ? (shooting
@@ -179,9 +175,6 @@ final class BoxScore extends Painter {
         nba
             ? (shooting ? new int[] {6, 0, 3, 4, 10, 5} : new int[] {6, 0, 1, 2, 7, 8, 9, 11, 5})
             : new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8};
-    s.box(88, 443, 1744, 512, 30, card);
-    badge(team, 139, 494, 48);
-    teamLabel(team.name(en), 180, 494, nba ? 370 : 543, 29, ink);
     int used = 0;
     for (int j = 0; j < order.length; j++)
       for (Player player : data.players)
@@ -190,9 +183,25 @@ final class BoxScore extends Painter {
           order[used++] = order[j];
           break;
         }
-    headers = Arrays.copyOf(headers, used);
-    if (used == 0) right(t("暂无个人统计", "No individual stats"), 1780, 492, 630, 26, muted);
-    float first = 743, step = (1803 - first) / Math.max(1, headers.length);
+    return new PlayerCues.Sheet(Arrays.copyOf(headers, used), Arrays.copyOf(order, used), shooting);
+  }
+
+  private void players(int side, int page) {
+    boolean nba = game.nba();
+    Side data = detail.sides[side];
+    Team team = game.team(side);
+    boolean shooting = nba && d.shooting;
+    PlayerCues.Sheet sheet = sheet(nba, data, shooting);
+    int[] order = sheet.order;
+    String[] headers = sheet.labels;
+    s.box(88, 443, 1744, 512, 30, card);
+    badge(team, 139, 494, 48);
+    teamLabel(team.name(en), 180, 494, nba ? 370 : 543, 29, ink);
+    if (headers.length == 0)
+      right(t("暂无个人统计", "No individual stats"), 1780, 492, 630, 26, muted);
+    float first = 743, step = sheet.step;
+    PlayerCues fx = new PlayerCues(this, game, data, side, page, sheet);
+    if (fx.moving()) fx.other = sheet(true, data, !shooting);
     if (nba)
       centered(
           Icon.LEFTRIGHT,
@@ -202,17 +211,9 @@ final class BoxScore extends Painter {
           168,
           22,
           blue);
-    for (int j = 0; j < headers.length; j++) {
-      boolean any = false;
-      for (Player p : data.players)
-        if (!missing(p, order[j])) {
-          any = true;
-          break;
-        }
-      float cx = first + (j + .5f) * step;
-      mid(headers[j], cx, any ? 494 : 479, step - 8, 23, muted);
-      if (!any) mid(t("缺报", "N/A"), cx, 508, step - 8, 20, orange);
-    }
+    if (fx.moving()) fx.exchange(null, 494, false, ink);
+    else for (int j = 0; j < headers.length; j++)
+      mid(headers[j], sheet.center(j), 494, step - 8, 23, muted);
     for (int i = page * PLAYER_ROWS;
         i < Math.min((page + 1) * PLAYER_ROWS, data.players.size());
         i++) {
@@ -232,6 +233,10 @@ final class BoxScore extends Painter {
       if (nba && selected && s.measure(p.en, ViewerType.size(d, 30), true) < first - 280
           && portrait(game.league, p, 216, y, 49) == Portrait.READY) start += 64;
       playerLabel(p.en, start, y, first - 22 - start, selected ? 30 : 27, LEFT);
+      if (fx.moving()) {
+        fx.exchange(p, y, selected, tone);
+        continue;
+      }
       for (int j = 0; j < headers.length; j++) {
         if (missing(p, order[j])) {
           mid("—", first + (j + .5f) * step, y, step - 8, 24, blend(card, muted, .68f));
@@ -240,13 +245,16 @@ final class BoxScore extends Painter {
         String value = shooting ? made(p.stats[order[j]]) : p.stats[order[j]];
         int column = order[j];
         float cx = first + (j + .5f) * step;
+        if (selected && fx.special(p, column, cx, y)) continue;
         boolean key = !nba && (column == 0 || column == 6 || column == 7);
         if (key && value.matches("[1-9][0-9]*")) {
           int color = column == 0 ? tone : EventNames.tint(this, column == 6 ? "Yellow" : "Red");
           centered(column == 0 ? Icon.BALL : Icon.CARD, value, cx, y, step - 8, 26, color);
         } else mid(value, cx, y, step - 8, 26, key ? muted : column == 0 ? tone : ink);
       }
+      if (selected && nba && !fx.moving()) fx.summary(p, y, start);
     }
+    if (!nba) fx.assist();
   }
 
   static String made(String s) {

@@ -185,6 +185,7 @@ final class RecordPainter extends Painter {
       if (on) selected(x - 119, 425, 238, 51);
       mid(k == 0 ? t("按时间", "Timeline") : t("按荣誉", "By honour"), x, 451, 222, 25, on ? ink : muted);
     }
+    HonourCues motion = e.person() ? null : new HonourCues(this, e);
     for (int i = e.offset(); i < Math.min(e.count(), e.offset() + e.size()); i++) {
       java.util.List<Archive.Award> row = list.rows().get(i);
       Archive.Award item = row.get(0);
@@ -198,7 +199,9 @@ final class RecordPainter extends Painter {
       if (grouped) {
         left(awardName(item, en, true), 216, y, 692, 28, ink);
         mid("× " + HonourList.count(row), 989, y, 126, 29, blue);
-        left(editionList(row, 665), 1082, y, 665, 25, muted);
+        String editions = editionList(row, 665);
+        if (motion == null || i != e.cursor[2] || !motion.editions(editions,y))
+          left(editions, 1082, y, 665, 25, muted);
       } else {
         left(edition(item), 216, y, 233, 27, blue);
         left(awardName(item, en, false), 465, y, e.person() ? 749 : 1244, 28, ink);
@@ -215,10 +218,11 @@ final class RecordPainter extends Painter {
       }
       Icon.RIGHT.draw(s, 1774, y, 25, focus ? blue : muted);
     }
-    if (e.count() <= 3) timeline(list.rows().get(e.cursor[2]));
+    if (e.count() <= 3) timeline(list.rows().get(e.cursor[2]), motion);
+    if (motion != null) motion.finish();
   }
 
-  private void timeline(java.util.List<Archive.Award> group) {
+  private void timeline(java.util.List<Archive.Award> group, HonourCues motion) {
     java.util.SortedSet<Integer> years = new java.util.TreeSet<>();
     String key = HonourList.key(group.get(0));
     for (java.util.List<Archive.Award> batch : e.honours.rows())
@@ -247,6 +251,7 @@ final class RecordPainter extends Painter {
       if (i % stride == 0 && (span - i >= stride || i == span) || i == span)
         mid(String.valueOf(year), x, y + 50, 97, 25, win ? ink : muted);
     }
+    if (motion != null) motion.axis(years, first, step, y);
   }
 
   private String edition(Archive.Award a) {

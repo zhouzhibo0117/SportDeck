@@ -72,12 +72,20 @@ final class CenterRows extends Painter {
     return header ? 224 + slot * 105 : 145 + slot * (height(pageSize) + 17);
   }
 
+  private CenterCue cues;
+
   void draw(int begin, boolean header) {
+    cues = new CenterCue(this);
     int count = ui.pageSize(), height = height(count);
+    float hits = screen.view == View.SEARCH && !screen.text.isEmpty()
+        ? cue(45, screen.text + "/" + begin + "/" + screen.option + "/" + ui.rows.size(), 850, true) : 1;
     for (int i = begin; i < Math.min(ui.rows.size(), begin + count); i++) {
       Row row = ui.rows.get(i);
       float x = 784, y = top(count, i - begin, header), w = 1046;
       boolean active = i == screen.cursor;
+      float visible = cues.reveal(i);
+      if (visible < 1) s.clip(x, y + (i < screen.cursor ? height * (1 - visible) : 0),
+          w, height * visible);
       int accent = tone(row);
       if (active) {
         control(x, y, w, height, 26, false);
@@ -86,7 +94,10 @@ final class CenterRows extends Painter {
       } else {
         s.box(x, y, w, height, 26, card);
       }
-      if (row.visual != null && row.visual.draw(this, x, y, w, height, active)) continue;
+      boolean painted = row.visual != null && row.visual.draw(this, x, y, w, height, active);
+      if (visible < 1) s.restoreClip();
+      if (active) cues.hinge(y + height / 2f);
+      if (painted) continue;
       y += (height - 99) / 2f;
       int inset = mark(row, i, x, y + 50, active, accent);
       float valueW = row.value.isEmpty() ? 0 : Math.min(294, s.measure(row.value, 31, true) + 10);
@@ -97,12 +108,19 @@ final class CenterRows extends Painter {
         textW -= width + 15;
       }
       left(row.name, x + inset, y + (row.note.isEmpty() ? 50 : height > 99 ? 27 : 34), textW, 32, ink);
+      if (hits < 1) new BrowseCues(this).hit(row.name,screen.text,x+inset,
+          y+(row.note.isEmpty()?50:height>99?27:34),textW,hits,i-begin);
       if (!row.note.isEmpty())
         text(row.note, x + inset, y + (height > 99 ? 73 : 71), textW, 24, false, LEFT, muted);
       if (valueW > 0) right(row.value, x + w - 34, y + 50, valueW, 31, ink);
       else if (row.select != null)
         Icon.RIGHT.draw(s, x + w - 37, y + 50, 27, active ? blue : muted);
     }
+    cues.flag();
+  }
+
+  CenterCue cues() {
+    return cues;
   }
 
   private int tone(Row row) {
@@ -150,6 +168,8 @@ final class CenterRows extends Painter {
       else competition(who.league, cx, cy, 63);
     } else {
       disc(cx, cy, 32, alpha(accent, active ? 41 : 24));
+      if (screen.view == View.UPDATES && index == 0 && row.icon == Icon.BELL
+          && new BrowseCues(this).bell(cx,cy,accent)) return 100;
       if (row.icon == Icon.LOADING) loadingGlyph(cx, cy, 39, accent);
       else if (active) s.movable(row.icon, cx, cy, 39, accent);
       else row.icon.draw(s, cx, cy, 37, accent);

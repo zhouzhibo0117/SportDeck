@@ -58,14 +58,24 @@ final class InsightsPainter extends Painter {
       d.menu.add((m.nba() ? BASKET : FOOTBALL)[i], names[i], () -> {}).detail(formulas[i]);
   }
 
+  private float rateTime = 1;
+
+  boolean moving() {
+    rateTime = m.nba() ? cue(66, m.key, 840, true) : cue(69, m.key, 1005, true);
+    return rateTime < 1;
+  }
+
   void rates() {
     Advanced a = new Advanced(m, detail);
+    AnalysisCue cues = new AnalysisCue(this);
     String[] names = metrics(d, m);
     int firstColor = GameChart.team(this, m, 0), secondColor = GameChart.team(this, m, 1);
     for (int i = 0; i < 6; i++) {
       float x = 88 + i % 3 * 587, y = 444 + i / 3 * 258f;
       panelBox(x, y, 569, 242, 28);
-      centered((m.nba() ? BASKET : FOOTBALL)[i], names[i], x + 284, y + 42, 378, 28, ink);
+      boolean present = a.values[0][i] >= 0 || a.values[1][i] >= 0;
+      cues.title((m.nba() ? BASKET : FOOTBALL)[i], names[i], x + 284, y + 42, m.nba(), i,
+          present ? rateTime : 1);
       left(m.teamAt(0).scoreLabel(en), x + 31, y + 42, 65, 21, firstColor);
       right(m.teamAt(1).scoreLabel(en), x + 538, y + 42, 65, 21, secondColor);
       String first = a.samples[m.sideAt(0)][i], second = a.samples[m.sideAt(1)][i];
@@ -147,6 +157,7 @@ final class InsightsPainter extends Painter {
       s.box(diff * p < 0 ? 1060 - w : 1060, y - 15, w, 30, 8, tint);
       right((diff > 0 ? "+" : "") + diff, 1766, y, 170, 37, tint);
     }
+    new AnalysisCue(this).equation(m, scores, side, total);
     mid(
         m.teamAt(side).scoreLabel(en)
             + "  −  "

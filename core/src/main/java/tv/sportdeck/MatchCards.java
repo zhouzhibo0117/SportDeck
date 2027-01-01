@@ -282,6 +282,7 @@ final class MatchCards extends Painter {
       if (box.height == 671) featureCard(list.get(i), box.x, box.y, box.width, active);
       else card(list.get(i), box.x, box.y, box.width, box.height, active, true);
       Match m = list.get(i);
+      if (active) new GuideCues(this).wall(m, box);
       fx.corner(m, box);
       fx.delta(m, box, active);
       if (active) fx.restore(m, box.x + 40, box.y + box.height - 12, box.width - 80);
@@ -393,9 +394,12 @@ final class MatchCards extends Painter {
         d.timeline.period != null && d.timeline.period.contains(now)
             ? GameTimeline.boundary(list, now)
             : -1;
+    GuideCues guide = new GuideCues(this);
+    guide.schedule(list, start, sel, here);
+    if (guide.folding()) s.clip(479, 255, 1370, 715);
     for (int i = start; i < Math.min(list.size(), start + 6); i++) {
       Match m = list.get(i);
-      float y = 269 + (i - start) * 116;
+      float y = guide.position(i);
       mapRow(495, y, 1337, 103, 23, false);
       boolean hot = i == sel && !d.filterFocus && !d.navigation && d.timeline.bar < 0;
       if (hot) {
@@ -404,9 +408,7 @@ final class MatchCards extends Painter {
       }
       if (i == here || here == i + 1 && (here == list.size() || here == start + 6)) {
         float line = i == here ? y - 6 : y + 109;
-        s.line(728, line, 1712, line, 3, blue);
-        s.box(1708, line - 14, 110, 28, 14, blue);
-        mid(t("现在", "Now"), 1763, line, 90, 20, bg);
+        guide.boundary(line);
       }
       Match after = d.timeline.moved(m);
       boolean all = d.filter == 0;
@@ -441,16 +443,10 @@ final class MatchCards extends Painter {
       } else s.line(546, y + (all ? 60 : 30), 546, y + (all ? 78 : 74), 2, soft);
       teamLabel(m.teamAt(0).name(en), 1032, y + 52, teamWidth, 29, RIGHT, ink);
       CrestBadges.game(this, m, 0, hot, 1080, y + 52, 72, 60);
-      mid(
-          after != null
-              ? Dates.format(after.start, "MM/dd HH:mm")
-              : m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore(),
-          1220,
-          y + 36,
-          195,
-          37,
-          ink);
-      centered(
+      String center = after != null ? Dates.format(after.start, "MM/dd HH:mm")
+          : m.state == Match.State.PRE ? Dates.format(m.start, "HH:mm") : m.displayScore();
+      mid(center, 1220, y + 36, 195, 37, ink);
+      if (!(hot && after == null && guide.clock(m, y + 75))) centered(
           after != null
               ? Icon.CALENDAR
               : d.video.verified(m, now)
@@ -467,6 +463,8 @@ final class MatchCards extends Painter {
       favoriteMark(m, 1785, y + 52, 16);
       if (!d.favorite(m)) arrow(1785, y + 52, 1, .83f, muted);
     }
+    guide.simultaneous(list);
+    if (guide.folding()) s.restoreClip();
     if (d.timeline.bar >= 0) rail.hints();
     else if (d.filterFocus)
       footer(

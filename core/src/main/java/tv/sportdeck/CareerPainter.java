@@ -14,6 +14,14 @@ final class CareerPainter extends Painter {
     e = entry;
   }
 
+  static float stintHeight(boolean stats) {
+    return stats ? 72 : 88;
+  }
+
+  static float stintCenter(boolean stats, int row) {
+    return (stats ? 522 : 544) + row * stintHeight(stats);
+  }
+
   void football(boolean stats) {
     Archive.Bio bio = e.shownBio();
     List<Archive.Side> sections = new ArrayList<>();
@@ -41,7 +49,7 @@ final class CareerPainter extends Painter {
       for (int k = 0; k < visible; k++) {
         int i = first + k;
         CareerTeams.Stint row = spells.get(i);
-        float y = stats ? 522 + k * 72 : 544 + k * 88;
+        float y = stintCenter(stats, k);
         float half = stats ? 34 : 39;
         if (e.career.column == side && e.cursor[0] == i)
           careerRow(x - 12, y - half, width + 22, half * 2);
@@ -56,6 +64,7 @@ final class CareerPainter extends Painter {
         }
       }
     }
+    if (e.career.active()) ArchiveCues.spells(this, e, bio, stats);
   }
 
   private void careerRow(float x, float y, float w, float h) {

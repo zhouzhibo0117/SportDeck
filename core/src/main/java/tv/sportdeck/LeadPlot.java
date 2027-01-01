@@ -19,6 +19,10 @@ final class LeadPlot extends Painter {
   }
 
   void draw(Match game, Match.Detail detail) {
+    draw(game, detail, null);
+  }
+
+  void draw(Match game, Match.Detail detail, MatchCueState trace) {
     if (d.detailControls.periods) ring(109, 542, 812, 394, 24);
     int high = 0, low = 0;
     for (int[] p : detail.lead) {
@@ -46,7 +50,8 @@ final class LeadPlot extends Painter {
       if (x - start > 45 || i == d.leadPeriod)
         mid(label(i), (start + x) / 2, 838, 72, 21, i == d.leadPeriod ? blue : muted);
     }
-    s.chart(Chart.LEAD, detail, game.chartColors(dark).lineKey(end), dark,
+    if (trace != null) trace.extend(this, game, detail, max, duration);
+    else s.chart(Chart.LEAD, detail, game.chartColors(dark).lineKey(end), dark,
         () -> drawLine(game, detail, max, duration));
     if (d.leadPeriod > 0 && d.leadPeriod <= end) {
       Analysis.Play selected = null;
@@ -54,9 +59,7 @@ final class LeadPlot extends Painter {
         if (play.period == d.leadPeriod) selected = play;
       String caption = label(d.leadPeriod);
       if (selected != null) {
-        float x = 180 + 717f * selected.elapsed / duration;
-        float y = 686 - 115 * (selected.away - selected.home) / max;
-        disc(x, Math.max(571, Math.min(801, y)), 8, ink);
+        new CourtCue(this).pin(game, selected, duration, max);
         caption +=
             (game.live() && game.period == d.leadPeriod
                     ? t(" 最近得分 ", " Latest score ")

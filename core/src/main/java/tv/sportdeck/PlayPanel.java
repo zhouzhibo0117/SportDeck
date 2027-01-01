@@ -34,14 +34,9 @@ final class PlayPanel extends Painter {
     if (last == first) return false;
     int begin = Math.max(first, Math.min(index - 1, last - 3));
     MotionTimeline.Step marker =
-        d.motion.change(
-            "clock/" + m.key + "/" + selected.period + "/" + selected.elapsed, index, 240);
-    float chosen = index;
-    if (marker.prior instanceof Integer) {
-      int before = (Integer) marker.prior;
-      if (before >= begin && before <= Math.min(begin + 3, last))
-        chosen = MotionTimeline.mix(before, index, marker.ease());
-    }
+        d.motion.change("clock/" + m.key + "/" + selected.period + "/" + selected.elapsed, index, 530);
+    int before = marker.prior instanceof Integer ? (Integer) marker.prior : index;
+    if (before < begin || before > Math.min(begin + 3, last)) before = index;
     int selectedTint = GameChart.bySide(this, m, selected.side);
     float top = 615 - 40 * Math.min(3, last - begin);
     s.line(174, top, 174, top + 80 * Math.min(3, last - begin), 3, muted);
@@ -59,7 +54,8 @@ final class PlayPanel extends Painter {
           i == index ? selectedTint : muted);
       right(m.displayScore(entry), 652, y, 219, 35, i == index ? ink : muted);
     }
-    disc(174, top + 80 * (chosen - begin), 13, selectedTint);
+    new PlayCue(this).pass(m, plays, before, index, top + 80 * (before - begin),
+        top + 80 * (index - begin), selectedTint);
     return true;
   }
 
@@ -90,7 +86,8 @@ final class PlayPanel extends Painter {
     mid(t("点球大战", "Shootout"), 413, 416, 553, 31, blue);
     if (kicks.isEmpty()) return;
     selected = Math.max(0, Math.min(kicks.size() - 1, selected));
-    float progress = d.motion.change("kick/" + m.key, selected, 180).ease();
+    float progress = cue(15, m.key + "/" + selected, 580, false);
+    PlayCue marks = new PlayCue(this);
     int[] count = new int[2];
     for (Analysis.Play p : kicks) count[p.side]++;
     int length = Math.max(5, Math.max(count[0], count[1]));
@@ -107,20 +104,19 @@ final class PlayPanel extends Painter {
           float x = 266 + (j - first) * step;
           if (j >= first && j < first + 10) {
             int n = kicks.indexOf(p);
-            float z = n == selected ? progress : 1;
-            if (n > selected || z < .04f) s.border(x - 12, y - 12, 24, 24, 12, 2, muted);
+            if (n == selected && progress < 1) marks.kick(x, y, progress, p.points > 0, GameChart.team(this, m, i));
+            else if (n > selected) s.border(x - 12, y - 12, 24, 24, 12, 2, muted);
             else if (p.points > 0) {
-              disc(x, y, 14 * z, GameChart.team(this, m, i));
-              Icon.CHECK.draw(s, x, y, 22 * z, bg);
-            } else mid("×", x, y, 36, 37 * z, red);
-            if (selected < kicks.size() && p == kicks.get(selected))
-              s.border(x - 19, y - 19, 38, 38, 19, 2, ink);
+              disc(x, y, 14, GameChart.team(this, m, i));
+              Icon.CHECK.draw(s, x, y, 22, bg);
+            } else mid("×", x, y, 36, 37, red);
           }
           j++;
         }
       for (j = Math.max(j, first); j < Math.min(first + 10, length); j++)
         mid("–", 266 + (j - first) * step, y, step - 3, 27, muted);
     }
+    marks.handoff(m, kicks, selected, progress, first, step);
     if (!kicks.isEmpty())
       mid(t("点球  ", "Pens  ") + kicks.get(selected).score(), 413, 745, 550, 50, ink);
     mid(
@@ -144,6 +140,7 @@ final class PlayPanel extends Painter {
     for (Analysis.Play play : a.plays) max = Math.max(max, Math.abs(play.away - play.home));
     float x = 143, y = 628;
     mid(row.name, 413, 428, 531, 32, GameChart.bySide(this, m, row.play.side));
+    new PlayCue(this).sequence(m, a, start, end);
     s.line(143, y, 683, y, 2, soft);
     for (int j = 0; j < a.plays.size(); j++) {
       Analysis.Play play = a.plays.get(j);

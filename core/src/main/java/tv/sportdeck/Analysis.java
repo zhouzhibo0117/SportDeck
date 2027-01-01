@@ -87,6 +87,7 @@ final class Analysis {
     }
   }
 
+  BonusCue bonus;
   final List<Play> plays = new ArrayList<>();
   final List<Attempt> attempts = new ArrayList<>(), recorded = new ArrayList<>();
   final List<Record> meetings = new ArrayList<>(), availability = new ArrayList<>();
@@ -201,6 +202,10 @@ final class Analysis {
         continue;
       }
       rotation.accept(row, time, period, x - h, y - a);
+      if (!plays.isEmpty() && (x == h && y == a || x + y - h - a == 1)) {
+        BonusCue attempt = BonusCue.read(row, plays.get(plays.size() - 1), period, time, x, y);
+        if (attempt != null) bonus = attempt;
+      }
       if (x == h && y == a) continue;
       int side = x != h ? 0 : 1, change = x - h + y - a;
       boolean genuine =

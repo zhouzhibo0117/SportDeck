@@ -102,7 +102,11 @@ public interface Surface {
   default void scoreSource(LiveMoments.Change change, boolean en) {}
 
   default void scoreboard(Match game, float y, float size, float width, int tint) {
-    new ScoreMotion().bind(this, game, y, size, width, tint, 0);
+    scoreboard(game, y, size, width, tint, true);
+  }
+
+  default void scoreboard(Match game, float y, float size, float width, int tint, boolean dash) {
+    new ScoreMotion().bind(this, game, y, size, width, tint, 0, dash);
   }
 
   default void directorPreview(float x, float y, boolean dark, boolean animate) {

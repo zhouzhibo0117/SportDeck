@@ -115,6 +115,7 @@ final class DatePicker {
                   badge - 4,
                   count > 99 ? 16 : 19,
                   p.bg);
+              if (active) new GuideCues(p).ticks(day,count,hue,x,y,w,h);
               if (favorite) Icon.STARRED.draw(p.s, x + 19, y + 18, 21, p.orange);
             }
             return true;

@@ -164,6 +164,21 @@ final class MotionTimeline {
     while (it.hasNext()) if (it.next().frame != frame) it.remove();
   }
 
+  // A cue belongs to the currently visible widget. A missed frame ends its lifetime.
+  // Stable keys must describe a data transition, never the current animation time.
+  float cue(int id, String key, int ms, boolean onEnter) {
+    boolean old = enabled;
+    if (id == 25 || id == 47) enabled = canAnimate;
+    Step step = track("cue/" + id, key, ms, onEnter);
+    enabled = old;
+    return step.part;
+  }
+
+  String previousCue(int id) {
+    Step step = lanes.get("cue/" + id);
+    return step != null && step.prior instanceof String ? (String) step.prior : "";
+  }
+
   Step awards(int revision) {
     boolean wasEnabled = enabled;
     enabled = canAnimate;

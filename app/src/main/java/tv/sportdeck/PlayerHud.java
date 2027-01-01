@@ -22,7 +22,9 @@ final class PlayerHud {
   private final boolean en, dark;
   private final int w, h;
   private int videoWidth, videoHeight;
-  private final LinearLayout card, picker;
+  private final LinearLayout card;
+  private final FeedPicker picker;
+  private boolean toggled;
   private final TextView heading, subtitle, title, hint;
   private LiveTuning tuning;
   private final View bar;
@@ -84,7 +86,7 @@ final class PlayerHud {
     card.addView(heading);
     card.addView(subtitle);
     screen.addView(card, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
-    picker = column();
+    picker = new FeedPicker(activity);
     picker.setPadding(w / 70, h / 38, w / 70, h / 36);
     picker.setBackground(round(dark ? 0xf2141e30 : 0xf2f6f8fc, h * .031f));
     int ink = dark ? Color.WHITE : 0xff101b2b;
@@ -237,6 +239,7 @@ final class PlayerHud {
   }
 
   void paused(boolean value) {
+    toggled = motion.animate && value != (pauseStart >= 0);
     if (value && pauseStart < 0) pauseStart = android.os.SystemClock.elapsedRealtime();
     if (!value) {
       pauseStart = -1;
@@ -249,7 +252,8 @@ final class PlayerHud {
     if (pauseStart < 0 || !showClock || choosing()) return;
     long elapsed = android.os.SystemClock.elapsedRealtime() - pauseStart;
     if (android.os.SystemClock.elapsedRealtime() - expanded >= 15000 && !compact) compact(true);
-    heading.setText((en ? "Ⅱ   Paused   " : "Ⅱ   已暂停   ") + VideoSelection.pauseTime(elapsed));
+    String prefix = heading.getCompoundDrawables()[0] instanceof PauseGlyph ? "" : "Ⅱ   ";
+    heading.setText(prefix + tr("已暂停   ", "Paused   ") + VideoSelection.pauseTime(elapsed));
     card.postDelayed(timer, 1000 - elapsed % 1000);
   }
 
@@ -269,6 +273,8 @@ final class PlayerHud {
                     : "     ↑ 选源   ↓ 比分   ← 本场数据   → 旁场   确定 暂停 / 继续   返回 比分页";
     String measured = selection.decodedSize(index);
     info(title, (measured.isEmpty() ? tr("未实测", "Unmeasured") : measured) + hint, !paused);
+    PauseGlyph.set(heading, paused, toggled);
+    toggled = false;
     showClock = paused;
     if (paused) clock();
   }
@@ -305,6 +311,7 @@ final class PlayerHud {
   }
 
   private void endWait() {
+    PauseGlyph.set(heading, false, false);
     LoadingMark.bind(heading, false, false);
     if (wait != null) card.removeCallbacks(wait);
     wait = null;
@@ -409,7 +416,7 @@ final class PlayerHud {
       details[i].setText(
           index == current
               ? (pauseStart >= 0 ? tr("暂停", "Paused") : tr("播放中", "Playing"))
-              : selection.unavailable(index, now)
+              : missing || focus && selection.retryDeadline(index) > 0
                   ? selection.rowStatus(tuning, index, current, false, en, now, focus)
                   : selection.status(tuning, index, current, false, en, now));
       row.setTypeface(fonts.face(focus ? TypeStyle.LABEL : TypeStyle.BODY));
@@ -427,7 +434,19 @@ final class PlayerHud {
       box.setAlpha(edge && !focus && current != index ? .68f : 1);
       box.setBackground(focus ? active[i] : normal[i]);
     }
+    int row = selected - offset;
+    long deadline = motion.animate && selected != current && !tuning.loading(selected)
+        ? selection.retryDeadline(selected) : 0;
+    picker.focus((View) rows[row].getParent(), marks[row], deadline);
     picker.setVisibility(View.VISIBLE);
+  }
+
+  void received(int index, int row, TextView from, TextView to) {
+    String label = selection.labels.get(index), key = session.current.match.key;
+    long now = android.os.SystemClock.elapsedRealtime();
+    rows[row].setText(session.viewer.feeds.summary(key, label, en, now, true));
+    rows[row].setContentDescription(session.viewer.feeds.name(key, label, en, now));
+    picker.received(from, to, rows[row], selection.decodedSize(index));
   }
 
   void place(boolean left) {
